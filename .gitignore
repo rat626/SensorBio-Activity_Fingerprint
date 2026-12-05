@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Participant data and derived analysis outputs; keep these local.
+*.csv
+sensorbio-mapper/calculated_metrics/
+sensorbio-mapper/raw_metrics/
+sensorbio-mapper/bbi_and_temp/
+sensorbio-mapper/mapper_output/
+circadian_hr_fit.png
