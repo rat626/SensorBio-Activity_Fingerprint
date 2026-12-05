@@ -7,6 +7,7 @@ import DayStrip, { disagrees } from "@/components/DayStrip";
 import Legend from "@/components/Legend";
 import { Loading } from "@/components/Shell";
 import { useData } from "@/lib/data";
+import { ageLabel, useLive } from "@/lib/live";
 import { stateDef } from "@/lib/states";
 import { dayLabel, dayOf, hourLabel, hourOf } from "@/lib/time";
 import type { TimelineRow } from "@/lib/types";
@@ -15,6 +16,7 @@ export default function PersonPage() {
   const params = useParams<{ alias: string }>();
   const alias = decodeURIComponent(params.alias);
   const { data, error } = useData();
+  const live = useLive(data?.now ?? null);
   const [day, setDay] = useState<string | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
 
@@ -34,7 +36,8 @@ export default function PersonPage() {
   if (!data) return <Loading error={error} />;
   const { map, people, now } = data;
   const person = people.find((p) => p.alias === alias);
-  if (!person && allRows.length === 0) {
+  const current = live.people.find((p) => p.alias === alias);
+  if (!person && allRows.length === 0 && !current) {
     return (
       <section className="panel">
         <h1>Person</h1>
@@ -45,7 +48,6 @@ export default function PersonPage() {
     );
   }
 
-  const current = now.people.find((p) => p.alias === alias);
   const latestRow = allRows[allRows.length - 1];
   const currentState = stateDef(map, current?.state ?? latestRow?.state);
 
@@ -72,7 +74,11 @@ export default function PersonPage() {
             {currentState.label}
             {current?.live && <span className="badge badge-live">Live</span>}
           </h1>
-          <p className="sub">Current state on the map.</p>
+          <p className="sub">
+            {current?.live
+              ? `Live from the band, reading ${ageLabel(current.reading_age_minutes)}. Placed with the group's averages, so treat it as approximate.`
+              : "Current state on the map."}
+          </p>
         </div>
         <Link href="/" className="btn">
           Back to Room
@@ -146,7 +152,7 @@ export default function PersonPage() {
       </section>
 
       <section className="panel">
-        <h2>Hours in each state, {dayLabel(activeDay ?? "")}</h2>
+        <h2>Hours in each state{activeDay ? `, ${dayLabel(activeDay)}` : ""}</h2>
         <div className="tiles">
           {tally.map((t) => (
             <div key={t.def.key} className="tile">

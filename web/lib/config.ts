@@ -11,4 +11,5 @@ export const LIVE_URL = process.env.NEXT_PUBLIC_LIVE_URL || (DATA_SOURCE === "re
 
 export const LIVE_ENABLED = process.env.NEXT_PUBLIC_LIVE !== "off";
 
-export const LIVE_POLL_MS = 60_000;
+// How often the Room screen asks for a new live reading.
+export const LIVE_POLL_MS = Number(process.env.NEXT_PUBLIC_LIVE_POLL_MS) || 60_000;
