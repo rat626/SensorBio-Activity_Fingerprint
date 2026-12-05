@@ -13,8 +13,8 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
-import { fetchLiveReading, isoWithOffset, LiveError, resolveParticipant } from "../../../lib/live/sensorbio";
-import { placeReading, type MapFile } from "../../../lib/live/place";
+import { fetchLiveReading, isoWithOffset, LiveError, resolveParticipant } from "../../../lib/server/sensorbio";
+import { placeReading, type MapFile } from "../../../lib/server/place";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -67,7 +67,7 @@ export async function GET(req: Request) {
       return fail(404, "no_recent_reading", "No heart-rate reading in the last 90 minutes. Open the Sensor Bio app on the wearer's phone so the band syncs.");
     }
     if (!map) return fail(500, "map_missing", "map.json could not be loaded.");
-    const placed = placeReading(map, reading);
+    const placed = placeReading(map, { hr: reading.hr, rmssd: reading.rmssd, steps: reading.steps, hours_awake: reading.hours_awake });
     if (!placed) return fail(500, "placement_failed", "The reading could not be placed on the map.");
 
     const alias = (process.env.LIVE_ALIAS ?? "Live").trim() || "Live";
