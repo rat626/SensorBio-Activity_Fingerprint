@@ -1,0 +1,102 @@
+// GET /api/now: the live band wearer's newest reading, placed on the map,
+// in the now.json shape.
+//
+// Settings (server environment only):
+//   SENSORBIO_API_KEY  organization API key
+//   LIVE_PARTICIPANT   the wearer's name as the dashboard shows it (or email / id)
+//   LIVE_ALIAS         label shown on the site, default "Live"
+//
+// The response never contains the wearer's name, email or Sensor Bio id.
+// Without the key or LIVE_PARTICIPANT it answers 503 and the site keeps
+// showing the snapshot.
+
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import { NextResponse } from "next/server";
+import { fetchLiveReading, isoWithOffset, LiveError, resolveParticipant } from "../../../lib/live/sensorbio";
+import { placeReading, type MapFile } from "../../../lib/live/place";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const DATA_DIRS = ["public/data", "public/data/mock"];
+
+async function loadMap(origin: string): Promise<MapFile | null> {
+  for (const dir of DATA_DIRS) {
+    try {
+      return JSON.parse(await fs.readFile(path.join(process.cwd(), dir, "map.json"), "utf8")) as MapFile;
+    } catch {
+      /* try the next place */
+    }
+  }
+  for (const p of ["/data/map.json", "/data/mock/map.json"]) {
+    try {
+      const r = await fetch(origin + p, { cache: "no-store", signal: AbortSignal.timeout(4000) });
+      if (r.ok) return (await r.json()) as MapFile;
+    } catch {
+      /* try the next place */
+    }
+  }
+  return null;
+}
+
+let cached: { at: number; body: unknown } | null = null;
+const CACHE_MS = 30_000;
+
+const fail = (status: number, error: string, message: string) =>
+  NextResponse.json({ error, message }, { status, headers: { "Cache-Control": "no-store" } });
+
+export async function GET(req: Request) {
+  const key = process.env.SENSORBIO_API_KEY;
+  const participant = (process.env.LIVE_PARTICIPANT ?? "").trim();
+  if (!key || !participant) {
+    return fail(503, "live_not_configured", "Live mode is off: set SENSORBIO_API_KEY and LIVE_PARTICIPANT on the server.");
+  }
+  if (participant.toLowerCase() === "auto" && process.env.VERCEL_ENV === "production" && process.env.LIVE_ALLOW_AUTO !== "1") {
+    return fail(503, "live_not_configured", "LIVE_PARTICIPANT=auto is for local testing only.");
+  }
+  if (cached && Date.now() - cached.at < CACHE_MS) {
+    return NextResponse.json(cached.body, { headers: { "Cache-Control": "no-store", "X-Live-Cache": "hit" } });
+  }
+
+  try {
+    const now = Date.now();
+    const userId = await resolveParticipant(key, participant);
+    const [reading, map] = await Promise.all([fetchLiveReading(key, userId, now), loadMap(new URL(req.url).origin)]);
+    if (reading.hr === null) {
+      return fail(404, "no_recent_reading", "No heart-rate reading in the last 90 minutes. Open the Sensor Bio app on the wearer's phone so the band syncs.");
+    }
+    if (!map) return fail(500, "map_missing", "map.json could not be loaded.");
+    const placed = placeReading(map, reading);
+    if (!placed) return fail(500, "placement_failed", "The reading could not be placed on the map.");
+
+    const alias = (process.env.LIVE_ALIAS ?? "Live").trim() || "Live";
+    const body = {
+      as_of: isoWithOffset(now, reading.tz_offset_mins),
+      people: [
+        {
+          alias,
+          label: alias,
+          node: placed.node,
+          state: placed.state,
+          hours_fatigued_today: null,
+          live: true,
+          reading_age_minutes: reading.reading_age_minutes,
+          t: reading.t,
+          hr: reading.hr,
+          rmssd: reading.rmssd,
+          rmssd_age_minutes: reading.rmssd_age_minutes,
+          steps: reading.steps,
+          hours_awake: reading.hours_awake,
+          last_upload_age_minutes: reading.last_upload_age_minutes,
+          placement: { method: placed.method, features_used: placed.features_used, distance: Math.round(placed.distance * 100) / 100 },
+        },
+      ],
+    };
+    cached = { at: now, body };
+    return NextResponse.json(body, { headers: { "Cache-Control": "no-store", "X-Live-Cache": "miss" } });
+  } catch (e) {
+    if (e instanceof LiveError) return fail(e.status, e.code, e.message);
+    return fail(502, "upstream_error", "The Sensor Bio API could not be reached.");
+  }
+}
