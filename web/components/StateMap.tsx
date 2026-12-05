@@ -1,0 +1,189 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import type { MapData, MapNode, Placement } from "@/lib/types";
+import { stateDef } from "@/lib/states";
+
+const W = 1000;
+const H = 640;
+const SHELF = 76;
+const PAD_X = 80;
+const PAD_Y = 70;
+const DOT_R = 13;
+
+const nodeXY = (n: MapNode): [number, number] => [PAD_X + n.x * (W - 2 * PAD_X), PAD_Y + n.y * (H - 2 * PAD_Y)];
+const nodeR = (n: MapNode) => 18 + Math.sqrt(Math.max(n.size, 1)) * 4.5;
+
+interface Props {
+  map: MapData;
+  placements: Placement[];
+  /** Aliases in a fixed order, so each sleeping person keeps the same seat on the shelf. */
+  order: string[];
+  onSelect?: (alias: string) => void;
+  focus?: string | null;
+  /** Node ids the focused person has visited so far, oldest first. */
+  trail?: string[];
+  animate?: boolean;
+}
+
+export default function StateMap({ map, placements, order, onSelect, focus, trail, animate = true }: Props) {
+  const [hover, setHover] = useState<string | null>(null);
+  const nodesById = useMemo(() => new Map(map.nodes.map((n) => [n.id, n])), [map]);
+  const showShelf = true;
+  const totalH = H + (showShelf ? SHELF : 0);
+
+  // Work out where each dot sits: spread around the circle when several people share it.
+  const dots = useMemo(() => {
+    const byNode = new Map<string, Placement[]>();
+    for (const p of placements) {
+      if (p.node && nodesById.has(p.node)) {
+        const list = byNode.get(p.node) ?? [];
+        list.push(p);
+        byNode.set(p.node, list);
+      }
+    }
+    const out: { p: Placement; x: number; y: number }[] = [];
+    for (const [id, list] of byNode) {
+      const [cx, cy] = nodeXY(nodesById.get(id)!);
+      const sorted = [...list].sort((a, b) => order.indexOf(a.alias) - order.indexOf(b.alias));
+      const ring = sorted.length === 1 ? 0 : sorted.length === 2 ? DOT_R + 2 : DOT_R + 6;
+      sorted.forEach((p, i) => {
+        const a = (2 * Math.PI * i) / sorted.length - Math.PI / 2 + (sorted.length === 2 ? Math.PI / 2 : 0);
+        out.push({ p, x: cx + ring * Math.cos(a), y: cy + ring * Math.sin(a) });
+      });
+    }
+    for (const p of placements) {
+      if (p.node && nodesById.has(p.node)) continue;
+      const seat = Math.max(order.indexOf(p.alias), 0);
+      out.push({ p, x: 150 + seat * 38, y: H + SHELF / 2 });
+    }
+    return out.sort((a, b) => a.p.alias.localeCompare(b.p.alias));
+  }, [placements, nodesById, order]);
+
+  // One label per state, above the highest circle of that state.
+  const labels = useMemo(() => {
+    return map.states
+      .map((s) => {
+        const ns = map.nodes.filter((n) => n.state === s.key);
+        if (ns.length === 0) return null;
+        const top = ns.reduce((a, b) => (nodeXY(a)[1] - nodeR(a) < nodeXY(b)[1] - nodeR(b) ? a : b));
+        const [x, y] = nodeXY(top);
+        return { s, x, y: y - nodeR(top) - 10 };
+      })
+      .filter((l): l is NonNullable<typeof l> => l !== null);
+  }, [map]);
+
+  const trailPoints = (trail ?? [])
+    .map((id) => nodesById.get(id))
+    .filter((n): n is MapNode => !!n)
+    .map((n) => nodeXY(n).join(","))
+    .join(" ");
+
+  const hovered = hover ? nodesById.get(hover) : null;
+  const hoveredPeople = hovered ? placements.filter((p) => p.node === hovered.id).map((p) => p.alias) : [];
+
+  return (
+    <div className="map-wrap">
+      <svg viewBox={`0 0 ${W} ${totalH}`} className="map-svg" role="img" aria-label="State map with one dot per participant">
+        <g>
+          {map.edges.map(([a, b]) => {
+            const na = nodesById.get(a);
+            const nb = nodesById.get(b);
+            if (!na || !nb) return null;
+            const [x1, y1] = nodeXY(na);
+            const [x2, y2] = nodeXY(nb);
+            return <line key={`${a}-${b}`} x1={x1} y1={y1} x2={x2} y2={y2} className="map-edge" />;
+          })}
+        </g>
+        {trailPoints && <polyline points={trailPoints} className="map-trail" />}
+        <g>
+          {map.nodes.map((n) => {
+            const [x, y] = nodeXY(n);
+            const s = stateDef(map, n.state);
+            return (
+              <circle
+                key={n.id}
+                cx={x}
+                cy={y}
+                r={nodeR(n)}
+                fill={s.color}
+                className={`map-node${hover === n.id ? " is-hover" : ""}`}
+                onMouseEnter={() => setHover(n.id)}
+                onMouseLeave={() => setHover((h) => (h === n.id ? null : h))}
+                onClick={() => setHover((h) => (h === n.id ? null : n.id))}
+              />
+            );
+          })}
+        </g>
+        <g>
+          {labels.map((l) => (
+            <text key={l.s.key} x={l.x} y={l.y} className="map-label" textAnchor="middle">
+              {l.s.label}
+            </text>
+          ))}
+        </g>
+        {showShelf && (
+          <g>
+            <line x1={24} x2={W - 24} y1={H + 4} y2={H + 4} className="map-shelf-line" />
+            <text x={30} y={H + SHELF / 2 + 5} className="map-shelf-label">
+              Asleep
+            </text>
+          </g>
+        )}
+        <g>
+          {dots.map(({ p, x, y }) => (
+            <g
+              key={p.alias}
+              className={`map-dot${p.live ? " is-live" : ""}${focus === p.alias ? " is-focus" : ""}${onSelect ? " is-link" : ""}`}
+              style={{ transform: `translate(${x}px, ${y}px)`, transition: animate ? undefined : "none" }}
+              role={onSelect ? "link" : undefined}
+              tabIndex={onSelect ? 0 : undefined}
+              aria-label={`Participant ${p.alias}, ${stateDef(map, p.state).label}${p.live ? ", live" : ""}`}
+              onClick={onSelect ? () => onSelect(p.alias) : undefined}
+              onKeyDown={onSelect ? (e) => (e.key === "Enter" || e.key === " ") && onSelect(p.alias) : undefined}
+            >
+              {p.live && <circle r={DOT_R + 4} className="map-dot-pulse" />}
+              <circle r={DOT_R} className="map-dot-body" />
+              <text className="map-dot-letter" textAnchor="middle" dy="0.36em">
+                {p.alias}
+              </text>
+              {p.live && (
+                <g transform={`translate(0, ${-DOT_R - 12})`}>
+                  <rect x={-19} y={-9} width={38} height={17} rx={8.5} className="map-live-pill" />
+                  <text textAnchor="middle" dy="0.3em" className="map-live-text">
+                    LIVE
+                  </text>
+                </g>
+              )}
+            </g>
+          ))}
+        </g>
+      </svg>
+      {hovered && (
+        <div
+          className="map-tip"
+          style={{
+            left: `${(nodeXY(hovered)[0] / W) * 100}%`,
+            top: `${((nodeXY(hovered)[1] + nodeR(hovered)) / totalH) * 100}%`,
+          }}
+        >
+          <div className="tip-title">
+            <span className="swatch" style={{ background: stateDef(map, hovered.state).color }} />
+            {stateDef(map, hovered.state).label}
+          </div>
+          {hovered.means && (
+            <dl className="tip-grid">
+              {hovered.means.hr != null && (<><dt>Heart rate</dt><dd>{Math.round(hovered.means.hr)} bpm</dd></>)}
+              {hovered.means.rmssd != null && (<><dt>HRV</dt><dd>{Math.round(hovered.means.rmssd)} ms</dd></>)}
+              {hovered.means.steps != null && (<><dt>Steps per hour</dt><dd>{Math.round(hovered.means.steps).toLocaleString("en-US")}</dd></>)}
+              {hovered.means.hours_awake != null && (<><dt>Hours awake</dt><dd>{Math.round(hovered.means.hours_awake)}</dd></>)}
+            </dl>
+          )}
+          <div className="tip-foot">
+            {hoveredPeople.length ? `Here now: ${hoveredPeople.join(", ")}` : "Nobody here right now"}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

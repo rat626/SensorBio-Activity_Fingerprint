@@ -1,0 +1,2654 @@
+{
+ "A": [
+  {
+   "t": "2026-12-04T00:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 54,
+   "rmssd": 75,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T01:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 54,
+   "rmssd": 75,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T02:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 56,
+   "rmssd": 74,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T03:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 51,
+   "rmssd": 72,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T04:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 52,
+   "rmssd": 67,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T05:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 52,
+   "rmssd": 70,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T06:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 54,
+   "rmssd": 75,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T07:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 63,
+   "rmssd": 61,
+   "steps": 329,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T08:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 65,
+   "rmssd": 67,
+   "steps": 240,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T09:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 62,
+   "rmssd": 54,
+   "steps": 187,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T10:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 65,
+   "rmssd": 66,
+   "steps": 306,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T11:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 61,
+   "rmssd": 65,
+   "steps": 224,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T12:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 61,
+   "rmssd": 62,
+   "steps": 321,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T13:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 61,
+   "rmssd": 56,
+   "steps": 230,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T14:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 60,
+   "rmssd": 55,
+   "steps": 279,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T15:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 68,
+   "rmssd": 62,
+   "steps": 210,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T16:00:00-06:00",
+   "node": "n14",
+   "state": "fatigued",
+   "hr": 83,
+   "rmssd": 23,
+   "steps": 176,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T17:00:00-06:00",
+   "node": "n14",
+   "state": "fatigued",
+   "hr": 86,
+   "rmssd": 21,
+   "steps": 158,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T18:00:00-06:00",
+   "node": "n7",
+   "state": "active",
+   "hr": 132,
+   "rmssd": 26,
+   "steps": 4302,
+   "workout": true,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T19:00:00-06:00",
+   "node": "n9",
+   "state": "recovering",
+   "hr": 101,
+   "rmssd": 29,
+   "steps": 286,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T20:00:00-06:00",
+   "node": "n9",
+   "state": "recovering",
+   "hr": 91,
+   "rmssd": 27,
+   "steps": 378,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T21:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 87,
+   "rmssd": 21,
+   "steps": 103,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T22:00:00-06:00",
+   "node": "n12",
+   "state": "fatigued",
+   "hr": 92,
+   "rmssd": 23,
+   "steps": 99,
+   "workout": false,
+   "sleep_only_state": "fatigued"
+  },
+  {
+   "t": "2026-12-04T23:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 80,
+   "rmssd": 21,
+   "steps": 139,
+   "workout": false,
+   "sleep_only_state": "fatigued"
+  },
+  {
+   "t": "2026-12-05T00:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 51,
+   "rmssd": 69,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T01:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 54,
+   "rmssd": 67,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T02:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 51,
+   "rmssd": 74,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T03:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 55,
+   "rmssd": 76,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T04:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 56,
+   "rmssd": 74,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T05:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 56,
+   "rmssd": 76,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T06:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 54,
+   "rmssd": 77,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T07:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 63,
+   "rmssd": 57,
+   "steps": 338,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T08:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 63,
+   "rmssd": 62,
+   "steps": 224,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T09:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 65,
+   "rmssd": 58,
+   "steps": 268,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T10:00:00-06:00",
+   "node": "n5",
+   "state": "active",
+   "hr": 92,
+   "rmssd": 33,
+   "steps": 2745,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T11:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 64,
+   "rmssd": 65,
+   "steps": 229,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T12:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 63,
+   "rmssd": 62,
+   "steps": 280,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T13:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 68,
+   "rmssd": 62,
+   "steps": 322,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T14:00:00-06:00",
+   "node": "n6",
+   "state": "active",
+   "hr": 117,
+   "rmssd": 23,
+   "steps": 4506,
+   "workout": true,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T15:00:00-06:00",
+   "node": "n10",
+   "state": "recovering",
+   "hr": 89,
+   "rmssd": 29,
+   "steps": 440,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T16:00:00-06:00",
+   "node": "n9",
+   "state": "recovering",
+   "hr": 100,
+   "rmssd": 30,
+   "steps": 348,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T17:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 83,
+   "rmssd": 20,
+   "steps": 167,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T18:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 88,
+   "rmssd": 20,
+   "steps": 141,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T19:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 81,
+   "rmssd": 19,
+   "steps": 151,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T20:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 91,
+   "rmssd": 21,
+   "steps": 116,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T21:00:00-06:00",
+   "node": "n14",
+   "state": "fatigued",
+   "hr": 82,
+   "rmssd": 20,
+   "steps": 167,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T22:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 84,
+   "rmssd": 20,
+   "steps": 118,
+   "workout": false,
+   "sleep_only_state": "fatigued"
+  },
+  {
+   "t": "2026-12-05T23:00:00-06:00",
+   "node": "n12",
+   "state": "fatigued",
+   "hr": 86,
+   "rmssd": 20,
+   "steps": 143,
+   "workout": false,
+   "sleep_only_state": "fatigued"
+  }
+ ],
+ "B": [
+  {
+   "t": "2026-12-04T00:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 55,
+   "rmssd": 66,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T01:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 52,
+   "rmssd": 72,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T02:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 54,
+   "rmssd": 75,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T03:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 51,
+   "rmssd": 68,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T04:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 54,
+   "rmssd": 65,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T05:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 56,
+   "rmssd": 64,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T06:00:00-06:00",
+   "node": "n5",
+   "state": "active",
+   "hr": 99,
+   "rmssd": 38,
+   "steps": 2106,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T07:00:00-06:00",
+   "node": "n6",
+   "state": "active",
+   "hr": 118,
+   "rmssd": 27,
+   "steps": 4938,
+   "workout": true,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T08:00:00-06:00",
+   "node": "n9",
+   "state": "recovering",
+   "hr": 96,
+   "rmssd": 30,
+   "steps": 421,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T09:00:00-06:00",
+   "node": "n10",
+   "state": "recovering",
+   "hr": 87,
+   "rmssd": 29,
+   "steps": 421,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T10:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 64,
+   "rmssd": 55,
+   "steps": 326,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T11:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 68,
+   "rmssd": 62,
+   "steps": 210,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T12:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 66,
+   "rmssd": 63,
+   "steps": 288,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T13:00:00-06:00",
+   "node": "n5",
+   "state": "active",
+   "hr": 95,
+   "rmssd": 34,
+   "steps": 1967,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T14:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 68,
+   "rmssd": 56,
+   "steps": 241,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T15:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 66,
+   "rmssd": 63,
+   "steps": 258,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T16:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 62,
+   "rmssd": 56,
+   "steps": 203,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T17:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 63,
+   "rmssd": 65,
+   "steps": 304,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T18:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 65,
+   "rmssd": 57,
+   "steps": 315,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T19:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 63,
+   "rmssd": 63,
+   "steps": 197,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T20:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 64,
+   "rmssd": 59,
+   "steps": 208,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T21:00:00-06:00",
+   "node": "n14",
+   "state": "fatigued",
+   "hr": 84,
+   "rmssd": 23,
+   "steps": 123,
+   "workout": false,
+   "sleep_only_state": "fatigued"
+  },
+  {
+   "t": "2026-12-04T22:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 54,
+   "rmssd": 75,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T23:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 57,
+   "rmssd": 69,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T00:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 54,
+   "rmssd": 67,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T01:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 56,
+   "rmssd": 65,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T02:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 54,
+   "rmssd": 70,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T03:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 56,
+   "rmssd": 66,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T04:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 56,
+   "rmssd": 68,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T05:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 53,
+   "rmssd": 71,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T06:00:00-06:00",
+   "node": "n5",
+   "state": "active",
+   "hr": 93,
+   "rmssd": 35,
+   "steps": 2218,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T07:00:00-06:00",
+   "node": "n7",
+   "state": "active",
+   "hr": 132,
+   "rmssd": 24,
+   "steps": 5015,
+   "workout": true,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T08:00:00-06:00",
+   "node": "n8",
+   "state": "recovering",
+   "hr": 96,
+   "rmssd": 30,
+   "steps": 327,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T09:00:00-06:00",
+   "node": "n8",
+   "state": "recovering",
+   "hr": 90,
+   "rmssd": 28,
+   "steps": 421,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T10:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 67,
+   "rmssd": 59,
+   "steps": 331,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T11:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 60,
+   "rmssd": 54,
+   "steps": 251,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T12:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 64,
+   "rmssd": 65,
+   "steps": 212,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T13:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 68,
+   "rmssd": 57,
+   "steps": 229,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T14:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 66,
+   "rmssd": 55,
+   "steps": 287,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T15:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 66,
+   "rmssd": 67,
+   "steps": 247,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T16:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 66,
+   "rmssd": 64,
+   "steps": 234,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T17:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 66,
+   "rmssd": 63,
+   "steps": 246,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T18:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 67,
+   "rmssd": 60,
+   "steps": 329,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T19:00:00-06:00",
+   "node": "n5",
+   "state": "active",
+   "hr": 99,
+   "rmssd": 35,
+   "steps": 2269,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T20:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 61,
+   "rmssd": 65,
+   "steps": 280,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T21:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 84,
+   "rmssd": 23,
+   "steps": 106,
+   "workout": false,
+   "sleep_only_state": "fatigued"
+  },
+  {
+   "t": "2026-12-05T22:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 54,
+   "rmssd": 69,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T23:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 55,
+   "rmssd": 76,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  }
+ ],
+ "C": [
+  {
+   "t": "2026-12-04T00:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 82,
+   "rmssd": 22,
+   "steps": 176,
+   "workout": false,
+   "sleep_only_state": "fatigued"
+  },
+  {
+   "t": "2026-12-04T01:00:00-06:00",
+   "node": "n12",
+   "state": "fatigued",
+   "hr": 89,
+   "rmssd": 22,
+   "steps": 114,
+   "workout": false,
+   "sleep_only_state": "fatigued"
+  },
+  {
+   "t": "2026-12-04T02:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 53,
+   "rmssd": 77,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T03:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 56,
+   "rmssd": 69,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T04:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 55,
+   "rmssd": 70,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T05:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 53,
+   "rmssd": 71,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T06:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 56,
+   "rmssd": 67,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T07:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 52,
+   "rmssd": 72,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T08:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 53,
+   "rmssd": 68,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T09:00:00-06:00",
+   "node": "n5",
+   "state": "active",
+   "hr": 104,
+   "rmssd": 36,
+   "steps": 2114,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T10:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 60,
+   "rmssd": 63,
+   "steps": 296,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T11:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 61,
+   "rmssd": 65,
+   "steps": 302,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T12:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 65,
+   "rmssd": 61,
+   "steps": 287,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T13:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 68,
+   "rmssd": 63,
+   "steps": 326,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T14:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 68,
+   "rmssd": 67,
+   "steps": 200,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T15:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 68,
+   "rmssd": 65,
+   "steps": 248,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T16:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 64,
+   "rmssd": 62,
+   "steps": 315,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T17:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 62,
+   "rmssd": 60,
+   "steps": 289,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T18:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 62,
+   "rmssd": 59,
+   "steps": 192,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T19:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 68,
+   "rmssd": 66,
+   "steps": 197,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T20:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 64,
+   "rmssd": 62,
+   "steps": 278,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T21:00:00-06:00",
+   "node": "n5",
+   "state": "active",
+   "hr": 98,
+   "rmssd": 36,
+   "steps": 1932,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T22:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 92,
+   "rmssd": 22,
+   "steps": 158,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T23:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 85,
+   "rmssd": 22,
+   "steps": 162,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T00:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 83,
+   "rmssd": 20,
+   "steps": 135,
+   "workout": false,
+   "sleep_only_state": "fatigued"
+  },
+  {
+   "t": "2026-12-05T01:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 86,
+   "rmssd": 22,
+   "steps": 147,
+   "workout": false,
+   "sleep_only_state": "fatigued"
+  },
+  {
+   "t": "2026-12-05T02:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 54,
+   "rmssd": 68,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T03:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 52,
+   "rmssd": 67,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T04:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 55,
+   "rmssd": 69,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T05:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 54,
+   "rmssd": 69,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T06:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 53,
+   "rmssd": 72,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T07:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 53,
+   "rmssd": 70,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T08:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 57,
+   "rmssd": 74,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T09:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 66,
+   "rmssd": 54,
+   "steps": 322,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T10:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 62,
+   "rmssd": 55,
+   "steps": 283,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T11:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 66,
+   "rmssd": 56,
+   "steps": 266,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T12:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 63,
+   "rmssd": 55,
+   "steps": 261,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T13:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 68,
+   "rmssd": 57,
+   "steps": 277,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T14:00:00-06:00",
+   "node": "n5",
+   "state": "active",
+   "hr": 100,
+   "rmssd": 32,
+   "steps": 2223,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T15:00:00-06:00",
+   "node": "n5",
+   "state": "active",
+   "hr": 98,
+   "rmssd": 32,
+   "steps": 2133,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T16:00:00-06:00",
+   "node": "n5",
+   "state": "active",
+   "hr": 97,
+   "rmssd": 32,
+   "steps": 2030,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T17:00:00-06:00",
+   "node": "n7",
+   "state": "active",
+   "hr": 132,
+   "rmssd": 25,
+   "steps": 3905,
+   "workout": true,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T18:00:00-06:00",
+   "node": "n7",
+   "state": "active",
+   "hr": 124,
+   "rmssd": 23,
+   "steps": 4422,
+   "workout": true,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T19:00:00-06:00",
+   "node": "n9",
+   "state": "recovering",
+   "hr": 95,
+   "rmssd": 31,
+   "steps": 288,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T20:00:00-06:00",
+   "node": "n9",
+   "state": "recovering",
+   "hr": 100,
+   "rmssd": 27,
+   "steps": 385,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T21:00:00-06:00",
+   "node": "n14",
+   "state": "fatigued",
+   "hr": 86,
+   "rmssd": 24,
+   "steps": 144,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T22:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 87,
+   "rmssd": 24,
+   "steps": 167,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T23:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 80,
+   "rmssd": 21,
+   "steps": 105,
+   "workout": false,
+   "sleep_only_state": "rested"
+  }
+ ],
+ "D": [
+  {
+   "t": "2026-12-04T00:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 57,
+   "rmssd": 71,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T01:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 56,
+   "rmssd": 65,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T02:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 53,
+   "rmssd": 75,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T03:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 57,
+   "rmssd": 69,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T04:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 51,
+   "rmssd": 75,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T05:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 56,
+   "rmssd": 70,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T06:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 56,
+   "rmssd": 68,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T07:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 56,
+   "rmssd": 73,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T08:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 64,
+   "rmssd": 63,
+   "steps": 249,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T09:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 60,
+   "rmssd": 63,
+   "steps": 308,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T10:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 64,
+   "rmssd": 66,
+   "steps": 218,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T11:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 67,
+   "rmssd": 60,
+   "steps": 230,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T12:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 63,
+   "rmssd": 55,
+   "steps": 319,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T13:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 60,
+   "rmssd": 60,
+   "steps": 246,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T14:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 67,
+   "rmssd": 57,
+   "steps": 275,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T15:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 66,
+   "rmssd": 62,
+   "steps": 303,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T16:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 68,
+   "rmssd": 60,
+   "steps": 244,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T17:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 63,
+   "rmssd": 65,
+   "steps": 273,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T18:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 60,
+   "rmssd": 65,
+   "steps": 257,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T19:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 62,
+   "rmssd": 63,
+   "steps": 312,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T20:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 65,
+   "rmssd": 54,
+   "steps": 280,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T21:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 63,
+   "rmssd": 67,
+   "steps": 319,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T22:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 87,
+   "rmssd": 22,
+   "steps": 159,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T23:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 55,
+   "rmssd": 64,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T00:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 53,
+   "rmssd": 69,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T01:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 55,
+   "rmssd": 64,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T02:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 56,
+   "rmssd": 72,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T03:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 52,
+   "rmssd": 69,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T04:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 55,
+   "rmssd": 64,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T05:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 52,
+   "rmssd": 75,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T06:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 53,
+   "rmssd": 76,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T07:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 54,
+   "rmssd": 76,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T08:00:00-06:00",
+   "node": "n5",
+   "state": "active",
+   "hr": 105,
+   "rmssd": 39,
+   "steps": 1862,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T09:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 65,
+   "rmssd": 60,
+   "steps": 328,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T10:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 64,
+   "rmssd": 64,
+   "steps": 200,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T11:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 61,
+   "rmssd": 63,
+   "steps": 192,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T12:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 66,
+   "rmssd": 57,
+   "steps": 208,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T13:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 63,
+   "rmssd": 55,
+   "steps": 224,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T14:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 66,
+   "rmssd": 62,
+   "steps": 250,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T15:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 63,
+   "rmssd": 53,
+   "steps": 269,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T16:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 61,
+   "rmssd": 56,
+   "steps": 247,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T17:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 63,
+   "rmssd": 67,
+   "steps": 279,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T18:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 67,
+   "rmssd": 58,
+   "steps": 245,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T19:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 62,
+   "rmssd": 56,
+   "steps": 279,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T20:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 65,
+   "rmssd": 56,
+   "steps": 313,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T21:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 63,
+   "rmssd": 64,
+   "steps": 323,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T22:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 81,
+   "rmssd": 20,
+   "steps": 141,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T23:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 51,
+   "rmssd": 72,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  }
+ ],
+ "E": [
+  {
+   "t": "2026-12-04T00:00:00-06:00",
+   "node": "n12",
+   "state": "fatigued",
+   "hr": 90,
+   "rmssd": 23,
+   "steps": 119,
+   "workout": false,
+   "sleep_only_state": "fatigued"
+  },
+  {
+   "t": "2026-12-04T01:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 52,
+   "rmssd": 76,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T02:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 55,
+   "rmssd": 67,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T03:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 57,
+   "rmssd": 73,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T04:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 56,
+   "rmssd": 64,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-04T05:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 67,
+   "rmssd": 63,
+   "steps": 324,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T06:00:00-06:00",
+   "node": "n1",
+   "state": "rested",
+   "hr": 60,
+   "rmssd": 66,
+   "steps": 257,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T07:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 63,
+   "rmssd": 64,
+   "steps": 334,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T08:00:00-06:00",
+   "node": "n5",
+   "state": "active",
+   "hr": 93,
+   "rmssd": 33,
+   "steps": 2246,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T09:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 66,
+   "rmssd": 61,
+   "steps": 231,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T10:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 65,
+   "rmssd": 64,
+   "steps": 298,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T11:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 66,
+   "rmssd": 55,
+   "steps": 289,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T12:00:00-06:00",
+   "node": "n6",
+   "state": "active",
+   "hr": 126,
+   "rmssd": 27,
+   "steps": 3143,
+   "workout": true,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T13:00:00-06:00",
+   "node": "n9",
+   "state": "recovering",
+   "hr": 94,
+   "rmssd": 31,
+   "steps": 411,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T14:00:00-06:00",
+   "node": "n9",
+   "state": "recovering",
+   "hr": 96,
+   "rmssd": 29,
+   "steps": 270,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T15:00:00-06:00",
+   "node": "n14",
+   "state": "fatigued",
+   "hr": 81,
+   "rmssd": 24,
+   "steps": 156,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T16:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 81,
+   "rmssd": 22,
+   "steps": 136,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T17:00:00-06:00",
+   "node": "n14",
+   "state": "fatigued",
+   "hr": 81,
+   "rmssd": 22,
+   "steps": 124,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T18:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 86,
+   "rmssd": 21,
+   "steps": 134,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T19:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 88,
+   "rmssd": 21,
+   "steps": 101,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-04T20:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 92,
+   "rmssd": 23,
+   "steps": 180,
+   "workout": false,
+   "sleep_only_state": "fatigued"
+  },
+  {
+   "t": "2026-12-04T21:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 80,
+   "rmssd": 22,
+   "steps": 178,
+   "workout": false,
+   "sleep_only_state": "fatigued"
+  },
+  {
+   "t": "2026-12-04T22:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 92,
+   "rmssd": 23,
+   "steps": 143,
+   "workout": false,
+   "sleep_only_state": "fatigued"
+  },
+  {
+   "t": "2026-12-04T23:00:00-06:00",
+   "node": "n12",
+   "state": "fatigued",
+   "hr": 88,
+   "rmssd": 22,
+   "steps": 119,
+   "workout": false,
+   "sleep_only_state": "fatigued"
+  },
+  {
+   "t": "2026-12-05T00:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 88,
+   "rmssd": 22,
+   "steps": 117,
+   "workout": false,
+   "sleep_only_state": "fatigued"
+  },
+  {
+   "t": "2026-12-05T01:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 54,
+   "rmssd": 67,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T02:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 54,
+   "rmssd": 75,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T03:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 55,
+   "rmssd": 69,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T04:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 54,
+   "rmssd": 66,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T05:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 68,
+   "rmssd": 59,
+   "steps": 213,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T06:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 62,
+   "rmssd": 61,
+   "steps": 274,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T07:00:00-06:00",
+   "node": "n5",
+   "state": "active",
+   "hr": 104,
+   "rmssd": 38,
+   "steps": 2337,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T08:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 60,
+   "rmssd": 64,
+   "steps": 187,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T09:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 68,
+   "rmssd": 56,
+   "steps": 249,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T10:00:00-06:00",
+   "node": "n5",
+   "state": "active",
+   "hr": 94,
+   "rmssd": 32,
+   "steps": 2315,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T11:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 67,
+   "rmssd": 67,
+   "steps": 257,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T12:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 63,
+   "rmssd": 58,
+   "steps": 276,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T13:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 66,
+   "rmssd": 61,
+   "steps": 221,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T14:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 63,
+   "rmssd": 54,
+   "steps": 195,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T15:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 62,
+   "rmssd": 60,
+   "steps": 309,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T16:00:00-06:00",
+   "node": "n14",
+   "state": "fatigued",
+   "hr": 82,
+   "rmssd": 24,
+   "steps": 119,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T17:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 84,
+   "rmssd": 21,
+   "steps": 121,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T18:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 80,
+   "rmssd": 22,
+   "steps": 145,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T19:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 88,
+   "rmssd": 21,
+   "steps": 145,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T20:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 87,
+   "rmssd": 24,
+   "steps": 130,
+   "workout": false,
+   "sleep_only_state": "fatigued"
+  },
+  {
+   "t": "2026-12-05T21:00:00-06:00",
+   "node": "n12",
+   "state": "fatigued",
+   "hr": 91,
+   "rmssd": 23,
+   "steps": 136,
+   "workout": false,
+   "sleep_only_state": "fatigued"
+  },
+  {
+   "t": "2026-12-05T22:00:00-06:00",
+   "node": "n11",
+   "state": "fatigued",
+   "hr": 86,
+   "rmssd": 24,
+   "steps": 109,
+   "workout": false,
+   "sleep_only_state": "fatigued"
+  },
+  {
+   "t": "2026-12-05T23:00:00-06:00",
+   "node": "n12",
+   "state": "fatigued",
+   "hr": 87,
+   "rmssd": 23,
+   "steps": 150,
+   "workout": false,
+   "sleep_only_state": "fatigued"
+  }
+ ],
+ "F": [
+  {
+   "t": "2026-12-05T00:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 56,
+   "rmssd": 67,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T01:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 56,
+   "rmssd": 65,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T02:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 53,
+   "rmssd": 74,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T03:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 54,
+   "rmssd": 71,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T04:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 52,
+   "rmssd": 69,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T05:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 52,
+   "rmssd": 64,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T06:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 57,
+   "rmssd": 69,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T07:00:00-06:00",
+   "node": null,
+   "state": "asleep",
+   "hr": 56,
+   "rmssd": 67,
+   "steps": 0,
+   "workout": false,
+   "sleep_only_state": "asleep"
+  },
+  {
+   "t": "2026-12-05T08:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 62,
+   "rmssd": 67,
+   "steps": 256,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T09:00:00-06:00",
+   "node": "n2",
+   "state": "rested",
+   "hr": 65,
+   "rmssd": 58,
+   "steps": 269,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T10:00:00-06:00",
+   "node": "n6",
+   "state": "active",
+   "hr": 123,
+   "rmssd": 27,
+   "steps": 4875,
+   "workout": true,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T11:00:00-06:00",
+   "node": "n9",
+   "state": "recovering",
+   "hr": 94,
+   "rmssd": 27,
+   "steps": 330,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T12:00:00-06:00",
+   "node": "n8",
+   "state": "recovering",
+   "hr": 101,
+   "rmssd": 29,
+   "steps": 316,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T13:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 66,
+   "rmssd": 56,
+   "steps": 294,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T14:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 64,
+   "rmssd": 56,
+   "steps": 207,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T15:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 66,
+   "rmssd": 66,
+   "steps": 258,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T16:00:00-06:00",
+   "node": "n3",
+   "state": "rested",
+   "hr": 65,
+   "rmssd": 59,
+   "steps": 237,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T17:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 68,
+   "rmssd": 55,
+   "steps": 204,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T18:00:00-06:00",
+   "node": "n5",
+   "state": "active",
+   "hr": 95,
+   "rmssd": 34,
+   "steps": 1951,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T19:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 64,
+   "rmssd": 57,
+   "steps": 254,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T20:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 63,
+   "rmssd": 66,
+   "steps": 234,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T21:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 62,
+   "rmssd": 53,
+   "steps": 298,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T22:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 64,
+   "rmssd": 61,
+   "steps": 333,
+   "workout": false,
+   "sleep_only_state": "rested"
+  },
+  {
+   "t": "2026-12-05T23:00:00-06:00",
+   "node": "n4",
+   "state": "rested",
+   "hr": 64,
+   "rmssd": 63,
+   "steps": 223,
+   "workout": false,
+   "sleep_only_state": "fatigued"
+  }
+ ]
+}
