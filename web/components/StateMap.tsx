@@ -1,18 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { layoutMap, MAP_H as H, MAP_W as W } from "@/lib/layout";
 import type { MapData, MapNode, Placement } from "@/lib/types";
 import { stateDef } from "@/lib/states";
 
-const W = 1000;
-const H = 640;
 const SHELF = 76;
-const PAD_X = 80;
-const PAD_Y = 70;
-const DOT_R = 13;
-
-const nodeXY = (n: MapNode): [number, number] => [PAD_X + n.x * (W - 2 * PAD_X), PAD_Y + n.y * (H - 2 * PAD_Y)];
-const nodeR = (n: MapNode) => 18 + Math.sqrt(Math.max(n.size, 1)) * 4.5;
 
 interface Props {
   map: MapData;
@@ -28,7 +21,23 @@ interface Props {
 
 export default function StateMap({ map, placements, order, onSelect, focus, trail, animate = true }: Props) {
   const [hover, setHover] = useState<string | null>(null);
+  // The drawing is scaled down on a phone, so the dots are drawn larger there to stay readable.
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 600px)");
+    const update = () => setNarrow(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+  const DOT_R = narrow ? 21 : 13;
   const nodesById = useMemo(() => new Map(map.nodes.map((n) => [n.id, n])), [map]);
+  const spots = useMemo(() => layoutMap(map), [map]);
+  const nodeXY = (n: MapNode): [number, number] => {
+    const s = spots.get(n.id)!;
+    return [s.x, s.y];
+  };
+  const nodeR = (n: MapNode) => spots.get(n.id)!.r;
   const showShelf = true;
   const totalH = H + (showShelf ? SHELF : 0);
 
@@ -46,7 +55,7 @@ export default function StateMap({ map, placements, order, onSelect, focus, trai
     for (const [id, list] of byNode) {
       const [cx, cy] = nodeXY(nodesById.get(id)!);
       const sorted = [...list].sort((a, b) => order.indexOf(a.alias) - order.indexOf(b.alias));
-      const ring = sorted.length === 1 ? 0 : sorted.length === 2 ? DOT_R + 2 : DOT_R + 6;
+      const ring = sorted.length === 1 ? 0 : sorted.length === 2 ? DOT_R + 5 : DOT_R + 10;
       sorted.forEach((p, i) => {
         const a = (2 * Math.PI * i) / sorted.length - Math.PI / 2 + (sorted.length === 2 ? Math.PI / 2 : 0);
         out.push({ p, x: cx + ring * Math.cos(a), y: cy + ring * Math.sin(a) });
@@ -55,13 +64,16 @@ export default function StateMap({ map, placements, order, onSelect, focus, trai
     for (const p of placements) {
       if (p.node && nodesById.has(p.node)) continue;
       const seat = Math.max(order.indexOf(p.alias), 0);
-      out.push({ p, x: 150 + seat * 38, y: H + SHELF / 2 });
+      out.push({ p, x: (narrow ? 190 : 150) + seat * (DOT_R * 2 + 14), y: H + SHELF / 2 });
     }
     return out.sort((a, b) => a.p.alias.localeCompare(b.p.alias));
-  }, [placements, nodesById, order]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [placements, nodesById, order, spots, DOT_R, narrow]);
 
   // One label per state, above the highest circle of that state.
   const labels = useMemo(() => {
+    // On a dense map the states interleave, so the legend and the hover card carry the names instead.
+    if (map.nodes.length > 20) return [];
     return map.states
       .map((s) => {
         const ns = map.nodes.filter((n) => n.state === s.key);
@@ -71,7 +83,8 @@ export default function StateMap({ map, placements, order, onSelect, focus, trai
         return { s, x, y: y - nodeR(top) - 10 };
       })
       .filter((l): l is NonNullable<typeof l> => l !== null);
-  }, [map]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, spots]);
 
   const trailPoints = (trail ?? [])
     .map((id) => nodesById.get(id))
@@ -142,13 +155,14 @@ export default function StateMap({ map, placements, order, onSelect, focus, trai
               onClick={onSelect ? () => onSelect(p.alias) : undefined}
               onKeyDown={onSelect ? (e) => (e.key === "Enter" || e.key === " ") && onSelect(p.alias) : undefined}
             >
-              {p.live && <circle r={DOT_R + 4} className="map-dot-pulse" />}
+              {p.live && <circle r={DOT_R + 6} className="map-dot-pulse" />}
+              <circle r={DOT_R + 4.5} className="map-dot-halo" fill={stateDef(map, p.state).color} />
               <circle r={DOT_R} className="map-dot-body" />
               <text className="map-dot-letter" textAnchor="middle" dy="0.36em">
                 {p.alias}
               </text>
               {p.live && (
-                <g transform={`translate(0, ${-DOT_R - 12})`}>
+                <g transform={`translate(0, ${-DOT_R - 16})`}>
                   <rect x={-19} y={-9} width={38} height={17} rx={8.5} className="map-live-pill" />
                   <text textAnchor="middle" dy="0.3em" className="map-live-text">
                     LIVE

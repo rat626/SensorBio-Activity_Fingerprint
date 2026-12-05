@@ -13,3 +13,8 @@ export const LIVE_ENABLED = process.env.NEXT_PUBLIC_LIVE !== "off";
 
 // How often the Room screen asks for a new live reading.
 export const LIVE_POLL_MS = Number(process.env.NEXT_PUBLIC_LIVE_POLL_MS) || 60_000;
+
+// Optional: the day and person Replay opens on, for example 2026-12-03 and C.
+// Left empty, Replay picks the day and person with the clearest workout-to-fatigue story.
+export const REPLAY_DAY = process.env.NEXT_PUBLIC_REPLAY_DAY || null;
+export const REPLAY_FOLLOW = process.env.NEXT_PUBLIC_REPLAY_FOLLOW || null;

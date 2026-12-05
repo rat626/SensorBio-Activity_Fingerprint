@@ -276,21 +276,26 @@ input {
   outline: none;
 }
 
+.map-dot-halo {
+  stroke: #fff;
+  stroke-width: 2;
+}
+
 .map-dot-body {
   fill: var(--ink);
   stroke: #fff;
-  stroke-width: 2.5;
+  stroke-width: 2;
 }
 
-.map-dot:hover .map-dot-body,
+.map-dot.is-link:hover .map-dot-body,
 .map-dot:focus-visible .map-dot-body {
   stroke: var(--accent);
   stroke-width: 3.5;
 }
 
-.map-dot.is-focus .map-dot-body {
+.map-dot.is-focus .map-dot-body,
+.map-dot.is-live .map-dot-body {
   fill: var(--accent);
-  stroke-width: 3.5;
 }
 
 .map-dot-letter {
@@ -298,10 +303,6 @@ input {
   font-size: 13px;
   font-weight: 700;
   pointer-events: none;
-}
-
-.map-dot.is-live .map-dot-body {
-  fill: var(--accent);
 }
 
 .map-dot-pulse {
@@ -500,7 +501,7 @@ input {
     font-size: 24px;
   }
   .map-dot-letter {
-    font-size: 15px;
+    font-size: 22px;
   }
   .map-shelf-label {
     font-size: 22px;
@@ -1046,4 +1047,10 @@ select {
   .live-beacon {
     animation: none;
   }
+}
+
+.footnote {
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-top: 6px;
 }

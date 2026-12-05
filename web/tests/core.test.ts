@@ -75,3 +75,19 @@ describe("usualStates", () => {
     expect(computed[3]).toBe("asleep");
   });
 });
+
+describe("pickReplayStory", () => {
+  it("picks a day and person with a workout followed by Fatigued hours", async () => {
+    const { pickReplayStory } = await import("@/lib/states");
+    const story = pickReplayStory(timeline)!;
+    const rows = timeline[story.alias!].filter((r) => r.t.startsWith(story.day));
+    const w = rows.findIndex((r) => r.workout);
+    expect(w).toBeGreaterThanOrEqual(0);
+    expect(rows.slice(w).some((r) => r.state === "fatigued")).toBe(true);
+  });
+  it("falls back to the fullest day when nobody has a workout", async () => {
+    const { pickReplayStory } = await import("@/lib/states");
+    const quiet = { A: timeline.A.map((r) => ({ ...r, workout: false })) };
+    expect(pickReplayStory(quiet)).toEqual({ day: "2026-12-05", alias: null });
+  });
+});

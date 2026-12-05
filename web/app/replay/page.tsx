@@ -5,7 +5,8 @@ import Legend from "@/components/Legend";
 import { Loading } from "@/components/Shell";
 import StateMap from "@/components/StateMap";
 import { useData } from "@/lib/data";
-import { stateDef } from "@/lib/states";
+import { REPLAY_DAY, REPLAY_FOLLOW } from "@/lib/config";
+import { pickReplayStory, stateDef } from "@/lib/states";
 import { dayLabel, dayOf, hourLabel, hourOf } from "@/lib/time";
 import type { AllData, Placement, TimelineRow } from "@/lib/types";
 
@@ -41,12 +42,9 @@ export default function ReplayPage() {
     return [...set].sort();
   }, [data]);
 
-  // Start on the latest day that has a workout, since that is the story Replay tells.
-  const defaultDay = useMemo(() => {
-    if (!data || days.length === 0) return null;
-    const withWorkout = days.filter((d) => Object.values(data.timeline).some((rows) => rows.some((r) => r.workout && dayOf(r.t) === d)));
-    return withWorkout[withWorkout.length - 1] ?? days[days.length - 1];
-  }, [data, days]);
+  // Open on the day and person with the clearest workout-to-fatigue story, unless the settings name one.
+  const story = useMemo(() => (data ? pickReplayStory(data.timeline) : null), [data]);
+  const defaultDay = REPLAY_DAY && days.includes(REPLAY_DAY) ? REPLAY_DAY : (story?.day ?? days[days.length - 1] ?? null);
   const activeDay = day ?? defaultDay;
 
   const byAlias = useMemo(() => (data && activeDay ? rowsForDay(data, activeDay) : {}), [data, activeDay]);
@@ -57,8 +55,10 @@ export default function ReplayPage() {
     return hs;
   }, [byAlias]);
 
-  // Follow the person whose day has a workout and the most Fatigued hours.
+  // Follow the story's person on the story's day, otherwise whoever has a workout and the most Fatigued hours.
   const defaultFocus = useMemo(() => {
+    if (REPLAY_FOLLOW && byAlias[REPLAY_FOLLOW]?.some(Boolean)) return REPLAY_FOLLOW;
+    if (story && story.day === activeDay && story.alias) return story.alias;
     let best: string | null = null;
     let bestScore = -1;
     for (const [alias, rows] of Object.entries(byAlias)) {
@@ -70,7 +70,7 @@ export default function ReplayPage() {
       }
     }
     return best;
-  }, [byAlias]);
+  }, [byAlias, story, activeDay]);
   const activeFocus = focus === undefined ? defaultFocus : focus;
 
   const last = Math.max(hours.length - 1, 0);

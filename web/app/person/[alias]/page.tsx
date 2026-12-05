@@ -77,7 +77,9 @@ export default function PersonPage() {
           <p className="sub">
             {current?.live
               ? `Live from the band, reading ${ageLabel(current.reading_age_minutes)}. Placed with the group's averages, so treat it as approximate.`
-              : "Current state on the map."}
+              : (current?.reading_age_minutes ?? 0) >= 90
+                ? `From their newest reading, ${Math.round((current?.reading_age_minutes ?? 0) / 60)} h before the snapshot.`
+                : "Current state on the map."}
           </p>
         </div>
         <Link href="/" className="btn">
