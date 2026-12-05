@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Fatigue Map",
-  description: "Which body state each participant is in right now, on a map of states learned from Sensor Bio data.",
+  description: "Which body state each participant is in right now, on a map of body states built from Sensor Bio data.",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };

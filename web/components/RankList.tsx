@@ -27,7 +27,8 @@ export default function RankList({ map, people, now }: Props) {
                 </span>
                 <span className="rank-state">
                   <span className="swatch" style={{ background: s.color }} />
-                  {s.label} now
+                  {s.label}
+                  {!p.live && (p.reading_age_minutes ?? 0) >= 90 ? `, last reading ${Math.round((p.reading_age_minutes ?? 0) / 60)} h earlier` : " now"}
                 </span>
                 <span className="rank-bar" aria-hidden="true">
                   <span style={{ width: `${(p.hours_fatigued_today / max) * 100}%` }} />

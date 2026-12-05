@@ -46,6 +46,7 @@ export default function RoomPage() {
           <Legend map={map} />
         </div>
         <StateMap map={map} placements={nowPeople} order={order} onSelect={(a) => router.push(`/person/${encodeURIComponent(a)}`)} />
+        {map.labelling === "rules" && <p className="footnote">States are assigned by rules on each circle&apos;s average heart rate, HRV, steps and hours awake.</p>}
       </section>
       <aside className="panel side-panel">
         <h2>Hours in Fatigued today</h2>

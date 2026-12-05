@@ -33,6 +33,8 @@ export interface MapData {
   nodes: MapNode[];
   edges: [string, string][];
   scaling?: Scaling;
+  /** "rules" when the states were assigned by rules on each circle's averages. */
+  labelling?: string;
 }
 
 export interface Person {
@@ -63,7 +65,10 @@ export interface NowPerson {
   state: StateKey;
   hours_fatigued_today: number;
   live?: boolean;
+  /** Minutes between this person's newest reading and as_of (or now, for a live reading). */
   reading_age_minutes?: number;
+  /** Time of this person's newest reading. */
+  t?: string;
 }
 
 export interface NowData {
