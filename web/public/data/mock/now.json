@@ -1,0 +1,41 @@
+{
+ "as_of": "2026-12-05T23:00:00-06:00",
+ "people": [
+  {
+   "alias": "A",
+   "node": "n12",
+   "state": "fatigued",
+   "hours_fatigued_today": 7
+  },
+  {
+   "alias": "B",
+   "node": null,
+   "state": "asleep",
+   "hours_fatigued_today": 1
+  },
+  {
+   "alias": "C",
+   "node": "n11",
+   "state": "fatigued",
+   "hours_fatigued_today": 5
+  },
+  {
+   "alias": "D",
+   "node": null,
+   "state": "asleep",
+   "hours_fatigued_today": 1
+  },
+  {
+   "alias": "E",
+   "node": "n12",
+   "state": "fatigued",
+   "hours_fatigued_today": 9
+  },
+  {
+   "alias": "F",
+   "node": "n4",
+   "state": "rested",
+   "hours_fatigued_today": 0
+  }
+ ]
+}

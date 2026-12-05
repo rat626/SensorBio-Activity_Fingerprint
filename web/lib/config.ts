@@ -1,0 +1,14 @@
+// The one setting that switches between mock and real data:
+//   NEXT_PUBLIC_DATA_SOURCE=mock  reads /data/mock/*.json (default)
+//   NEXT_PUBLIC_DATA_SOURCE=real  reads /data/*.json, written by the state engine
+export const DATA_SOURCE: "mock" | "real" = process.env.NEXT_PUBLIC_DATA_SOURCE === "real" ? "real" : "mock";
+
+export const DATA_BASE = DATA_SOURCE === "real" ? "/data" : "/data/mock";
+
+// Where the Room screen asks for the live band reading. With mock data it reads a
+// static mock file so the Live dot can be seen without the API route.
+export const LIVE_URL = process.env.NEXT_PUBLIC_LIVE_URL || (DATA_SOURCE === "real" ? "/api/now" : "/data/mock/live-now.json");
+
+export const LIVE_ENABLED = process.env.NEXT_PUBLIC_LIVE !== "off";
+
+export const LIVE_POLL_MS = 60_000;
