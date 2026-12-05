@@ -82,6 +82,7 @@ def timeline_rows(table, map_data, per_person_stats):
                 "hr": _num(row.hr),
                 "rmssd": _num(row.rmssd),
                 "steps": _num(row.steps, 0),
+                "temp": _num(row.temp),
                 "workout": bool(row.workout),
                 "sleep_only_state": sleep_only_state(
                     bool(row.asleep), row.hours_awake, row.sleep_hours

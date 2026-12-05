@@ -7,6 +7,7 @@
    "hr": 64.7,
    "rmssd": 86.6,
    "steps": 18,
+   "temp": 33.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -17,6 +18,7 @@
    "hr": 50.1,
    "rmssd": 97.2,
    "steps": 0,
+   "temp": 34.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -27,6 +29,7 @@
    "hr": 52.9,
    "rmssd": 84.4,
    "steps": 0,
+   "temp": 34.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -37,6 +40,7 @@
    "hr": 49.7,
    "rmssd": 89.8,
    "steps": 0,
+   "temp": 34.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -47,6 +51,7 @@
    "hr": 49.2,
    "rmssd": 79.1,
    "steps": 0,
+   "temp": 33.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -57,6 +62,7 @@
    "hr": 48.2,
    "rmssd": 94.3,
    "steps": 0,
+   "temp": 34.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -67,6 +73,7 @@
    "hr": 49.1,
    "rmssd": 94.9,
    "steps": 0,
+   "temp": 34.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -77,6 +84,7 @@
    "hr": 51.6,
    "rmssd": 93.5,
    "steps": 0,
+   "temp": 34.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -87,6 +95,7 @@
    "hr": 55.8,
    "rmssd": 91.4,
    "steps": 0,
+   "temp": 34.2,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -97,6 +106,7 @@
    "hr": 78.1,
    "rmssd": 74.1,
    "steps": 0,
+   "temp": 28.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -107,6 +117,7 @@
    "hr": 74.8,
    "rmssd": 66.7,
    "steps": 0,
+   "temp": 31.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -117,6 +128,7 @@
    "hr": 81.2,
    "rmssd": 39.6,
    "steps": 869,
+   "temp": 31.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -127,6 +139,7 @@
    "hr": 69.4,
    "rmssd": 82.9,
    "steps": 23,
+   "temp": 29.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -137,6 +150,7 @@
    "hr": 64.9,
    "rmssd": 84.6,
    "steps": 82,
+   "temp": 31.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -147,6 +161,7 @@
    "hr": 65.2,
    "rmssd": 95.1,
    "steps": 2,
+   "temp": 32.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -157,6 +172,7 @@
    "hr": 50.1,
    "rmssd": 87.9,
    "steps": 0,
+   "temp": 34.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -167,6 +183,7 @@
    "hr": 52.3,
    "rmssd": 82.9,
    "steps": 0,
+   "temp": 34.9,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -177,6 +194,7 @@
    "hr": 51.1,
    "rmssd": 69.7,
    "steps": 0,
+   "temp": 33.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -187,6 +205,7 @@
    "hr": 49.8,
    "rmssd": 82.9,
    "steps": 0,
+   "temp": 33.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -197,6 +216,7 @@
    "hr": 46.7,
    "rmssd": 85.3,
    "steps": 0,
+   "temp": 33.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -207,6 +227,7 @@
    "hr": 49.6,
    "rmssd": 82.5,
    "steps": 0,
+   "temp": 33.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -217,6 +238,7 @@
    "hr": 46.2,
    "rmssd": 97.9,
    "steps": 0,
+   "temp": 33.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -227,6 +249,7 @@
    "hr": 48.8,
    "rmssd": 90.8,
    "steps": 0,
+   "temp": 33.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -237,6 +260,7 @@
    "hr": 48.6,
    "rmssd": 82.4,
    "steps": 0,
+   "temp": 33.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -247,6 +271,7 @@
    "hr": 52.5,
    "rmssd": 82.8,
    "steps": 0,
+   "temp": 33.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -257,6 +282,7 @@
    "hr": 74.5,
    "rmssd": 67.6,
    "steps": 628,
+   "temp": 31.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -267,6 +293,7 @@
    "hr": 82.2,
    "rmssd": 42.6,
    "steps": 0,
+   "temp": 30.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -277,6 +304,7 @@
    "hr": 87.4,
    "rmssd": 56.0,
    "steps": 32,
+   "temp": 30.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -287,6 +315,7 @@
    "hr": 67.8,
    "rmssd": 68.7,
    "steps": 0,
+   "temp": 32.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -297,6 +326,7 @@
    "hr": 70.2,
    "rmssd": 74.1,
    "steps": 0,
+   "temp": 34.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -307,6 +337,7 @@
    "hr": 52.7,
    "rmssd": 86.6,
    "steps": 0,
+   "temp": 34.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -317,6 +348,7 @@
    "hr": 52.5,
    "rmssd": 75.2,
    "steps": 0,
+   "temp": 34.9,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -327,6 +359,7 @@
    "hr": 50.3,
    "rmssd": 80.6,
    "steps": 0,
+   "temp": 35.2,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -337,6 +370,7 @@
    "hr": 49.9,
    "rmssd": 71.0,
    "steps": 0,
+   "temp": 35.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -347,6 +381,7 @@
    "hr": 49.4,
    "rmssd": 75.5,
    "steps": 0,
+   "temp": 34.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -357,6 +392,7 @@
    "hr": 48.1,
    "rmssd": 85.0,
    "steps": 0,
+   "temp": 34.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -367,6 +403,7 @@
    "hr": 48.3,
    "rmssd": 95.8,
    "steps": 0,
+   "temp": 34.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -377,6 +414,7 @@
    "hr": 52.9,
    "rmssd": 101.9,
    "steps": 0,
+   "temp": 33.9,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -387,6 +425,7 @@
    "hr": 95.1,
    "rmssd": 26.2,
    "steps": 2231,
+   "temp": 29.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -397,6 +436,7 @@
    "hr": 95.2,
    "rmssd": 36.0,
    "steps": 33,
+   "temp": 29.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -407,6 +447,7 @@
    "hr": 97.8,
    "rmssd": 41.1,
    "steps": 611,
+   "temp": 29.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -417,6 +458,7 @@
    "hr": 100.7,
    "rmssd": 38.4,
    "steps": 839,
+   "temp": 29.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -427,6 +469,7 @@
    "hr": 82.0,
    "rmssd": 49.2,
    "steps": 1345,
+   "temp": 28.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -437,6 +480,7 @@
    "hr": 89.7,
    "rmssd": 48.0,
    "steps": 242,
+   "temp": 28.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -447,6 +491,7 @@
    "hr": 89.6,
    "rmssd": 35.5,
    "steps": 2605,
+   "temp": 29.5,
    "workout": true,
    "sleep_only_state": "rested"
   },
@@ -457,6 +502,7 @@
    "hr": 76.8,
    "rmssd": 84.4,
    "steps": 70,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -467,6 +513,7 @@
    "hr": 62.9,
    "rmssd": 98.5,
    "steps": 0,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -477,6 +524,7 @@
    "hr": 63.0,
    "rmssd": 89.0,
    "steps": 0,
+   "temp": 32.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -487,6 +535,7 @@
    "hr": 52.2,
    "rmssd": 88.2,
    "steps": 0,
+   "temp": 34.9,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -497,6 +546,7 @@
    "hr": 53.0,
    "rmssd": 72.5,
    "steps": 0,
+   "temp": 34.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -507,6 +557,7 @@
    "hr": 50.9,
    "rmssd": 77.1,
    "steps": 0,
+   "temp": 34.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -517,6 +568,7 @@
    "hr": 50.6,
    "rmssd": 81.1,
    "steps": 0,
+   "temp": 34.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -527,6 +579,7 @@
    "hr": 47.9,
    "rmssd": 80.3,
    "steps": 0,
+   "temp": 33.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -537,6 +590,7 @@
    "hr": 51.0,
    "rmssd": 98.4,
    "steps": 1750,
+   "temp": 31.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -547,6 +601,7 @@
    "hr": 91.1,
    "rmssd": 27.4,
    "steps": 2054,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -557,6 +612,7 @@
    "hr": 80.4,
    "rmssd": 53.2,
    "steps": 0,
+   "temp": 31.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -567,6 +623,7 @@
    "hr": 74.0,
    "rmssd": 66.4,
    "steps": 0,
+   "temp": 31.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -577,6 +634,7 @@
    "hr": 81.9,
    "rmssd": 57.6,
    "steps": 1410,
+   "temp": 30.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -587,6 +645,7 @@
    "hr": 81.2,
    "rmssd": 45.3,
    "steps": 3138,
+   "temp": 29.1,
    "workout": true,
    "sleep_only_state": "rested"
   },
@@ -597,6 +656,7 @@
    "hr": 84.4,
    "rmssd": 56.5,
    "steps": 36,
+   "temp": 30.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -607,6 +667,7 @@
    "hr": 77.7,
    "rmssd": 53.9,
    "steps": 2381,
+   "temp": 29.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -617,6 +678,7 @@
    "hr": 75.6,
    "rmssd": 71.4,
    "steps": 0,
+   "temp": 29.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -627,6 +689,7 @@
    "hr": 66.8,
    "rmssd": 79.4,
    "steps": 20,
+   "temp": 31.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -637,6 +700,7 @@
    "hr": 61.3,
    "rmssd": 92.1,
    "steps": 42,
+   "temp": 33.9,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -647,6 +711,7 @@
    "hr": 49.4,
    "rmssd": 91.8,
    "steps": 0,
+   "temp": 34.3,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -657,6 +722,7 @@
    "hr": 52.0,
    "rmssd": 76.6,
    "steps": 0,
+   "temp": 34.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -667,6 +733,7 @@
    "hr": 50.5,
    "rmssd": 79.4,
    "steps": 0,
+   "temp": 34.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -677,6 +744,7 @@
    "hr": 48.8,
    "rmssd": 87.4,
    "steps": 0,
+   "temp": 34.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -687,6 +755,7 @@
    "hr": 48.0,
    "rmssd": 79.0,
    "steps": 0,
+   "temp": 33.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -697,6 +766,7 @@
    "hr": 47.0,
    "rmssd": 88.1,
    "steps": 0,
+   "temp": 34.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -707,6 +777,7 @@
    "hr": 47.6,
    "rmssd": 101.4,
    "steps": 0,
+   "temp": 34.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -717,6 +788,7 @@
    "hr": 51.4,
    "rmssd": 95.1,
    "steps": 0,
+   "temp": 33.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -727,6 +799,7 @@
    "hr": 53.5,
    "rmssd": 84.5,
    "steps": 1720,
+   "temp": 32.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -737,6 +810,7 @@
    "hr": 93.9,
    "rmssd": 39.8,
    "steps": 68,
+   "temp": 29.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -747,6 +821,7 @@
    "hr": 85.9,
    "rmssd": 35.4,
    "steps": 0,
+   "temp": 31.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -757,6 +832,7 @@
    "hr": 82.6,
    "rmssd": 49.9,
    "steps": 706,
+   "temp": 30.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -767,6 +843,7 @@
    "hr": 79.3,
    "rmssd": 55.4,
    "steps": 20,
+   "temp": 29.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -777,6 +854,7 @@
    "hr": 74.2,
    "rmssd": 65.5,
    "steps": 39,
+   "temp": 30.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -787,6 +865,7 @@
    "hr": 69.3,
    "rmssd": 82.4,
    "steps": 127,
+   "temp": 31.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -797,6 +876,7 @@
    "hr": 60.9,
    "rmssd": 78.9,
    "steps": 13,
+   "temp": 33.6,
    "workout": false,
    "sleep_only_state": "rested"
   }
@@ -809,6 +889,7 @@
    "hr": 55.7,
    "rmssd": 88.5,
    "steps": 0,
+   "temp": 35.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -819,6 +900,7 @@
    "hr": 54.0,
    "rmssd": 111.2,
    "steps": 0,
+   "temp": 35.2,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -829,6 +911,7 @@
    "hr": 58.5,
    "rmssd": 84.6,
    "steps": 0,
+   "temp": 34.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -839,6 +922,7 @@
    "hr": 59.6,
    "rmssd": 77.0,
    "steps": 0,
+   "temp": 34.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -849,6 +933,7 @@
    "hr": 56.6,
    "rmssd": 86.9,
    "steps": 0,
+   "temp": 34.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -859,6 +944,7 @@
    "hr": 57.1,
    "rmssd": 96.4,
    "steps": 0,
+   "temp": 33.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -869,6 +955,7 @@
    "hr": 54.5,
    "rmssd": 105.8,
    "steps": 0,
+   "temp": 34.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -879,6 +966,7 @@
    "hr": 61.9,
    "rmssd": 94.2,
    "steps": 551,
+   "temp": 33.2,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -889,6 +977,7 @@
    "hr": 104.0,
    "rmssd": 21.5,
    "steps": 712,
+   "temp": 30.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -899,6 +988,7 @@
    "hr": 91.8,
    "rmssd": 38.6,
    "steps": 71,
+   "temp": 32.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -909,6 +999,7 @@
    "hr": 78.1,
    "rmssd": 52.7,
    "steps": 0,
+   "temp": 31.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -919,6 +1010,7 @@
    "hr": 89.9,
    "rmssd": 48.0,
    "steps": 1485,
+   "temp": 31.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -929,6 +1021,7 @@
    "hr": 94.1,
    "rmssd": 32.2,
    "steps": 0,
+   "temp": 31.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -939,6 +1032,7 @@
    "hr": 78.7,
    "rmssd": 47.7,
    "steps": 377,
+   "temp": 30.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -949,6 +1043,7 @@
    "hr": 90.8,
    "rmssd": 39.6,
    "steps": 416,
+   "temp": 31.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -959,6 +1054,7 @@
    "hr": 95.8,
    "rmssd": 32.3,
    "steps": 1067,
+   "temp": 31.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -969,6 +1065,7 @@
    "hr": 94.6,
    "rmssd": 34.2,
    "steps": 16,
+   "temp": 33.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -979,6 +1076,7 @@
    "hr": 76.5,
    "rmssd": 45.1,
    "steps": 37,
+   "temp": 30.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -989,6 +1087,7 @@
    "hr": 78.7,
    "rmssd": 55.3,
    "steps": 0,
+   "temp": 32.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -999,6 +1098,7 @@
    "hr": 71.6,
    "rmssd": 60.4,
    "steps": 17,
+   "temp": 32.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1009,6 +1109,7 @@
    "hr": 56.1,
    "rmssd": 76.2,
    "steps": 31,
+   "temp": 32.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1019,6 +1120,7 @@
    "hr": 55.6,
    "rmssd": 70.6,
    "steps": 0,
+   "temp": 35.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1029,6 +1131,7 @@
    "hr": 57.1,
    "rmssd": 68.2,
    "steps": 0,
+   "temp": 34.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1039,6 +1142,7 @@
    "hr": 62.1,
    "rmssd": 61.1,
    "steps": 0,
+   "temp": 33.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1049,6 +1153,7 @@
    "hr": 57.6,
    "rmssd": 72.9,
    "steps": 0,
+   "temp": 33.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1059,6 +1164,7 @@
    "hr": 61.8,
    "rmssd": 65.7,
    "steps": 0,
+   "temp": 33.9,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1069,6 +1175,7 @@
    "hr": 61.0,
    "rmssd": 75.1,
    "steps": 0,
+   "temp": 34.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1079,6 +1186,7 @@
    "hr": 58.8,
    "rmssd": 74.0,
    "steps": 0,
+   "temp": 34.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1089,6 +1197,7 @@
    "hr": 82.5,
    "rmssd": 44.0,
    "steps": 1301,
+   "temp": 32.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1099,6 +1208,7 @@
    "hr": 90.6,
    "rmssd": 34.1,
    "steps": 268,
+   "temp": 30.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1109,6 +1219,7 @@
    "hr": 80.6,
    "rmssd": 48.0,
    "steps": 355,
+   "temp": 30.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1119,6 +1230,7 @@
    "hr": 104.0,
    "rmssd": 27.1,
    "steps": 913,
+   "temp": 30.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1129,6 +1241,7 @@
    "hr": null,
    "rmssd": null,
    "steps": 0,
+   "temp": null,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1139,6 +1252,7 @@
    "hr": 70.7,
    "rmssd": 59.3,
    "steps": 0,
+   "temp": 30.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1149,6 +1263,7 @@
    "hr": 58.9,
    "rmssd": 74.8,
    "steps": 474,
+   "temp": 30.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1159,6 +1274,7 @@
    "hr": 56.1,
    "rmssd": 83.7,
    "steps": 0,
+   "temp": 34.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1169,6 +1285,7 @@
    "hr": 57.4,
    "rmssd": 77.9,
    "steps": 0,
+   "temp": 34.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1179,6 +1296,7 @@
    "hr": 62.4,
    "rmssd": 57.9,
    "steps": 0,
+   "temp": 34.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1189,6 +1307,7 @@
    "hr": 61.5,
    "rmssd": 56.1,
    "steps": 0,
+   "temp": 33.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1199,6 +1318,7 @@
    "hr": 60.8,
    "rmssd": 61.9,
    "steps": 0,
+   "temp": 34.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1209,6 +1329,7 @@
    "hr": 60.3,
    "rmssd": 68.2,
    "steps": 0,
+   "temp": 34.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1219,6 +1340,7 @@
    "hr": 63.0,
    "rmssd": 61.8,
    "steps": 0,
+   "temp": 34.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1229,6 +1351,7 @@
    "hr": 67.2,
    "rmssd": 61.2,
    "steps": 40,
+   "temp": 32.9,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1239,6 +1362,7 @@
    "hr": 99.5,
    "rmssd": 26.1,
    "steps": 1298,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1249,6 +1373,7 @@
    "hr": 103.7,
    "rmssd": 24.9,
    "steps": 2158,
+   "temp": 31.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1259,6 +1384,7 @@
    "hr": 93.7,
    "rmssd": 33.9,
    "steps": 69,
+   "temp": 32.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1269,6 +1395,7 @@
    "hr": 95.4,
    "rmssd": 27.4,
    "steps": 0,
+   "temp": 32.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1279,6 +1406,7 @@
    "hr": 109.9,
    "rmssd": 28.1,
    "steps": 1335,
+   "temp": 30.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1289,6 +1417,7 @@
    "hr": 108.9,
    "rmssd": 29.8,
    "steps": 18,
+   "temp": 33.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1299,6 +1428,7 @@
    "hr": 107.8,
    "rmssd": 22.4,
    "steps": 492,
+   "temp": 32.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1309,6 +1439,7 @@
    "hr": 106.2,
    "rmssd": 29.8,
    "steps": 346,
+   "temp": 32.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1319,6 +1450,7 @@
    "hr": 95.7,
    "rmssd": 29.1,
    "steps": 941,
+   "temp": 33.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1329,6 +1461,7 @@
    "hr": 113.0,
    "rmssd": 13.5,
    "steps": 512,
+   "temp": 32.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1339,6 +1472,7 @@
    "hr": 63.0,
    "rmssd": 90.7,
    "steps": 0,
+   "temp": 30.7,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -1349,6 +1483,7 @@
    "hr": 67.6,
    "rmssd": 54.7,
    "steps": 379,
+   "temp": 31.8,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -1359,6 +1494,7 @@
    "hr": 67.7,
    "rmssd": 49.2,
    "steps": 0,
+   "temp": 33.9,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1369,6 +1505,7 @@
    "hr": 65.3,
    "rmssd": 52.6,
    "steps": 0,
+   "temp": 33.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1379,6 +1516,7 @@
    "hr": 69.3,
    "rmssd": 49.6,
    "steps": 0,
+   "temp": 32.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1389,6 +1527,7 @@
    "hr": 67.3,
    "rmssd": 53.7,
    "steps": 0,
+   "temp": 33.9,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1399,6 +1538,7 @@
    "hr": 67.0,
    "rmssd": 58.3,
    "steps": 0,
+   "temp": 34.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1409,6 +1549,7 @@
    "hr": 74.7,
    "rmssd": 42.4,
    "steps": 0,
+   "temp": 34.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1419,6 +1560,7 @@
    "hr": 74.7,
    "rmssd": 48.3,
    "steps": 0,
+   "temp": 32.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1429,6 +1571,7 @@
    "hr": 87.7,
    "rmssd": 36.8,
    "steps": 1712,
+   "temp": 30.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1439,6 +1582,7 @@
    "hr": 90.5,
    "rmssd": 35.1,
    "steps": 1446,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1449,6 +1593,7 @@
    "hr": 90.9,
    "rmssd": 41.1,
    "steps": 0,
+   "temp": 31.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1459,6 +1604,7 @@
    "hr": 89.3,
    "rmssd": 40.7,
    "steps": 40,
+   "temp": 29.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1469,6 +1615,7 @@
    "hr": 78.0,
    "rmssd": 53.5,
    "steps": 0,
+   "temp": 32.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1479,6 +1626,7 @@
    "hr": 89.3,
    "rmssd": 31.1,
    "steps": 78,
+   "temp": 31.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1489,6 +1637,7 @@
    "hr": 60.8,
    "rmssd": 87.1,
    "steps": 0,
+   "temp": 30.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1499,6 +1648,7 @@
    "hr": 65.8,
    "rmssd": 61.9,
    "steps": 0,
+   "temp": 30.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1509,6 +1659,7 @@
    "hr": 61.9,
    "rmssd": 83.0,
    "steps": 66,
+   "temp": 31.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1519,6 +1670,7 @@
    "hr": 59.0,
    "rmssd": 73.6,
    "steps": 0,
+   "temp": 34.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1529,6 +1681,7 @@
    "hr": 59.4,
    "rmssd": 89.2,
    "steps": 0,
+   "temp": 34.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1539,6 +1692,7 @@
    "hr": 59.6,
    "rmssd": 76.6,
    "steps": 0,
+   "temp": 34.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1549,6 +1703,7 @@
    "hr": 58.7,
    "rmssd": 78.2,
    "steps": 0,
+   "temp": 34.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1559,6 +1714,7 @@
    "hr": 62.3,
    "rmssd": 63.7,
    "steps": 0,
+   "temp": 32.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1569,6 +1725,7 @@
    "hr": 65.1,
    "rmssd": 59.7,
    "steps": 0,
+   "temp": 33.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1579,6 +1736,7 @@
    "hr": 70.1,
    "rmssd": 46.0,
    "steps": 0,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1589,6 +1747,7 @@
    "hr": 71.4,
    "rmssd": 45.7,
    "steps": 31,
+   "temp": 30.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1599,6 +1758,7 @@
    "hr": 89.3,
    "rmssd": 38.0,
    "steps": 0,
+   "temp": 30.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1609,6 +1769,7 @@
    "hr": 83.0,
    "rmssd": 46.0,
    "steps": 22,
+   "temp": 29.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1619,6 +1780,7 @@
    "hr": 89.3,
    "rmssd": 50.3,
    "steps": 0,
+   "temp": 29.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1629,6 +1791,7 @@
    "hr": 77.3,
    "rmssd": 56.8,
    "steps": 0,
+   "temp": 29.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1639,6 +1802,7 @@
    "hr": 96.4,
    "rmssd": 34.0,
    "steps": 141,
+   "temp": 31.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1649,6 +1813,7 @@
    "hr": 83.0,
    "rmssd": 51.0,
    "steps": 439,
+   "temp": 31.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1659,6 +1824,7 @@
    "hr": 98.0,
    "rmssd": 27.8,
    "steps": 2211,
+   "temp": 31.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1669,6 +1835,7 @@
    "hr": 90.3,
    "rmssd": 39.3,
    "steps": 0,
+   "temp": 33.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1679,6 +1846,7 @@
    "hr": 84.2,
    "rmssd": 52.6,
    "steps": 14,
+   "temp": 32.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1689,6 +1857,7 @@
    "hr": 90.2,
    "rmssd": 39.8,
    "steps": 15,
+   "temp": 32.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1699,6 +1868,7 @@
    "hr": 84.5,
    "rmssd": 47.3,
    "steps": 32,
+   "temp": 31.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1709,6 +1879,7 @@
    "hr": 70.5,
    "rmssd": 54.6,
    "steps": 0,
+   "temp": 33.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1719,6 +1890,7 @@
    "hr": 72.6,
    "rmssd": 56.3,
    "steps": 36,
+   "temp": 32.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1729,6 +1901,7 @@
    "hr": 57.8,
    "rmssd": 85.2,
    "steps": 0,
+   "temp": 32.9,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -1739,6 +1912,7 @@
    "hr": 58.8,
    "rmssd": 71.5,
    "steps": 0,
+   "temp": 34.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1749,6 +1923,7 @@
    "hr": 58.0,
    "rmssd": 70.2,
    "steps": 0,
+   "temp": 34.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1759,6 +1934,7 @@
    "hr": 63.1,
    "rmssd": 56.9,
    "steps": 0,
+   "temp": 34.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1769,6 +1945,7 @@
    "hr": 55.4,
    "rmssd": 93.8,
    "steps": 0,
+   "temp": 34.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1779,6 +1956,7 @@
    "hr": 60.6,
    "rmssd": 65.3,
    "steps": 0,
+   "temp": 34.2,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1789,6 +1967,7 @@
    "hr": 62.5,
    "rmssd": 65.2,
    "steps": 0,
+   "temp": 33.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1799,6 +1978,7 @@
    "hr": 68.9,
    "rmssd": 66.5,
    "steps": 21,
+   "temp": 33.2,
    "workout": false,
    "sleep_only_state": "asleep"
   }
@@ -1811,6 +1991,7 @@
    "hr": 61.1,
    "rmssd": 82.7,
    "steps": 15,
+   "temp": 33.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1821,6 +2002,7 @@
    "hr": 57.8,
    "rmssd": 77.1,
    "steps": 0,
+   "temp": 34.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1831,6 +2013,7 @@
    "hr": 60.2,
    "rmssd": 46.1,
    "steps": 0,
+   "temp": 34.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1841,6 +2024,7 @@
    "hr": 58.8,
    "rmssd": 57.1,
    "steps": 0,
+   "temp": 34.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1851,6 +2035,7 @@
    "hr": 56.7,
    "rmssd": 54.8,
    "steps": 0,
+   "temp": 32.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1861,6 +2046,7 @@
    "hr": 56.7,
    "rmssd": 65.1,
    "steps": 0,
+   "temp": 33.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1871,6 +2057,7 @@
    "hr": 59.2,
    "rmssd": 47.8,
    "steps": 0,
+   "temp": 34.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1881,6 +2068,7 @@
    "hr": 59.2,
    "rmssd": 65.3,
    "steps": 0,
+   "temp": 33.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1891,6 +2079,7 @@
    "hr": 65.2,
    "rmssd": 57.3,
    "steps": 72,
+   "temp": 33.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1901,6 +2090,7 @@
    "hr": 75.5,
    "rmssd": 63.3,
    "steps": 47,
+   "temp": 29.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1911,6 +2101,7 @@
    "hr": 80.4,
    "rmssd": 29.1,
    "steps": 301,
+   "temp": 31.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1921,6 +2112,7 @@
    "hr": 74.2,
    "rmssd": 38.1,
    "steps": 334,
+   "temp": 31.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1931,6 +2123,7 @@
    "hr": 71.4,
    "rmssd": 65.1,
    "steps": 138,
+   "temp": 29.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1941,6 +2134,7 @@
    "hr": 82.6,
    "rmssd": 57.4,
    "steps": 734,
+   "temp": 29.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1951,6 +2145,7 @@
    "hr": 75.0,
    "rmssd": 47.9,
    "steps": 0,
+   "temp": 31.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -1961,6 +2156,7 @@
    "hr": 65.0,
    "rmssd": 59.7,
    "steps": 209,
+   "temp": 31.4,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -1971,6 +2167,7 @@
    "hr": 63.0,
    "rmssd": 46.2,
    "steps": 0,
+   "temp": 32.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1981,6 +2178,7 @@
    "hr": 61.6,
    "rmssd": 44.2,
    "steps": 0,
+   "temp": 34.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -1991,6 +2189,7 @@
    "hr": 55.7,
    "rmssd": 62.0,
    "steps": 0,
+   "temp": 33.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2001,6 +2200,7 @@
    "hr": 57.0,
    "rmssd": 52.0,
    "steps": 0,
+   "temp": 34.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2011,6 +2211,7 @@
    "hr": 57.3,
    "rmssd": 49.6,
    "steps": 0,
+   "temp": 34.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2021,6 +2222,7 @@
    "hr": 58.0,
    "rmssd": 59.1,
    "steps": 0,
+   "temp": 34.2,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2031,6 +2233,7 @@
    "hr": 62.0,
    "rmssd": 62.7,
    "steps": 290,
+   "temp": 32.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2041,6 +2244,7 @@
    "hr": 75.2,
    "rmssd": 51.2,
    "steps": 1023,
+   "temp": 29.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2051,6 +2255,7 @@
    "hr": 80.8,
    "rmssd": 34.8,
    "steps": 2439,
+   "temp": 28.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2061,6 +2266,7 @@
    "hr": 76.4,
    "rmssd": 27.7,
    "steps": 981,
+   "temp": 31.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2071,6 +2277,7 @@
    "hr": 77.3,
    "rmssd": 36.4,
    "steps": 1491,
+   "temp": 31.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2081,6 +2288,7 @@
    "hr": 72.7,
    "rmssd": 49.6,
    "steps": 163,
+   "temp": 31.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2091,6 +2299,7 @@
    "hr": 80.2,
    "rmssd": 31.3,
    "steps": 103,
+   "temp": 28.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2101,6 +2310,7 @@
    "hr": 76.5,
    "rmssd": 60.5,
    "steps": 0,
+   "temp": 29.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2111,6 +2321,7 @@
    "hr": 70.0,
    "rmssd": 63.6,
    "steps": 359,
+   "temp": 29.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2121,6 +2332,7 @@
    "hr": 73.0,
    "rmssd": 42.9,
    "steps": 1299,
+   "temp": 30.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2131,6 +2343,7 @@
    "hr": 74.4,
    "rmssd": 51.8,
    "steps": 51,
+   "temp": 31.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2141,6 +2354,7 @@
    "hr": 65.7,
    "rmssd": 75.4,
    "steps": 35,
+   "temp": 30.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2151,6 +2365,7 @@
    "hr": 67.1,
    "rmssd": 67.5,
    "steps": 271,
+   "temp": 31.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2161,6 +2376,7 @@
    "hr": 69.8,
    "rmssd": 42.8,
    "steps": 52,
+   "temp": 33.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2171,6 +2387,7 @@
    "hr": 64.1,
    "rmssd": 43.1,
    "steps": 0,
+   "temp": 32.9,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -2181,6 +2398,7 @@
    "hr": 58.3,
    "rmssd": 52.3,
    "steps": 0,
+   "temp": 33.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2191,6 +2409,7 @@
    "hr": 58.8,
    "rmssd": 41.9,
    "steps": 0,
+   "temp": 32.9,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2201,6 +2420,7 @@
    "hr": 57.1,
    "rmssd": 56.6,
    "steps": 0,
+   "temp": 34.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2211,6 +2431,7 @@
    "hr": 55.6,
    "rmssd": 56.3,
    "steps": 0,
+   "temp": 34.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2221,6 +2442,7 @@
    "hr": 55.4,
    "rmssd": 61.9,
    "steps": 0,
+   "temp": 34.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2231,6 +2453,7 @@
    "hr": 58.8,
    "rmssd": 49.0,
    "steps": 0,
+   "temp": 34.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2241,6 +2464,7 @@
    "hr": 60.6,
    "rmssd": 67.0,
    "steps": 0,
+   "temp": 33.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2251,6 +2475,7 @@
    "hr": 68.1,
    "rmssd": 68.0,
    "steps": 311,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2261,6 +2486,7 @@
    "hr": 74.4,
    "rmssd": 56.9,
    "steps": 318,
+   "temp": 31.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2271,6 +2497,7 @@
    "hr": 75.9,
    "rmssd": 46.9,
    "steps": 208,
+   "temp": 29.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2281,6 +2508,7 @@
    "hr": 69.9,
    "rmssd": 68.5,
    "steps": 45,
+   "temp": 30.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2291,6 +2519,7 @@
    "hr": 67.9,
    "rmssd": 71.5,
    "steps": 1201,
+   "temp": 29.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2301,6 +2530,7 @@
    "hr": 78.3,
    "rmssd": 47.4,
    "steps": 867,
+   "temp": 31.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2311,6 +2541,7 @@
    "hr": 76.6,
    "rmssd": 64.7,
    "steps": 3338,
+   "temp": 30.4,
    "workout": true,
    "sleep_only_state": "rested"
   },
@@ -2321,6 +2552,7 @@
    "hr": 76.3,
    "rmssd": 49.5,
    "steps": 1100,
+   "temp": 29.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2331,6 +2563,7 @@
    "hr": 72.4,
    "rmssd": 60.7,
    "steps": 620,
+   "temp": 29.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2341,6 +2574,7 @@
    "hr": 68.5,
    "rmssd": 73.6,
    "steps": 115,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2351,6 +2585,7 @@
    "hr": 79.0,
    "rmssd": 48.7,
    "steps": 1413,
+   "temp": 30.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2361,6 +2596,7 @@
    "hr": 76.4,
    "rmssd": 47.7,
    "steps": 271,
+   "temp": 30.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2371,6 +2607,7 @@
    "hr": 70.3,
    "rmssd": 57.8,
    "steps": 294,
+   "temp": 30.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2381,6 +2618,7 @@
    "hr": 63.3,
    "rmssd": 85.8,
    "steps": 306,
+   "temp": 30.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2391,6 +2629,7 @@
    "hr": 63.3,
    "rmssd": 66.9,
    "steps": 1441,
+   "temp": 30.7,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -2401,6 +2640,7 @@
    "hr": 63.2,
    "rmssd": 43.7,
    "steps": 0,
+   "temp": 34.0,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -2411,6 +2651,7 @@
    "hr": 61.8,
    "rmssd": 45.5,
    "steps": 0,
+   "temp": 34.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2421,6 +2662,7 @@
    "hr": 59.8,
    "rmssd": 48.9,
    "steps": 0,
+   "temp": 33.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2431,6 +2673,7 @@
    "hr": 58.7,
    "rmssd": 55.9,
    "steps": 0,
+   "temp": 33.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2441,6 +2684,7 @@
    "hr": 59.8,
    "rmssd": 55.0,
    "steps": 0,
+   "temp": 32.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2451,6 +2695,7 @@
    "hr": 59.8,
    "rmssd": 59.3,
    "steps": 0,
+   "temp": 34.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2461,6 +2706,7 @@
    "hr": 69.0,
    "rmssd": 54.2,
    "steps": 295,
+   "temp": 31.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2471,6 +2717,7 @@
    "hr": 78.2,
    "rmssd": 39.1,
    "steps": 1377,
+   "temp": 31.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2481,6 +2728,7 @@
    "hr": 81.1,
    "rmssd": 40.4,
    "steps": 965,
+   "temp": 30.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2491,6 +2739,7 @@
    "hr": 68.1,
    "rmssd": 56.1,
    "steps": 507,
+   "temp": 31.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2501,6 +2750,7 @@
    "hr": 67.5,
    "rmssd": 59.6,
    "steps": 795,
+   "temp": 32.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2511,6 +2761,7 @@
    "hr": 76.6,
    "rmssd": 42.8,
    "steps": 1304,
+   "temp": 31.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2521,6 +2772,7 @@
    "hr": 68.1,
    "rmssd": 79.2,
    "steps": 511,
+   "temp": 31.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2531,6 +2783,7 @@
    "hr": 65.5,
    "rmssd": 78.1,
    "steps": 49,
+   "temp": 33.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2541,6 +2794,7 @@
    "hr": 65.4,
    "rmssd": 74.0,
    "steps": 31,
+   "temp": 33.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2551,6 +2805,7 @@
    "hr": 67.1,
    "rmssd": 64.5,
    "steps": 1199,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2561,6 +2816,7 @@
    "hr": 100.3,
    "rmssd": 31.1,
    "steps": 2208,
+   "temp": 30.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2571,6 +2827,7 @@
    "hr": 78.6,
    "rmssd": 35.9,
    "steps": 82,
+   "temp": 32.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2581,6 +2838,7 @@
    "hr": 72.1,
    "rmssd": 39.4,
    "steps": 698,
+   "temp": 32.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2591,6 +2849,7 @@
    "hr": 70.7,
    "rmssd": 29.6,
    "steps": 17,
+   "temp": 33.7,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -2601,6 +2860,7 @@
    "hr": 68.4,
    "rmssd": 41.2,
    "steps": 0,
+   "temp": 35.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2611,6 +2871,7 @@
    "hr": 64.5,
    "rmssd": 61.4,
    "steps": 0,
+   "temp": 34.9,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2621,6 +2882,7 @@
    "hr": 63.9,
    "rmssd": 35.2,
    "steps": 0,
+   "temp": 33.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2631,6 +2893,7 @@
    "hr": 63.1,
    "rmssd": 42.2,
    "steps": 0,
+   "temp": 33.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2641,6 +2904,7 @@
    "hr": 62.9,
    "rmssd": 39.3,
    "steps": 0,
+   "temp": 34.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2651,6 +2915,7 @@
    "hr": 61.7,
    "rmssd": 49.0,
    "steps": 0,
+   "temp": 33.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2661,6 +2926,7 @@
    "hr": 65.9,
    "rmssd": 36.1,
    "steps": 0,
+   "temp": 34.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2671,6 +2937,7 @@
    "hr": 63.5,
    "rmssd": 53.8,
    "steps": 0,
+   "temp": 33.9,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2681,6 +2948,7 @@
    "hr": 77.3,
    "rmssd": 53.7,
    "steps": 553,
+   "temp": 32.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2691,6 +2959,7 @@
    "hr": 78.3,
    "rmssd": 34.4,
    "steps": 2229,
+   "temp": 30.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2701,6 +2970,7 @@
    "hr": 75.7,
    "rmssd": 44.7,
    "steps": 0,
+   "temp": 31.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2711,6 +2981,7 @@
    "hr": 75.7,
    "rmssd": 49.3,
    "steps": 0,
+   "temp": 30.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2721,6 +2992,7 @@
    "hr": 77.6,
    "rmssd": 49.5,
    "steps": 990,
+   "temp": 32.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2731,6 +3003,7 @@
    "hr": 76.7,
    "rmssd": 57.0,
    "steps": 804,
+   "temp": 33.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2741,6 +3014,7 @@
    "hr": 77.0,
    "rmssd": 44.1,
    "steps": 0,
+   "temp": 33.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2751,6 +3025,7 @@
    "hr": 74.4,
    "rmssd": 52.5,
    "steps": 142,
+   "temp": 32.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2761,6 +3036,7 @@
    "hr": 68.7,
    "rmssd": 72.6,
    "steps": 0,
+   "temp": 32.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2771,6 +3047,7 @@
    "hr": 65.6,
    "rmssd": 66.4,
    "steps": 14,
+   "temp": 32.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2781,6 +3058,7 @@
    "hr": 73.6,
    "rmssd": 45.7,
    "steps": 3254,
+   "temp": 30.9,
    "workout": true,
    "sleep_only_state": "rested"
   },
@@ -2791,6 +3069,7 @@
    "hr": 69.2,
    "rmssd": 47.8,
    "steps": 187,
+   "temp": 33.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2801,6 +3080,7 @@
    "hr": 64.7,
    "rmssd": 46.9,
    "steps": 28,
+   "temp": 34.6,
    "workout": false,
    "sleep_only_state": "fatigued"
   }
@@ -2813,6 +3093,7 @@
    "hr": 90.1,
    "rmssd": 47.6,
    "steps": 19,
+   "temp": 32.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2823,6 +3104,7 @@
    "hr": 86.6,
    "rmssd": 45.8,
    "steps": 38,
+   "temp": 33.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2833,6 +3115,7 @@
    "hr": 79.1,
    "rmssd": 55.5,
    "steps": 0,
+   "temp": 34.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2843,6 +3126,7 @@
    "hr": 78.9,
    "rmssd": 46.8,
    "steps": 0,
+   "temp": 34.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2853,6 +3137,7 @@
    "hr": 76.3,
    "rmssd": 44.0,
    "steps": 0,
+   "temp": 33.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2863,6 +3148,7 @@
    "hr": 71.3,
    "rmssd": 59.3,
    "steps": 0,
+   "temp": 33.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2873,6 +3159,7 @@
    "hr": 81.0,
    "rmssd": 48.8,
    "steps": 0,
+   "temp": 34.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2883,6 +3170,7 @@
    "hr": 82.0,
    "rmssd": 47.1,
    "steps": 0,
+   "temp": 35.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2893,6 +3181,7 @@
    "hr": 83.7,
    "rmssd": 49.1,
    "steps": 0,
+   "temp": 34.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -2903,6 +3192,7 @@
    "hr": 89.3,
    "rmssd": 48.6,
    "steps": 1772,
+   "temp": 29.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2913,6 +3203,7 @@
    "hr": 102.2,
    "rmssd": 30.6,
    "steps": 1739,
+   "temp": 30.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2923,6 +3214,7 @@
    "hr": 95.0,
    "rmssd": 38.5,
    "steps": 575,
+   "temp": 30.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2933,6 +3225,7 @@
    "hr": 110.6,
    "rmssd": 22.2,
    "steps": 1144,
+   "temp": 29.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2943,6 +3236,7 @@
    "hr": 100.3,
    "rmssd": 34.1,
    "steps": 1623,
+   "temp": 29.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2953,6 +3247,7 @@
    "hr": 103.5,
    "rmssd": 32.5,
    "steps": 482,
+   "temp": 31.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2963,6 +3258,7 @@
    "hr": 98.3,
    "rmssd": 30.9,
    "steps": 22,
+   "temp": 30.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2973,6 +3269,7 @@
    "hr": 92.6,
    "rmssd": 36.0,
    "steps": 951,
+   "temp": 30.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2983,6 +3280,7 @@
    "hr": 93.2,
    "rmssd": 42.5,
    "steps": 134,
+   "temp": 31.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -2993,6 +3291,7 @@
    "hr": 90.6,
    "rmssd": 44.1,
    "steps": 171,
+   "temp": 31.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3003,6 +3302,7 @@
    "hr": 92.9,
    "rmssd": 44.6,
    "steps": 1098,
+   "temp": 31.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3013,6 +3313,7 @@
    "hr": 88.7,
    "rmssd": 35.2,
    "steps": 34,
+   "temp": 30.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3023,6 +3324,7 @@
    "hr": 86.3,
    "rmssd": 39.9,
    "steps": 0,
+   "temp": 31.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3033,6 +3335,7 @@
    "hr": 86.3,
    "rmssd": 48.8,
    "steps": 3,
+   "temp": 33.1,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3043,6 +3346,7 @@
    "hr": 84.7,
    "rmssd": 50.5,
    "steps": 0,
+   "temp": 31.2,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3053,6 +3357,7 @@
    "hr": 83.9,
    "rmssd": 39.9,
    "steps": 11,
+   "temp": 33.2,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3063,6 +3368,7 @@
    "hr": 85.1,
    "rmssd": 38.6,
    "steps": 0,
+   "temp": 35.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3073,6 +3379,7 @@
    "hr": 86.7,
    "rmssd": 20.3,
    "steps": 0,
+   "temp": 35.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3083,6 +3390,7 @@
    "hr": 86.0,
    "rmssd": 27.4,
    "steps": 0,
+   "temp": 34.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3093,6 +3401,7 @@
    "hr": 88.8,
    "rmssd": 32.3,
    "steps": 0,
+   "temp": 35.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3103,6 +3412,7 @@
    "hr": 87.7,
    "rmssd": 31.2,
    "steps": 0,
+   "temp": 34.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3113,6 +3423,7 @@
    "hr": 94.9,
    "rmssd": 28.3,
    "steps": 103,
+   "temp": 32.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3123,6 +3434,7 @@
    "hr": 104.1,
    "rmssd": 35.0,
    "steps": 876,
+   "temp": 30.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3133,6 +3445,7 @@
    "hr": 101.2,
    "rmssd": 28.5,
    "steps": 589,
+   "temp": 29.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3143,6 +3456,7 @@
    "hr": 103.7,
    "rmssd": 32.0,
    "steps": 1165,
+   "temp": 29.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3153,6 +3467,7 @@
    "hr": 97.1,
    "rmssd": 49.0,
    "steps": 1183,
+   "temp": 29.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3163,6 +3478,7 @@
    "hr": 84.6,
    "rmssd": 53.7,
    "steps": 799,
+   "temp": 28.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3173,6 +3489,7 @@
    "hr": 95.1,
    "rmssd": 37.2,
    "steps": 26,
+   "temp": 29.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3183,6 +3500,7 @@
    "hr": 101.4,
    "rmssd": 33.4,
    "steps": 1007,
+   "temp": 29.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3193,6 +3511,7 @@
    "hr": 93.9,
    "rmssd": 37.9,
    "steps": 0,
+   "temp": 29.9,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3203,6 +3522,7 @@
    "hr": 107.3,
    "rmssd": 21.3,
    "steps": 4,
+   "temp": 32.1,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3213,6 +3533,7 @@
    "hr": 108.7,
    "rmssd": 22.0,
    "steps": 65,
+   "temp": 33.5,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3223,6 +3544,7 @@
    "hr": 100.6,
    "rmssd": 20.3,
    "steps": 79,
+   "temp": 32.6,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3233,6 +3555,7 @@
    "hr": 93.1,
    "rmssd": 40.6,
    "steps": 0,
+   "temp": 33.0,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3243,6 +3566,7 @@
    "hr": 84.1,
    "rmssd": 56.0,
    "steps": 0,
+   "temp": 31.5,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3253,6 +3577,7 @@
    "hr": 87.8,
    "rmssd": 51.4,
    "steps": 53,
+   "temp": 31.0,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3263,6 +3588,7 @@
    "hr": 78.2,
    "rmssd": 67.4,
    "steps": 1,
+   "temp": 32.8,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3273,6 +3599,7 @@
    "hr": 83.8,
    "rmssd": 45.1,
    "steps": 0,
+   "temp": 35.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3283,6 +3610,7 @@
    "hr": 86.5,
    "rmssd": 30.6,
    "steps": 0,
+   "temp": 35.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3293,6 +3621,7 @@
    "hr": 82.4,
    "rmssd": 44.6,
    "steps": 0,
+   "temp": 35.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3303,6 +3632,7 @@
    "hr": 86.9,
    "rmssd": 47.1,
    "steps": 18,
+   "temp": 33.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3313,6 +3643,7 @@
    "hr": 92.3,
    "rmssd": 34.7,
    "steps": 46,
+   "temp": 31.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3323,6 +3654,7 @@
    "hr": 97.2,
    "rmssd": 37.5,
    "steps": 1154,
+   "temp": 30.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3333,6 +3665,7 @@
    "hr": 97.1,
    "rmssd": 34.3,
    "steps": 417,
+   "temp": 30.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3343,6 +3676,7 @@
    "hr": 92.7,
    "rmssd": 41.7,
    "steps": 114,
+   "temp": 30.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3353,6 +3687,7 @@
    "hr": 89.4,
    "rmssd": 50.3,
    "steps": 753,
+   "temp": 30.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3363,6 +3698,7 @@
    "hr": 93.4,
    "rmssd": 42.3,
    "steps": 1705,
+   "temp": 30.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3373,6 +3709,7 @@
    "hr": 89.5,
    "rmssd": 49.7,
    "steps": 18,
+   "temp": 31.2,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3383,6 +3720,7 @@
    "hr": 97.9,
    "rmssd": 25.1,
    "steps": 0,
+   "temp": 31.8,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3393,6 +3731,7 @@
    "hr": 97.0,
    "rmssd": 29.1,
    "steps": 84,
+   "temp": 31.0,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3403,6 +3742,7 @@
    "hr": 86.7,
    "rmssd": 48.1,
    "steps": 21,
+   "temp": 31.6,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3413,6 +3753,7 @@
    "hr": 80.4,
    "rmssd": 64.0,
    "steps": 24,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3423,6 +3764,7 @@
    "hr": 75.2,
    "rmssd": 70.7,
    "steps": 0,
+   "temp": 31.2,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3433,6 +3775,7 @@
    "hr": 79.8,
    "rmssd": 56.9,
    "steps": 0,
+   "temp": 32.0,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3443,6 +3786,7 @@
    "hr": 73.2,
    "rmssd": 74.4,
    "steps": 0,
+   "temp": 31.6,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3453,6 +3797,7 @@
    "hr": 78.1,
    "rmssd": 52.0,
    "steps": 0,
+   "temp": 35.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3463,6 +3808,7 @@
    "hr": 78.2,
    "rmssd": 47.8,
    "steps": 0,
+   "temp": 35.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3473,6 +3819,7 @@
    "hr": 79.0,
    "rmssd": 43.5,
    "steps": 0,
+   "temp": 33.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3483,6 +3830,7 @@
    "hr": 78.3,
    "rmssd": 44.8,
    "steps": 0,
+   "temp": 33.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3493,6 +3841,7 @@
    "hr": 79.9,
    "rmssd": 52.0,
    "steps": 0,
+   "temp": 35.2,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3503,6 +3852,7 @@
    "hr": 88.0,
    "rmssd": 40.3,
    "steps": 0,
+   "temp": 33.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3513,6 +3863,7 @@
    "hr": 95.5,
    "rmssd": 39.7,
    "steps": 277,
+   "temp": 31.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3523,6 +3874,7 @@
    "hr": 111.9,
    "rmssd": 19.7,
    "steps": 1728,
+   "temp": 30.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3533,6 +3885,7 @@
    "hr": 109.1,
    "rmssd": 31.5,
    "steps": 44,
+   "temp": 33.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3543,6 +3896,7 @@
    "hr": 120.5,
    "rmssd": 22.9,
    "steps": 603,
+   "temp": 34.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3553,6 +3907,7 @@
    "hr": 98.1,
    "rmssd": 34.2,
    "steps": 39,
+   "temp": 31.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3563,6 +3918,7 @@
    "hr": 102.1,
    "rmssd": 30.6,
    "steps": 1035,
+   "temp": 30.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3573,6 +3929,7 @@
    "hr": 99.4,
    "rmssd": 33.2,
    "steps": 597,
+   "temp": 31.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3583,6 +3940,7 @@
    "hr": 98.3,
    "rmssd": 33.3,
    "steps": 1215,
+   "temp": 31.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3593,6 +3951,7 @@
    "hr": 99.0,
    "rmssd": 28.1,
    "steps": 1589,
+   "temp": 31.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3603,6 +3962,7 @@
    "hr": 97.1,
    "rmssd": 31.4,
    "steps": 0,
+   "temp": 31.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3613,6 +3973,7 @@
    "hr": 92.5,
    "rmssd": 52.3,
    "steps": 1155,
+   "temp": 30.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3623,6 +3984,7 @@
    "hr": 97.7,
    "rmssd": 29.3,
    "steps": 437,
+   "temp": 30.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3633,6 +3995,7 @@
    "hr": 89.1,
    "rmssd": 40.5,
    "steps": 34,
+   "temp": 30.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3643,6 +4006,7 @@
    "hr": 84.0,
    "rmssd": 51.8,
    "steps": 145,
+   "temp": 31.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3653,6 +4017,7 @@
    "hr": 108.3,
    "rmssd": 24.4,
    "steps": 2427,
+   "temp": 29.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3663,6 +4028,7 @@
    "hr": 88.7,
    "rmssd": 44.8,
    "steps": 0,
+   "temp": 30.4,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3673,6 +4039,7 @@
    "hr": 92.6,
    "rmssd": 28.9,
    "steps": 37,
+   "temp": 32.2,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3683,6 +4050,7 @@
    "hr": 85.4,
    "rmssd": 46.0,
    "steps": 0,
+   "temp": 32.0,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3693,6 +4061,7 @@
    "hr": 78.8,
    "rmssd": 51.4,
    "steps": 0,
+   "temp": 35.0,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3703,6 +4072,7 @@
    "hr": 80.7,
    "rmssd": 47.3,
    "steps": 0,
+   "temp": 35.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3713,6 +4083,7 @@
    "hr": 84.3,
    "rmssd": 37.8,
    "steps": 0,
+   "temp": 35.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3723,6 +4094,7 @@
    "hr": 83.3,
    "rmssd": 52.0,
    "steps": 280,
+   "temp": 33.2,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3733,6 +4105,7 @@
    "hr": 97.9,
    "rmssd": 24.2,
    "steps": 204,
+   "temp": 30.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3743,6 +4116,7 @@
    "hr": 109.0,
    "rmssd": 22.7,
    "steps": 2142,
+   "temp": 31.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3753,6 +4127,7 @@
    "hr": 102.3,
    "rmssd": 35.5,
    "steps": 1391,
+   "temp": 28.8,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3763,6 +4138,7 @@
    "hr": 87.6,
    "rmssd": 52.3,
    "steps": 142,
+   "temp": 30.3,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3773,6 +4149,7 @@
    "hr": 95.2,
    "rmssd": 23.8,
    "steps": 3,
+   "temp": 33.5,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3783,6 +4160,7 @@
    "hr": 93.2,
    "rmssd": 27.8,
    "steps": 53,
+   "temp": 34.8,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -3793,6 +4171,7 @@
    "hr": 87.1,
    "rmssd": 26.2,
    "steps": 0,
+   "temp": 35.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3803,6 +4182,7 @@
    "hr": 81.0,
    "rmssd": 38.9,
    "steps": 0,
+   "temp": 34.9,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3813,6 +4193,7 @@
    "hr": 81.5,
    "rmssd": 35.1,
    "steps": 0,
+   "temp": 34.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3823,6 +4204,7 @@
    "hr": 76.6,
    "rmssd": 41.9,
    "steps": 0,
+   "temp": 34.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3833,6 +4215,7 @@
    "hr": 81.3,
    "rmssd": 37.0,
    "steps": 0,
+   "temp": 33.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3843,6 +4226,7 @@
    "hr": 82.8,
    "rmssd": 44.1,
    "steps": 0,
+   "temp": 35.2,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3853,6 +4237,7 @@
    "hr": 84.7,
    "rmssd": 40.2,
    "steps": 0,
+   "temp": 33.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3863,6 +4248,7 @@
    "hr": 85.8,
    "rmssd": 42.8,
    "steps": 0,
+   "temp": 34.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3873,6 +4259,7 @@
    "hr": 100.1,
    "rmssd": 27.9,
    "steps": 1251,
+   "temp": 30.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3883,6 +4270,7 @@
    "hr": 96.0,
    "rmssd": 33.5,
    "steps": 505,
+   "temp": 30.6,
    "workout": false,
    "sleep_only_state": "rested"
   }
@@ -3895,6 +4283,7 @@
    "hr": 75.1,
    "rmssd": 37.8,
    "steps": 78,
+   "temp": 30.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3905,6 +4294,7 @@
    "hr": 78.8,
    "rmssd": 21.6,
    "steps": 0,
+   "temp": 34.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -3915,6 +4305,7 @@
    "hr": 81.1,
    "rmssd": 19.4,
    "steps": 0,
+   "temp": 34.2,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3925,6 +4316,7 @@
    "hr": 76.7,
    "rmssd": 27.4,
    "steps": 0,
+   "temp": 33.2,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3935,6 +4327,7 @@
    "hr": 72.9,
    "rmssd": 34.1,
    "steps": 0,
+   "temp": 34.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3945,6 +4338,7 @@
    "hr": 75.4,
    "rmssd": 26.8,
    "steps": 0,
+   "temp": 34.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3955,6 +4349,7 @@
    "hr": 75.4,
    "rmssd": 31.0,
    "steps": 0,
+   "temp": 34.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3965,6 +4360,7 @@
    "hr": 73.4,
    "rmssd": 37.0,
    "steps": 0,
+   "temp": 33.9,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3975,6 +4371,7 @@
    "hr": 74.4,
    "rmssd": 43.6,
    "steps": 0,
+   "temp": 34.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3985,6 +4382,7 @@
    "hr": 74.0,
    "rmssd": 41.9,
    "steps": 0,
+   "temp": 34.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -3995,6 +4393,7 @@
    "hr": 76.2,
    "rmssd": 35.4,
    "steps": 0,
+   "temp": 35.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4005,6 +4404,7 @@
    "hr": 95.6,
    "rmssd": 29.2,
    "steps": 112,
+   "temp": 31.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4015,6 +4415,7 @@
    "hr": 94.3,
    "rmssd": 26.0,
    "steps": 0,
+   "temp": 29.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4025,6 +4426,7 @@
    "hr": 84.9,
    "rmssd": 28.4,
    "steps": 0,
+   "temp": 28.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4035,6 +4437,7 @@
    "hr": 84.3,
    "rmssd": 32.5,
    "steps": 24,
+   "temp": 28.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4045,6 +4448,7 @@
    "hr": 81.9,
    "rmssd": 35.0,
    "steps": 0,
+   "temp": 28.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4055,6 +4459,7 @@
    "hr": 77.4,
    "rmssd": 34.8,
    "steps": 78,
+   "temp": 28.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4065,6 +4470,7 @@
    "hr": 76.2,
    "rmssd": 36.7,
    "steps": 0,
+   "temp": 28.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4075,6 +4481,7 @@
    "hr": 80.9,
    "rmssd": 33.9,
    "steps": 619,
+   "temp": 28.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4085,6 +4492,7 @@
    "hr": 86.7,
    "rmssd": 43.0,
    "steps": 958,
+   "temp": 29.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4095,6 +4503,7 @@
    "hr": 86.5,
    "rmssd": 45.8,
    "steps": 0,
+   "temp": 33.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4105,6 +4514,7 @@
    "hr": 81.1,
    "rmssd": 31.1,
    "steps": 0,
+   "temp": 33.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4115,6 +4525,7 @@
    "hr": 78.9,
    "rmssd": 32.2,
    "steps": 423,
+   "temp": 33.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4125,6 +4536,7 @@
    "hr": 71.4,
    "rmssd": 48.1,
    "steps": 0,
+   "temp": 30.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4135,6 +4547,7 @@
    "hr": 71.3,
    "rmssd": 40.9,
    "steps": 0,
+   "temp": 34.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4145,6 +4558,7 @@
    "hr": 74.7,
    "rmssd": 33.6,
    "steps": 0,
+   "temp": 35.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4155,6 +4569,7 @@
    "hr": 73.0,
    "rmssd": 37.0,
    "steps": 0,
+   "temp": 34.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4165,6 +4580,7 @@
    "hr": 70.4,
    "rmssd": 35.0,
    "steps": 0,
+   "temp": 33.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4175,6 +4591,7 @@
    "hr": 68.9,
    "rmssd": 45.7,
    "steps": 0,
+   "temp": 34.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4185,6 +4602,7 @@
    "hr": 66.6,
    "rmssd": 48.4,
    "steps": 0,
+   "temp": 34.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4195,6 +4613,7 @@
    "hr": 68.3,
    "rmssd": 46.6,
    "steps": 0,
+   "temp": 34.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4205,6 +4624,7 @@
    "hr": 69.5,
    "rmssd": 46.8,
    "steps": 0,
+   "temp": 34.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4215,6 +4635,7 @@
    "hr": 76.0,
    "rmssd": 37.7,
    "steps": 0,
+   "temp": 34.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4225,6 +4646,7 @@
    "hr": 75.5,
    "rmssd": 39.4,
    "steps": 158,
+   "temp": 30.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4235,6 +4657,7 @@
    "hr": 91.9,
    "rmssd": 33.6,
    "steps": 0,
+   "temp": 28.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4245,6 +4668,7 @@
    "hr": 87.9,
    "rmssd": 35.2,
    "steps": 18,
+   "temp": 29.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4255,6 +4679,7 @@
    "hr": 93.0,
    "rmssd": 32.4,
    "steps": 21,
+   "temp": 29.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4265,6 +4690,7 @@
    "hr": 84.0,
    "rmssd": 31.2,
    "steps": 42,
+   "temp": 29.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4275,6 +4701,7 @@
    "hr": 82.6,
    "rmssd": 37.3,
    "steps": 24,
+   "temp": 29.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4285,6 +4712,7 @@
    "hr": 84.0,
    "rmssd": 33.5,
    "steps": 45,
+   "temp": 30.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4295,6 +4723,7 @@
    "hr": 92.8,
    "rmssd": 35.4,
    "steps": 320,
+   "temp": 30.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4305,6 +4734,7 @@
    "hr": 99.0,
    "rmssd": 28.5,
    "steps": 167,
+   "temp": 28.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4315,6 +4745,7 @@
    "hr": 95.6,
    "rmssd": 29.1,
    "steps": 86,
+   "temp": 28.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4325,6 +4756,7 @@
    "hr": 88.1,
    "rmssd": 44.9,
    "steps": 168,
+   "temp": 29.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4335,6 +4767,7 @@
    "hr": 83.7,
    "rmssd": 20.3,
    "steps": 0,
+   "temp": 34.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4345,6 +4778,7 @@
    "hr": 86.0,
    "rmssd": 18.1,
    "steps": 0,
+   "temp": 34.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4355,6 +4789,7 @@
    "hr": 80.6,
    "rmssd": 20.1,
    "steps": 0,
+   "temp": 34.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4365,6 +4800,7 @@
    "hr": 78.9,
    "rmssd": 26.0,
    "steps": 0,
+   "temp": 33.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4375,6 +4811,7 @@
    "hr": 80.8,
    "rmssd": 21.1,
    "steps": 0,
+   "temp": 33.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4385,6 +4822,7 @@
    "hr": 76.1,
    "rmssd": 24.6,
    "steps": 0,
+   "temp": 33.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4395,6 +4833,7 @@
    "hr": 71.8,
    "rmssd": 32.5,
    "steps": 0,
+   "temp": 33.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4405,6 +4844,7 @@
    "hr": 72.6,
    "rmssd": 29.0,
    "steps": 0,
+   "temp": 33.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4415,6 +4855,7 @@
    "hr": 71.9,
    "rmssd": 30.7,
    "steps": 0,
+   "temp": 33.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4425,6 +4866,7 @@
    "hr": 81.3,
    "rmssd": 30.4,
    "steps": 266,
+   "temp": 32.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4435,6 +4877,7 @@
    "hr": 84.0,
    "rmssd": 30.0,
    "steps": 103,
+   "temp": 30.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4445,6 +4888,7 @@
    "hr": 85.5,
    "rmssd": 31.6,
    "steps": 0,
+   "temp": 30.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4455,6 +4899,7 @@
    "hr": 89.9,
    "rmssd": 24.0,
    "steps": 0,
+   "temp": 30.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4465,6 +4910,7 @@
    "hr": 87.9,
    "rmssd": 23.6,
    "steps": 0,
+   "temp": 30.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4475,6 +4921,7 @@
    "hr": 86.6,
    "rmssd": 30.1,
    "steps": 0,
+   "temp": 30.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4485,6 +4932,7 @@
    "hr": 83.1,
    "rmssd": 28.0,
    "steps": 63,
+   "temp": 31.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4495,6 +4943,7 @@
    "hr": 85.9,
    "rmssd": 23.3,
    "steps": 72,
+   "temp": 30.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4505,6 +4954,7 @@
    "hr": 88.9,
    "rmssd": 29.8,
    "steps": 3044,
+   "temp": 29.2,
    "workout": true,
    "sleep_only_state": "rested"
   },
@@ -4515,6 +4965,7 @@
    "hr": 92.1,
    "rmssd": 24.7,
    "steps": 67,
+   "temp": 29.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4525,6 +4976,7 @@
    "hr": 95.5,
    "rmssd": 18.6,
    "steps": 117,
+   "temp": 30.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4535,6 +4987,7 @@
    "hr": 87.5,
    "rmssd": 18.3,
    "steps": 0,
+   "temp": 32.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4545,6 +4998,7 @@
    "hr": 90.4,
    "rmssd": 11.5,
    "steps": 0,
+   "temp": 35.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4555,6 +5009,7 @@
    "hr": 89.3,
    "rmssd": 13.0,
    "steps": 0,
+   "temp": 34.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4565,6 +5020,7 @@
    "hr": 81.1,
    "rmssd": 21.0,
    "steps": 0,
+   "temp": 33.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4575,6 +5031,7 @@
    "hr": 75.1,
    "rmssd": 25.6,
    "steps": 0,
+   "temp": 33.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4585,6 +5042,7 @@
    "hr": 75.2,
    "rmssd": 28.5,
    "steps": 0,
+   "temp": 35.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4595,6 +5053,7 @@
    "hr": 77.2,
    "rmssd": 19.7,
    "steps": 0,
+   "temp": 35.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4605,6 +5064,7 @@
    "hr": 81.3,
    "rmssd": 23.4,
    "steps": 17,
+   "temp": 34.9,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4615,6 +5075,7 @@
    "hr": 95.5,
    "rmssd": 27.6,
    "steps": 0,
+   "temp": 28.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4625,6 +5086,7 @@
    "hr": 98.1,
    "rmssd": 19.2,
    "steps": 47,
+   "temp": 29.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4635,6 +5097,7 @@
    "hr": 91.6,
    "rmssd": 26.5,
    "steps": 59,
+   "temp": 29.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4645,6 +5108,7 @@
    "hr": 92.0,
    "rmssd": 27.7,
    "steps": 0,
+   "temp": 30.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4655,6 +5119,7 @@
    "hr": 89.3,
    "rmssd": 25.6,
    "steps": 0,
+   "temp": 30.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4665,6 +5130,7 @@
    "hr": 92.0,
    "rmssd": 35.8,
    "steps": 22,
+   "temp": 31.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4675,6 +5141,7 @@
    "hr": 89.8,
    "rmssd": 20.8,
    "steps": 230,
+   "temp": 32.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4685,6 +5152,7 @@
    "hr": 85.8,
    "rmssd": 22.2,
    "steps": 60,
+   "temp": 32.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4695,6 +5163,7 @@
    "hr": 91.6,
    "rmssd": 23.0,
    "steps": 73,
+   "temp": 31.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4705,6 +5174,7 @@
    "hr": 72.3,
    "rmssd": 48.9,
    "steps": 75,
+   "temp": 30.9,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -4715,6 +5185,7 @@
    "hr": 64.7,
    "rmssd": 46.8,
    "steps": 0,
+   "temp": 32.9,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -4725,6 +5196,7 @@
    "hr": 68.0,
    "rmssd": 36.7,
    "steps": 0,
+   "temp": 33.9,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4735,6 +5207,7 @@
    "hr": 69.9,
    "rmssd": 36.9,
    "steps": 0,
+   "temp": 34.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4745,6 +5218,7 @@
    "hr": 69.9,
    "rmssd": 39.4,
    "steps": 0,
+   "temp": 34.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4755,6 +5229,7 @@
    "hr": 71.6,
    "rmssd": 37.0,
    "steps": 0,
+   "temp": 34.9,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4765,6 +5240,7 @@
    "hr": 70.2,
    "rmssd": 41.1,
    "steps": 0,
+   "temp": 34.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4775,6 +5251,7 @@
    "hr": 75.1,
    "rmssd": 32.1,
    "steps": 0,
+   "temp": 34.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4785,6 +5262,7 @@
    "hr": 76.1,
    "rmssd": 30.1,
    "steps": 0,
+   "temp": 34.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4795,6 +5273,7 @@
    "hr": 75.5,
    "rmssd": 33.9,
    "steps": 0,
+   "temp": 34.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4805,6 +5284,7 @@
    "hr": 73.5,
    "rmssd": 33.5,
    "steps": 0,
+   "temp": 34.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4815,6 +5295,7 @@
    "hr": 78.0,
    "rmssd": 34.1,
    "steps": 0,
+   "temp": 33.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4825,6 +5306,7 @@
    "hr": 93.4,
    "rmssd": 32.1,
    "steps": 193,
+   "temp": 30.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4835,6 +5317,7 @@
    "hr": 93.4,
    "rmssd": 32.1,
    "steps": 23,
+   "temp": 29.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4845,6 +5328,7 @@
    "hr": 81.6,
    "rmssd": 29.3,
    "steps": 51,
+   "temp": 28.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4855,6 +5339,7 @@
    "hr": 104.6,
    "rmssd": 20.9,
    "steps": 73,
+   "temp": 32.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4865,6 +5350,7 @@
    "hr": 107.8,
    "rmssd": 22.0,
    "steps": 290,
+   "temp": 31.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4875,6 +5361,7 @@
    "hr": 102.6,
    "rmssd": 19.6,
    "steps": 57,
+   "temp": 30.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4885,6 +5372,7 @@
    "hr": 106.5,
    "rmssd": 19.8,
    "steps": 0,
+   "temp": 30.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4895,6 +5383,7 @@
    "hr": 100.4,
    "rmssd": 22.1,
    "steps": 160,
+   "temp": 31.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4905,6 +5394,7 @@
    "hr": 87.7,
    "rmssd": 35.6,
    "steps": 135,
+   "temp": 30.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4915,6 +5405,7 @@
    "hr": 87.5,
    "rmssd": 30.2,
    "steps": 13,
+   "temp": 30.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4925,6 +5416,7 @@
    "hr": 81.9,
    "rmssd": 27.9,
    "steps": 16,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4935,6 +5427,7 @@
    "hr": 80.4,
    "rmssd": 34.5,
    "steps": 0,
+   "temp": 31.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4945,6 +5438,7 @@
    "hr": 82.8,
    "rmssd": 34.6,
    "steps": 0,
+   "temp": 32.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4955,6 +5449,7 @@
    "hr": 70.9,
    "rmssd": 36.2,
    "steps": 45,
+   "temp": 33.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -4965,6 +5460,7 @@
    "hr": 70.2,
    "rmssd": 33.3,
    "steps": 0,
+   "temp": 35.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4975,6 +5471,7 @@
    "hr": 71.9,
    "rmssd": 29.0,
    "steps": 0,
+   "temp": 34.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4985,6 +5482,7 @@
    "hr": 66.9,
    "rmssd": 36.3,
    "steps": 0,
+   "temp": 33.9,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -4995,6 +5493,7 @@
    "hr": 81.9,
    "rmssd": 46.2,
    "steps": 1882,
+   "temp": 30.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5005,6 +5504,7 @@
    "hr": 140.0,
    "rmssd": 15.5,
    "steps": 4420,
+   "temp": 29.8,
    "workout": true,
    "sleep_only_state": "rested"
   },
@@ -5015,6 +5515,7 @@
    "hr": 180.0,
    "rmssd": 14.3,
    "steps": 3087,
+   "temp": 31.1,
    "workout": true,
    "sleep_only_state": "rested"
   },
@@ -5025,6 +5526,7 @@
    "hr": 104.0,
    "rmssd": 15.6,
    "steps": 390,
+   "temp": 30.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5035,6 +5537,7 @@
    "hr": 94.7,
    "rmssd": 23.8,
    "steps": 56,
+   "temp": 28.5,
    "workout": false,
    "sleep_only_state": "rested"
   }
@@ -5047,6 +5550,7 @@
    "hr": 76.9,
    "rmssd": 49.8,
    "steps": 0,
+   "temp": 30.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5057,6 +5561,7 @@
    "hr": 76.1,
    "rmssd": 43.6,
    "steps": 18,
+   "temp": 31.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5067,6 +5572,7 @@
    "hr": 74.9,
    "rmssd": 46.7,
    "steps": 21,
+   "temp": 31.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5077,6 +5583,7 @@
    "hr": 73.2,
    "rmssd": 52.7,
    "steps": 7,
+   "temp": 32.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5087,6 +5594,7 @@
    "hr": 74.2,
    "rmssd": 34.3,
    "steps": 55,
+   "temp": 32.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5097,6 +5605,7 @@
    "hr": 67.5,
    "rmssd": 46.1,
    "steps": 0,
+   "temp": 34.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5107,6 +5616,7 @@
    "hr": 67.4,
    "rmssd": 50.5,
    "steps": 0,
+   "temp": 35.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5117,6 +5627,7 @@
    "hr": 63.1,
    "rmssd": 67.6,
    "steps": 0,
+   "temp": 34.2,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5127,6 +5638,7 @@
    "hr": 62.9,
    "rmssd": 64.8,
    "steps": 0,
+   "temp": 34.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5137,6 +5649,7 @@
    "hr": 62.4,
    "rmssd": 73.8,
    "steps": 0,
+   "temp": 34.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5147,6 +5660,7 @@
    "hr": 85.5,
    "rmssd": 20.2,
    "steps": 2182,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5157,6 +5671,7 @@
    "hr": 75.5,
    "rmssd": 35.6,
    "steps": 1067,
+   "temp": 31.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5167,6 +5682,7 @@
    "hr": 67.4,
    "rmssd": 62.3,
    "steps": 217,
+   "temp": 30.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5177,6 +5693,7 @@
    "hr": 64.1,
    "rmssd": 66.2,
    "steps": 1443,
+   "temp": 31.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5187,6 +5704,7 @@
    "hr": 77.6,
    "rmssd": 35.7,
    "steps": 274,
+   "temp": 31.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5197,6 +5715,7 @@
    "hr": 73.2,
    "rmssd": 47.2,
    "steps": 18,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5207,6 +5726,7 @@
    "hr": 73.6,
    "rmssd": 57.4,
    "steps": 1547,
+   "temp": 31.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5217,6 +5737,7 @@
    "hr": 76.7,
    "rmssd": 38.4,
    "steps": 0,
+   "temp": 29.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5227,6 +5748,7 @@
    "hr": 76.9,
    "rmssd": 48.1,
    "steps": 1835,
+   "temp": 29.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5237,6 +5759,7 @@
    "hr": 87.4,
    "rmssd": 23.7,
    "steps": 84,
+   "temp": 30.9,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -5247,6 +5770,7 @@
    "hr": 82.4,
    "rmssd": 30.2,
    "steps": 0,
+   "temp": 31.6,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -5257,6 +5781,7 @@
    "hr": 87.4,
    "rmssd": 32.9,
    "steps": 0,
+   "temp": 32.3,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -5267,6 +5792,7 @@
    "hr": 80.2,
    "rmssd": 50.5,
    "steps": 16,
+   "temp": 31.5,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -5277,6 +5803,7 @@
    "hr": 77.9,
    "rmssd": 48.9,
    "steps": 615,
+   "temp": 30.2,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -5287,6 +5814,7 @@
    "hr": 77.8,
    "rmssd": 48.5,
    "steps": 0,
+   "temp": 31.0,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -5297,6 +5825,7 @@
    "hr": 77.2,
    "rmssd": 39.7,
    "steps": 0,
+   "temp": 32.1,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -5307,6 +5836,7 @@
    "hr": 76.9,
    "rmssd": 40.6,
    "steps": 0,
+   "temp": 31.9,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -5317,6 +5847,7 @@
    "hr": 74.4,
    "rmssd": 38.0,
    "steps": 0,
+   "temp": 32.4,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -5327,6 +5858,7 @@
    "hr": 76.2,
    "rmssd": 36.4,
    "steps": 33,
+   "temp": 32.9,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -5337,6 +5869,7 @@
    "hr": 70.8,
    "rmssd": 42.0,
    "steps": 55,
+   "temp": 32.9,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -5347,6 +5880,7 @@
    "hr": 63.4,
    "rmssd": 53.4,
    "steps": 0,
+   "temp": 34.9,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -5357,6 +5891,7 @@
    "hr": 63.7,
    "rmssd": 63.7,
    "steps": 0,
+   "temp": 32.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5367,6 +5902,7 @@
    "hr": 81.2,
    "rmssd": 30.0,
    "steps": 1933,
+   "temp": 30.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5377,6 +5913,7 @@
    "hr": 82.4,
    "rmssd": 30.7,
    "steps": 656,
+   "temp": 30.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5387,6 +5924,7 @@
    "hr": 80.0,
    "rmssd": 30.5,
    "steps": 1578,
+   "temp": 32.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5397,6 +5935,7 @@
    "hr": 65.0,
    "rmssd": 69.0,
    "steps": 0,
+   "temp": 32.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5407,6 +5946,7 @@
    "hr": 66.2,
    "rmssd": 54.6,
    "steps": 0,
+   "temp": 33.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5417,6 +5957,7 @@
    "hr": 66.8,
    "rmssd": 52.2,
    "steps": 0,
+   "temp": 36.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5427,6 +5968,7 @@
    "hr": 67.0,
    "rmssd": 60.3,
    "steps": 0,
+   "temp": 34.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5437,6 +5979,7 @@
    "hr": 73.5,
    "rmssd": 46.9,
    "steps": 456,
+   "temp": 30.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5447,6 +5990,7 @@
    "hr": 89.9,
    "rmssd": 23.1,
    "steps": 964,
+   "temp": 31.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5457,6 +6001,7 @@
    "hr": 83.1,
    "rmssd": 36.9,
    "steps": 1015,
+   "temp": 30.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5467,6 +6012,7 @@
    "hr": 81.0,
    "rmssd": 36.6,
    "steps": 99,
+   "temp": 30.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5477,6 +6023,7 @@
    "hr": 81.1,
    "rmssd": 37.6,
    "steps": 15,
+   "temp": 30.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5487,6 +6034,7 @@
    "hr": 79.0,
    "rmssd": 44.4,
    "steps": 55,
+   "temp": 29.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5497,6 +6045,7 @@
    "hr": 72.2,
    "rmssd": 50.1,
    "steps": 0,
+   "temp": 31.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5507,6 +6056,7 @@
    "hr": 67.2,
    "rmssd": 69.0,
    "steps": 22,
+   "temp": 31.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5517,6 +6067,7 @@
    "hr": 65.4,
    "rmssd": 62.0,
    "steps": 0,
+   "temp": 31.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5527,6 +6078,7 @@
    "hr": 61.7,
    "rmssd": 64.6,
    "steps": 0,
+   "temp": 33.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5537,6 +6089,7 @@
    "hr": 60.5,
    "rmssd": 72.3,
    "steps": 0,
+   "temp": 33.9,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5547,6 +6100,7 @@
    "hr": 59.2,
    "rmssd": 70.5,
    "steps": 0,
+   "temp": 34.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5557,6 +6111,7 @@
    "hr": 61.0,
    "rmssd": 66.5,
    "steps": 0,
+   "temp": 33.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5567,6 +6122,7 @@
    "hr": 66.4,
    "rmssd": 58.3,
    "steps": 0,
+   "temp": 33.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5577,6 +6133,7 @@
    "hr": 68.2,
    "rmssd": 58.0,
    "steps": 0,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5587,6 +6144,7 @@
    "hr": 76.8,
    "rmssd": 35.7,
    "steps": 1500,
+   "temp": 30.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5597,6 +6155,7 @@
    "hr": 70.0,
    "rmssd": 51.6,
    "steps": 902,
+   "temp": 31.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5607,6 +6166,7 @@
    "hr": 69.5,
    "rmssd": 55.5,
    "steps": 108,
+   "temp": 30.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5617,6 +6177,7 @@
    "hr": 70.9,
    "rmssd": 59.1,
    "steps": 205,
+   "temp": 29.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5627,6 +6188,7 @@
    "hr": 86.1,
    "rmssd": 23.5,
    "steps": 517,
+   "temp": 29.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5637,6 +6199,7 @@
    "hr": 85.6,
    "rmssd": 30.8,
    "steps": 85,
+   "temp": 30.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5647,6 +6210,7 @@
    "hr": 81.8,
    "rmssd": 37.6,
    "steps": 0,
+   "temp": 31.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5657,6 +6221,7 @@
    "hr": 75.2,
    "rmssd": 48.3,
    "steps": 38,
+   "temp": 31.2,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -5667,6 +6232,7 @@
    "hr": 82.4,
    "rmssd": 31.2,
    "steps": 58,
+   "temp": 30.0,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -5677,6 +6243,7 @@
    "hr": 79.3,
    "rmssd": 34.2,
    "steps": 67,
+   "temp": 29.4,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -5687,6 +6254,7 @@
    "hr": 70.6,
    "rmssd": 63.1,
    "steps": 90,
+   "temp": 28.8,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -5697,6 +6265,7 @@
    "hr": 71.7,
    "rmssd": 53.1,
    "steps": 121,
+   "temp": 30.4,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -5707,6 +6276,7 @@
    "hr": 73.5,
    "rmssd": 42.8,
    "steps": 0,
+   "temp": 31.2,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -5717,6 +6287,7 @@
    "hr": 74.1,
    "rmssd": 43.7,
    "steps": 0,
+   "temp": 32.7,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -5727,6 +6298,7 @@
    "hr": 72.7,
    "rmssd": 48.4,
    "steps": 6,
+   "temp": 32.4,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -5737,6 +6309,7 @@
    "hr": 66.2,
    "rmssd": 44.7,
    "steps": 0,
+   "temp": 34.7,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -5747,6 +6320,7 @@
    "hr": 67.7,
    "rmssd": 45.3,
    "steps": 0,
+   "temp": 35.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5757,6 +6331,7 @@
    "hr": 61.5,
    "rmssd": 63.1,
    "steps": 0,
+   "temp": 33.2,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5767,6 +6342,7 @@
    "hr": 58.1,
    "rmssd": 81.7,
    "steps": 0,
+   "temp": 31.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5777,6 +6353,7 @@
    "hr": 57.8,
    "rmssd": 85.9,
    "steps": 0,
+   "temp": 30.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5787,6 +6364,7 @@
    "hr": 61.5,
    "rmssd": 74.5,
    "steps": 0,
+   "temp": 31.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5797,6 +6375,7 @@
    "hr": 67.3,
    "rmssd": 56.7,
    "steps": 20,
+   "temp": 31.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5807,6 +6386,7 @@
    "hr": 54.7,
    "rmssd": 96.0,
    "steps": 0,
+   "temp": 33.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5817,6 +6397,7 @@
    "hr": 54.1,
    "rmssd": 98.9,
    "steps": 0,
+   "temp": 34.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5827,6 +6408,7 @@
    "hr": 60.7,
    "rmssd": 81.2,
    "steps": 0,
+   "temp": 32.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5837,6 +6419,7 @@
    "hr": 66.2,
    "rmssd": 72.3,
    "steps": 48,
+   "temp": 31.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5847,6 +6430,7 @@
    "hr": 80.0,
    "rmssd": 34.7,
    "steps": 228,
+   "temp": 29.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5857,6 +6441,7 @@
    "hr": 80.3,
    "rmssd": 59.7,
    "steps": 0,
+   "temp": 29.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5867,6 +6452,7 @@
    "hr": 82.6,
    "rmssd": 47.6,
    "steps": 20,
+   "temp": 29.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5877,6 +6463,7 @@
    "hr": 93.8,
    "rmssd": 27.7,
    "steps": 18,
+   "temp": 30.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5887,6 +6474,7 @@
    "hr": 89.0,
    "rmssd": 52.5,
    "steps": 0,
+   "temp": 30.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5897,6 +6485,7 @@
    "hr": 86.5,
    "rmssd": 35.7,
    "steps": 0,
+   "temp": 30.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5907,6 +6496,7 @@
    "hr": 84.3,
    "rmssd": 35.0,
    "steps": 27,
+   "temp": 30.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5917,6 +6507,7 @@
    "hr": 84.6,
    "rmssd": 57.9,
    "steps": 43,
+   "temp": 30.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5927,6 +6518,7 @@
    "hr": 80.0,
    "rmssd": 44.4,
    "steps": 0,
+   "temp": 30.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -5937,6 +6529,7 @@
    "hr": 68.3,
    "rmssd": 40.6,
    "steps": 0,
+   "temp": 29.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5947,6 +6540,7 @@
    "hr": 67.3,
    "rmssd": 56.8,
    "steps": 0,
+   "temp": 33.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5957,6 +6551,7 @@
    "hr": 61.9,
    "rmssd": 61.8,
    "steps": 0,
+   "temp": 33.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5967,6 +6562,7 @@
    "hr": 62.9,
    "rmssd": 71.8,
    "steps": 0,
+   "temp": 34.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5977,6 +6573,7 @@
    "hr": 61.5,
    "rmssd": 71.9,
    "steps": 0,
+   "temp": 32.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5987,6 +6584,7 @@
    "hr": 67.0,
    "rmssd": 52.5,
    "steps": 0,
+   "temp": 31.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -5997,6 +6595,7 @@
    "hr": 63.4,
    "rmssd": 71.8,
    "steps": 0,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6007,6 +6606,7 @@
    "hr": 73.9,
    "rmssd": 57.6,
    "steps": 1831,
+   "temp": 31.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6017,6 +6617,7 @@
    "hr": 84.7,
    "rmssd": 22.7,
    "steps": 707,
+   "temp": 32.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6027,6 +6628,7 @@
    "hr": 81.7,
    "rmssd": 34.2,
    "steps": 733,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6037,6 +6639,7 @@
    "hr": 73.2,
    "rmssd": 43.0,
    "steps": 899,
+   "temp": 30.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6047,6 +6650,7 @@
    "hr": 96.4,
    "rmssd": 31.6,
    "steps": 1198,
+   "temp": 30.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6057,6 +6661,7 @@
    "hr": 93.2,
    "rmssd": 26.3,
    "steps": 1579,
+   "temp": 31.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6067,6 +6672,7 @@
    "hr": 85.2,
    "rmssd": 26.1,
    "steps": 79,
+   "temp": 33.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6077,6 +6683,7 @@
    "hr": 78.9,
    "rmssd": 41.0,
    "steps": 0,
+   "temp": 32.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6087,6 +6694,7 @@
    "hr": 89.5,
    "rmssd": 29.3,
    "steps": 2335,
+   "temp": 32.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6097,6 +6705,7 @@
    "hr": 84.3,
    "rmssd": 35.8,
    "steps": 0,
+   "temp": 31.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6107,6 +6716,7 @@
    "hr": 88.7,
    "rmssd": 32.2,
    "steps": 66,
+   "temp": 31.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6117,6 +6727,7 @@
    "hr": 85.5,
    "rmssd": 21.6,
    "steps": 0,
+   "temp": 30.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6127,6 +6738,7 @@
    "hr": 79.5,
    "rmssd": 32.8,
    "steps": 0,
+   "temp": 30.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6137,6 +6749,7 @@
    "hr": 77.8,
    "rmssd": 47.8,
    "steps": 738,
+   "temp": 30.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6147,6 +6760,7 @@
    "hr": 78.6,
    "rmssd": 38.0,
    "steps": 20,
+   "temp": 31.1,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -6157,6 +6771,7 @@
    "hr": 78.7,
    "rmssd": 37.0,
    "steps": 18,
+   "temp": 31.2,
    "workout": false,
    "sleep_only_state": "fatigued"
   }
@@ -6169,6 +6784,7 @@
    "hr": 73.2,
    "rmssd": 35.1,
    "steps": 16,
+   "temp": 29.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6179,6 +6795,7 @@
    "hr": 92.6,
    "rmssd": 29.0,
    "steps": 509,
+   "temp": 30.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6189,6 +6806,7 @@
    "hr": 93.8,
    "rmssd": 30.7,
    "steps": 927,
+   "temp": 30.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6199,6 +6817,7 @@
    "hr": 94.7,
    "rmssd": 27.6,
    "steps": 554,
+   "temp": 30.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6209,6 +6828,7 @@
    "hr": 107.2,
    "rmssd": 24.4,
    "steps": 1233,
+   "temp": 30.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6219,6 +6839,7 @@
    "hr": 106.2,
    "rmssd": 26.9,
    "steps": 1315,
+   "temp": 32.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6229,6 +6850,7 @@
    "hr": 96.4,
    "rmssd": 25.4,
    "steps": 645,
+   "temp": 30.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6239,6 +6861,7 @@
    "hr": 132.8,
    "rmssd": 19.6,
    "steps": 2333,
+   "temp": 28.8,
    "workout": true,
    "sleep_only_state": "rested"
   },
@@ -6249,6 +6872,7 @@
    "hr": 122.1,
    "rmssd": 16.0,
    "steps": 1310,
+   "temp": 29.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6259,6 +6883,7 @@
    "hr": 114.6,
    "rmssd": 24.1,
    "steps": 1443,
+   "temp": 31.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6269,6 +6894,7 @@
    "hr": 119.0,
    "rmssd": 20.4,
    "steps": 562,
+   "temp": 31.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6279,6 +6905,7 @@
    "hr": 78.7,
    "rmssd": 24.4,
    "steps": 100,
+   "temp": 33.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6289,6 +6916,7 @@
    "hr": 72.9,
    "rmssd": 28.0,
    "steps": 0,
+   "temp": 34.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6299,6 +6927,7 @@
    "hr": 77.6,
    "rmssd": 18.4,
    "steps": 0,
+   "temp": 34.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6309,6 +6938,7 @@
    "hr": 69.6,
    "rmssd": 32.9,
    "steps": 0,
+   "temp": 33.2,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6319,6 +6949,7 @@
    "hr": 67.0,
    "rmssd": 28.2,
    "steps": 0,
+   "temp": 34.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6329,6 +6960,7 @@
    "hr": 64.9,
    "rmssd": 32.9,
    "steps": 0,
+   "temp": 33.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6339,6 +6971,7 @@
    "hr": 65.4,
    "rmssd": 30.2,
    "steps": 0,
+   "temp": 33.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6349,6 +6982,7 @@
    "hr": 66.9,
    "rmssd": 32.0,
    "steps": 0,
+   "temp": 32.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6359,6 +6993,7 @@
    "hr": 68.1,
    "rmssd": 37.9,
    "steps": 395,
+   "temp": 31.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6369,6 +7004,7 @@
    "hr": 73.5,
    "rmssd": 40.4,
    "steps": 105,
+   "temp": 29.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6379,6 +7015,7 @@
    "hr": 77.5,
    "rmssd": 39.3,
    "steps": 398,
+   "temp": 30.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6389,6 +7026,7 @@
    "hr": 72.1,
    "rmssd": 29.8,
    "steps": 454,
+   "temp": 32.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6399,6 +7037,7 @@
    "hr": 73.7,
    "rmssd": 34.8,
    "steps": 582,
+   "temp": 32.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6409,6 +7048,7 @@
    "hr": 83.3,
    "rmssd": 29.2,
    "steps": 991,
+   "temp": 32.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6419,6 +7059,7 @@
    "hr": 88.1,
    "rmssd": 29.9,
    "steps": 331,
+   "temp": 33.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6429,6 +7070,7 @@
    "hr": 86.7,
    "rmssd": 23.2,
    "steps": 1033,
+   "temp": 33.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6439,6 +7081,7 @@
    "hr": 81.8,
    "rmssd": 26.5,
    "steps": 646,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6449,6 +7092,7 @@
    "hr": 78.5,
    "rmssd": 36.5,
    "steps": 500,
+   "temp": 31.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6459,6 +7103,7 @@
    "hr": 81.9,
    "rmssd": 43.9,
    "steps": 1747,
+   "temp": 29.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6469,6 +7114,7 @@
    "hr": 80.0,
    "rmssd": 29.7,
    "steps": 455,
+   "temp": 31.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6479,6 +7125,7 @@
    "hr": 87.0,
    "rmssd": 41.3,
    "steps": 477,
+   "temp": 31.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6489,6 +7136,7 @@
    "hr": 68.5,
    "rmssd": 30.4,
    "steps": 63,
+   "temp": 31.1,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -6499,6 +7147,7 @@
    "hr": 70.3,
    "rmssd": 24.0,
    "steps": 0,
+   "temp": 33.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6509,6 +7158,7 @@
    "hr": 66.2,
    "rmssd": 25.6,
    "steps": 0,
+   "temp": 33.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6519,6 +7169,7 @@
    "hr": 63.7,
    "rmssd": 31.8,
    "steps": 0,
+   "temp": 33.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6529,6 +7180,7 @@
    "hr": 62.6,
    "rmssd": 33.8,
    "steps": 0,
+   "temp": 32.2,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6539,6 +7191,7 @@
    "hr": 61.8,
    "rmssd": 41.3,
    "steps": 0,
+   "temp": 33.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6549,6 +7202,7 @@
    "hr": 65.4,
    "rmssd": 34.2,
    "steps": 0,
+   "temp": 33.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6559,6 +7213,7 @@
    "hr": 65.9,
    "rmssd": 36.5,
    "steps": 0,
+   "temp": 34.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6569,6 +7224,7 @@
    "hr": 96.1,
    "rmssd": 29.1,
    "steps": 681,
+   "temp": 31.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6579,6 +7235,7 @@
    "hr": 86.7,
    "rmssd": 29.5,
    "steps": 732,
+   "temp": 30.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6589,6 +7246,7 @@
    "hr": 90.6,
    "rmssd": 32.3,
    "steps": 674,
+   "temp": 32.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6599,6 +7257,7 @@
    "hr": 103.7,
    "rmssd": 25.6,
    "steps": 401,
+   "temp": 33.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6609,6 +7268,7 @@
    "hr": 98.0,
    "rmssd": 25.4,
    "steps": 678,
+   "temp": 33.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6619,6 +7279,7 @@
    "hr": 96.3,
    "rmssd": 28.1,
    "steps": 353,
+   "temp": 33.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6629,6 +7290,7 @@
    "hr": 93.3,
    "rmssd": 32.0,
    "steps": 902,
+   "temp": 33.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6639,6 +7301,7 @@
    "hr": 119.4,
    "rmssd": 18.7,
    "steps": 2498,
+   "temp": 29.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6649,6 +7312,7 @@
    "hr": 121.9,
    "rmssd": 20.3,
    "steps": 884,
+   "temp": 30.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6659,6 +7323,7 @@
    "hr": 95.9,
    "rmssd": 21.7,
    "steps": 163,
+   "temp": 31.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6669,6 +7334,7 @@
    "hr": 96.6,
    "rmssd": 24.1,
    "steps": 205,
+   "temp": 33.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6679,6 +7345,7 @@
    "hr": 90.8,
    "rmssd": 21.5,
    "steps": 20,
+   "temp": 34.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6689,6 +7356,7 @@
    "hr": 90.0,
    "rmssd": 17.9,
    "steps": 88,
+   "temp": 34.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6699,6 +7367,7 @@
    "hr": 84.4,
    "rmssd": 22.8,
    "steps": 0,
+   "temp": 33.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6709,6 +7378,7 @@
    "hr": 70.9,
    "rmssd": 27.3,
    "steps": 0,
+   "temp": 34.3,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -6719,6 +7389,7 @@
    "hr": 67.9,
    "rmssd": 29.8,
    "steps": 0,
+   "temp": 33.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6729,6 +7400,7 @@
    "hr": 65.8,
    "rmssd": 28.1,
    "steps": 0,
+   "temp": 33.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6739,6 +7411,7 @@
    "hr": 61.9,
    "rmssd": 38.5,
    "steps": 0,
+   "temp": 32.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6749,6 +7422,7 @@
    "hr": 63.6,
    "rmssd": 30.3,
    "steps": 0,
+   "temp": 33.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6759,6 +7433,7 @@
    "hr": 63.6,
    "rmssd": 28.1,
    "steps": 0,
+   "temp": 34.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6769,6 +7444,7 @@
    "hr": 64.0,
    "rmssd": 34.0,
    "steps": 0,
+   "temp": 32.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6779,6 +7455,7 @@
    "hr": 63.4,
    "rmssd": 34.8,
    "steps": 0,
+   "temp": 33.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6789,6 +7466,7 @@
    "hr": 65.4,
    "rmssd": 36.6,
    "steps": 0,
+   "temp": 34.2,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6799,6 +7477,7 @@
    "hr": 75.1,
    "rmssd": 28.2,
    "steps": 0,
+   "temp": 32.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6809,6 +7488,7 @@
    "hr": 73.4,
    "rmssd": 41.5,
    "steps": 397,
+   "temp": 32.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6819,6 +7499,7 @@
    "hr": 78.9,
    "rmssd": 33.6,
    "steps": 903,
+   "temp": 31.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6829,6 +7510,7 @@
    "hr": 78.5,
    "rmssd": 57.1,
    "steps": 1241,
+   "temp": 32.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6839,6 +7521,7 @@
    "hr": 88.6,
    "rmssd": 31.0,
    "steps": 1429,
+   "temp": 31.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6849,6 +7532,7 @@
    "hr": 91.0,
    "rmssd": 26.6,
    "steps": 1912,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6859,6 +7543,7 @@
    "hr": 85.9,
    "rmssd": 25.3,
    "steps": 831,
+   "temp": 31.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6869,6 +7554,7 @@
    "hr": 82.5,
    "rmssd": 34.0,
    "steps": 447,
+   "temp": 32.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6879,6 +7565,7 @@
    "hr": 79.6,
    "rmssd": 40.7,
    "steps": 403,
+   "temp": 32.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6889,6 +7576,7 @@
    "hr": 78.5,
    "rmssd": 35.3,
    "steps": 230,
+   "temp": 31.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6899,6 +7587,7 @@
    "hr": 81.2,
    "rmssd": 44.6,
    "steps": 1248,
+   "temp": 31.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6909,6 +7598,7 @@
    "hr": 89.2,
    "rmssd": 23.8,
    "steps": 3133,
+   "temp": 31.4,
    "workout": true,
    "sleep_only_state": "rested"
   },
@@ -6919,6 +7609,7 @@
    "hr": 79.1,
    "rmssd": 23.3,
    "steps": 1473,
+   "temp": 32.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6929,6 +7620,7 @@
    "hr": 87.9,
    "rmssd": 22.0,
    "steps": 884,
+   "temp": 30.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6939,6 +7631,7 @@
    "hr": 81.2,
    "rmssd": 31.0,
    "steps": 303,
+   "temp": 32.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6949,6 +7642,7 @@
    "hr": 71.8,
    "rmssd": 37.0,
    "steps": 74,
+   "temp": 32.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6959,6 +7653,7 @@
    "hr": 70.1,
    "rmssd": 28.4,
    "steps": 38,
+   "temp": 33.0,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -6969,6 +7664,7 @@
    "hr": 67.0,
    "rmssd": 27.0,
    "steps": 0,
+   "temp": 34.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6979,6 +7675,7 @@
    "hr": 65.0,
    "rmssd": 35.0,
    "steps": 0,
+   "temp": 33.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6989,6 +7686,7 @@
    "hr": 62.8,
    "rmssd": 41.5,
    "steps": 0,
+   "temp": 32.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -6999,6 +7697,7 @@
    "hr": 60.9,
    "rmssd": 35.7,
    "steps": 0,
+   "temp": 33.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7009,6 +7708,7 @@
    "hr": 64.8,
    "rmssd": 34.7,
    "steps": 0,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7019,6 +7719,7 @@
    "hr": 64.0,
    "rmssd": 37.8,
    "steps": 0,
+   "temp": 33.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7029,6 +7730,7 @@
    "hr": 63.9,
    "rmssd": 43.0,
    "steps": 0,
+   "temp": 33.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7039,6 +7741,7 @@
    "hr": 85.0,
    "rmssd": 38.5,
    "steps": 914,
+   "temp": 30.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7049,6 +7752,7 @@
    "hr": 82.5,
    "rmssd": 39.0,
    "steps": 690,
+   "temp": 31.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7059,6 +7763,7 @@
    "hr": 84.5,
    "rmssd": 38.4,
    "steps": 444,
+   "temp": 31.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7069,6 +7774,7 @@
    "hr": 94.5,
    "rmssd": 24.0,
    "steps": 85,
+   "temp": 32.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7079,6 +7785,7 @@
    "hr": 85.7,
    "rmssd": 28.1,
    "steps": 219,
+   "temp": 32.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7089,6 +7796,7 @@
    "hr": 81.5,
    "rmssd": 30.1,
    "steps": 144,
+   "temp": 32.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7099,6 +7807,7 @@
    "hr": 80.8,
    "rmssd": 43.5,
    "steps": 997,
+   "temp": 31.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7109,6 +7818,7 @@
    "hr": 93.6,
    "rmssd": 48.6,
    "steps": 537,
+   "temp": 31.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7119,6 +7829,7 @@
    "hr": 94.1,
    "rmssd": 31.5,
    "steps": 1598,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7129,6 +7840,7 @@
    "hr": 73.1,
    "rmssd": 52.6,
    "steps": 0,
+   "temp": 30.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7139,6 +7851,7 @@
    "hr": 72.1,
    "rmssd": 49.5,
    "steps": 154,
+   "temp": 30.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7149,6 +7862,7 @@
    "hr": 72.5,
    "rmssd": 50.5,
    "steps": 43,
+   "temp": 30.5,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -7159,6 +7873,7 @@
    "hr": 57.5,
    "rmssd": 51.4,
    "steps": 0,
+   "temp": 33.0,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -7169,6 +7884,7 @@
    "hr": 62.9,
    "rmssd": 38.9,
    "steps": 0,
+   "temp": 34.9,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7179,6 +7895,7 @@
    "hr": 63.7,
    "rmssd": 37.4,
    "steps": 0,
+   "temp": 33.2,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7189,6 +7906,7 @@
    "hr": 63.1,
    "rmssd": 38.6,
    "steps": 0,
+   "temp": 32.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7199,6 +7917,7 @@
    "hr": 63.8,
    "rmssd": 34.2,
    "steps": 0,
+   "temp": 34.2,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7209,6 +7928,7 @@
    "hr": 64.5,
    "rmssd": 41.7,
    "steps": 0,
+   "temp": 33.2,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7219,6 +7939,7 @@
    "hr": 67.8,
    "rmssd": 33.9,
    "steps": 0,
+   "temp": 33.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7229,6 +7950,7 @@
    "hr": 70.1,
    "rmssd": 61.0,
    "steps": 219,
+   "temp": 31.5,
    "workout": false,
    "sleep_only_state": "rested"
   }
@@ -7241,6 +7963,7 @@
    "hr": 76.3,
    "rmssd": 50.2,
    "steps": 61,
+   "temp": 30.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7251,6 +7974,7 @@
    "hr": 77.5,
    "rmssd": 44.6,
    "steps": 0,
+   "temp": 33.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7261,6 +7985,7 @@
    "hr": 75.0,
    "rmssd": 52.2,
    "steps": 0,
+   "temp": 33.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7271,6 +7996,7 @@
    "hr": 70.7,
    "rmssd": 42.2,
    "steps": 0,
+   "temp": 32.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7281,6 +8007,7 @@
    "hr": 69.1,
    "rmssd": 50.6,
    "steps": 0,
+   "temp": 32.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7291,6 +8018,7 @@
    "hr": 72.4,
    "rmssd": 53.6,
    "steps": 23,
+   "temp": 32.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7301,6 +8029,7 @@
    "hr": 82.9,
    "rmssd": 34.4,
    "steps": 109,
+   "temp": 30.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7311,6 +8040,7 @@
    "hr": 92.0,
    "rmssd": 28.4,
    "steps": 705,
+   "temp": 30.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7321,6 +8051,7 @@
    "hr": 80.1,
    "rmssd": 37.8,
    "steps": 344,
+   "temp": 31.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7331,6 +8062,7 @@
    "hr": 83.2,
    "rmssd": 40.9,
    "steps": 842,
+   "temp": 31.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7341,6 +8073,7 @@
    "hr": 84.7,
    "rmssd": 38.4,
    "steps": 711,
+   "temp": 31.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7351,6 +8084,7 @@
    "hr": 81.9,
    "rmssd": 46.2,
    "steps": 139,
+   "temp": 31.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7361,6 +8095,7 @@
    "hr": 81.3,
    "rmssd": 38.0,
    "steps": 160,
+   "temp": 32.1,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7371,6 +8106,7 @@
    "hr": 78.7,
    "rmssd": 44.6,
    "steps": 424,
+   "temp": 31.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7381,6 +8117,7 @@
    "hr": 81.4,
    "rmssd": 39.6,
    "steps": 48,
+   "temp": 32.0,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -7391,6 +8128,7 @@
    "hr": 78.8,
    "rmssd": 40.9,
    "steps": 0,
+   "temp": 32.7,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -7401,6 +8139,7 @@
    "hr": 75.8,
    "rmssd": 43.8,
    "steps": 0,
+   "temp": 33.5,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -7411,6 +8150,7 @@
    "hr": 70.5,
    "rmssd": 47.7,
    "steps": 0,
+   "temp": 33.0,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -7421,6 +8161,7 @@
    "hr": 68.5,
    "rmssd": 47.3,
    "steps": 106,
+   "temp": 32.4,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -7431,6 +8172,7 @@
    "hr": 67.2,
    "rmssd": 51.9,
    "steps": 119,
+   "temp": 32.2,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -7441,6 +8183,7 @@
    "hr": 62.8,
    "rmssd": 57.9,
    "steps": 0,
+   "temp": 33.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7451,6 +8194,7 @@
    "hr": 63.1,
    "rmssd": 76.0,
    "steps": 0,
+   "temp": 33.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7461,6 +8205,7 @@
    "hr": 58.8,
    "rmssd": 60.4,
    "steps": 0,
+   "temp": 33.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7471,6 +8216,7 @@
    "hr": 61.5,
    "rmssd": 64.6,
    "steps": 0,
+   "temp": 33.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7481,6 +8227,7 @@
    "hr": 59.1,
    "rmssd": 63.5,
    "steps": 0,
+   "temp": 33.2,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7491,6 +8238,7 @@
    "hr": 68.1,
    "rmssd": 57.3,
    "steps": 18,
+   "temp": 33.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7501,6 +8249,7 @@
    "hr": 72.1,
    "rmssd": 47.3,
    "steps": 0,
+   "temp": 33.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7511,6 +8260,7 @@
    "hr": 72.8,
    "rmssd": 48.5,
    "steps": 0,
+   "temp": 33.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7521,6 +8271,7 @@
    "hr": 104.3,
    "rmssd": 20.5,
    "steps": 1153,
+   "temp": 31.4,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7531,6 +8282,7 @@
    "hr": 95.1,
    "rmssd": 36.5,
    "steps": 30,
+   "temp": 31.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7541,6 +8293,7 @@
    "hr": 92.7,
    "rmssd": 22.2,
    "steps": 116,
+   "temp": 31.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7551,6 +8304,7 @@
    "hr": 88.1,
    "rmssd": 44.7,
    "steps": 1004,
+   "temp": 30.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7561,6 +8315,7 @@
    "hr": 86.4,
    "rmssd": 38.7,
    "steps": 700,
+   "temp": 28.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7571,6 +8326,7 @@
    "hr": 77.9,
    "rmssd": 38.8,
    "steps": 134,
+   "temp": 32.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7581,6 +8337,7 @@
    "hr": 75.2,
    "rmssd": 52.7,
    "steps": 171,
+   "temp": 32.8,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7591,6 +8348,7 @@
    "hr": 75.2,
    "rmssd": 48.6,
    "steps": 54,
+   "temp": 32.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7601,6 +8359,7 @@
    "hr": 76.9,
    "rmssd": 49.8,
    "steps": 26,
+   "temp": 32.1,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -7611,6 +8370,7 @@
    "hr": 75.7,
    "rmssd": 55.4,
    "steps": 74,
+   "temp": 32.4,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -7621,6 +8381,7 @@
    "hr": 73.2,
    "rmssd": 51.5,
    "steps": 0,
+   "temp": 33.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7631,6 +8392,7 @@
    "hr": 68.1,
    "rmssd": 43.1,
    "steps": 0,
+   "temp": 32.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7641,6 +8403,7 @@
    "hr": 65.2,
    "rmssd": 52.0,
    "steps": 0,
+   "temp": 31.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7651,6 +8414,7 @@
    "hr": 63.4,
    "rmssd": 48.7,
    "steps": 0,
+   "temp": 32.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7661,6 +8425,7 @@
    "hr": 61.9,
    "rmssd": 60.7,
    "steps": 0,
+   "temp": 33.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7671,6 +8436,7 @@
    "hr": 65.8,
    "rmssd": 62.5,
    "steps": 0,
+   "temp": 33.6,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7681,6 +8447,7 @@
    "hr": 86.3,
    "rmssd": 29.1,
    "steps": 59,
+   "temp": 31.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7691,6 +8458,7 @@
    "hr": 73.0,
    "rmssd": 46.6,
    "steps": 0,
+   "temp": 32.4,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -7701,6 +8469,7 @@
    "hr": 73.7,
    "rmssd": 48.5,
    "steps": 0,
+   "temp": 33.1,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7711,6 +8480,7 @@
    "hr": 69.0,
    "rmssd": 54.5,
    "steps": 0,
+   "temp": 34.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7721,6 +8491,7 @@
    "hr": 67.7,
    "rmssd": 56.4,
    "steps": 0,
+   "temp": 33.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7731,6 +8502,7 @@
    "hr": 65.0,
    "rmssd": 60.3,
    "steps": 0,
+   "temp": 33.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7741,6 +8513,7 @@
    "hr": 69.1,
    "rmssd": 56.8,
    "steps": 0,
+   "temp": 32.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7751,6 +8524,7 @@
    "hr": 71.6,
    "rmssd": 52.2,
    "steps": 16,
+   "temp": 32.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7761,6 +8535,7 @@
    "hr": 67.2,
    "rmssd": 58.0,
    "steps": 25,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7771,6 +8546,7 @@
    "hr": 114.2,
    "rmssd": 22.8,
    "steps": 2589,
+   "temp": 30.1,
    "workout": true,
    "sleep_only_state": "rested"
   },
@@ -7781,6 +8557,7 @@
    "hr": 100.3,
    "rmssd": 27.2,
    "steps": 2684,
+   "temp": 30.8,
    "workout": true,
    "sleep_only_state": "rested"
   },
@@ -7791,6 +8568,7 @@
    "hr": 110.0,
    "rmssd": 20.1,
    "steps": 1827,
+   "temp": 31.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7801,6 +8579,7 @@
    "hr": 99.7,
    "rmssd": 30.5,
    "steps": 272,
+   "temp": 30.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7811,6 +8590,7 @@
    "hr": 90.1,
    "rmssd": 42.0,
    "steps": 126,
+   "temp": 30.9,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7821,6 +8601,7 @@
    "hr": 90.7,
    "rmssd": 39.3,
    "steps": 151,
+   "temp": 29.3,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7831,6 +8612,7 @@
    "hr": 93.5,
    "rmssd": 41.1,
    "steps": 319,
+   "temp": 28.5,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7841,6 +8623,7 @@
    "hr": 91.9,
    "rmssd": 48.7,
    "steps": 1431,
+   "temp": 30.2,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7851,6 +8634,7 @@
    "hr": 91.4,
    "rmssd": 38.3,
    "steps": 105,
+   "temp": 28.6,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7861,6 +8645,7 @@
    "hr": null,
    "rmssd": null,
    "steps": 0,
+   "temp": null,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7871,6 +8656,7 @@
    "hr": null,
    "rmssd": null,
    "steps": 0,
+   "temp": null,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7881,6 +8667,7 @@
    "hr": null,
    "rmssd": null,
    "steps": 0,
+   "temp": null,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7891,6 +8678,7 @@
    "hr": 76.3,
    "rmssd": 56.0,
    "steps": 0,
+   "temp": 29.0,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -7901,6 +8689,7 @@
    "hr": 74.1,
    "rmssd": 50.0,
    "steps": 39,
+   "temp": 32.9,
    "workout": false,
    "sleep_only_state": "fatigued"
   },
@@ -7911,6 +8700,7 @@
    "hr": 73.5,
    "rmssd": 48.6,
    "steps": 0,
+   "temp": 33.8,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7921,6 +8711,7 @@
    "hr": 67.9,
    "rmssd": 46.6,
    "steps": 0,
+   "temp": 32.5,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7931,6 +8722,7 @@
    "hr": 66.4,
    "rmssd": 54.0,
    "steps": 0,
+   "temp": 32.3,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7941,6 +8733,7 @@
    "hr": 65.1,
    "rmssd": 53.9,
    "steps": 0,
+   "temp": 33.0,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7951,6 +8744,7 @@
    "hr": 62.2,
    "rmssd": 53.7,
    "steps": 0,
+   "temp": 32.7,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7961,6 +8755,7 @@
    "hr": 61.2,
    "rmssd": 61.0,
    "steps": 0,
+   "temp": 32.4,
    "workout": false,
    "sleep_only_state": "asleep"
   },
@@ -7971,6 +8766,7 @@
    "hr": 76.4,
    "rmssd": 32.8,
    "steps": 0,
+   "temp": 32.7,
    "workout": false,
    "sleep_only_state": "rested"
   },
@@ -7981,6 +8777,7 @@
    "hr": 85.1,
    "rmssd": 45.5,
    "steps": 186,
+   "temp": 30.7,
    "workout": false,
    "sleep_only_state": "rested"
   }

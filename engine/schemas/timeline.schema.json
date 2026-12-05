@@ -70,6 +70,12 @@
       "fatigued",
       "asleep"
      ]
+    },
+    "temp": {
+     "type": [
+      "number",
+      "null"
+     ]
     }
    }
   }
