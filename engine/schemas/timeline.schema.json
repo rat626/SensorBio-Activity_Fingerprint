@@ -1,0 +1,77 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "timeline.json",
+ "type": "object",
+ "propertyNames": {
+  "pattern": "^[A-Z]{1,2}$"
+ },
+ "additionalProperties": {
+  "type": "array",
+  "items": {
+   "type": "object",
+   "required": [
+    "t",
+    "node",
+    "state",
+    "hr",
+    "rmssd",
+    "steps",
+    "workout",
+    "sleep_only_state"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "t": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}-0[56]:00$"
+    },
+    "node": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^n\\d+$"
+    },
+    "state": {
+     "enum": [
+      "rested",
+      "active",
+      "recovering",
+      "fatigued",
+      "asleep"
+     ]
+    },
+    "hr": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "rmssd": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "steps": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "workout": {
+     "type": "boolean"
+    },
+    "sleep_only_state": {
+     "enum": [
+      "rested",
+      "active",
+      "recovering",
+      "fatigued",
+      "asleep"
+     ]
+    }
+   }
+  }
+ }
+}
