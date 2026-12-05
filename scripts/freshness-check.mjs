@@ -65,7 +65,7 @@ function get(pathname, params = {}) {
   });
 }
 
-const SAFE_STR = new Set(["state", "type", "granularity", "date", "unit", "stage", "likely_name", "_workout_name"]);
+const SAFE_STR = new Set(["state", "type", "time", "name", "stage", "text", "granularity", "date", "unit", "stage", "likely_name", "_workout_name"]);
 function shape(v, key = "", depth = 0) {
   if (v === null || v === undefined) return v;
   if (Array.isArray(v)) return v.length ? [`len ${v.length}`, shape(v[0], key, depth + 1), ...(v.length > 1 ? ["last:", shape(v[v.length - 1], key, depth + 1)] : [])] : [];
@@ -144,10 +144,24 @@ async function main() {
   const cmb = r1b.json?.data ?? [];
   console.log(`\n== cm heart_rate only, last 6 h: HTTP ${r1b.status}, ${cmb.length} points${cmb.length ? ", newest " + ageMin(Math.max(...cmb.map((d) => d.timestamp_ms))) + " min old" : ""}`);
 
-  const r2 = await get("/v1/biometrics", { user_id, "last-timestamp": now - 6 * 36e5, limit: 50 });
-  show("biometrics (after now-6h, limit 50)", r2);
-  const bio = r2.json?.data ?? [];
-  if (bio.length) console.log(`biometrics: ${bio.length} rows, newest ${ageMin(Math.max(...bio.map((d) => toMs(d.timestamp))))} min old, has next: ${Boolean(r2.json?.links?.next)}`);
+  const r2 = await get("/v1/biometrics", { user_id, "last-timestamp": now - 30 * 60000, limit: 50 });
+  show("biometrics (after now-30min, limit 50)", r2);
+  // page through the last 6 h to learn cadence and how often HRV is present
+  let cursor = now - 6 * 36e5, all = [];
+  for (let p = 0; p < 30; p++) {
+    const r = await get("/v1/biometrics", { user_id, "last-timestamp": cursor, limit: 50 });
+    const d = r.json?.data ?? [];
+    if (!d.length) break;
+    all.push(...d);
+    const last = Math.max(...d.map((x) => toMs(x.timestamp)));
+    if (last <= cursor) break;
+    cursor = last;
+  }
+  const newest = (f) => { const xs = all.filter(f); return xs.length ? ageMin(Math.max(...xs.map((d) => toMs(d.timestamp)))) + " min old" : "none"; };
+  console.log(`\nbiometrics last 6 h: ${all.length} rows; newest ${newest(() => true)}; with bpm>0 ${all.filter((d) => d.bpm > 0).length} (newest ${newest((d) => d.bpm > 0)}); with hrv>0 ${all.filter((d) => d.hrv > 0).length} (newest ${newest((d) => d.hrv > 0)}); states ${JSON.stringify([...new Set(all.map((d) => d.state))])}`);
+  const hv = all.filter((d) => d.hrv > 0).slice(-3);
+  console.log(`last rows with hrv: ${JSON.stringify(hv.map((d) => ({ age_min: ageMin(toMs(d.timestamp)), bpm: d.bpm, hrv: d.hrv, state: d.state })))}`);
+  console.log(`last 5 rows: ${JSON.stringify(all.slice(-5).map((d) => ({ age_min: ageMin(toMs(d.timestamp)), bpm: d.bpm, hrv: d.hrv, brpm: d.brpm, state: d.state })))}`);
 
   for (const lt of [now - 2 * 36e5, Math.floor((now - 2 * 36e5) / 1000)]) {
     const r3 = await get("/v1/steps", { user_id, "last-timestamp": lt, limit: 50 });
