@@ -30,7 +30,7 @@ Driver switches to the site. Speaker points at the map, then the side list, then
 
 > This is Fatigue Map. We took real data from [8] people at this hackathon: heart rate, heart rate variability, steps, skin temperature, hours awake.
 >
-> A method called Mapper groups similar hours into circles and links circles that overlap. Each circle is a body state, labelled from its averages: Rested, Active, Recovering, Fatigued.
+> A method called Mapper groups similar hours into circles and links circles that overlap. We named each circle with simple rules on its averages: Rested, Active, Recovering, Fatigued.
 >
 > Every dot is a real participant, under an alias, right now. The list ranks who has spent the most hours Fatigued today.
 >
@@ -89,7 +89,7 @@ The live site carries the middle two minutes, so slides 2 and 3 are backups that
 | # | Title | On the slide | Shown when |
 | --- | --- | --- | --- |
 | 1 | Not the same tired | One line: "A fatigue score is one number for one person." Small logos or names: Garmin Body Battery, WHOOP, RISE, Readi. Team names. | 0:00 to 0:30 |
-| 2 | How the map is made | One picture, left to right: hourly readings (HR, HRV, steps, temperature, hours awake) to Mapper to circles labelled Rested, Active, Recovering, Fatigued. | Backup, and for Q&A |
+| 2 | How the map is made | One picture, left to right: hourly readings (HR, HRV, steps, temperature, hours awake) to Mapper to circles, then a rules step that names each circle Rested, Active, Recovering or Fatigued. | Backup, and for Q&A |
 | 3 | Fatigue Map | Screenshot of the Room screen with the Live dot, and a screenshot of the Person day strip. Site URL. | Backup if the site fails |
 | 4 | When one tired person is everyone's risk | Nursing shift, flight crew, sports team. "17 to 19 hours awake: some test performance at or below the 0.05% blood alcohol level (Williamson and Feyer, 2000)." | 2:15 to 2:45 |
 | 5 | What this is, and is not | Left: new method, state map, group view, live band. Right: [8] people, [N] days, labels set by rules, no ground truth yet. Bottom: the one-sentence pitch and the URL. | 2:45 to 3:00, stays up for Q&A |
@@ -108,10 +108,10 @@ RISE predicts your daily energy curve from sleep debt and body clock, so it is a
 We do not have ground truth, and we say so. A circle is labelled Fatigued when its hours have low HRV, many hours awake and a heart rate that is high for the amount of movement. Those are known correlates of fatigue, not a measurement of it. Our chart shows HRV is lower in Fatigued than in Rested, but HRV is part of the rule, so that is a consistency check. The real test is to collect a sleepiness rating or a reaction time test alongside the band and see if the states predict it.
 
 **Did the Fatigued state appear on its own, or did you define it?**
-[Pick one on Sunday.] Either: "Mapper produced a separate group of hours with those properties, and we named it." Or: "The map's structure comes from Mapper; the four names come from simple rules on each circle's averages."
+We defined it. On 8 people and 483 waking hours, Mapper did not produce a separate fatigue group. The map it drew is mostly a ring that follows time of day. The four names come from simple rules on each circle's averages, so the states are rule-labelled on the map, not discovered by it.
 
 **Why Mapper instead of ordinary clustering?**
-Clustering gives separate groups. Mapper also keeps the links between them, so you get paths, and a day becomes a route across the map. We have not shown that Mapper beats clustering on this data. We chose it because the connected picture is the product.
+Clustering gives separate groups. Mapper also keeps the links between them, so you get paths, and a day becomes a route across the map. We have not shown that Mapper beats clustering on this data, and here its main structure is time of day. We chose it because the connected picture is the product.
 
 **Eight people over a few days. Is this meaningful?**
 As evidence, no. It is an illustration that the method runs end to end on real band data. And the days are hackathon days, with unusual sleep. With more people and weeks of data, each person gets their own baseline, the map stops shifting when one person is added, and the labels can be tested against outcomes.
@@ -142,7 +142,7 @@ The data is cleanest per hour and the map is built on hours. The live dot uses t
 | "We found nothing like it" | "Nothing like it exists" |
 | Different shape of answer from Body Battery and WHOOP | More accurate than anyone |
 | [8] people, a few days, an illustration | Validated, proven, clinical |
-| Labels follow known correlates of fatigue | The map measures fatigue |
+| We named the states with rules that follow known correlates of fatigue | The map discovered a fatigue state, or measures fatigue |
 | The live dot is approximate and shows its age | Real time |
 
 ## Fill in on Sunday
@@ -152,7 +152,7 @@ The data is cleanest per hour and the map is built on hours. The live dot uses t
 - [ ] Replay day: alias, day, workout time, hour they reach Fatigued, hours awake by then
 - [ ] [SIX]: outlined disagreement hours on that day's strip
 - [ ] [N] minutes: measured band to site delay
-- [ ] Which answer applies to "did the Fatigued state appear on its own"
+- [ ] Recheck the 483 waking hours figure if the data is re-exported
 - [ ] Site URL on slides 3 and 5
 - [ ] Backup video recorded and open in a tab
 
