@@ -1,0 +1,222 @@
+import copy
+import json
+
+import pandas as pd
+import pytest
+
+from engine import config as C
+from engine.labels import label_nodes, rule_state, sleep_only_state
+from engine.place import place
+from engine.table import normalise
+from engine.validate import check
+
+from .conftest import make_table
+
+
+def node(**overrides):
+    base = {
+        "z": {"hr": 0.0, "rmssd": 0.0, "steps": 0.0, "temp": 0.0, "hours_awake": 0.0},
+        "hr_excess_z": 0.0, "hours_awake": 6.0, "post_workout_share": 0.0,
+    }
+    z = overrides.pop("z", {})
+    base["z"].update(z)
+    base.update(overrides)
+    return base
+
+
+# ---- state rules -----------------------------------------------------------
+
+def test_rules_cover_the_four_states():
+    assert rule_state(node(z={"steps": 1.5, "hr": 1.0})) == "active"
+    assert rule_state(node(z={"hr": 0.6}, post_workout_share=0.5)) == "recovering"
+    assert rule_state(node(z={"hr": 0.8, "rmssd": -0.8}, hr_excess_z=0.6, hours_awake=5)) == "recovering"
+    assert rule_state(node(z={"rmssd": -0.9}, hr_excess_z=0.8, hours_awake=16)) == "fatigued"
+    assert rule_state(node(z={"rmssd": 0.9, "hr": -0.8})) == "rested"
+    assert rule_state(node()) is None
+
+
+def test_long_awake_alone_is_not_fatigued():
+    # Late, quiet, high-HRV hours are the common case in the real data.
+    assert rule_state(node(z={"rmssd": 1.0, "hr": -1.0}, hours_awake=17)) == "rested"
+
+
+def test_unmatched_circle_takes_nearest_labelled_state():
+    nodes = [
+        node(z={"rmssd": 1.0, "hr": -1.0}),
+        node(z={"steps": 2.0, "hr": 1.5}),
+        node(z={"rmssd": 0.4, "hr": 0.1}),  # no rule fires; closest to the rested one
+    ]
+    label_nodes(nodes)
+    assert [n["state"] for n in nodes] == ["rested", "active", "rested"]
+    assert nodes[2]["labelled_by"] == "nearest"
+
+
+def test_sleep_only_baseline():
+    assert sleep_only_state(True, None, 7) == "asleep"
+    assert sleep_only_state(False, 3, 7.5) == "rested"
+    assert sleep_only_state(False, 17, 8) == "fatigued"
+    assert sleep_only_state(False, 11, 4) == "fatigued"
+    assert sleep_only_state(False, 11, 7) == "rested"
+    assert sleep_only_state(False, float("nan"), float("nan")) == "rested"
+
+
+# ---- placement -------------------------------------------------------------
+
+MAP = {
+    "scaling": {
+        "features": C.FEATURES,
+        "mean": {"hr": 80, "rmssd": 40, "steps": 400, "temp": 31, "hours_awake": 8},
+        "std": {"hr": 10, "rmssd": 15, "steps": 600, "temp": 1, "hours_awake": 5},
+    },
+    "nodes": [
+        {"id": "n0", "state": "rested",
+         "center": {"hr": -1, "rmssd": 1, "steps": -0.5, "temp": 0, "hours_awake": -1}},
+        {"id": "n1", "state": "active",
+         "center": {"hr": 1.5, "rmssd": -1, "steps": 3, "temp": 0, "hours_awake": 0}},
+        {"id": "n2", "state": "fatigued",
+         "center": {"hr": 0.5, "rmssd": -1.2, "steps": -0.5, "temp": 1, "hours_awake": 1.6}},
+    ],
+}
+
+
+def test_place_puts_a_workout_on_the_active_circle():
+    quiet = place({"hr": 70, "rmssd": 55, "steps": 100, "temp": 31, "hours_awake": 3}, MAP)
+    workout = place({"hr": 96, "rmssd": 25, "steps": 2300, "temp": 31, "hours_awake": 8}, MAP)
+    assert quiet["node"] == "n0" and quiet["state"] == "rested"
+    assert workout["node"] == "n1" and workout["state"] == "active"
+
+
+def test_place_works_with_missing_features_and_needs_heart_rate():
+    live = place({"hr": 86, "rmssd": 21, "hours_awake": 17}, MAP)  # no temp, no steps
+    assert live["node"] == "n2"
+    assert place({"rmssd": 21, "steps": 10}, MAP)["node"] is None
+    assert place({"hr": float("nan"), "rmssd": 21}, MAP)["node"] is None
+
+
+def test_place_uses_own_stats_when_given():
+    reading = {"hr": 70, "rmssd": 55, "steps": 100, "temp": 31, "hours_awake": 3}
+    own = copy.deepcopy(MAP["scaling"])
+    own["mean"]["hr"], own["mean"]["rmssd"] = 55, 80  # for this person 70 bpm is high
+    assert place(reading, MAP)["node"] == "n0"
+    assert place(reading, MAP, own)["node"] != "n0"
+
+
+# ---- table -----------------------------------------------------------------
+
+def test_hours_awake_and_asleep_rows():
+    table = normalise(make_table(people=("A",), days=2))
+    awake = table[~table["asleep"]]
+    assert table.loc[table["asleep"], "hours_awake"].isna().all()
+    first = awake[awake["hour"] == 9].iloc[0]
+    assert first["hours_awake"] == pytest.approx(2.0)
+    assert table["post_workout"].sum() == 2  # hours 18 and 19 after the day-0 workout
+
+
+def test_hours_awake_falls_back_to_asleep_flags():
+    raw = make_table(people=("A",), days=2).drop(columns=["wake_time", "sleep_onset"])
+    table = normalise(raw)
+    row = table[(table["hour"] == 9) & (table["date"] == "2026-12-01")].iloc[0]
+    assert row["hours_awake"] == pytest.approx(2.0)
+
+
+# ---- full build ------------------------------------------------------------
+
+def test_build_passes_contract_check(built):
+    files, _ = built
+    assert check(files) == []
+
+
+def test_map_shape(built):
+    files, _ = built
+    data = files["map.json"]
+    assert [s["key"] for s in data["states"]] == C.STATE_KEYS
+    assert data["scaling"]["features"] == C.FEATURES
+    assert data["placement"] == data["scaling"]
+    ids = [n["id"] for n in data["nodes"]]
+    assert ids == [f"n{i}" for i in range(len(ids))]
+    for n in data["nodes"]:
+        assert 0 <= n["x"] <= 1 and 0 <= n["y"] <= 1
+        assert set(n["center"]) == set(C.FEATURES)
+        assert n["state"] in C.STATE_KEYS
+
+
+def test_asleep_hours_have_no_node_and_strips_have_no_sleep_holes(built):
+    files, _ = built
+    for rows in files["timeline.json"].values():
+        asleep = [r for r in rows if r["state"] == "asleep"]
+        assert asleep and all(r["node"] is None for r in asleep)
+        assert all(r["sleep_only_state"] == "asleep" for r in asleep)
+        assert len(rows) == 4 * 24  # every hour of the synthetic days is present
+        assert all(r["t"].endswith("-06:00") for r in rows)
+
+
+def test_workout_hours_land_on_active_circles(built):
+    files, _ = built
+    workouts = [r for rows in files["timeline.json"].values() for r in rows if r["workout"]]
+    assert workouts
+    assert sum(r["state"] == "active" for r in workouts) / len(workouts) >= 0.9
+
+
+def test_engine_finds_planted_fatigue_and_hrv_is_lower_there(built):
+    files, _ = built
+    rows = [r for rs in files["timeline.json"].values() for r in rs]
+    fatigued = [r["rmssd"] for r in rows if r["state"] == "fatigued"]
+    rested = [r["rmssd"] for r in rows if r["state"] == "rested"]
+    assert fatigued and rested
+    assert sum(fatigued) / len(fatigued) < sum(rested) / len(rested)
+
+
+def test_now_and_people(built):
+    files, _ = built
+    now, people = files["now.json"], files["people.json"]
+    assert {p["alias"] for p in now["people"]} == {p["alias"] for p in people} == set("ABCD")
+    assert now["as_of"] == max(r[-1]["t"] for r in files["timeline.json"].values())
+    for person in people:
+        assert person["label"] == f"Participant {person['alias']}"
+        assert len(person["usual_states"]) == 24
+        assert person["usual_states"][3] == "asleep"
+    for person in now["people"]:
+        today = [r for r in files["timeline.json"][person["alias"]] if r["t"][:10] == now["as_of"][:10]]
+        assert person["hours_fatigued_today"] == sum(r["state"] == "fatigued" for r in today)
+
+
+def test_build_is_deterministic():
+    from engine.build import build
+
+    first, _ = build(normalise(make_table()))
+    second, _ = build(normalise(make_table()))
+    first["map.json"].pop("generated_at")
+    second["map.json"].pop("generated_at")
+    assert json.dumps(first, sort_keys=True) == json.dumps(second, sort_keys=True)
+
+
+def test_thin_history_person_is_scaled_by_the_group(built_with_thin):
+    files, extras = built_with_thin
+    assert extras["thin"] == ["E"]
+    entry = next(p for p in files["people.json"] if p["alias"] == "E")
+    assert entry["scaled_by"] == "group"
+    assert all(state is not None for state in entry["usual_states"])  # borrowed from the group
+    assert files["timeline.json"]["E"], "thin-history person still gets placed"
+    assert check(files) == []
+
+
+# ---- validator -------------------------------------------------------------
+
+def test_validator_rejects_identities_and_broken_shapes(built):
+    files, _ = built
+    leaked = copy.deepcopy(files)
+    leaked["people.json"][0]["label"] = "Zz9fakeIdNotARealOne_0"
+    assert any("people.json" in p for p in check(leaked))
+
+    email = copy.deepcopy(files)
+    email["now.json"]["people"][0]["note"] = "someone@example.com"
+    assert any("identity" in p for p in check(email))
+
+    wrong = copy.deepcopy(files)
+    alias = next(iter(wrong["timeline.json"]))
+    awake = next(r for r in wrong["timeline.json"][alias] if r["node"])
+    awake["state"] = "asleep"
+    assert check(wrong)
+
+    missing = {k: v for k, v in files.items() if k != "now.json"}
+    assert "now.json: missing" in check(missing)

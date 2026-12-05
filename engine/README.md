@@ -1,0 +1,111 @@
+# engine/ — the state engine
+
+Turns the hourly table into the state map and the four contract files the
+website reads. It reuses Tarun's circadian fit and Mapper code as they are;
+nothing under `sensorbio-mapper/` is changed.
+
+## Run it
+
+```bash
+pip install -r engine/requirements.txt
+
+# One command: data/hourly.csv -> web/public/data/{map,people,timeline,now}.json
+python -m engine.build
+
+# Check any folder of contract files (schema + no identities)
+python -m engine.validate web/public/data
+
+# Tests (synthetic data, generated inside the tests only)
+python -m pytest engine/tests
+```
+
+`data/hourly.csv` is the table from `feed/` (alias, timestamp, hr, rmssd, steps,
+temp, asleep, workout, sleep_onset, wake_time). Until that is on main, the same
+table can be built from the raw Drive export:
+
+```bash
+python -m engine.from_export /path/to/calculated_metrics/JID_folder
+```
+
+Everything under `data/` (raw export, hourly table, alias table) stays local and
+is never committed. The JSON files contain aliases and hourly aggregates only,
+and `engine.validate` fails if anything that looks like a Sensor Bio ID, a UUID
+or an email appears in them.
+
+## What it does
+
+1. **Table** (`table.py`). Adds hours awake, sleep length and "hours after a
+   workout" to the hourly table, then runs `circadian.fit_all` and
+   `circadian.add_body_clock` for each person.
+2. **Map** (`statemap.py`). Same recipe as `sensorbio-mapper/mapper.py`: the
+   body-clock circle as the lens, the same cover, the same per-person z-scores
+   and `mapper.prepare` filters. Two settings differ and both live in
+   `config.py`: the map uses the five features a live reading can supply (hr,
+   rmssd, steps, temp, hours_awake), and each time-of-day cube is split with
+   Ward clustering instead of DBSCAN.
+3. **Labels** (`labels.py`). Each circle gets a state from its averages by rule.
+4. **Placement** (`place.py`). `place(reading, map)` puts any hour on the
+   nearest circle. Every waking hour in the timeline is placed this way, so a
+   workout moves someone without rebuilding the map, and the website's live
+   placement follows the same rule.
+5. **Export** (`export.py`) and **check** (`validate.py`, `schemas/`).
+
+## Is there a fatigue cluster? No, so states are rule-labelled
+
+Tarun's pipeline unchanged, on the Dec 5 export (8 people, 483 usable waking
+hours), gives 30 circles that form a ring around the body clock. No circle has
+the fatigue profile. The circles with the longest time awake show higher HRV and
+lower heart rate, because most late hours are quiet. Only 22 of 483 hours match
+"low HRV, 12+ hours awake, heart rate above what clock and movement predict",
+and they do not group together.
+
+Splitting each time-of-day cube more finely (Ward) does separate small groups of
+late, low-HRV, raised-heart-rate hours from the quiet late hours. They are a
+handful of small circles, not one recognisable cluster, so the states come from
+rules on each circle's averages. Say "rule-labelled" in the pitch.
+
+| State | Rule on the circle's averages (z = within-person z-score) |
+| --- | --- |
+| Active | steps z ≥ 0.75 with heart rate at or above average, or steps z ≥ 1.25 |
+| Recovering | at least 35% of its hours follow a workout and heart rate is raised; or heart rate z ≥ 0.4, HRV z ≤ −0.3 and heart rate above what clock and movement predict, under 10 hours awake |
+| Fatigued | HRV z ≤ −0.3, heart rate above what clock and movement predict, and 10 or more hours awake |
+| Rested | HRV above average at heart rate below average |
+| (none fits) | takes the state of the nearest rule-labelled circle |
+
+Hours asleep are not on the map. They carry `"state": "asleep", "node": null`.
+Waking hours with no heart rate (band not worn) are left out of the timeline.
+
+The sleep-only baseline (`sleep_only_state`) uses nothing but sleep and wake
+times: asleep while asleep, fatigued after 16 hours awake or after 10 hours
+awake on under 5 hours of sleep, otherwise rested.
+
+## Contract files
+
+As in "The shared data contract" in the build plan, plus:
+
+- `map.json`
+  - `scaling` and `placement` (same numbers, two names): `features`, and the
+    group `mean` and `std` of each feature. Used for anyone without their own
+    history, such as the live band wearer.
+  - each node: `center` (the circle's centre in z-score space, keyed by
+    feature), `labelled_by` (`rule` or `nearest`), `n_people`, `body_clock`.
+  - `labelling: "rules"` and `group_usual_states` (24 entries).
+- `people.json`: `usual_states` (24 entries, index = hour of day in Central
+  time, most common state in that hour, `null` if never seen) and `scaled_by`
+  (`own` or `group`).
+- `now.json`: each person also has `t` (their newest hour) and
+  `reading_age_minutes` relative to `as_of`.
+
+Placing a live reading in the browser: z-score each feature it has with
+`scaling.mean` and `scaling.std`, then take the circle whose `center` is nearest
+by Euclidean distance over the features present. Heart rate is required.
+`place()` in Python does exactly this.
+
+People with fewer than 24 usable waking hours are scaled against the group, get
+the group's median body-clock phase, and are not used to build the map.
+
+## Validation chart
+
+`engine/output/hrv_by_state.png` compares HRV across states. HRV is one input
+to the rules, so the chart shows the labels behave as intended. It is not
+independent proof that "Fatigued" means fatigued.

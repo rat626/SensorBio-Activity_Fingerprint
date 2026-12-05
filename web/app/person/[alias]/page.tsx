@@ -1,0 +1,172 @@
+"use client";
+
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useMemo, useState } from "react";
+import DayStrip, { disagrees } from "@/components/DayStrip";
+import Legend from "@/components/Legend";
+import { Loading } from "@/components/Shell";
+import { useData } from "@/lib/data";
+import { stateDef } from "@/lib/states";
+import { dayLabel, dayOf, hourLabel, hourOf } from "@/lib/time";
+import type { TimelineRow } from "@/lib/types";
+
+export default function PersonPage() {
+  const params = useParams<{ alias: string }>();
+  const alias = decodeURIComponent(params.alias);
+  const { data, error } = useData();
+  const [day, setDay] = useState<string | null>(null);
+  const [picked, setPicked] = useState<number | null>(null);
+
+  const allRows = useMemo(() => data?.timeline[alias] ?? [], [data, alias]);
+  const days = useMemo(() => {
+    const set = new Set<string>(allRows.map((r) => dayOf(r.t)));
+    return [...set].sort();
+  }, [allRows]);
+  const activeDay = day ?? days[days.length - 1] ?? null;
+
+  const rows = useMemo(() => {
+    const byHour: (TimelineRow | undefined)[] = Array(24).fill(undefined);
+    for (const r of allRows) if (dayOf(r.t) === activeDay) byHour[hourOf(r.t)] = r;
+    return byHour;
+  }, [allRows, activeDay]);
+
+  if (!data) return <Loading error={error} />;
+  const { map, people, now } = data;
+  const person = people.find((p) => p.alias === alias);
+  if (!person && allRows.length === 0) {
+    return (
+      <section className="panel">
+        <h1>Person</h1>
+        <p className="sub">
+          There is no participant with the alias {alias}. <Link href="/person" className="link">See everyone</Link>.
+        </p>
+      </section>
+    );
+  }
+
+  const current = now.people.find((p) => p.alias === alias);
+  const latestRow = allRows[allRows.length - 1];
+  const currentState = stateDef(map, current?.state ?? latestRow?.state);
+
+  const lastHour = rows.reduce((acc, r, h) => (r ? h : acc), -1);
+  const selected = picked != null && rows[picked] ? picked : lastHour >= 0 ? lastHour : null;
+  const sel = selected != null ? rows[selected] : undefined;
+
+  const present = rows.filter((r): r is TimelineRow => !!r);
+  const tally = [...map.states.map((s) => s.key), "asleep"].map((key) => ({
+    def: stateDef(map, key),
+    hours: present.filter((r) => r.state === key).length,
+  }));
+  const nDisagree = present.filter((r) => disagrees(r)).length;
+  const isToday = activeDay === dayOf(now.as_of);
+
+  return (
+    <div className="person">
+      <section className="panel person-head">
+        <span className="avatar avatar-lg">{alias}</span>
+        <div className="person-title">
+          <p className="eyebrow">{person?.label ?? `Participant ${alias}`}</p>
+          <h1 className="state-word">
+            <span className="swatch swatch-lg" style={{ background: currentState.color }} />
+            {currentState.label}
+            {current?.live && <span className="badge badge-live">Live</span>}
+          </h1>
+          <p className="sub">Current state on the map.</p>
+        </div>
+        <Link href="/" className="btn">
+          Back to Room
+        </Link>
+      </section>
+
+      <section className="panel">
+        <div className="panel-head">
+          <div>
+            <h2>{isToday ? "Today, midnight to now" : "Whole day"}</h2>
+            <div className="day-tabs" role="tablist" aria-label="Day">
+              {days.map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  role="tab"
+                  aria-selected={d === activeDay}
+                  className={d === activeDay ? "day-tab is-active" : "day-tab"}
+                  onClick={() => {
+                    setDay(d);
+                    setPicked(null);
+                  }}
+                >
+                  {dayLabel(d)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <Legend map={map} withAsleep />
+        </div>
+
+        <DayStrip map={map} rows={rows} selected={selected} onSelect={setPicked} />
+
+        <div className="hour-detail" aria-live="polite">
+          {sel && selected != null ? (
+            <>
+              <div className="hour-detail-main">
+                <span className="hour-time">{hourLabel(selected)}</span>
+                <span className="chip">
+                  <span className="swatch" style={{ background: stateDef(map, sel.state).color }} />
+                  {stateDef(map, sel.state).label}
+                </span>
+                {sel.workout && <span className="chip">Workout</span>}
+              </div>
+              <dl className="stats">
+                <div>
+                  <dt>Heart rate</dt>
+                  <dd>{sel.hr != null ? `${Math.round(sel.hr)} bpm` : "No reading"}</dd>
+                </div>
+                <div>
+                  <dt>HRV</dt>
+                  <dd>{sel.rmssd != null ? `${Math.round(sel.rmssd)} ms` : "No reading"}</dd>
+                </div>
+                <div>
+                  <dt>Steps</dt>
+                  <dd>{sel.steps != null ? Math.round(sel.steps).toLocaleString("en-US") : "No reading"}</dd>
+                </div>
+                <div>
+                  <dt>Sleep-only estimate</dt>
+                  <dd>
+                    {sel.sleep_only_state ? stateDef(map, sel.sleep_only_state).label : "None"}
+                    {disagrees(sel) ? " (disagrees)" : ""}
+                  </dd>
+                </div>
+              </dl>
+            </>
+          ) : (
+            <p className="sub">No readings for this day yet.</p>
+          )}
+        </div>
+      </section>
+
+      <section className="panel">
+        <h2>Hours in each state, {dayLabel(activeDay ?? "")}</h2>
+        <div className="tiles">
+          {tally.map((t) => (
+            <div key={t.def.key} className="tile">
+              <span className="tile-label">
+                <span className="swatch" style={{ background: t.def.color }} />
+                {t.def.label}
+              </span>
+              <span className="tile-value">
+                {t.hours}
+                <small> h</small>
+              </span>
+            </div>
+          ))}
+        </div>
+        <p className="sub">
+          {nDisagree === 0
+            ? "The sleep-only estimate matched the measured state in every hour."
+            : `In ${nDisagree} of ${present.length} hours the measured state differs from what sleep and wake times alone would suggest.`}
+        </p>
+      </section>
+    </div>
+  );
+}
