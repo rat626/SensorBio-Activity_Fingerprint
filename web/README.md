@@ -31,3 +31,13 @@ Copy `.env.example` to `.env.local` to change it locally, or set it in the Verce
 - The day and hour are read from the timestamp string, so times must keep the Central offset form.
 - Optional: `map.json` `scaling` (`features`, `mean`, `std`) and a `center` per node, used by `lib/place.ts` to put a live reading on the nearest circle.
 - Optional: `usual_states` on each `people.json` entry, 24 state keys by hour of day. When missing it is computed from the timeline.
+
+## Live dot
+
+The Room screen asks a live route once a minute and moves the dot marked Live.
+
+- With real data it calls `/api/now`. With mock data it reads `public/data/mock/live-now.json`, so the Live dot is visible without the route. `NEXT_PUBLIC_LIVE_URL` overrides either.
+- The route answers in the `now.json` shape: `{"as_of": "...", "people": [{"alias": "F", "node": "n6", "state": "active", "hours_fatigued_today": 0, "live": true, "reading_age_minutes": 2}]}`. Every entry it returns is shown as live. The alias does not have to be in `people.json`.
+- The screen shows the reading's age. After two failed tries in a row it goes back to the snapshot and says so.
+- `lib/place.ts` has `placeReading(map, reading)`, which the route can use to put a raw reading on the nearest circle.
+- `NEXT_PUBLIC_LIVE=off` hides the Live dot. `NEXT_PUBLIC_LIVE_POLL_MS` changes how often it asks.

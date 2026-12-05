@@ -1000,3 +1000,50 @@ select {
     font-size: 0.65rem;
   }
 }
+
+/* Live band */
+
+.live-line {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 8px;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.live-line.is-fallback {
+  font-weight: 500;
+  color: var(--muted);
+  background: #f1f0f4;
+  border: 1px dashed #b9bac3;
+  border-radius: 8px;
+  padding: 5px 10px;
+  width: fit-content;
+}
+
+.live-beacon {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 rgba(91, 75, 214, 0.6);
+  animation: beacon 1.8s ease-out infinite;
+  flex: none;
+}
+
+@keyframes beacon {
+  to {
+    box-shadow: 0 0 0 9px rgba(91, 75, 214, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-dot {
+    transition: none;
+  }
+  .map-dot-pulse,
+  .live-beacon {
+    animation: none;
+  }
+}

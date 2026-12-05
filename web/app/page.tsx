@@ -6,15 +6,20 @@ import RankList from "@/components/RankList";
 import { Loading } from "@/components/Shell";
 import StateMap from "@/components/StateMap";
 import { useData } from "@/lib/data";
+import { ageLabel, useLive } from "@/lib/live";
 import { clockLabel, dayLabel, dayOf } from "@/lib/time";
 
 export default function RoomPage() {
   const router = useRouter();
   const { data, error } = useData();
+  const live = useLive(data?.now ?? null);
   if (!data) return <Loading error={error} />;
   const { map, people, now } = data;
-  const order = people.map((p) => p.alias);
-  const fatigued = now.people.filter((p) => p.state === "fatigued").length;
+  const nowPeople = live.people;
+  const order = [...people.map((p) => p.alias), ...nowPeople.map((p) => p.alias).filter((a) => !people.some((p) => p.alias === a))];
+  const fatigued = nowPeople.filter((p) => p.state === "fatigued").length;
+  const label = (alias: string) => people.find((p) => p.alias === alias)?.label ?? `Participant ${alias}`;
+  const snapshotTime = `${clockLabel(now.as_of)}, ${dayLabel(dayOf(now.as_of))}`;
 
   return (
     <div className="room">
@@ -24,19 +29,30 @@ export default function RoomPage() {
             <h1>Room</h1>
             <p className="sub">
               Each circle is a body state. Each lettered dot is a participant, on the circle they are in now. Snapshot as of{" "}
-              {clockLabel(now.as_of)}, {dayLabel(dayOf(now.as_of))}.
+              {snapshotTime}.
             </p>
+            {live.status === "live" && (
+              <p className="live-line" role="status">
+                <span className="live-beacon" aria-hidden="true" />
+                {live.live.map((p) => `${label(p.alias)} is live from the band, reading ${ageLabel(p.reading_age_minutes)}`).join(". ")}.
+              </p>
+            )}
+            {live.status === "fallback" && (
+              <p className="live-line is-fallback" role="status">
+                Live band reading unavailable. Showing the snapshot from {snapshotTime}.
+              </p>
+            )}
           </div>
           <Legend map={map} />
         </div>
-        <StateMap map={map} placements={now.people} order={order} onSelect={(a) => router.push(`/person/${encodeURIComponent(a)}`)} />
+        <StateMap map={map} placements={nowPeople} order={order} onSelect={(a) => router.push(`/person/${encodeURIComponent(a)}`)} />
       </section>
       <aside className="panel side-panel">
         <h2>Hours in Fatigued today</h2>
         <p className="sub">
-          {fatigued} of {now.people.length} people are in Fatigued right now.
+          {fatigued} of {nowPeople.length} people are in Fatigued right now.
         </p>
-        <RankList map={map} people={people} now={now.people} />
+        <RankList map={map} people={people} now={nowPeople} />
       </aside>
     </div>
   );
