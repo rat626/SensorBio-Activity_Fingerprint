@@ -12,7 +12,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ r
     <div className="auth-page">
       <Link href="/" className="brand brand-dark">
         <Logo />
-        <span>Fatigue Map</span>
+        <span>Vigil</span>
       </Link>
       {AUTH_ENABLED ? (
         <SignIn forceRedirectUrl={back} signUpUrl={back ? `/sign-up?redirect_url=${encodeURIComponent(back)}` : "/sign-up"} />

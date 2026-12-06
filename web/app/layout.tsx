@@ -8,7 +8,7 @@ import { AUTH_ENABLED } from "@/lib/config";
 import "./product.css";
 
 export const metadata: Metadata = {
-  title: { default: "Fatigue Map", template: "%s · Fatigue Map" },
+  title: { default: "Vigil", template: "%s · Vigil" },
   description: "See which body state you and your team are in, hour by hour, on a map built from Sensor Bio band data.",
 };
 

@@ -5,7 +5,7 @@ import { ModeLanding } from "@/components/Mode";
 import { AUTH_ENABLED, DATA_SOURCE, SOURCES_URL } from "@/lib/config";
 import { MODE_HINT, MODE_QUESTION } from "@/lib/mode";
 
-export const metadata: Metadata = { title: "Fatigue Map: see fatigue before it shows" };
+export const metadata: Metadata = { title: "Vigil: see fatigue before it shows" };
 
 const COLORS: Record<string, string> = { r: "#4c9f70", a: "#3b82c4", c: "#d9a441", f: "#c0504d", s: "#aab1bd" };
 
@@ -30,7 +30,7 @@ export default function Landing() {
       <header className="site-head">
         <Link href="/" className="brand brand-dark">
           <Logo />
-          <span>Fatigue Map</span>
+          <span>Vigil</span>
         </Link>
         <nav className="site-nav" aria-label="Page sections">
           <a href="#choose">Choose your mode</a>
@@ -63,7 +63,7 @@ export default function Landing() {
             <p className="pill">Built on Sensor Bio band data</p>
             <h1>See fatigue before it shows.</h1>
             <p className="hero-sub">
-              Fatigue Map reads heart rate, HRV, steps and sleep from a Sensor Bio band and places every hour on a map of body states. Use it for a whole
+              Vigil reads heart rate, HRV, steps and sleep from a Sensor Bio band and places every hour on a map of body states. Use it for a whole
               team, or just for yourself.
             </p>
             <div className="hero-cta">
@@ -179,7 +179,7 @@ export default function Landing() {
               <h3>{AUTH_ENABLED ? "Link your account" : "Readings arrive"}</h3>
               <p>
                 {AUTH_ENABLED
-                  ? "Sign up, then connect your Sensor Bio account. Fatigue Map can only read the data of the account you connect."
+                  ? "Sign up, then connect your Sensor Bio account. Vigil can only read the data of the account you connect."
                   : "Each hour of readings is compared with that person's own averages, not with anyone else's."}
               </p>
             </li>
@@ -201,7 +201,7 @@ export default function Landing() {
             <a className="btn" href={SOURCES_URL} target="_blank" rel="noreferrer">
               Read the sources
             </a>
-            <p className="science-note">Fatigue Map is not a medical device, and the states are not a validated fatigue measure.</p>
+            <p className="science-note">Vigil is not a medical device, and the states are not a validated fatigue measure.</p>
           </div>
           <ul className="state-cards">
             {STATES.map((s) => (
@@ -218,7 +218,7 @@ export default function Landing() {
       <footer className="site-foot">
         <span className="brand brand-dark">
           <Logo size={22} />
-          <span>Fatigue Map</span>
+          <span>Vigil</span>
         </span>
         <span>Built for Hack the Waveform. Sample data is shown under aliases.</span>
       </footer>

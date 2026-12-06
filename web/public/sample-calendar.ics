@@ -1,6 +1,6 @@
 BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:-//Fatigue Map//Sample calendar//EN
+PRODID:-//Vigil//Sample calendar//EN
 BEGIN:VEVENT
 UID:sample-1@fatigue-map
 SUMMARY:Team standup

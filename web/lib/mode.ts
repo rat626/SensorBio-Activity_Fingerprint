@@ -19,7 +19,7 @@ export const MODES: ModeInfo[] = [
   { mode: "both", label: "Both", text: "Everything. My own map and my teams." },
 ];
 
-export const MODE_QUESTION = "How do you want to use Fatigue Map?";
+export const MODE_QUESTION = "How do you want to use Vigil?";
 export const MODE_HINT = "You can change this at any time.";
 
 export function parseMode(value: unknown): Mode | null {

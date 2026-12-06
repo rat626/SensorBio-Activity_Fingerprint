@@ -55,8 +55,8 @@ export default function AccountPage() {
           <h1>Band link and settings</h1>
           <p className="sub">
             {mode === "team"
-              ? "Link your own band so your teams can see your state for each hour, and choose how you use Fatigue Map."
-              : "Link your band so Fatigue Map draws your own map instead of the sample, and choose how you use Fatigue Map."}
+              ? "Link your own band so your teams can see your state for each hour, and choose how you use Vigil."
+              : "Link your band so Vigil draws your own map instead of the sample, and choose how you use Vigil."}
           </p>
         </div>
       </header>
