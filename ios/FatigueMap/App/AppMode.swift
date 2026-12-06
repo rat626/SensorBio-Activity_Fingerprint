@@ -6,7 +6,7 @@ enum AppMode: String, CaseIterable, Identifiable {
     case personal, team, both
 
     static let defaultsKey = "fm_mode"
-    static let question = "How do you want to use Fatigue Map?"
+    static let question = "How do you want to use Vigil?"
     static let changeNote = "You can change this at any time."
 
     var id: String { rawValue }

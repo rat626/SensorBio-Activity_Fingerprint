@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Fatigue Map</string>
+	<string>Vigil</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -34,11 +34,11 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Fatigue Map uses Bluetooth to connect to your Sensor Bio band and read heart rate when Direct band is switched on.</string>
+	<string>Vigil uses Bluetooth to connect to your Sensor Bio band and read heart rate when Direct band is switched on.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
-	<string>Fatigue Map uses Bluetooth to connect to your Sensor Bio band.</string>
+	<string>Vigil uses Bluetooth to connect to your Sensor Bio band.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
-	<string>Fatigue Map reads your events to show which ones fall in hours of high predicted sleepiness. It never changes your calendar.</string>
+	<string>Vigil reads your events to show which ones fall in hours of high predicted sleepiness. It never changes your calendar.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>bluetooth-central</string>

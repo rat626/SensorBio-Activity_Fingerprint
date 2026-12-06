@@ -36,7 +36,7 @@ struct SettingsView: View {
                                     Text(p.label).tag(p.alias)
                                 }
                             }
-                        } header: { Text("Fatigue Map live feed") } footer: {
+                        } header: { Text("Vigil live feed") } footer: {
                             Text("The live band wearer is checked once a minute. The others are people from the website's stored public snapshot, shown under aliases.")
                         }
                     }
@@ -92,7 +92,7 @@ struct SettingsView: View {
                         Picker("Team data", selection: Binding(get: { model.source == .sample }, set: { sample in
                             if sample { model.source = .sample } else if model.source == .sample { model.source = .feed }
                         })) {
-                            Text("Fatigue Map website").tag(false)
+                            Text("Vigil website").tag(false)
                             Text("Sample data").tag(true)
                         }
                         .pickerStyle(.inline)
@@ -107,7 +107,7 @@ struct SettingsView: View {
                     LabeledContent("Last refreshed", value: model.lastLoaded.map { Fmt.time($0) } ?? "Not yet")
                     Button("Refresh now") { Task { await model.refresh() } }
                 } header: { Text("About") } footer: {
-                    Text("Fatigue Map is a hackathon project. The states are not a validated fatigue measure and nothing here is medical advice.")
+                    Text("Vigil is a hackathon project. The states are not a validated fatigue measure and nothing here is medical advice.")
                 }
             }
             .listRowBackground(Theme.surface)

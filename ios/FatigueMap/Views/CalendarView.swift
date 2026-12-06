@@ -19,7 +19,7 @@ struct CalendarView: View {
                     accessCard
                 case .denied:
                     MessageCard(symbol: "calendar.badge.exclamationmark", title: "Calendar access is off",
-                                message: "Turn it on in the Settings app under Privacy & Security > Calendars > Fatigue Map (Full Access). The app only reads events.")
+                                message: "Turn it on in the Settings app under Privacy & Security > Calendars > Vigil (Full Access). The app only reads events.")
                 case .granted:
                     banner(color: BodyState.rested.color, text: "Reading your Apple Calendar. Nothing is changed.")
                     lists(events: calendar.events)
@@ -42,7 +42,7 @@ struct CalendarView: View {
 
     private var accessCard: some View {
         Card("Your own calendar") {
-            Text("Let Fatigue Map read your Apple Calendar to check your real events. It reads only: it never adds, moves or deletes anything.")
+            Text("Let Vigil read your Apple Calendar to check your real events. It reads only: it never adds, moves or deletes anything.")
                 .font(.subheadline).fixedSize(horizontal: false, vertical: true)
             Button("Allow calendar access") { Task { await calendar.requestAccess() } }
                 .buttonStyle(.borderedProminent)

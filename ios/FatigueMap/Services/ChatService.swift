@@ -1,6 +1,6 @@
 import Foundation
 
-/// "Ask about my day": the request the phone sends to the Fatigue Map website, which adds
+/// "Ask about my day": the request the phone sends to the Vigil website, which adds
 /// its fixed rules and asks Groq. The shape matches `web/lib/chat.ts` (ChatContext) and
 /// `web/app/api/chat/route.ts` exactly. The server copies only these fields and drops
 /// anything else.

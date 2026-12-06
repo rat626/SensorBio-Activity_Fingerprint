@@ -1,6 +1,6 @@
 import Foundation
 
-/// Reads the Fatigue Map website: the live route and the public data files.
+/// Reads the Vigil website: the live route and the public data files.
 /// The site only ever sends aliases ("Participant A", "Live"), never names.
 struct FeedClient {
     static let defaultBase = "https://fatigue-map-gamma.vercel.app"
@@ -21,7 +21,7 @@ struct FeedClient {
             let (data, resp) = try await session.data(for: req)
             return (data, (resp as? HTTPURLResponse)?.statusCode ?? 0)
         } catch {
-            throw SourceError.network("The Fatigue Map site could not be reached.")
+            throw SourceError.network("The Vigil site could not be reached.")
         }
     }
 
