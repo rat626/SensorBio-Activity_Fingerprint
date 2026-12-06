@@ -41,7 +41,17 @@ export default function LiveLine({ map, people, live }: { map: MapData; people: 
               , live from the band, reading {ageLabel(p.reading_age_minutes)}.
               {!maybeAsleep && p.moved_from && p.moved_at ? ` Changed from ${label(p.moved_from)} to ${label(p.state)} at ${timeOf(p.moved_at)}.` : ""}
             </p>
-            {maybeAsleep && <p className="live-why">{maybeAsleep.note}</p>}
+            {maybeAsleep && (
+              <p className="live-why">
+                {p.measured_state && p.measured_state !== "asleep" ? (
+                  <>
+                    <strong>If awake: {label(p.measured_state)}</strong>, by the heart numbers.{" "}
+                  </>
+                ) : null}
+                {maybeAsleep.note}
+                {maybeAsleep.basis === "group" ? " The sleeping heart rate range used is the sample group's, because this wearer has none of their own yet." : ""}
+              </p>
+            )}
             {numbers.length > 0 && (
               <p className="live-why">
                 Newest numbers: {numbers.join(", ")}.{maybeAsleep || p.pending_state ? "" : " The dot sits on the circle whose averages are closest to these."}

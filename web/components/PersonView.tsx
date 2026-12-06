@@ -50,7 +50,7 @@ export interface PersonViewProps {
   hrModerate?: number | null;
   /** Said in the rules panel in place of "age 25 is assumed", when a real age set the line. */
   ageNote?: string;
-  current?: { state: StateKey; live?: boolean; reading_age_minutes?: number | null; possibly_asleep?: { label: string; note: string }; hr?: number | null; rmssd?: number | null };
+  current?: { state: StateKey; live?: boolean; reading_age_minutes?: number | null; possibly_asleep?: { label: string; note: string; basis?: "own" | "group" }; measured_state?: StateKey; hr?: number | null; rmssd?: number | null };
   /** The day the data ends on, used to name "today". */
   asOfDay: string;
   /** "group" when the readings are compared with the team's averages. */
@@ -711,6 +711,14 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
                 {maybeAsleep ? maybeAsleep.label : currentState.label}
                 {current?.live && <span className="badge badge-live">Live</span>}
               </h1>
+            )}
+            {maybeAsleep && current?.measured_state && current.measured_state !== "asleep" && (
+              // The measured state stays visible: the sleeping range is loose, most of all the group's.
+              <p className="hero-then">
+                <span className="swatch" style={{ background: stateDef(map, current.measured_state).color }} />
+                If awake: {stateDef(map, current.measured_state).label}
+                {maybeAsleep.basis === "group" ? " (compared with the sample group's sleeping range, not their own)" : ""}
+              </p>
             )}
             {maybeAsleep ? <p className="hero-verdict is-muted">{maybeAsleep.note}</p> : verdict && <p className={`hero-verdict is-${verdict.tone}`}>{verdict.text}</p>}
             {/* An old reading is spelled out in the panel below, so it is not said twice. */}

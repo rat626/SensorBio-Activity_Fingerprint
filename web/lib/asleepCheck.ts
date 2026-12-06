@@ -25,6 +25,16 @@ export interface PossiblyAsleepSpec {
 
 type Reading = Pick<NowPerson, "alias" | "t" | "hr" | "steps">;
 
+/** Whose sleeping range a reading is compared with: the person's own, or the sample group's when they have none. */
+export function asleepBasis(alias: string, spec: PossiblyAsleepSpec | null | undefined): "own" | "group" {
+  return spec?.people?.[alias] ? "own" : "group";
+}
+
+/** The label, note and basis to carry with a reading that meets the rule. */
+export function asleepFlag(alias: string, spec: PossiblyAsleepSpec): { label: string; note: string; basis: "own" | "group" } {
+  return { label: spec.label, note: spec.note, basis: asleepBasis(alias, spec) };
+}
+
 /**
  * True when the reading has 0 steps in the hour, a heart rate at or below the top of the
  * sleeping range, and a local clock hour in which the person is usually asleep. Every part
@@ -46,7 +56,7 @@ export function markPossiblyAsleep<T extends NowPerson>(people: T[], spec: Possi
   return people.map((p) => {
     if (p.measured_state) return p; // already marked
     // The live route applies the same rule on the server and says so; its word is taken as it is.
-    const flag = p.possibly_asleep ?? (possiblyAsleep(p, spec) ? { label: spec!.label, note: spec!.note } : null);
+    const flag = p.possibly_asleep ?? (possiblyAsleep(p, spec) ? asleepFlag(p.alias, spec!) : null);
     return flag
       ? { ...p, measured_state: p.state, state: "asleep" as const, node: null, pending_state: undefined, moved_from: undefined, moved_at: undefined, possibly_asleep: flag }
       : p;

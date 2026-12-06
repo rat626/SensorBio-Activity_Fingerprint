@@ -160,7 +160,14 @@ export default function TeamBoard({ map, people, timeline, now, day, nowHour, na
                   <span>
                     <strong>{p.possibly_asleep.label}</strong>
                     <small className="board-outlook is-muted" title={p.possibly_asleep.note}>
-                      Hours awake not reliable for this reading
+                      {p.measured_state && p.measured_state !== "asleep" ? (
+                        <>
+                          <span className="swatch swatch-mini" style={{ background: stateDef(map, p.measured_state).color }} />
+                          If awake: {stateDef(map, p.measured_state).label}
+                        </>
+                      ) : (
+                        "Hours awake not reliable for this reading"
+                      )}
                     </small>
                   </span>
                 </>
