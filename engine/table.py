@@ -5,7 +5,7 @@ import io
 import numpy as np
 import pandas as pd
 
-from .config import FEATURES, MIN_OWN_HOURS, POST_WORKOUT_HOURS, TIMEZONE
+from .config import FEATURES, MIN_OWN_HOURS, RECOVERY_WINDOW_HOURS, SLEEP_NEED_HOURS, TIMEZONE
 from .reuse import circadian, mapper
 
 REQUIRED = ["alias", "timestamp", "hr", "rmssd", "steps", "temp", "asleep", "workout"]
@@ -54,6 +54,9 @@ def normalise(df):
     df["hours_awake"] = _hours_awake(df)
     df["sleep_hours"] = (df["wake_time"] - df["sleep_onset"]).dt.total_seconds() / 3600
     df.loc[~df["sleep_hours"].between(0, 24), "sleep_hours"] = np.nan
+    debt = (SLEEP_NEED_HOURS - df["sleep_hours"]).clip(lower=0).fillna(0)
+    df["effective_awake"] = df["hours_awake"] + debt
+    df["ln_rmssd"] = np.log(df["rmssd"].where(df["rmssd"] > 0))
     df["post_workout"] = _post_workout(df)
     if "n_pairs" not in df.columns:
         df["n_pairs"] = 20  # feed/ has already applied the beat-quality filter
@@ -75,10 +78,10 @@ def _hours_awake(df):
 
 
 def _post_workout(df):
-    """True for waking, non-workout hours within POST_WORKOUT_HOURS of a workout."""
+    """True for waking, non-workout hours within RECOVERY_WINDOW_HOURS of a workout."""
     last_workout = df["timestamp"].where(df["workout"]).groupby(df["person"]).ffill()
     gap = (df["timestamp"] - last_workout).dt.total_seconds() / 3600
-    return gap.between(1, POST_WORKOUT_HOURS) & ~df["workout"] & ~df["asleep"]
+    return gap.between(1, RECOVERY_WINDOW_HOURS) & ~df["workout"] & ~df["asleep"]
 
 
 def usable_mask(df):

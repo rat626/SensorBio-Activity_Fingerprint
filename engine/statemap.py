@@ -35,6 +35,10 @@ def summarise(graph, prepared, z_scored):
         lambda col: (col - col.mean()) / col.std()
     ).fillna(0)
 
+    hrv_z = prepared.groupby("person")["ln_rmssd"].transform(
+        lambda col: (col - col.mean()) / col.std()
+    ).fillna(0)
+
     seen, records = {}, []
     for key, members in graph["nodes"].items():
         members = sorted(set(members))
@@ -53,7 +57,10 @@ def summarise(graph, prepared, z_scored):
             "body_clock": mapper._circular_mean_hours(rows["body_clock"]),
             "z": {f: float(z_scored.iloc[members][f].mean()) for f in C.FEATURES},
             "means": {f: float(rows[f].mean()) for f in C.FEATURES},
-            "hours_awake": float(rows["hours_awake"].mean()),
+            "steps": float(rows["steps"].mean()),
+            "hr_z": float(z_scored.iloc[members]["hr"].mean()),
+            "hrv_z": float(hrv_z.iloc[members].mean()),
+            "effective_awake": float(rows["effective_awake"].mean()),
             "hr_excess_z": float(excess_z.iloc[members].mean()),
             "post_workout_share": float(rows["post_workout"].mean()),
         }
