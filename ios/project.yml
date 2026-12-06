@@ -48,6 +48,8 @@ targets:
         NSCalendarsFullAccessUsageDescription: Vigil reads your events to show which ones fall in hours of high predicted sleepiness. It never changes your calendar.
         NSBluetoothAlwaysUsageDescription: Vigil uses Bluetooth to connect to your Sensor Bio band and read heart rate when Direct band is switched on.
         NSBluetoothPeripheralUsageDescription: Vigil uses Bluetooth to connect to your Sensor Bio band.
+        NSSpeechRecognitionUsageDescription: Vigil turns your spoken question into text. Audio stays on this phone when your iPhone supports it.
+        NSMicrophoneUsageDescription: Vigil turns your spoken question into text. Audio stays on this phone when your iPhone supports it.
         UIBackgroundModes:
           - bluetooth-central
         ITSAppUsesNonExemptEncryption: false

@@ -322,22 +322,59 @@ final class ModeTests: XCTestCase {
         XCTAssertEqual(people.map(\.heartLowHour), [6.4, nil])
     }
 
-    func testCompareLineSaysUsualSleepAndHowFarApartTheHeartRateLowsAre() {
+    func testCompareLinesAreTheWebsitesSentencesAndTheRingLeadsWithTheHeartRateLow() {
         // Invented numbers and aliases.
-        let a = DayClock(usualSleep: [DayClock.Span(start: 23, end: 31), DayClock.Span(start: 14, end: 15)], ownLow: 3.2)
-        let b = DayClock(usualSleep: [DayClock.Span(start: 1, end: 9)], ownLow: 6.1)
-        XCTAssertEqual(a.mainSleep, DayClock.Span(start: 23, end: 31))
-        XCTAssertEqual(DayClock.compareLine(a: a, nameA: "Participant Q", b: b, nameB: "Participant R"),
-                       "Participant Q usually sleeps 11 PM to 7 AM. Participant R usually sleeps 1 AM to 9 AM. Heart rate is lowest around 3 AM for Participant Q and around 6 AM for Participant R: the same clock hour falls about 3 hours earlier in Participant R's daily rhythm.")
-        // The shorter way round the clock, across midnight.
+        var mine = [BodyState?](repeating: .rested, count: 24), theirs = [BodyState?](repeating: .rested, count: 24)
+        for h in 0..<7 { mine[h] = .asleep; theirs[h] = .asleep }
+        theirs[7] = .asleep                      // one asleep, one awake: counted, but listed after waking differences
+        theirs[10] = .recovering; theirs[15] = .active; theirs[16] = .active; theirs[20] = .recovering
+        mine[23] = nil                           // an hour only one of them has data for
+        let me = DayClock.Side(name: nil, low: 5.23, usual: mine)
+        let friend = DayClock.Side(name: "Participant R", low: 3.3, usual: theirs)
+        XCTAssertEqual(DayClock.compareLines(me, friend), [
+            "Your heart rate is lowest around 5:14 AM and Participant R's around 3:18 AM, 1.9 hours earlier.",
+            "The usual state differs in 5 of the 23 hours both have data for.",
+            "At 10:00 AM: you are usually Rested, Participant R is usually Recovering.",
+            "At 3:00 PM: you are usually Rested, Participant R is usually Active.",
+            "At 4:00 PM: you are usually Rested, Participant R is usually Active.",
+        ])
+        // Named on both sides, the same low, the same day; and nothing said without data.
+        let q = DayClock.Side(name: "Participant Q", low: 3.2, usual: theirs)
+        XCTAssertEqual(DayClock.compareLines(q, friend), [
+            "Participant Q's heart rate and Participant R's are lowest at about the same time, around 3:12 AM.",
+            "In the 24 hours both have data for, the usual state is the same.",
+        ])
+        XCTAssertEqual(DayClock.compareLines(DayClock.Side(name: nil, low: nil, usual: []), friend), [])
+        XCTAssertEqual(DayClock.compareLines(DayClock.Side(name: nil, low: 23.5, usual: []), DayClock.Side(name: "Participant S", low: 0.5, usual: [])),
+                       ["Your heart rate is lowest around 11:30 PM and Participant S's around 12:30 AM, 1.0 hour later."])
+        // The shorter way round the clock, across midnight; and the clock words.
         XCTAssertEqual(DayClock.hoursLater(1, than: 23), 2)
         XCTAssertEqual(DayClock.hoursLater(23, than: 1), -2)
-        XCTAssertEqual(DayClock.hoursLater(6, than: 6), 0)
-        // No heart-rate low for one of them, and no recorded sleep: said plainly, nothing invented.
-        XCTAssertEqual(DayClock.compareLine(a: a, nameA: "Participant Q", b: DayClock(), nameB: "Participant S"),
-                       "Participant Q usually sleeps 11 PM to 7 AM. Participant S has no usual sleep recorded yet.")
-        let same = DayClock(usualSleep: [], ownLow: 3.4)
-        XCTAssertTrue(DayClock.compareLine(a: a, nameA: "Q", b: same, nameB: "S").hasSuffix("Their heart rates are lowest at about the same hour, around 3 AM."))
+        XCTAssertEqual(DayClock.clockTime(5.23), "5:14 AM")
+        XCTAssertEqual(DayClock.clockTime(0), "12:00 AM")
+        XCTAssertEqual(DayClock.clockTime(23.999), "12:00 AM")
+        XCTAssertEqual(DayClock.hourLabel(15), "3:00 PM")
+
+        // The ring: usual states from the feed when it has all 24, the rank among the others, and the line for now.
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = zone
+        let feed: [String?] = (0..<24).map { $0 < 7 ? "asleep" : ($0 == 12 ? nil : ($0 < 12 ? "rested" : "recovering")) }
+        let clock = DayClock.make(rows: [], usualFromFeed: feed, dayStart: hour(5, 0), events: [], now: hour(5, 14).addingTimeInterval(600),
+                                  lows: [3.3, 6.0, 7.5], ownLow: 5.23, calendar: cal)
+        XCTAssertEqual(clock.states, [DayClock.StateArc(start: 0, end: 7, state: .asleep), DayClock.StateArc(start: 7, end: 12, state: .rested),
+                                      DayClock.StateArc(start: 13, end: 24, state: .recovering)])
+        XCTAssertEqual(clock.summary(me: true), "Heart rate lowest about 5:14 AM")
+        XCTAssertEqual(clock.centerLines, ["5:14 AM", "heart rate lowest", "earlier than 2 of 3 others"])
+        XCTAssertEqual(clock.nowLine(name: nil, live: true), "Now, 2:00 PM. You are usually Recovering at this hour.")
+        XCTAssertEqual(clock.nowLine(name: "Participant Q", live: false), "Newest reading, 2:00 PM. Participant Q is usually Recovering at this hour.")
+        // Without the feed's list: the most common recorded state at each clock hour. The thumbnail has no dots or words.
+        var r = rows(from: hour(3, 0), to: hour(5, 23), sleep: [hour(3, 0)...hour(3, 6), hour(4, 0)...hour(4, 6), hour(5, 0)...hour(5, 3)])
+        for i in r.indices where cal.component(.hour, from: r[i].start) == 15 && r[i].start != hour(3, 15) { r[i].state = .active }
+        let small = DayClock.thumbnail(rows: r, usualFromFeed: nil, dayStart: hour(5, 0), now: hour(5, 9), calendar: cal)
+        XCTAssertEqual(small.usual[3], .asleep); XCTAssertEqual(small.usual[5], .asleep); XCTAssertEqual(small.usual[9], .rested); XCTAssertEqual(small.usual[15], .active)
+        XCTAssertEqual(small.now, 9)
+        XCTAssertTrue(small.lows.isEmpty); XCTAssertTrue(small.centerLines.isEmpty); XCTAssertTrue(small.events.isEmpty)
+        XCTAssertEqual(small.summary(me: true), "Your usual day on a 24-hour clock")
+        XCTAssertNil(DayClock.make(rows: [], dayStart: hour(5, 0), events: [], now: hour(5, 9), lows: [], ownLow: nil, calendar: cal).nowLine(name: nil, live: true))
     }
 
     func testPossiblyAsleepLiveReadingIsNeverCountedAsRecoveringOrFatigued() throws {
@@ -830,5 +867,40 @@ final class SignalsTests: XCTestCase {
         """#.utf8))
         XCTAssertEqual(now.people[0].effectiveAwake, 9.4)
         XCTAssertEqual(now.people[0].kss, 6.1)
+    }
+
+    func testVoiceToTextSaysPlainlyWhatStandsInTheWayAndNeverSendsByItself() {
+        XCTAssertNil(VoiceInput.problem(speech: .allowed, microphone: .allowed, recognizerAvailable: true))
+        XCTAssertEqual(VoiceInput.problem(speech: .denied, microphone: .notAsked, recognizerAvailable: true), .speechDenied)
+        XCTAssertEqual(VoiceInput.problem(speech: .allowed, microphone: .denied, recognizerAvailable: true), .microphoneDenied)
+        XCTAssertEqual(VoiceInput.problem(speech: .restricted, microphone: .notAsked, recognizerAvailable: true), .restricted)
+        XCTAssertEqual(VoiceInput.problem(speech: .allowed, microphone: .allowed, recognizerAvailable: false), .recognizerUnavailable)
+        for p in [VoiceInput.Problem.speechDenied, .microphoneDenied, .restricted, .recognizerUnavailable, .noMicrophone, .couldNotStart] {
+            XCTAssertTrue(VoiceInput.message(p).contains("You can still type"), "\(p)")
+        }
+        XCTAssertTrue(VoiceInput.message(.speechDenied).contains("Speech Recognition"))
+        XCTAssertTrue(VoiceInput.message(.microphoneDenied).contains("Microphone"))
+        XCTAssertEqual(VoiceInput.label(listening: false), "Speak")
+        XCTAssertEqual(VoiceInput.label(listening: true), "Stop")
+        XCTAssertEqual(VoiceInput.joined(typed: "", spoken: "when should I rest"), "when should I rest")
+        XCTAssertEqual(VoiceInput.joined(typed: "Today: ", spoken: "when should I rest"), "Today: when should I rest")
+        XCTAssertEqual(VoiceInput.joined(typed: "typed", spoken: ""), "typed")
+        XCTAssertEqual(VoiceInput.joined(typed: "", spoken: String(repeating: "a", count: ChatLimits.question + 50)).count, ChatLimits.question)
+    }
+
+    func testTheSmallRingOnNowShowsTheSameUsualDayAsTheFullRing() {
+        let cal = Calendar(identifier: .gregorian)
+        let start = cal.startOfDay(for: Date(timeIntervalSince1970: 1_796_000_000))
+        var usual: [BodyState?] = Array(repeating: .rested, count: 24)
+        for h in 0..<6 { usual[h] = .asleep }
+        let feedUsual = usual.map { $0?.rawValue }
+        let now = start.addingTimeInterval(13.5 * 3600)
+        let small = DayClock.thumbnail(rows: [], usualFromFeed: feedUsual, dayStart: start, now: now, calendar: cal)
+        let full = DayClock.make(rows: [], usualFromFeed: feedUsual, dayStart: start, events: [], now: now, lows: [], ownLow: nil, calendar: cal)
+        XCTAssertEqual(small.usual, full.usual)
+        XCTAssertEqual(small.usual[2], .asleep)
+        XCTAssertEqual(small.usual[13], .rested)
+        XCTAssertEqual(small.now, full.now)
+        XCTAssertTrue(small.events.isEmpty)
     }
 }
