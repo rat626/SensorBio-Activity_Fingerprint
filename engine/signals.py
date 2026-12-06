@@ -179,6 +179,57 @@ DISMISS = {
 for _rule in RULES:
     _rule["dismiss"] = DISMISS[_rule["id"]]
 
+# Self-rated sleepiness: the Karolinska Sleepiness Scale (Akerstedt & Gillberg
+# 1990), the same 1 to 9 scale the three-process model predicts. One tap stores
+# what the person feels beside the model's prediction for that hour.
+KSS_LABELS = [
+    "Extremely alert", "Very alert", "Alert", "Fairly alert", "Neither alert nor sleepy",
+    "Some signs of sleepiness", "Sleepy, but no effort to keep alert",
+    "Sleepy, some effort to keep alert", "Very sleepy, great effort to keep alert",
+]
+RATING_MIN_PAIRS = 5      # ours: fewer pairs than this are listed but not summarised
+RATING_CLOSE = 1.0        # ours: "close" = within one point of the scale
+
+SELF_RATING = {
+    "question": "How sleepy do you feel right now?",
+    "scale": [{"value": i + 1, "label": label} for i, label in enumerate(KSS_LABELS)],
+    "source": "Karolinska Sleepiness Scale: Akerstedt & Gillberg 1990, Int J Neurosci 52:29-37. Predicted values: Akerstedt, Folkard & Portin 2004; Ingre et al. 2014.",
+    "record": {
+        "t": "time of the tap, ISO 8601 with offset",
+        "hour": "start of that hour, same format as timeline rows",
+        "felt": "1 to 9",
+        "predicted": "the model's kss for that hour (timeline kss, or the look-ahead for a live reading), or null",
+    },
+    "storage": "Per person on the device or account, next to dismissed cards. Never in the repository, logs or analytics.",
+    "min_pairs": RATING_MIN_PAIRS,
+    "close_points": RATING_CLOSE,
+    "title": "Predicted against how you felt",
+    "collecting": "Rate a few more times: the comparison appears after {need} ratings that have a prediction ({have} so far).",
+    "summary": "Over {n} ratings you felt {direction} than predicted by {gap} points on average; {close} of {n} were within 1 point.",
+    "caveat": (
+        "A first check on a handful of your own ratings, not a validation. The model is a group "
+        "average built from sleep timing only, and a rating is how you feel, not a performance test."
+    ),
+}
+
+
+def compare_ratings(records):
+    """records: [{"felt": 1-9, "predicted": number or None}]. The same arithmetic the apps show."""
+    pairs = [(float(r["felt"]), float(r["predicted"])) for r in records
+             if r.get("predicted") is not None and 1 <= r.get("felt", 0) <= 9]
+    out = {"ratings": len(records), "pairs": len(pairs), "need": RATING_MIN_PAIRS, "ready": len(pairs) >= RATING_MIN_PAIRS}
+    if not out["ready"]:
+        return out
+    diffs = np.array([felt - predicted for felt, predicted in pairs])
+    out.update(
+        mean_difference=round(float(diffs.mean()), 2),          # felt minus predicted
+        mean_gap=round(float(np.abs(diffs).mean()), 2),
+        close=int((np.abs(diffs) <= RATING_CLOSE).sum()),
+        direction="sleepier" if diffs.mean() > 0 else "more alert" if diffs.mean() < 0 else "the same",
+    )
+    return out
+
+
 NOT_AVAILABLE = [
     {
         "signal": "Breathing pauses in sleep",
@@ -627,6 +678,7 @@ def build_signals(table, timeline, beats_by_alias=None, hr_moderate=None):
             "pattern_percentiles": [C.PATTERN_LOW, C.PATTERN_HIGH],
         },
         "rules": RULES,
+        "self_rating": SELF_RATING,
         "not_available": NOT_AVAILABLE,
         "pattern_method": {
             "labels": "States are the engine's fixed rules (see engine/SOURCES.md), not clusters found by a model.",

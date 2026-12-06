@@ -120,6 +120,24 @@
      ],
      "minimum": 1,
      "maximum": 9
+    },
+    "hours_awake": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "sleep_hours": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "effective_awake": {
+     "type": [
+      "number",
+      "null"
+     ]
     }
    }
   }

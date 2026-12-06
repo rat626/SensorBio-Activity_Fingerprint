@@ -198,3 +198,13 @@ def test_dismiss_labels():
     by_id = {r["id"]: r for r in S.RULES}
     assert by_id["rest_hr_high"]["dismiss"]["label"] == "This was exercise"
     assert by_id["sleep_short"]["dismiss"] is None
+
+
+def test_self_rating_scale_and_comparison():
+    assert [x["value"] for x in S.SELF_RATING["scale"]] == list(range(1, 10))
+    assert S.SELF_RATING["scale"][8]["label"].startswith("Very sleepy")
+    few = S.compare_ratings([{"felt": 7, "predicted": 6.0}] * 4 + [{"felt": 3, "predicted": None}])
+    assert few["ready"] is False and few["pairs"] == 4 and few["ratings"] == 5
+    done = S.compare_ratings([{"felt": 7, "predicted": 6.0}] * 3 + [{"felt": 8, "predicted": 5.0}] * 2)
+    assert done["ready"] and done["mean_difference"] == pytest.approx(1.8) and done["close"] == 3
+    assert done["direction"] == "sleepier" and "not a validation" in S.SELF_RATING["caveat"]

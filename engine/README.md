@@ -149,3 +149,5 @@ independent proof that "Fatigued" means fatigued.
 
 Sources, our own choices, what cannot be done and the results on the snapshot are in `SOURCES.md`. The cards are signals worth checking, never diagnoses.
 - A flagged entry has `flag_key` (stable id of the event, for one-tap dismissal) and its rule has `dismiss` (`{label, done}` or null). `rest_hr_high` entries also carry `hours_checked[]`: each waking hour above 100 bpm with few steps, with `exercise_likely`, `basis` (`state`, `after_exercise`, `minute_heart_rate`, `hourly`), `minutes`, `exercise_minutes` and `reason`.
+- `self_rating` in `signals.json`: the one-tap sleepiness question (`question`, `scale[]` of `{value, label}`, `record` shape, `storage`, `min_pairs`, wording templates and `caveat`). `engine.signals.compare_ratings(records)` defines the predicted-against-felt summary.
+- Timeline rows and `now.json` people carry the reading's own `hours_awake`, `sleep_hours` and `effective_awake` (null while asleep or unknown); `now.json` also carries `kss`.
