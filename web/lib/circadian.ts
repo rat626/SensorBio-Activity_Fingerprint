@@ -97,3 +97,20 @@ export function twilight(bodyClock: number): string {
   const b = rgb(TWILIGHT[i + 1]);
   return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * f)).join(", ")})`;
 }
+
+/**
+ * States are given to circles of similar hours, from each circle's averages. A Fatigued hour can
+ * therefore have a predicted sleepiness under 7, or none, of its own. This says so in plain words,
+ * or returns null when the hour itself meets the line (or is not Fatigued).
+ */
+export function circleNote(row: TimelineRow | undefined, circleKss: number | null | undefined): string | null {
+  if (!row || row.state !== "fatigued") return null;
+  const own = sleepiness(row);
+  if (own?.severe) return null;
+  const circle =
+    circleKss != null
+      ? `That group averages a predicted sleepiness of ${kssText(circleKss)} of 9.`
+      : "The rule is checked on the group's averages.";
+  const hour = own ? `This hour on its own is ${kssText(own.kss)}.` : "This hour has no predicted sleepiness of its own (no recorded sleep before it).";
+  return `Fatigued is the label of the group of similar hours this one belongs to, not of the single hour. ${circle} ${hour}`;
+}

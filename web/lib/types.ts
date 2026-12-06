@@ -21,6 +21,8 @@ export interface MapNode {
   center?: FeatureVector;
   /** Mean hours since the heart-rate low for the hours in this circle, 0 to 24. */
   body_clock?: number | null;
+  /** Mean predicted sleepiness (Karolinska scale, 1 to 9) of the hours in this circle. */
+  kss?: number | null;
 }
 
 export interface Scaling {
