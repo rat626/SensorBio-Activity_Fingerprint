@@ -189,7 +189,10 @@ struct DayView: View {
                 DayClockSheet(clock: DayClock.make(rows: snap.rows, dayStart: dayStart, events: events, now: ref,
                                                    lows: model.feedPeople.compactMap(\.heartLowHour),
                                                    ownLow: model.feedPeople.first { $0.alias == model.followedAlias }?.heartLowHour),
-                              who: snap.personLabel, day: dayStart, live: snap.isLive)
+                              who: snap.personLabel, day: dayStart, live: snap.isLive,
+                              others: (model.team?.people ?? []).filter { !$0.rows.isEmpty && $0.label != snap.personLabel && $0.alias != model.followedAlias },
+                              lowByAlias: Dictionary(model.feedPeople.compactMap { p in p.heartLowHour.map { (p.alias, $0) } }, uniquingKeysWith: { a, _ in a }),
+                              allLows: model.feedPeople.compactMap(\.heartLowHour))
             }
         }
 
@@ -405,6 +408,30 @@ struct DayClock: Equatable {
                         ownLow: ownLow)
     }
 
+    /// The longest usual sleep, taken as the night.
+    var mainSleep: Span? { usualSleep.max { $0.end - $0.start < $1.end - $1.start } }
+
+    /// How far `b` is after `a` on the clock, by the shorter way round: -12 to 12 hours.
+    static func hoursLater(_ b: Double, than a: Double) -> Double {
+        let d = (b - a).truncatingRemainder(dividingBy: 24)
+        return d > 12 ? d - 24 : (d < -12 ? d + 24 : d)
+    }
+
+    /// One plain line on how the same hours land on two people: usual sleep, and the heart-rate low when both have one.
+    static func compareLine(a: DayClock, nameA: String, b: DayClock, nameB: String) -> String {
+        func sleep(_ c: DayClock, _ name: String) -> String {
+            c.mainSleep.map { "\(name) usually sleeps \(words($0))." } ?? "\(name) has no usual sleep recorded yet."
+        }
+        var out = [sleep(a, nameA), sleep(b, nameB)]
+        if let la = a.ownLow, let lb = b.ownLow {
+            let d = hoursLater(lb, than: la), n = Int(abs(d).rounded())
+            let at = { (h: Double) in TeamOutlook.aboutHour(Int(h.rounded()) % 24) }
+            out.append(n == 0 ? "Their heart rates are lowest at about the same hour, around \(at(la))."
+                              : "Heart rate is lowest around \(at(la)) for \(nameA) and around \(at(lb)) for \(nameB): the same clock hour falls about \(n) \(n == 1 ? "hour" : "hours") \(d > 0 ? "earlier" : "later") in \(nameB)'s daily rhythm.")
+        }
+        return out.joined(separator: " ")
+    }
+
     /// "11 PM to 7 AM", for the line under the ring.
     static func words(_ s: Span) -> String {
         "\(TeamOutlook.aboutHour(Int(s.start) % 24)) to \(TeamOutlook.aboutHour(Int(s.end) % 24))"
@@ -415,12 +442,14 @@ struct DayClock: Equatable {
 struct DayClockRing: View {
     var clock: DayClock
     var center: String
+    /// A small ring for side-by-side use: no hour words around it.
+    var compact = false
 
     var body: some View {
         Canvas { ctx, size in
             let side = min(size.width, size.height)
             let c = CGPoint(x: size.width / 2, y: size.height / 2)
-            let outer = side / 2 - 40          // events sit just outside the state band
+            let outer = side / 2 - (compact ? 6 : 40)   // events sit just outside the state band
             let band = max(14, side * 0.085)
             let r = outer - band / 2 - 8       // middle of the state band
             let inner = r - band / 2 - 9       // usual sleep
@@ -452,7 +481,7 @@ struct DayClockRing: View {
                 let end = max(e.end, e.start + 0.25)
                 ctx.stroke(arc(e.start, end, radius: outer), with: .color(Theme.accent), style: StrokeStyle(lineWidth: 5, lineCap: .round))
             }
-            for low in clock.lows {
+            for low in compact ? [] : clock.lows {
                 let p = DayClock.point(hour: low, radius: dots, center: c)
                 ctx.fill(Path(ellipseIn: CGRect(x: p.x - 3, y: p.y - 3, width: 6, height: 6)), with: .color(Theme.muted.opacity(0.55)))
             }
@@ -466,11 +495,11 @@ struct DayClockRing: View {
                 hand.addLine(to: DayClock.point(hour: now, radius: outer + 6, center: c))
                 ctx.stroke(hand, with: .color(Theme.ink), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
             }
-            for (h, text) in [(0.0, "12 AM"), (6.0, "6 AM"), (12.0, "12 PM"), (18.0, "6 PM")] {
+            for (h, text) in compact ? [] : [(0.0, "12 AM"), (6.0, "6 AM"), (12.0, "12 PM"), (18.0, "6 PM")] {
                 ctx.draw(Text(text).font(.caption2.weight(.medium)).foregroundStyle(Theme.muted),
                          at: DayClock.point(hour: h, radius: outer + 20, center: c))
             }
-            ctx.draw(Text(center).font(.footnote.weight(.semibold)).foregroundStyle(Theme.ink), at: c)
+            if !compact { ctx.draw(Text(center).font(.footnote.weight(.semibold)).foregroundStyle(Theme.ink), at: c) }
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityElement(children: .ignore)
@@ -492,7 +521,13 @@ struct DayClockSheet: View {
     var who: String
     var day: Date
     var live: Bool
+    /// Stored participants to compare with, by alias. Empty when there are none (the section is then hidden).
+    var others: [TeamPerson] = []
+    var lowByAlias: [String: Double] = [:]
+    var allLows: [Double] = []
     @State private var showAbout = false
+    /// Launch argument `-clockFriend B` picks the second person (for screenshots).
+    @State private var friendAlias = UserDefaults.standard.string(forKey: "clockFriend")
 
     var body: some View {
         InfoSheet(DayClock.title) {
@@ -503,11 +538,53 @@ struct DayClockSheet: View {
             if let line = summary {
                 Text(line).font(.subheadline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
             }
+            if !others.isEmpty { compare }
             MoreLine(text: "A 24-hour clock of this day, midnight at the top.") { showAbout = true }
                 .sheet(isPresented: $showAbout) {
                     InfoSheet("About this clock") { Paragraphs(lines: DayClockSheet.about) }
                 }
         }
+    }
+
+    /// "Compare with a friend": a second stored participant's newest day beside this one. Aliases only.
+    @ViewBuilder
+    private var compare: some View {
+        let friend = others.first { $0.alias == friendAlias }
+        Card("Compare with a friend") {
+            Menu {
+                ForEach(others, id: \.alias) { p in Button(p.label) { friendAlias = p.alias } }
+                if friend != nil { Button("No one", role: .destructive) { friendAlias = nil } }
+            } label: {
+                HStack {
+                    Text(friend?.label ?? "Choose a stored participant").font(.subheadline.weight(.semibold))
+                    Image(systemName: "chevron.up.chevron.down").font(.caption)
+                    Spacer(minLength: 0)
+                }
+                .foregroundStyle(Theme.accent)
+            }
+            .accessibilityLabel("Second person: \(friend?.label ?? "none chosen")")
+            if let friend, let last = friend.rows.last {
+                let start = Calendar.current.startOfDay(for: last.start)
+                let other = DayClock.make(rows: friend.rows, dayStart: start, events: [], now: last.start, lows: allLows, ownLow: lowByAlias[friend.alias])
+                HStack(alignment: .top, spacing: 12) {
+                    side(clock, name: who, day: day)
+                    side(other, name: friend.label, day: start)
+                }
+                Text(DayClock.compareLine(a: clock, nameA: who, b: other, nameB: friend.label))
+                    .font(.subheadline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                Text("Each ring is that person's newest recorded day; the dot is their own heart-rate low. Stored participants are real hackathon participants, shown under aliases.")
+                    .font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func side(_ c: DayClock, name: String, day: Date) -> some View {
+        VStack(spacing: 4) {
+            Text(name).font(.caption.weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(1).minimumScaleFactor(0.7)
+            DayClockRing(clock: c, center: Fmt.day(day), compact: true)
+            Text(Fmt.day(day)).font(.caption2).foregroundStyle(Theme.muted)
+        }
+        .frame(maxWidth: .infinity)
     }
 
     private var summary: String? {
