@@ -59,6 +59,8 @@ def summarise(graph, prepared, z_scored):
             "means": {f: float(rows[f].mean()) for f in C.FEATURES},
             "steps": float(rows["steps"].mean()),
             "hr_reserve": float(rows["hr_reserve"].mean()),
+            "kss": float(rows["kss"].mean()),
+            "alertness": float(rows["alertness"].mean()),
             "hr_z": float(z_scored.iloc[members]["hr"].mean()),
             "hrv_z": float(hrv_z.iloc[members].mean()),
             "effective_awake": float(rows["effective_awake"].mean()),

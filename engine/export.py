@@ -9,7 +9,8 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from . import config as C
-from .labels import fatigue_risk, sleep_only_state
+from .alertness import fatigue_risk
+from .labels import sleep_only_state
 from .place import place
 from .table import moderate_hr
 
@@ -64,6 +65,8 @@ def map_json(nodes, edges, group_stats, group_usual, hr_moderate=None):
                 "n_people": n["n_people"],
                 "body_clock": round(n["body_clock"], 2),
                 "clock_cos": round(n["clock_cos"], 3),
+                "kss": _num(n["kss"], 2),
+                "alertness": _num(n["alertness"], 2),
             }
             for n in nodes
         ],
@@ -93,16 +96,20 @@ def timeline_rows(table, map_data, per_person_stats):
                     bool(row.asleep), row.hours_awake, row.sleep_hours
                 ),
             }
-            base.update({"fatigue_risk": None, "body_clock": None, "clock_cos": None})
+            base.update({"fatigue_risk": None, "alertness": None, "kss": None,
+                         "kss_personal": None, "body_clock": None, "clock_cos": None})
             if row.asleep:
                 base["state"] = C.ASLEEP
             else:
                 base["body_clock"] = _num(row.body_clock, 2)
+                if base["body_clock"] is not None:
+                    base["body_clock"] = round(base["body_clock"] % 24, 2)
                 base["clock_cos"] = _num(row.clock_cos, 3)
-                if row.effective_awake == row.effective_awake:
-                    base["fatigue_risk"] = _num(
-                        fatigue_risk(row.effective_awake, row.clock_cos), 2
-                    )
+                if row.kss == row.kss:
+                    base["alertness"] = _num(row.alertness, 2)
+                    base["kss"] = _num(row.kss, 2)
+                    base["kss_personal"] = _num(row.kss_personal, 2)
+                    base["fatigue_risk"] = _num(fatigue_risk(base["kss"]), 3)
                 reading = {f: getattr(row, f) for f in C.FEATURES}
                 # An hour at moderate heart-rate intensity is Active even with few
                 # steps, so it goes on the nearest Active circle.

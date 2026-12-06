@@ -13,6 +13,7 @@ from . import config as C
 from . import export
 from .chart import hrv_by_state
 from .statemap import build_map
+from .alertness import add_alertness
 from .table import add_body_clock, load_hourly, prepare_for_map, scaling_stats, split_history
 from .validate import validate_dir
 
@@ -23,6 +24,7 @@ def build(table):
     if not own_people:
         raise ValueError("Nobody has enough usable waking hours to build a map.")
     table, fits = add_body_clock(table, own_people)
+    table = add_alertness(table, fits)
     prepared = prepare_for_map(table, own_people)
     nodes, edges = build_map(prepared)
     per_person_stats, group_stats = scaling_stats(prepared, sorted(set(table["person"])))

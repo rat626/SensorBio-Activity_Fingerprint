@@ -322,7 +322,7 @@
    "active",
    "rested",
    "rested",
-   "active"
+   "recovering"
   ],
   "scaled_by": "own",
   "hr_rest": 64.8,

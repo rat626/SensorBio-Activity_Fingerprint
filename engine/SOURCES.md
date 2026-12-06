@@ -2,7 +2,7 @@
 
 Every physiological cut-off in `engine/config.py` is listed here with the
 published source it comes from, and what the source actually says. Where a
-number is not from a paper, this file says so. Checked on 2026-12-05.
+number is not from a paper, this file says so. Checked on 2026-12-05; the alertness model on 2026-12-06.
 
 ## Thresholds taken from published research
 
@@ -13,18 +13,34 @@ number is not from a paper, this file says so. Checked on 2026-12-05.
 | `SWC_SD` | 0.5 × own SD | "HRV low" and "heart rate high" | Buchheit 2014 [4] reviews the smallest worthwhile change for Ln rMSSD as a fraction of the person's own variation: 0.5 × CV (Le Meur et al. 2013) or 1 × CV (Plews et al. 2012, 2013). We use the 0.5 version on Ln rMSSD. |
 | Recovering = strained | (uses `SWC_SD`) | Recovering rule | Stanley, Peake & Buchheit 2013 [5] use cardiac parasympathetic activity (HRV) as the marker of recovery status: it returns "up to 24 h following low-intensity exercise", 24 to 48 h after threshold-intensity and at least 48 h after high-intensity exercise. Michael et al. 2017 [6] likewise report slower HRV recovery after harder exercise, up to 48 h. |
 | `RECOVERY_WINDOW_HOURS` | 24 h | Reporting only | Same source [5]. Used to count how many Recovering hours follow a detected workout. It is not part of any rule, because the export has no workout record. |
-| S + C combination | (structure only) | `fatigue_risk`; Fatigued rule | Borbély 1982 [8]: the two-process model, in which sleepiness depends on a sleep-pressure process (S, rising with time awake) and a circadian process (C). Process S here is effective hours awake; Process C is `clock_cos` from the circadian heart-rate fit in `sensorbio-mapper/circadian.py`. |
+| Three-process model of alertness (`TPM_*`) | see the table below | `alertness`, `kss`, `fatigue_risk`; Fatigued rule | Åkerstedt, Folkard & Portin 2004 [12] and Ingre et al. 2014 [13]. Predicted alertness is the sum of a sleep-pressure process S, a 24 h body-clock process C and a 12 h process U. Borbély 1982 [8] is the two-process model it grew from. |
+| `KSS_SEVERE` | KSS 7 | Flag on `fatigue_risk`; Fatigued rule | Ingre et al. 2014 [13] report "probabilities for severe sleepiness (KSS≥7)". Åkerstedt et al. 2004 [12] mark the matching level on the model's own scale: "7" is "a sleepiness threshold" and "indicates the level of risk". |
 | `MODERATE_CADENCE` | 100 steps/min | Active rule; workout flag | Tudor-Locke et al. 2018 [7]: "≥100 steps/min is a consistent heuristic" for moderate intensity (3 METs) in adults. |
 | `MODERATE_HRR` | 40% of heart rate reserve | Active rule (heart-rate route) | Garber et al. 2011 [9], the ACSM position stand: moderate intensity is 40 to 59% of heart rate reserve (equivalently 64 to 76% of maximum heart rate). Heart rate reserve = maximum heart rate − resting heart rate, so the moderate line for a person is resting + 0.40 × (maximum − resting). The ranges were read from a table that reproduces the position stand [10], because the original was not retrievable. |
 | `HRMAX_INTERCEPT`, `HRMAX_PER_YEAR` | 208 − 0.7 × age | Maximum heart rate | Tanaka, Monahan & Seals 2001 [11]: a meta-analysis of 351 studies and a laboratory study of 514 adults both gave HRmax = 208 − 0.7 × age, and found the older 220 − age rule underestimates HRmax in older adults. |
+
+## The alertness model, number by number
+
+`engine/alertness.py` runs the three-process model along each person's real asleep and awake hours.
+
+| Part | Formula | Values and where they were read |
+| --- | --- | --- |
+| S while awake | S = la + (S at waking − la) × e^(−0.0353 × hours awake) | la = 2.4 and rate 0.0353 per hour: both [12] and [13]. |
+| S while asleep | S = ha − (ha − S at sleep onset) × e^(−0.3813 × hours asleep) | ha = 14.3: [12], [13]. Rate 0.381 in [12]; [13] gives how it is derived, "g = log((ha − 14.0)/(ha − 7.96))/8 ≈ −0.3813". |
+| Brake on recovery | Below S = 12.2, S rises in a straight line at the speed the curve has at 12.2 | [13]: the first sleep function applies while "S' < bl = 12.2". [12] describes the same limit with a critical value of 12.5; we use the later paper's 12.2. |
+| C | 2.5 × cos(2π × (clock hour − 16.8) / 24) | [13]: "a period of 24 h with a default circadian phase (p = 16.8), amplitude (Ca = 2.5) and mesor (Cm = 0)". Amplitude 2.5 also in [12]. |
+| U | −0.5 + 0.5 × cos(2π × (clock hour − 16.8 − 3) / 12) | [13]: "a period of 12 h with amplitude (Ua = .5) and a mesor (Um = -.5)". [12]: added "to simulate the afternoon dip", "set 3 h before the acrophase of C". |
+| Alertness | S + C + U | [12], [13]. In [12] the scale "ranges normally from 1–21"; 3 is extreme sleepiness, 14 high alertness, 7 the sleepiness threshold. |
+| Predicted KSS | 10.6 − 0.6 × alertness, kept within 1 to 9 | [13]: "one constant (a = 10.6) and one coefficient (b = -.6)". The Karolinska Sleepiness Scale runs from 1 (very alert) to 9 (very sleepy). |
+| `fatigue_risk` | predicted KSS / 7 | 1.0 or more means predicted KSS ≥ 7. This is only a rescale so existing screens keep working. |
 
 ## How the rules use them
 
 Each circle is labelled from its averages, in this order.
 
 1. **Active**: mean steps per hour ≥ 1,000, **or** mean heart rate at or above 40% of heart rate reserve (moderate intensity). The heart-rate route catches exercise without steps, such as cycling or weights.
-2. **Fatigued**: strained, effective hours awake ≥ 15.84, and `clock_cos` > 0 (within 6 h of the person's heart-rate low).
-3. **Recovering**: strained, but not past the critical wake period, or past it while `clock_cos` ≤ 0.
+2. **Fatigued**: strained, effective hours awake ≥ 15.84, and the circle's mean predicted KSS ≥ 7 (three-process model).
+3. **Recovering**: strained, but not past the critical wake period, or past it while predicted KSS is below 7.
 4. **Rested**: HRV at or above, and heart rate at or below, the person's own average.
 5. Otherwise the circle takes the state of the nearest rule-labelled circle (`labelled_by: "nearest"` in map.json).
 
@@ -38,9 +54,9 @@ Each circle is labelled from its averages, in this order.
 
 Active is checked first, so an hour at moderate-intensity heart rate is Active whatever the time of day. The strained test is relative (0.5 SD above the person's prediction) and sits far below the 40% line, so ordinary stress or late-night strain does not reach Active by heart rate: it would need the whole hour's average at exercise level.
 
-Each waking hour also carries `fatigue_risk` = effective hours awake / 15.84 + 0.5 × `clock_cos`. Above 1.0 is flagged. It does not set the state.
+Each waking hour carries `alertness`, `kss` and `fatigue_risk` from the three-process model, and `kss_personal` (see the personal-phase note below). The Fatigued rule uses the model only through the circle's mean `kss`.
 
-The sleep-only baseline deliberately has no body-clock term, so it stays the comparison. It uses only effective hours awake: fatigued when effective hours awake ≥ 15.84, otherwise rested.
+The sleep-only baseline deliberately has no body-clock term and does not use the alertness model, so it stays the comparison. It uses only effective hours awake: fatigued when effective hours awake ≥ 15.84, otherwise rested.
 
 ## Where there is no published number
 
@@ -51,7 +67,13 @@ These are stated so nobody mistakes them for findings.
 - **Resting heart rate is the median over asleep hours.** The ACSM method uses a seated resting measurement. Sleeping heart rate is usually a few beats lower, which lowers the 40% line slightly. A person with fewer than 3 asleep hours takes the group median.
 - **The hour average is compared with the 40% line.** The source defines intensity for the minutes of exercise. An hourly mean dilutes a short session, so a 20-minute workout inside a quiet hour is still missed. Only hours whose average reaches moderate intensity count. The reverse error is also possible: heart rate can be raised for an hour by heat, illness or stimulants without exercise.
 - **0.5 SD for heart rate.** The source [4] gives 0.5 × CV for HRV. Applying the same fraction to heart rate above prediction is our extension. Buchheit also notes there is "currently no evidence that changes greater than any fraction of the CV would actually be meaningful in practice".
-- **`CIRCADIAN_WEIGHT` (0.5) and `FATIGUE_RISK_THRESHOLD` (1.0).** Ours, illustrative, and uncalibrated: there are no sleepiness ratings (KSS) to fit them to. Borbély [8] supports combining S and C, not these numbers.
+- **The model's equations were read from text, not from the typeset formulas.** In [13] the equations are images, and in the copy of [12] we could read, the symbols were damaged. Every number above appears in the papers' sentences, quoted where possible. The form of U (lowest at 16.8 − 3 = 13.8 h, repeating every 12 h) is rebuilt from the sentences quoted above. A recalled constant of 10.9 for the KSS formula could not be found in either paper, so 10.6 from [13] is used.
+- **Starting value of S.** S needs a starting point. Hours before a person's first recorded sleep are left unscored (29 of 618 waking hours on the Dec 5 snapshot). At that first sleep onset S starts at 7.96, the model's default value at bedtime. The effect of this fades over the first night or two.
+- **Hourly steps.** Sleep and wake are taken from the hourly asleep flag, and each waking hour is scored at its midpoint.
+- **No sleep inertia.** The model's wake-up process W is left out. [12] excludes it, and [13] found it made the fit worse.
+- **Default parameters, not fitted to us.** [13] found that on airline crew the best-fitting values differed from the defaults (KSS = 9.68 − 0.46 × alertness, and a phase near 15 h). We have no sleepiness ratings to fit, so we use the published defaults. The predictions are a group-average model, not a measurement of any one person.
+- **`kss_personal` is our adaptation.** It moves the peak of C from 16.8 h to 12 hours after the person's fitted heart-rate low. [12] treats the phase as adjustable by person, but tying it to a heart-rate fit is ours and untested. It is exported next to the default-phase `kss` and sets no state and no flag.
+- **Combining three conditions for Fatigued** (strained, past 15.84 h, predicted KSS ≥ 7) is our rule. Each part is published; the combination is not.
 - **The body clock is a proxy.** φ is the low point of a cosine fitted to heart rate. The laboratory markers of circadian phase are core body temperature and melatonin. A single cosine also ignores the evening "second wind" and the post-lunch dip.
 - **Recovering does not require a workout.** The sources describe low HRV with raised heart rate as incomplete recovery after exercise. The same pattern also appears with stress, illness, caffeine or alcohol, and the export has no workout record, so a Recovering hour means "the body is under load", not "this person exercised".
 - **Hourly daytime HRV.** The sources measure HRV under standard conditions (on waking or during sleep). Buchheit [4] warns that within-person variation from readings at irregular times "is questionable and likely misleading". Our hourly waking values are noisier than that, and each person's baseline here rests on about five days.
@@ -71,5 +93,7 @@ These are stated so nobody mistakes them for findings.
 9. Garber CE, Blissmer B, Deschenes MR, et al. Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults: guidance for prescribing exercise (ACSM position stand). *Med Sci Sports Exerc*. 2011;43(7):1334-1359. https://pubmed.ncbi.nlm.nih.gov/21694556/
 10. Table reproducing the ACSM intensity classification from [9]: https://pmc.ncbi.nlm.nih.gov/articles/PMC9830234/table/table2-15598276211052277
 11. Tanaka H, Monahan KD, Seals DR. Age-predicted maximal heart rate revisited. *J Am Coll Cardiol*. 2001;37(1):153-156. https://pubmed.ncbi.nlm.nih.gov/11153730/
+12. Åkerstedt T, Folkard S, Portin C. Predictions from the three-process model of alertness. *Aviat Space Environ Med*. 2004;75(3 Suppl):A75-A83. Copy read: https://cdn.craft.cloud/ca2895c5-8327-4824-8f06-e3438db1d6b7/assets/1.-Three-Process-Model-of-Alertness-Akerstedt-Folkard-Portin-2004.pdf
+13. Ingre M, Van Leeuwen W, Klemets T, Ullvetter C, Hough S, Kecklund G, Karlsson D, Åkerstedt T. Validating and extending the three process model of alertness in airline operations. *PLoS ONE*. 2014;9(10):e108679. https://pmc.ncbi.nlm.nih.gov/articles/PMC4203690
 
 Not used: Dawson & Reid 1997 (*Nature* 388:235) is the usual citation for "17 hours awake equals 0.05% blood alcohol", but the figure could not be confirmed from the text available to us, so Williamson & Feyer [3] is cited instead.
