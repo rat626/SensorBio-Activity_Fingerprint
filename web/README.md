@@ -55,6 +55,18 @@ The Room screen asks a live route once a minute and moves the dot marked Live.
 - `lib/place.ts` has `placeReading(map, reading)`, which the route can use to put a raw reading on the nearest circle.
 - `NEXT_PUBLIC_LIVE=off` hides the Live dot. `NEXT_PUBLIC_LIVE_POLL_MS` changes how often it asks.
 
+## Personal state flow
+
+My map and each Person page open with that person's state flow (`components/FlowSection.tsx`, counts in `lib/flow.ts`).
+It is worked out in the browser from that person's rows in `timeline.json`; the state engine is not involved.
+
+- **What usually comes next.** For the state the person is in now, the state they were most often in 1, 2 and 3 hours later in their own history, with the count behind each percentage. Each card also shows the usual state at that hour of the day.
+- **How the states feed each other.** Five circles (Asleep, Rested, Active, Recovering, Fatigued) sized by the share of recorded hours, joined by arrows whose thickness is how often the next hour was the other state. The percentage on an arrow is the share of hours in the first state that went that way.
+- **Usual day.** The most common state at each hour of the day (`usual_states` in `people.json`, or the timeline when that is missing).
+- A move is counted only when the next row is exactly one hour later, so gaps where the band was off are skipped.
+- These are counts of past hours, shown as a pattern and labelled as such on the page. They are not a forecast model.
+- Two floors are our own engineering choices, not published numbers: under 24 waking hours (`MIN_OWN_WAKING_HOURS`, the same floor the engine uses before scaling a person against their own averages), or fewer than 5 past hours in the current state (`MIN_OWN_SAMPLES`), the group's pattern is shown instead and the page says so.
+
 ## Calendar import
 
 On My map or a Person page, drop an `.ics` file (or choose one) exported from Apple, Google or Outlook calendar.
