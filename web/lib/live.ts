@@ -34,6 +34,60 @@ export function parseLive(body: unknown): NowPerson[] {
   return people.filter((p) => p && typeof p.alias === "string" && typeof p.state === "string" && p.live !== false);
 }
 
+/**
+ * How many live readings in a row must agree before the Live dot moves.
+ * This is our own engineering choice to stop the dot jumping on one odd reading
+ * (for example one with HRV missing); it is not a published number.
+ */
+export const HOLD_READINGS = 2;
+
+export interface Held {
+  /** What the site shows: the newest numbers on the held circle and state. */
+  shown: NowPerson;
+  /** A different placement seen in the newest reading(s), not yet shown. */
+  pending?: { node: string | null; state: string; count: number };
+}
+
+/**
+ * Steadies the Live dot. The first reading is shown as it is. After that the dot keeps its
+ * circle until HOLD_READINGS readings in a row agree on a different one: on the state when the
+ * state changes, on the circle when only the circle changes. The numbers and the reading's age
+ * always come from the newest reading. Pure, so it can be tested.
+ */
+export function holdPlacement(prev: Held | undefined, next: NowPerson, at = Date.now(), need = HOLD_READINGS): Held {
+  if (!prev) return { shown: next };
+  const { shown } = prev;
+  const carry = { moved_from: shown.moved_from, moved_at: shown.moved_at };
+  if (next.node === shown.node && next.state === shown.state) return { shown: { ...next, ...carry } };
+  const stateChange = next.state !== shown.state;
+  const agrees = prev.pending && prev.pending.state === next.state && (stateChange || prev.pending.node === next.node);
+  const count = agrees ? prev.pending!.count + 1 : 1;
+  if (count >= need) {
+    return { shown: stateChange ? { ...next, moved_from: shown.state, moved_at: at } : { ...next, ...carry } };
+  }
+  return {
+    shown: { ...next, ...carry, node: shown.node, state: shown.state, pending_state: stateChange ? next.state : undefined },
+    pending: { node: next.node, state: next.state, count },
+  };
+}
+
+// Kept outside the hook so the hold survives moving between pages.
+const held = new Map<string, Held>();
+const lastRaw = new Map<string, string>();
+
+/** Runs every live entry through the hold. A reading identical to the last one is not counted twice. */
+export function steady(people: NowPerson[], at = Date.now()): NowPerson[] {
+  return people.map((p) => {
+    const raw = JSON.stringify(p);
+    const before = held.get(p.alias);
+    if (before && lastRaw.get(p.alias) === raw) return before.shown;
+    lastRaw.set(p.alias, raw);
+    const after = holdPlacement(before, p, at);
+    held.set(p.alias, after);
+    return after.shown;
+  });
+}
+
 export function ageLabel(minutes: number | undefined): string {
   if (minutes == null || !Number.isFinite(minutes)) return "age unknown";
   const m = Math.max(0, Math.round(minutes));
@@ -45,7 +99,8 @@ export function ageLabel(minutes: number | undefined): string {
 
 /**
  * Asks the live route once a minute. While it answers, the band wearer's entry replaces the
- * snapshot entry. After two failed tries in a row the snapshot is shown again and status says so.
+ * snapshot entry, steadied by holdPlacement. After two failed tries in a row the snapshot is
+ * shown again and status says so.
  */
 export function useLive(snapshot: NowData | null): LiveState {
   const [reading, setReading] = useState<{ people: NowPerson[]; at: number } | null>(null);
@@ -62,7 +117,7 @@ export function useLive(snapshot: NowData | null): LiveState {
         if (!res.ok) throw new Error(`Live route answered ${res.status}`);
         const people = parseLive(await res.json());
         if (!alive) return;
-        setReading({ people, at: Date.now() });
+        setReading({ people: steady(people), at: Date.now() });
         setFailures(0);
       } catch {
         if (alive) setFailures((f) => f + 1);

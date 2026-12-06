@@ -3,13 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Legend from "@/components/Legend";
+import LiveLine from "@/components/LiveLine";
 import RankList from "@/components/RankList";
 import { Loading } from "@/components/Shell";
 import StateMap from "@/components/StateMap";
 import TeamBoard from "@/components/TeamBoard";
 import { useData } from "@/lib/data";
-import { ageLabel, useLive } from "@/lib/live";
-import { personLabel } from "@/lib/states";
+import { useLive } from "@/lib/live";
 import { clockLabel, dayLabel, dayOf, hourOf } from "@/lib/time";
 
 type View = "board" | "map";
@@ -44,12 +44,7 @@ export default function TeamPage() {
 
   const status = (
     <>
-      {live.status === "live" && (
-        <p className="live-line" role="status">
-          <span className="live-beacon" aria-hidden="true" />
-          {live.live.map((p) => `${personLabel(people, p.alias, p.label)} is live from the band, reading ${ageLabel(p.reading_age_minutes)}`).join(". ")}.
-        </p>
-      )}
+      {live.status === "live" && <LiveLine map={map} people={people} live={live.live} />}
       {live.status === "fallback" && (
         <p className="live-line is-fallback" role="status">
           Live band reading unavailable. Showing the snapshot from {snapshotTime}.
@@ -149,6 +144,10 @@ export default function TeamPage() {
               </div>
               <Legend map={map} />
             </div>
+            <p className="map-note">
+              <strong>This map is not a clock.</strong> Where a dot sits shows what the body is doing, not what time it is. For time, use the team board or
+              Replay.
+            </p>
             <details className="howto" open>
               <summary>How to read this map</summary>
               <ol>
@@ -160,11 +159,18 @@ export default function TeamPage() {
                   <strong>The colour is the state</strong> of those hours: Rested, Active, Recovering (the body is under load) or Fatigued.
                 </li>
                 <li>
-                  <strong>A lettered dot is a person,</strong> sitting on the circle that matches their latest hour. When their body changes, the dot moves.
+                  <strong>A lettered dot is a person,</strong> sitting on the circle whose numbers are closest to their latest reading. When the numbers
+                  change, the dot jumps to the circle that now fits best. It can go in either direction, or straight across.
                 </li>
                 <li>
-                  <strong>A line joins two circles that are close relatives,</strong> so a dot usually travels along a line. Going around the ring roughly
-                  follows the body clock through the day.
+                  <strong>A line joins two circles that look alike.</strong> Hours awake is one of the measures, so circles from early in someone&apos;s
+                  day gather on one side and long-awake circles on the other. A dot follows all of its numbers together, so it does not travel round the
+                  ring in order.
+                </li>
+                <li>
+                  <strong>The Live dot is held steady.</strong> It changes only after two readings in a row, a minute apart, agree, so one odd reading
+                  does not make it jump. For example, after a walk the steps fall and heart rate settles, so the dot leaves a blue Active circle for a green
+                  Rested one.
                 </li>
               </ol>
               <p>Short version: look at which colour each dot is sitting on. Hover a circle to see its average numbers.</p>

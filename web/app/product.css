@@ -1324,3 +1324,37 @@ a.team-card:hover {
 .team-card .btn {
   margin-top: 6px;
 }
+
+/* Map clarity: the map is not a clock, and why the Live dot is where it is */
+
+.map-note {
+  margin: 10px 0 0;
+  padding: 9px 14px;
+  border-radius: 10px;
+  border: 1px solid #d9d4f5;
+  background: #f3f1fd;
+  color: #2b2553;
+  font-size: 0.92rem;
+  max-width: 900px;
+}
+
+div.live-line {
+  display: block;
+  font-weight: 500;
+  max-width: 900px;
+}
+
+div.live-line .live-beacon {
+  display: inline-block;
+  margin-right: 9px;
+}
+
+div.live-line p {
+  margin: 0;
+}
+
+.live-line .live-why {
+  margin-top: 3px;
+  color: var(--muted);
+  font-weight: 400;
+}

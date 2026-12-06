@@ -50,6 +50,8 @@ The Room screen asks a live route once a minute and moves the dot marked Live.
 - With real data it calls `/api/now`. With mock data it reads `public/data/mock/live-now.json`, so the Live dot is visible without the route. `NEXT_PUBLIC_LIVE_URL` overrides either.
 - The route answers in the `now.json` shape: `{"as_of": "...", "people": [{"alias": "F", "node": "n6", "state": "active", "hours_fatigued_today": 0, "live": true, "reading_age_minutes": 2}]}`. Every entry it returns is shown as live. The alias does not have to be in `people.json`.
 - The screen shows the reading's age. After two failed tries in a row it goes back to the snapshot and says so.
+- The Live dot is held steady (`holdPlacement` in `lib/live.ts`): it changes only after two readings in a row agree on a new state, or on the same new circle within a state. This is an engineering choice to stop one odd reading (for example one with HRV missing) from moving the dot; it is not a published number. The numbers and the reading's age always come from the newest reading, and the status line says when a change is waiting for a second reading.
+- The map is not a clock: a dot goes to the circle whose numbers are closest to the reading, in any direction. The guide on the map says so; keep time on the board and Replay.
 - `lib/place.ts` has `placeReading(map, reading)`, which the route can use to put a raw reading on the nearest circle.
 - `NEXT_PUBLIC_LIVE=off` hides the Live dot. `NEXT_PUBLIC_LIVE_POLL_MS` changes how often it asks.
 
