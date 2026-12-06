@@ -56,11 +56,11 @@ Each waking hour gets one of four states, compared with the person's own average
 | State | Rule |
 | --- | --- |
 | Active | 1,000 or more steps in the hour, or heart rate at or above 40% of heart rate reserve, so exercise without steps counts |
-| Fatigued | Strained, 15.84 or more effective hours awake, and predicted sleepiness of 7 of 9 or more |
-| Recovering | Strained, but not past both of those lines |
+| Fatigued | Low HRV with a raised heart rate, 15.84 or more effective hours awake, and predicted sleepiness of 7 of 9 or more |
+| Recovering | The same low HRV with a raised heart rate, but not past both of those lines |
 | Rested | HRV at or above, and heart rate at or below, the person's own average |
 
-"Strained" means HRV at least half a standard deviation below the person's own average together with a heart rate
+"Low HRV with a raised heart rate" means HRV at least half a standard deviation below the person's own average together with a heart rate
 at least half a standard deviation above what their body clock and movement predict. "Effective hours awake" is
 hours since waking plus last night's shortfall against 8.16 hours of sleep.
 

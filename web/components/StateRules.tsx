@@ -43,15 +43,17 @@ export default function StateRules({ withClock = false, open = false, hrModerate
           )}
         </li>
         <li>
-          <strong>Strained</strong> is the test behind the next two: HRV at least half a standard deviation below the person&apos;s own average, and heart rate at
-          least half a standard deviation above what their body clock and steps predict (Buchheit 2014).
-        </li>
-        <li>
-          <strong>Fatigued:</strong> strained, hours awake plus last night&apos;s missed sleep (against 8.16 h) past 15.84 hours (Van Dongen 2003)
+          <strong>Fatigued:</strong> low HRV with a raised heart rate, and hours awake plus last night&apos;s missed sleep (against 8.16 h) past 15.84 hours (Van
+          Dongen 2003)
           {withClock ? ", and predicted sleepiness of 7 or more" : ""}.
         </li>
         <li>
-          <strong>Recovering:</strong> strained, but not past the 15.84 hour mark{withClock ? ", or past it while predicted sleepiness is below 7" : ""}.
+          <strong>Recovering:</strong> the same low HRV with a raised heart rate, but not past the 15.84 hour mark
+          {withClock ? ", or past it while predicted sleepiness is below 7" : ""}.
+        </li>
+        <li>
+          &quot;Low HRV with a raised heart rate&quot; means HRV at least half a standard deviation below the person&apos;s own average, and heart rate at least
+          half a standard deviation above what their body clock and steps predict (Buchheit 2014).
         </li>
         <li>
           <strong>Rested:</strong> HRV at or above, and heart rate at or below, the person&apos;s own average.

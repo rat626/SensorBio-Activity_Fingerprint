@@ -97,7 +97,7 @@ export default function AgeField({ effect }: Props) {
               do not change.
             </li>
             <li>
-              <strong>Does not change:</strong> predicted sleepiness, the strain test on HRV and heart rate, time awake, missed sleep and the body clock. None
+              <strong>Does not change:</strong> predicted sleepiness, the HRV and heart rate test, time awake, missed sleep and the body clock. None
               of the published rules behind them takes age, and no age adjustment has been added without a source.
             </li>
             <li>

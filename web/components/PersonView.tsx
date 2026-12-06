@@ -445,7 +445,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
           </div>
         </div>
         <p className="footnote">
-          Strained means low HRV together with a raised heart rate, measured against {me ? "your" : "the person's"} own averages. It becomes Fatigued once time awake plus
+          Recovering and Fatigued both mean low HRV together with a raised heart rate, measured against {me ? "your" : "the person's"} own averages. Recovering becomes Fatigued once time awake plus
           missed sleep passes about 16 hours (15.84 in the study){hasRisk ? " and predicted sleepiness reaches 7 of 9" : ""}. The thresholds come from published studies, listed in the{" "}
           <a className="link" href={SOURCES_URL} target="_blank" rel="noreferrer">
             sources
