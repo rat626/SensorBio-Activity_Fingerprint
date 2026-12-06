@@ -58,9 +58,9 @@ export default function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="app">
       <aside className="sidebar">
-        <Link href={homeFor(mode)} className="brand" aria-label="Fatigue Map home">
+        <Link href={homeFor(mode)} className="brand" aria-label="Vigil home">
           <Logo />
-          <span>Fatigue Map</span>
+          <span>Vigil</span>
         </Link>
         <ModeSwitch />
         <nav className="nav" aria-label="Sections">

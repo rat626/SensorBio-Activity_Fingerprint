@@ -1,4 +1,6 @@
-# Fatigue Map website
+# Vigil website
+
+Vigil was called Fatigue Map until December 6. Only the name people see changed. The web address (`fatigue-map-gamma.vercel.app`), the Vercel project, the storage and account keys (`fm_*`, `fatigue-map.sample-person`), the setting names and the package name keep the old name on purpose, so nothing that depends on them breaks.
 
 Next.js and TypeScript app. It has a public home page and two sections behind a sidebar.
 
