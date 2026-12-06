@@ -11,13 +11,13 @@ interface Props {
   hasRisk: boolean;
 }
 
-const TONE: Record<OutlookText["verdict"], string> = { asleep: "calm", clear: "calm", likely: "warn", soon: "warn", now: "alert" };
+const TONE: Record<OutlookText["verdict"], string> = { asleep: "calm", clear: "calm", likely: "warn", soon: "warn", now: "alert", stale: "muted" };
 
 /** The first thing on a person's page: what is likely next, what to do about it, and the numbers behind it. */
 export default function OutlookPanel({ me, name, outlook, calendar, worst, hasRisk }: Props) {
   return (
     <section className={`panel outlook outlook-${TONE[outlook.verdict]}`} aria-label="What is likely next">
-      <p className="eyebrow">What is likely next{me ? "" : ` for ${name}`}</p>
+      <p className="eyebrow">{outlook.verdict === "stale" ? "Last seen" : "What is likely next"}{me ? "" : ` · ${name}`}</p>
       <p className="outlook-lead">{outlook.headline}</p>
       {outlook.advice && (
         <p className="outlook-do">
@@ -42,8 +42,10 @@ export default function OutlookPanel({ me, name, outlook, calendar, worst, hasRi
           </li>
         )}
       </ul>
-      {outlook.verdict !== "asleep" && (
-        <p className="footnote">
+      {outlook.verdict !== "asleep" && outlook.verdict !== "stale" && (
+        <details className="howto fineprint">
+          <summary>How this is worked out</summary>
+          <p>
           A pattern in past hours{hasRisk ? " and a published sleepiness model carried forward" : ""}. It is not a promise of what will happen and not medical advice. &quot;Past hours&quot; are hours in
           the same state, counted only when the next {HORIZON_HOURS} hours were recorded. A tired hour is one labelled Fatigued
           {hasRisk ? " or with predicted sleepiness of 7 or more on the 9-point Karolinska Sleepiness Scale (severe sleepiness)" : ""}.
@@ -53,7 +55,8 @@ export default function OutlookPanel({ me, name, outlook, calendar, worst, hasRi
           A tired stretch is called likely when it followed in at least {Math.round(LIKELY_SHARE * 100)}% of past hours at this time of day
           {hasRisk ? ", or when the model reaches 7" : ""}. The {HORIZON_HOURS} hour look-ahead, the {Math.round(LIKELY_SHARE * 100)}% line and the split of the day into
           morning, afternoon, evening and night are our own settings, not published numbers.
-        </p>
+          </p>
+        </details>
       )}
     </section>
   );

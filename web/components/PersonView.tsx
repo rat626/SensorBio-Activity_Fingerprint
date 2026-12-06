@@ -6,6 +6,7 @@ import CalendarImport from "@/components/CalendarImport";
 import CircadianCard from "@/components/CircadianCard";
 import DayStrip, { disagrees, type StripEvent } from "@/components/DayStrip";
 import FlowSection from "@/components/FlowSection";
+import Fold from "@/components/Fold";
 import HourProfileChart from "@/components/HourProfileChart";
 import Legend from "@/components/Legend";
 import OutlookPanel from "@/components/OutlookPanel";
@@ -20,7 +21,7 @@ import { SOURCES_URL } from "@/lib/config";
 import { assignLanes, expandEvents, fatiguedHours, type Occurrence } from "@/lib/ics";
 import { bestWindow, hourProfile, sleepSummary, wakeClock, windowLabel } from "@/lib/insights";
 import { ageLabel } from "@/lib/live";
-import { describeOutlook, riskForDay, windowDays } from "@/lib/outlook";
+import { ageWords, describeOutlook, heroVerdict, isStaleAge, riskForDay, windowDays } from "@/lib/outlook";
 import { fingerprintSentence, stateDef } from "@/lib/states";
 import { addDays, dayLabel, dayOf, hourLabel, hourOf, minutesLabel } from "@/lib/time";
 import type { Circadian, MapData, StateKey, TimelineRow } from "@/lib/types";
@@ -190,9 +191,31 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
         current: current?.state ?? latestRow?.state ?? "rested",
         label: (k) => stateDef(map, k).label,
         usual,
+        ageMinutes: current?.reading_age_minutes,
+        live: current?.live,
+        snapshot: sample,
       }),
-    [me, name, allRows, group, groupName, current?.state, latestRow?.state, map, usual],
+    [me, name, allRows, group, groupName, current?.state, current?.reading_age_minutes, current?.live, sample, latestRow?.state, map, usual],
   );
+  // An old reading is shown as "last seen", and nothing on the page speaks about now.
+  const stale = isStaleAge(current?.reading_age_minutes, current?.live);
+  const lastSeen = latestRow ? hourLabel(hourOf(latestRow.t)) : null;
+  const verdict = useMemo(() => {
+    if (!latestRow) return null;
+    const state = current?.state ?? latestRow.state;
+    const s = latestRow.state === state ? sleepiness(latestRow) : null;
+    return heroVerdict({ state, label: stateDef(map, state).label, kss: s?.kss ?? null, severe: !!s?.severe, hoursAwake: clock && !clock.asleep ? clock.hoursAwake : null, stale });
+  }, [latestRow, current?.state, map, clock, stale]);
+  // Events from the newest reading's day onwards, for the calendar section near the top.
+  const upcoming = useMemo(() => {
+    if (!latestRow) return [];
+    const nowDay = dayOf(latestRow.t);
+    return occurrences
+      .filter((o) => o.day >= nowDay)
+      .sort((a, b) => a.day.localeCompare(b.day) || a.startMin - b.startMin)
+      .slice(0, 8)
+      .map((occ) => ({ occ, flaggedHours: flagHours(occ) }));
+  }, [latestRow, occurrences, flagHours]);
   const calendarLine = useMemo(() => {
     if (!latestRow || !withCalendar) return null;
     if (!cal) return { text: "No calendar is linked yet. Link one to check upcoming events against this.", flagged: false };
@@ -292,7 +315,9 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
   const stateLine = current?.live
     ? `Live from ${your} band, reading ${ageLabel(current.reading_age_minutes ?? undefined)}.`
     : latestRow
-      ? `From ${your} newest synced hour, ${hourLabel(hourOf(latestRow.t))} on ${dayLabel(dayOf(latestRow.t))}.`
+      ? stale
+        ? `Last seen at ${lastSeen} on ${dayLabel(dayOf(latestRow.t))}, ${ageWords(current?.reading_age_minutes ?? 0)} ${sample ? "before this snapshot" : "ago"}. The band has not synced since.`
+        : `From ${your} newest synced hour, ${lastSeen} on ${dayLabel(dayOf(latestRow.t))}.`
       : "No readings yet.";
 
   return (
@@ -306,14 +331,16 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
             <h1 className="state-word">
               <span className="swatch swatch-lg" style={{ background: currentState.color }} />
               {currentState.label}
+              {stale && <span className="badge badge-stale">Last seen {lastSeen}</span>}
               {current?.live && <span className="badge badge-live">Live</span>}
             </h1>
+            {verdict && <p className={`hero-verdict is-${verdict.tone}`}>{verdict.text}</p>}
             <p className="sub">{stateLine}</p>
           </div>
           {action}
         </div>
         <div className="hero-grid">
-          <WakeGauge clock={clock} me={me} />
+          <WakeGauge clock={clock} me={me} at={stale ? lastSeen : null} />
           <dl className="hero-stats">
             <div>
               <dt>Heart rate</dt>
@@ -345,12 +372,68 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
       </section>
 
       {outlook && <OutlookPanel me={me} name={name} outlook={outlook} calendar={calendarLine} worst={worstLine} hasRisk={hasRisk} />}
+      {withCalendar && (
+      <section className="panel" id="calendar">
+        <h2>Calendar</h2>
+        <p className="sub">
+          Link a calendar and each event is checked against {hasRisk ? "predicted sleepiness" : `the hours ${me ? "you are" : "this person is"} usually Fatigued`}, so a meeting or a drive that
+          falls in a tired hour is flagged before it happens.
+        </p>
+        <CalendarImport
+          summary={cal ? `${occurrences.length} ${occurrences.length === 1 ? "event" : "events"} in range, ${flaggedTotal} ${hasRisk ? "with predicted sleepiness of 7 or more" : "in usually Fatigued hours"}` : null}
+        />
+        {cal && (
+          <>
+            <h3 className="cal-day">Coming up</h3>
+            {upcoming.length === 0 ? (
+              <p className="sub">Nothing on the calendar from {latestRow ? dayLabel(dayOf(latestRow.t)) : "today"} on.</p>
+            ) : (
+              <ul className="event-list">
+                {upcoming.map((e) => (
+                  <li key={e.occ.id} className={e.flaggedHours.length ? "is-flagged" : undefined}>
+                    <span className="event-time">
+                      {dayLabel(e.occ.day)}, {e.occ.allDay ? "all day" : `${minutesLabel(e.occ.startMin)} to ${minutesLabel(e.occ.endMin)}`}
+                    </span>
+                    <span className="event-name">{e.occ.summary}</span>
+                    <span className="event-verdict">
+                      {e.flaggedHours.length > 0 ? (
+                        <>
+                          <span className="event-flag" aria-hidden="true">
+                            !
+                          </span>
+                          {hasRisk ? "Predicted sleepiness 7 or more at" : "Usually Fatigued at"} {e.flaggedHours.map((h) => hourLabel(h, true)).join(", ")}
+                        </>
+                      ) : e.occ.allDay ? (
+                        "Not checked"
+                      ) : (
+                        hasRisk ? "Predicted sleepiness stays under 7" : "No clash with usual Fatigued hours"
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="sub">Events also sit on the hour-by-hour strip under &quot;Day by day&quot; below.</p>
+          </>
+        )}
+        <details className="howto fineprint">
+          <summary>How events are checked</summary>
+          <p>
+          {hasRisk
+            ? `Events are checked against predicted sleepiness on the 9-point Karolinska scale, from the three-process model of alertness run on ${me ? "your" : "this person's"} real sleep and wake times with its published default settings. An event is flagged where predicted sleepiness is 7 or more (severe sleepiness): for recorded hours from that hour's value, for the hours ahead from the same model carried forward as if ${me ? "you" : "they"} stay awake, and further out from the usual value at that hour. It is a group-average model, not a measurement of ${me ? "you" : "this person"}.`
+            : `Events are checked against the hours ${me ? "you are" : "this person is"} usually Fatigued. This is a rough forecast from a few days of data, not a prediction.`}
+          </p>
+        </details>
+      </section>
+      )}
       <AskBox context={chatContext} me={me} name={name} />
-      {settings}
       {health}
+      {settings}
 
+      <h2 className="fold-heading">More detail</h2>
       {hasFit(circadian) && (
-        <CircadianCard
+        <Fold id="clock" title={`${Your} body clock`} hint={`The daily rhythm in ${your} heart rate, and where its low point falls.`}>
+          <CircadianCard
           me={me}
           name={name}
           fit={circadian}
@@ -358,8 +441,10 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
           dayName={activeDay ? dayLabel(activeDay) : "the day shown"}
           nowHour={latestRow && activeDay === dayOf(latestRow.t) ? hourOf(latestRow.t) : null}
         />
+        </Fold>
       )}
 
+      <Fold id="usual" title={`${Your} usual pattern`} hint={strainedWindow ? `Most often under strain from ${windowLabel(strainedWindow)}. Which state usually follows which, and the rules behind each state.` : "Which state usually follows which, and the rules behind each state."}>
       {latestRow && (
         <FlowSection
           map={map}
@@ -426,13 +511,13 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
             <span className="insight-note">
               {fatiguedRows.length
                 ? `Seen at ${[...new Set(fatiguedRows.map((r) => hourOf(r.t)))].sort((a, b) => ((a + 12) % 24) - ((b + 12) % 24)).map((h) => hourLabel(h, true)).join(", ")}`
-                : "Strained, awake past the 15.84 h mark, and predicted sleepiness of 7 or more"}
+                : "Strained, awake past the 16 h mark, and predicted sleepiness of 7 or more"}
             </span>
           </div>
         </div>
         <p className="footnote">
           Strained means low HRV together with a raised heart rate, measured against {me ? "your" : "the person's"} own averages. It becomes Fatigued once time awake plus
-          missed sleep passes 15.84 hours{hasRisk ? " and predicted sleepiness reaches 7 of 9" : ""}. The thresholds come from published studies, listed in the{" "}
+          missed sleep passes about 16 hours (15.84 in the study){hasRisk ? " and predicted sleepiness reaches 7 of 9" : ""}. The thresholds come from published studies, listed in the{" "}
           <a className="link" href={SOURCES_URL} target="_blank" rel="noreferrer">
             sources
           </a>
@@ -440,7 +525,9 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
         </p>
         <StateRules withClock={hasRisk} hrModerate={hrModerate} hrWhose={me ? "you" : name} ageNote={ageNote} />
       </section>
+      </Fold>
 
+      <Fold id="days" title={"Day by day"} hint={`${days.length} recorded ${days.length === 1 ? "day" : "days"}, hour by hour, with heart rate, HRV and steps for any hour.`}>
       <section className="panel">
         <div className="panel-head">
           <div>
@@ -595,9 +682,11 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
           </div>
         </section>
       )}
+      </Fold>
 
       {Object.keys(visits).length > 0 && (
-        <section className="panel">
+        <Fold id="fingerprint" title={`${Your} fingerprint on the state map`} hint={fingerprintSentence(subject, allRows, map, me)}>
+          <section className="panel">
           <div className="panel-head">
             <div>
               <h2>{Your} fingerprint</h2>
@@ -628,51 +717,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
               : `Readings are compared with ${me ? "your" : "this person's"} own averages, so the same heart rate can land two people on different circles.`}
           </p>
         </section>
-      )}
-
-      {withCalendar && (
-      <section className="panel" id="calendar">
-        <h2>Calendar</h2>
-        <p className="sub">
-          {hasRisk
-            ? `Events are checked against predicted sleepiness on the 9-point Karolinska scale, from the three-process model of alertness run on ${me ? "your" : "this person's"} real sleep and wake times with its published default settings. An event is flagged where predicted sleepiness is 7 or more (severe sleepiness): for recorded hours from that hour's value, for the hours ahead from the same model carried forward as if ${me ? "you" : "they"} stay awake, and further out from the usual value at that hour. It is a group-average model, not a measurement of ${me ? "you" : "this person"}.`
-            : `Events are checked against the hours ${me ? "you are" : "this person is"} usually Fatigued. This is a rough forecast from a few days of data, not a prediction.`}
-        </p>
-        <CalendarImport
-          summary={cal ? `${occurrences.length} ${occurrences.length === 1 ? "event" : "events"} in range, ${flaggedTotal} ${hasRisk ? "with predicted sleepiness of 7 or more" : "in usually Fatigued hours"}` : null}
-        />
-        {cal && (
-          <>
-            <h3 className="cal-day">{activeDay ? dayLabel(activeDay) : ""}</h3>
-            {stripEvents.length === 0 ? (
-              <p className="sub">No events on this day. Pick another day above.</p>
-            ) : (
-              <ul className="event-list">
-                {stripEvents.map((e) => (
-                  <li key={e.occ.id} className={e.flaggedHours.length ? "is-flagged" : undefined}>
-                    <span className="event-time">{e.occ.allDay ? "All day" : `${minutesLabel(e.occ.startMin)} to ${minutesLabel(e.occ.endMin)}`}</span>
-                    <span className="event-name">{e.occ.summary}</span>
-                    <span className="event-verdict">
-                      {e.flaggedHours.length > 0 ? (
-                        <>
-                          <span className="event-flag" aria-hidden="true">
-                            !
-                          </span>
-                          {hasRisk ? "Predicted sleepiness 7 or more at" : "Usually Fatigued at"} {e.flaggedHours.map((h) => hourLabel(h, true)).join(", ")}
-                        </>
-                      ) : e.occ.allDay ? (
-                        "Not checked"
-                      ) : (
-                        hasRisk ? "Predicted sleepiness stays under 7" : "No clash with usual Fatigued hours"
-                      )}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </>
-        )}
-      </section>
+        </Fold>
       )}
     </div>
   );

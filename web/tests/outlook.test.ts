@@ -3,7 +3,7 @@
 
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { describeOutlook, dayPart, expectTired, firstRisky, headsUp, headsUpText, isTired, riskAhead, riskForDay, tiredWithin, windowDays } from "@/lib/outlook";
+import { ageWords, describeOutlook, dayPart, heroVerdict, isStaleAge, STALE_MINUTES, expectTired, firstRisky, headsUp, headsUpText, isTired, riskAhead, riskForDay, tiredWithin, windowDays } from "@/lib/outlook";
 import type { TimelineRow } from "@/lib/types";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -173,6 +173,47 @@ describe("the lead sentence", () => {
     expect(fresh.verdict).toBe("clear");
     expect(fresh.headline).toMatch(/not enough history yet/);
     expect(describeOutlook({ ...base, rows: [], current: "rested" })).toBeNull();
+  });
+
+  it("says 'last seen' for an old reading and claims nothing about now", () => {
+    expect(isStaleAge(STALE_MINUTES - 1)).toBe(false);
+    expect(isStaleAge(STALE_MINUTES)).toBe(true);
+    expect(isStaleAge(600, true)).toBe(false);
+    expect(isStaleAge(null)).toBe(false);
+    expect(ageWords(45)).toBe("45 min");
+    expect(ageWords(420)).toBe("7 h");
+
+    const rows = [...history, awake(4, 5, "rested", 4)];
+    const old = describeOutlook({ ...base, me: false, rows, current: "rested", ageMinutes: 420, snapshot: true })!;
+    expect(old.verdict).toBe("stale");
+    expect(old.headline).toBe(
+      "Last seen at 5:00 AM, 7 h before this snapshot: Participant G was Rested, with predicted sleepiness of 8.2 of 9 (7 or more is severe). The band has not synced since, so nothing is said about now.",
+    );
+    expect(old.headline).not.toMatch(/ is Rested now/);
+    expect(old.fromHour).toBeNull();
+    // The same reading, fresh, does speak about now.
+    expect(describeOutlook({ ...base, me: false, rows, current: "rested", ageMinutes: 30 })!.verdict).toBe("now");
+    // A live reading is never old.
+    expect(describeOutlook({ ...base, rows, current: "rested", ageMinutes: 600, live: true })!.verdict).toBe("now");
+    const mine = describeOutlook({ ...base, rows: [...history, row(4, 9, "rested")], current: "rested", ageMinutes: 200 })!;
+    expect(mine.headline).toMatch(/^Last seen at 9:00 AM, 3 h ago: You were Rested\./);
+    expect(mine.advice).toMatch(/sync/);
+  });
+
+  it("gives one verdict that joins the state with predicted sleepiness", () => {
+    const v = (o: Partial<Parameters<typeof heroVerdict>[0]>) => heroVerdict({ state: "rested", label: "Rested", kss: 3.44, severe: false, hoursAwake: 5, stale: false, ...o });
+    expect(v({})).toEqual({ text: "Rested. Predicted sleepiness is 3.4 of 9, under the severe line of 7.", tone: "calm" });
+    expect(v({ kss: 7.68, severe: true, hoursAwake: 20 })).toEqual({
+      text: "Rested by heart readings, but predicted sleepiness is severe: 7.7 of 9 after 20 h awake. Treat this as tired, not rested.",
+      tone: "alert",
+    });
+    expect(v({ kss: 7.68, severe: true, hoursAwake: 20, stale: true }).text).toBe(
+      "Rested by heart readings, but predicted sleepiness was severe at the last reading: 7.7 of 9 after 20 h awake. Treat this as tired, not rested.",
+    );
+    expect(v({ state: "fatigued", label: "Fatigued", kss: 7.9, severe: true }).tone).toBe("alert");
+    expect(v({ state: "recovering", label: "Recovering", kss: 4.66 }).tone).toBe("warn");
+    expect(v({ state: "asleep", label: "Asleep", kss: null }).text).toBe("Asleep.");
+    expect(v({ kss: null }).text).toMatch(/No predicted sleepiness/);
   });
 
   it("falls back to the group and says so", () => {
