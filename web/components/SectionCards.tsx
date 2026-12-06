@@ -18,7 +18,7 @@ export const MAIN_CARDS = 5;
 /** Up to this many cards are all shown: a "More" row for one card would only add a tap. */
 const SHOW_ALL_UP_TO = 6;
 /** Which cards come first when there are too many, most used first. Ids not listed keep their place after these. */
-const MAIN_ORDER = ["calendar", "ask", "signals", "patterns", "days", "usual", "clock", "fingerprint", "rating", "age"];
+const MAIN_ORDER = ["calendar", "ask", "ring", "signals", "patterns", "days", "usual", "clock", "fingerprint", "rating", "age"];
 
 /** Splits the cards into the main row and the "More" row. Both keep the order they were given in. Pure, so it can be tested. */
 export function splitCards<T extends { id: string }>(cards: T[], main = MAIN_CARDS): { main: T[]; more: T[] } {
