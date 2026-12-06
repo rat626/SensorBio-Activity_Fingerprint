@@ -13,7 +13,7 @@ import StateMap from "@/components/StateMap";
 import StateRules from "@/components/StateRules";
 import WakeGauge from "@/components/WakeGauge";
 import { useCalendar } from "@/lib/calendarStore";
-import { hasFit, riskParts, riskSentence, riskyHours, usualRisk } from "@/lib/circadian";
+import { hasFit, riskyHours, sleepiness, sleepinessSentence, sleepinessShort, usualRisk } from "@/lib/circadian";
 import { SOURCES_URL } from "@/lib/config";
 import { assignLanes, expandEvents, fatiguedHours, type Occurrence } from "@/lib/ics";
 import { bestWindow, hourProfile, sleepSummary, wakeClock, windowLabel } from "@/lib/insights";
@@ -82,13 +82,13 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
   const allDays = [...days, ...forecastDays];
   const activeDay = day && allDays.includes(day) ? day : (days[days.length - 1] ?? forecastDays[0] ?? null);
   const isForecast = !!activeDay && !days.includes(activeDay);
-  // Calendar check. With the engine's fatigue risk, an event is flagged where the risk is above
-  // 1.0: on a recorded day from that day's hours, on a later day from the usual risk at that
+  // Calendar check. With the engine's predicted sleepiness, an event is flagged where it is 7 of 9
+  // or more (fatigue_risk of 1.0 or more): on a recorded day from that day's hours, on a later day from the usual risk at that
   // clock hour. Without it, the older check against usually Fatigued hours is used.
   const riskUsual = useMemo(() => usualRisk(allRows), [allRows]);
   const hasRisk = riskUsual.some((r) => r != null);
   // Risk per hour of a day: recorded hours as they were; hours after the newest reading from the
-  // formula carried forward (an event then means being awake), then the usual risk at that hour.
+  // sleepiness model carried forward (an event then means being awake), then the usual risk at that hour.
   const riskOn = useMemo(() => {
     const cache: Record<string, (number | null)[]> = {};
     return (d: string) => (cache[d] ??= riskForDay(d, allRows, riskUsual));
@@ -152,7 +152,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
   const lastHour = rows.reduce((acc, r, h) => (r ? h : acc), -1);
   const selected = picked != null && rows[picked] ? picked : lastHour >= 0 ? lastHour : null;
   const sel = selected != null ? rows[selected] : undefined;
-  const selRisk = riskParts(sel);
+  const selRisk = sleepiness(sel);
 
   const present = rows.filter((r): r is TimelineRow => !!r);
   const tally = [...map.states.map((s) => s.key), "asleep"].map((key) => ({
@@ -190,7 +190,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
       .map((o) => ({ o, hours: flagHours(o).filter((h) => o.day > nowDay || h > nowHour) }))
       .filter((x) => x.hours.length > 0);
     if (upcoming.length === 0) return { text: "Nothing is on the calendar for the next two days.", flagged: false };
-    const what = hasRisk ? "fatigue risk is above 1.0" : `${me ? "you are" : `${name} is`} usually Fatigued`;
+    const what = hasRisk ? "predicted sleepiness is 7 of 9 or more" : `${me ? "you are" : `${name} is`} usually Fatigued`;
     if (hit.length === 0) {
       return { text: `None of the ${upcoming.length} ${upcoming.length === 1 ? "event" : "events"} in the next two days falls in an hour where ${what}.`, flagged: false };
     }
@@ -347,13 +347,13 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
             <span className="insight-note">
               {fatiguedRows.length
                 ? `Seen at ${[...new Set(fatiguedRows.map((r) => hourOf(r.t)))].sort((a, b) => ((a + 12) % 24) - ((b + 12) % 24)).map((h) => hourLabel(h, true)).join(", ")}`
-                : "Strained and awake past the 15.84 h mark"}
+                : "Strained, awake past the 15.84 h mark, and predicted sleepiness of 7 or more"}
             </span>
           </div>
         </div>
         <p className="footnote">
           Strained means low HRV together with a raised heart rate, measured against {me ? "your" : "the person's"} own averages. It becomes Fatigued once time awake plus
-          missed sleep passes 15.84 hours. The thresholds come from published studies, listed in the{" "}
+          missed sleep passes 15.84 hours{hasRisk ? " and predicted sleepiness reaches 7 of 9" : ""}. The thresholds come from published studies, listed in the{" "}
           <a className="link" href={SOURCES_URL} target="_blank" rel="noreferrer">
             sources
           </a>
@@ -395,7 +395,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
           onSelect={setPicked}
           events={stripEvents}
           forecast={isForecast ? usual : null}
-          flagNote={hasRisk ? "Fatigue risk above 1.0 then." : undefined}
+          flagNote={hasRisk ? "Predicted sleepiness 7 of 9 or more then." : undefined}
         />
         {!isForecast && <RiskLine rows={rows} />}
 
@@ -409,7 +409,12 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
                   {stateDef(map, sel.state).label}
                 </span>
                 {sel.workout && <span className="chip">Workout</span>}
-                {selRisk && <span className={`chip${selRisk.risk > 1 ? " chip-risk" : ""}`}>{riskSentence(selRisk)}</span>}
+                {selRisk && (
+                  <span className={`chip${selRisk.severe ? " chip-risk" : ""}`} title={sleepinessSentence(selRisk)}>
+                    {sleepinessShort(selRisk)}
+                    {selRisk.severe ? ", severe" : ""}
+                  </span>
+                )}
               </div>
               <dl className="stats">
                 <div>
@@ -549,11 +554,11 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
         <h2>Calendar</h2>
         <p className="sub">
           {hasRisk
-            ? `Events are checked against fatigue risk, which is sleep pressure plus ${me ? "your" : "this person's"} body clock. An event is flagged where the risk is above 1.0: for recorded hours from that hour's value, for the hours ahead from the same formula carried forward as if ${me ? "you" : "they"} stay awake, and further out from the usual risk at that hour. The weight of the body clock and the 1.0 line are our own settings and have not been validated.`
+            ? `Events are checked against predicted sleepiness on the 9-point Karolinska scale, from the three-process model of alertness run on ${me ? "your" : "this person's"} real sleep and wake times with its published default settings. An event is flagged where predicted sleepiness is 7 or more (severe sleepiness): for recorded hours from that hour's value, for the hours ahead from the same model carried forward as if ${me ? "you" : "they"} stay awake, and further out from the usual value at that hour. It is a group-average model, not a measurement of ${me ? "you" : "this person"}.`
             : `Events are checked against the hours ${me ? "you are" : "this person is"} usually Fatigued. This is a rough forecast from a few days of data, not a prediction.`}
         </p>
         <CalendarImport
-          summary={cal ? `${occurrences.length} ${occurrences.length === 1 ? "event" : "events"} in range, ${flaggedTotal} ${hasRisk ? "with fatigue risk above 1.0" : "in usually Fatigued hours"}` : null}
+          summary={cal ? `${occurrences.length} ${occurrences.length === 1 ? "event" : "events"} in range, ${flaggedTotal} ${hasRisk ? "with predicted sleepiness of 7 or more" : "in usually Fatigued hours"}` : null}
         />
         {cal && (
           <>
@@ -572,12 +577,12 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
                           <span className="event-flag" aria-hidden="true">
                             !
                           </span>
-                          {hasRisk ? "Fatigue risk above 1.0 at" : "Usually Fatigued at"} {e.flaggedHours.map((h) => hourLabel(h, true)).join(", ")}
+                          {hasRisk ? "Predicted sleepiness 7 or more at" : "Usually Fatigued at"} {e.flaggedHours.map((h) => hourLabel(h, true)).join(", ")}
                         </>
                       ) : e.occ.allDay ? (
                         "Not checked"
                       ) : (
-                        hasRisk ? "Fatigue risk stays under 1.0" : "No clash with usual Fatigued hours"
+                        hasRisk ? "Predicted sleepiness stays under 7" : "No clash with usual Fatigued hours"
                       )}
                     </span>
                   </li>

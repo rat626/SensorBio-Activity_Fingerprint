@@ -3,7 +3,7 @@ import { SOURCES_URL } from "@/lib/config";
 /**
  * How a state is decided, in plain words. Mirrors engine/labels.py and engine/config.py;
  * the numbers and their sources are listed in engine/SOURCES.md. `withClock` adds the
- * body-clock condition, shown only when the data carries the engine's body-clock numbers.
+ * predicted-sleepiness condition, shown only when the data carries the engine's model values.
  */
 interface Props {
   withClock?: boolean;
@@ -42,11 +42,11 @@ export default function StateRules({ withClock = false, open = false, hrModerate
           least half a standard deviation above what their body clock and steps predict (Buchheit 2014).
         </li>
         <li>
-          <strong>Fatigued:</strong> strained, and hours awake plus last night&apos;s missed sleep (against 8.16 h) have passed 15.84 hours (Van Dongen 2003)
-          {withClock ? ", and the person is within six hours of their heart-rate low, the body's night" : ""}.
+          <strong>Fatigued:</strong> strained, hours awake plus last night&apos;s missed sleep (against 8.16 h) past 15.84 hours (Van Dongen 2003)
+          {withClock ? ", and predicted sleepiness of 7 or more" : ""}.
         </li>
         <li>
-          <strong>Recovering:</strong> strained, but not Fatigued.
+          <strong>Recovering:</strong> strained, but not past the 15.84 hour mark{withClock ? ", or past it while predicted sleepiness is below 7" : ""}.
         </li>
         <li>
           <strong>Rested:</strong> HRV at or above, and heart rate at or below, the person&apos;s own average.
@@ -60,7 +60,7 @@ export default function StateRules({ withClock = false, open = false, hrModerate
         The <strong>sleep-only estimate</strong> shown beside the measured state is a comparison: what sleep and wake times alone would say, with no heart
         data.{" "}
         {withClock
-          ? "Fatigue risk adds a body-clock term to sleep pressure (two-process model, Borbély 1982); its weight and the 1.0 line are our own choices, not published numbers. "
+          ? "Predicted sleepiness is on the 9-point Karolinska Sleepiness Scale, where 7 or more is severe sleepiness. It comes from the three-process model of alertness (Åkerstedt, Folkard and Portin 2004; Ingre and others 2014), using each person's real sleep and wake times and the published default settings. It is a group-average model, not a measurement of one person, and requiring all three conditions for Fatigued is our own rule. "
           : ""}
         Every threshold and its source is in the{" "}
         <a className="link" href={SOURCES_URL} target="_blank" rel="noreferrer">

@@ -83,8 +83,14 @@ export interface TimelineRow {
   body_clock?: number | null;
   /** cos of the body clock: +1 at the heart-rate low, -1 twelve hours later. */
   clock_cos?: number | null;
-  /** Sleep pressure plus the body-clock term; 1.0 is the line the engine flags. */
+  /** Predicted sleepiness as a share of the severe line: kss / 7. 1.0 or more is flagged. Null asleep and before a first recorded sleep. */
   fatigue_risk?: number | null;
+  /** Three-process model of alertness, waking hours: alertness on the model's scale (higher is more alert). */
+  alertness?: number | null;
+  /** Predicted Karolinska Sleepiness Scale, 1 (very alert) to 9 (very sleepy). */
+  kss?: number | null;
+  /** The same with the model's peak moved to this person's fitted phase. The engine's own adaptation; comparison only. */
+  kss_personal?: number | null;
 }
 
 export type Timeline = Record<string, TimelineRow[]>;

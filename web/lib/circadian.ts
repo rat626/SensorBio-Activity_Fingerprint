@@ -1,19 +1,21 @@
-// Helpers for the body-clock views. The numbers come from the state engine: the circadian
-// fit of each person's heart rate (people.json "circadian") and, per waking hour, the body
-// clock and fatigue risk (timeline.json). Nothing is fitted here; when the engine has not
+// Helpers for the body-clock and sleepiness views. The numbers come from the state engine:
+// the circadian fit of each person's heart rate (people.json "circadian") and, per waking
+// hour, the body clock and the predicted sleepiness from the three-process model of
+// alertness (timeline.json "kss", and "fatigue_risk" = kss / 7). Nothing is fitted here; when the engine has not
 // written a field, the view that needs it is simply not shown.
 
+import { KSS_SEVERE } from "./alertness";
 import { hourOf } from "./time";
 import type { Circadian, TimelineRow } from "./types";
 
 /**
- * Weight of the body-clock term in the engine's fatigue risk (engine/config.py
- * CIRCADIAN_WEIGHT). An engineering choice, not a published number; it is only used here
- * to split a risk value into its two parts for the tooltip.
+ * The engine's line for flagging an hour (engine/config.py). fatigue_risk is predicted
+ * sleepiness as a share of the severe-sleepiness line (KSS 7), so 1.0 or more means the
+ * three-process model predicts severe sleepiness.
  */
-export const CIRCADIAN_WEIGHT = 0.5;
-/** The engine's line for flagging an hour (engine/config.py FATIGUE_RISK_THRESHOLD). Also an engineering choice. */
 export const FATIGUE_RISK_THRESHOLD = 1.0;
+/** True when a fatigue_risk value is at or past the line. */
+export const isSevere = (risk: number | null | undefined): boolean => risk != null && Number.isFinite(risk) && risk >= FATIGUE_RISK_THRESHOLD;
 
 const mod24 = (x: number) => ((x % 24) + 24) % 24;
 
@@ -34,24 +36,28 @@ export function clockTime(hours: number): string {
   return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 }
 
-export interface RiskParts {
+export interface Sleepiness {
+  /** Predicted Karolinska Sleepiness Scale, 1 (very alert) to 9 (very sleepy). */
+  kss: number;
+  /** The same value as a share of the severe line (KSS 7). */
   risk: number;
-  /** Time awake plus missed sleep, as a share of the 15.84 h critical wake period. */
-  pressure: number;
-  /** The body-clock term: positive near the heart-rate low, negative in the body's daytime. */
-  clock: number;
+  severe: boolean;
 }
 
-/** Splits an hour's fatigue risk into sleep pressure and the body-clock term. Null when the engine gave none. */
-export function riskParts(row: TimelineRow | undefined): RiskParts | null {
+/** An hour's predicted sleepiness from the engine's alertness model. Null when the engine gave none (asleep, or before a first recorded sleep). */
+export function sleepiness(row: TimelineRow | undefined): Sleepiness | null {
   const risk = row?.fatigue_risk;
   if (risk == null || !Number.isFinite(risk)) return null;
-  const clock = row?.clock_cos != null && Number.isFinite(row.clock_cos) ? CIRCADIAN_WEIGHT * row.clock_cos : 0;
-  return { risk, pressure: risk - clock, clock };
+  const kss = row?.kss != null && Number.isFinite(row.kss) ? row.kss : risk * KSS_SEVERE;
+  return { kss, risk, severe: isSevere(risk) };
 }
 
-const two = (x: number) => x.toFixed(2);
-export const riskSentence = (p: RiskParts) => `Sleep pressure ${two(p.pressure)} ${p.clock < 0 ? "-" : "+"} body clock ${two(Math.abs(p.clock))} = risk ${two(p.risk)}`;
+/** One decimal. A value just under 7 is rounded down so it never reads as 7.0 without being flagged. */
+export const kssText = (kss: number) => (kss < KSS_SEVERE ? Math.floor(kss * 10) / 10 : kss).toFixed(1);
+/** "Predicted sleepiness 7.4 of 9" */
+export const sleepinessShort = (s: Sleepiness) => `Predicted sleepiness ${kssText(s.kss)} of 9`;
+/** The full sentence for a tooltip. */
+export const sleepinessSentence = (s: Sleepiness) => `${sleepinessShort(s)} (Karolinska Sleepiness Scale). 7 or more is severe sleepiness.`;
 
 /** Mean fatigue risk at each clock hour over every recorded day. Null where there is none. */
 export function usualRisk(rows: TimelineRow[]): (number | null)[] {
@@ -66,12 +72,12 @@ export function usualRisk(rows: TimelineRow[]): (number | null)[] {
   return sum.map((s, h) => (n[h] ? s / n[h] : null));
 }
 
-/** Hours of a timed event (minutes from midnight) where the risk is above the line. */
+/** Hours of a timed event (minutes from midnight) where the risk is at or past the line. */
 export function riskyHours(startMin: number, endMin: number, risk: (number | null | undefined)[]): number[] {
   const out: number[] = [];
   for (let h = Math.floor(startMin / 60); h * 60 < endMin && h < 24; h++) {
     const r = risk[h];
-    if (r != null && r > FATIGUE_RISK_THRESHOLD) out.push(h);
+    if (isSevere(r)) out.push(h);
   }
   return out;
 }

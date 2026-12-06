@@ -1,6 +1,7 @@
-// "What is likely next": the counts behind the lead sentence, the formula carried forward,
+// "What is likely next": the counts behind the lead sentence, the alertness model carried forward,
 // the calendar risk for the hours ahead, and the team board flag.
 
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { describeOutlook, dayPart, expectTired, firstRisky, headsUp, headsUpText, isTired, riskAhead, riskForDay, tiredWithin, windowDays } from "@/lib/outlook";
 import type { TimelineRow } from "@/lib/types";
@@ -11,6 +12,10 @@ const row = (day: number, hour: number, state: string, extra: Partial<TimelineRo
 /** A day of rows from a 24-letter string: s asleep, r rested, a active, c recovering, f fatigued, "." no reading. */
 const KEY: Record<string, string> = { s: "asleep", r: "rested", a: "active", c: "recovering", f: "fatigued" };
 const dayRows = (day: number, pattern: string) => [...pattern].flatMap((ch, h) => (KEY[ch] ? [row(day, h, KEY[ch])] : []));
+/** A waking row carrying the alertness model's values the way the engine writes them. */
+const kssOf = (alertness: number) => Math.min(9, Math.max(1, 10.6 - 0.6 * alertness));
+const awake = (day: number, hour: number, state: string, alertness: number): TimelineRow =>
+  row(day, hour, state, { alertness, kss: kssOf(alertness), fatigue_risk: kssOf(alertness) / 7 });
 const label = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 //                 0         1         2
@@ -23,7 +28,8 @@ describe("the pieces", () => {
     expect([4, 5, 11, 12, 16, 17, 21, 22, 0].map(dayPart)).toEqual(["night", "morning", "morning", "afternoon", "afternoon", "evening", "evening", "night", "night"]);
     expect(isTired({ state: "fatigued" })).toBe(true);
     expect(isTired({ state: "rested", fatigue_risk: 1.01 })).toBe(true);
-    expect(isTired({ state: "recovering", fatigue_risk: 1.0 })).toBe(false);
+    expect(isTired({ state: "recovering", fatigue_risk: 1.0 })).toBe(true); // predicted sleepiness of exactly 7
+    expect(isTired({ state: "recovering", fatigue_risk: 0.99 })).toBe(false);
     expect(isTired({ state: "rested", fatigue_risk: null })).toBe(false);
   });
 
@@ -56,40 +62,64 @@ describe("the pieces", () => {
     expect(expectTired(short, [], "active", 19)).toMatchObject({ basis: "own", likely: false });
   });
 
-  it("carries the engine's risk formula forward while awake", () => {
-    // Sleep pressure 0.5, body clock 12 h after the heart-rate low (clock term -0.5): risk 0.
-    const now = row(5, 14, "rested", { fatigue_risk: 0, clock_cos: -1, body_clock: 12 });
+  it("carries the three-process model forward while awake", () => {
+    // Alertness 6.3 in the hour from 8 PM: predicted sleepiness 6.82, just under the line.
+    const now = awake(5, 20, "rested", 6.3);
     const steps = riskAhead(now, 12)!;
     expect(steps).toHaveLength(12);
-    expect(steps[0]).toMatchObject({ lag: 1, hour: 15 });
-    expect(steps[0].risk).toBeCloseTo(0.5 + 1 / 15.84 + 0.5 * Math.cos((2 * Math.PI * 13) / 24), 6);
-    // Twelve hours on the body clock is back at its low: pressure 0.5 + 12/15.84, clock term +0.5.
-    expect(steps[11].risk).toBeCloseTo(0.5 + 12 / 15.84 + 0.5, 6);
-    expect(steps[11].hour).toBe(2);
-    const first = firstRisky(steps)!;
-    expect(first.risk).toBeGreaterThan(1);
-    expect(steps[first.lag - 2].risk).toBeLessThanOrEqual(1);
-    expect(riskAhead(now, 12, (h) => h === 17)).toHaveLength(2);
-    expect(riskAhead(row(5, 14, "asleep", { fatigue_risk: 0, clock_cos: -1, body_clock: 12 }), 3)).toBeNull();
+    expect(steps[0]).toMatchObject({ lag: 1, hour: 21 });
+    // The same step written out from the published equations, at the middle of each hour.
+    const C = (t: number) => 2.5 * Math.cos((2 * Math.PI * (t - 16.8)) / 24);
+    const U = (t: number) => -0.5 + 0.5 * Math.cos((2 * Math.PI * (t - 19.8)) / 12);
+    const s0 = 6.3 - C(20.5) - U(20.5);
+    const s1 = 2.4 + (s0 - 2.4) * Math.exp(-0.0353);
+    const kss1 = 10.6 - 0.6 * (s1 + C(21.5) + U(21.5));
+    expect(kss1).toBeGreaterThan(7.2);
+    expect(steps[0].kss).toBeCloseTo(kss1, 9);
+    expect(steps[0].risk).toBeCloseTo(kss1 / 7, 9);
+    expect(firstRisky(steps)).toMatchObject({ lag: 1, hour: 21 });
+    // Sleepiness is kept inside the scale however long the person stays up.
+    expect(Math.max(...riskAhead(now, 40)!.map((x) => x.kss))).toBeLessThanOrEqual(9);
+    expect(riskAhead(now, 12, (h) => h === 23)).toHaveLength(2);
+    expect(riskAhead(row(5, 14, "asleep", { alertness: 9 }), 3)).toBeNull();
+    // An hour with no model value (asleep, or before a first recorded sleep) cannot be carried forward.
+    expect(riskAhead(row(5, 14, "rested", { fatigue_risk: null, kss: null, alertness: null }), 3)).toBeNull();
     expect(riskAhead(row(5, 14, "rested", { fatigue_risk: 0.4 }), 3)).toBeNull();
     expect(firstRisky(null)).toBeNull();
   });
 
-  it("gives the calendar recorded risk for past hours, the formula for the hours ahead, then the usual risk", () => {
-    const rows = [row(5, 12, "rested", { fatigue_risk: 0.2, clock_cos: -1, body_clock: 12 }), row(5, 13, "rested", { fatigue_risk: 0.8, clock_cos: -1, body_clock: 12 })];
+  it("matches the engine's own next hour on the real data", () => {
+    const timeline = JSON.parse(readFileSync("public/data/timeline.json", "utf8")) as Record<string, TimelineRow[]>;
+    const gaps: number[] = [];
+    for (const rows of Object.values(timeline)) {
+      for (let i = 0; i + 1 < rows.length; i++) {
+        const [a, b] = [rows[i], rows[i + 1]];
+        if (a.alertness == null || b.kss == null || Date.parse(b.t) - Date.parse(a.t) !== 3_600_000) continue;
+        gaps.push(Math.abs(riskAhead(a, 1)![0].kss - b.kss));
+      }
+    }
+    if (gaps.length === 0) return; // a data file from before the alertness model
+    gaps.sort((x, y) => x - y);
+    expect(gaps.length).toBeGreaterThan(100);
+    // Both sides are rounded to two decimals in the file.
+    expect(gaps[Math.floor(gaps.length * 0.95)]).toBeLessThan(0.03);
+  });
+
+  it("gives the calendar recorded values for past hours, the model for the hours ahead, then the usual value", () => {
+    const rows = [awake(5, 12, "rested", 12), awake(5, 13, "rested", 11.5)];
     const usual = Array(24).fill(0.33);
     const today = riskForDay("2026-12-05", rows, usual, 4);
-    expect(today[12]).toBe(0.2);
-    expect(today[13]).toBe(0.8);
+    expect(today[12]).toBeCloseTo(kssOf(12) / 7, 9);
+    expect(today[13]).toBeCloseTo(kssOf(11.5) / 7, 9);
     expect(today[3]).toBeNull(); // earlier today with no reading stays empty
-    expect(today[14]).toBeCloseTo(riskAhead(rows[1], 1)![0].risk, 6);
-    expect(today[17]).toBeCloseTo(riskAhead(rows[1], 4)![3].risk, 6);
-    expect(today[18]).toBe(0.33); // past the reach of the formula
+    expect(today[14]).toBeCloseTo(riskAhead(rows[1], 1)![0].risk, 9);
+    expect(today[17]).toBeCloseTo(riskAhead(rows[1], 4)![3].risk, 9);
+    expect(today[18]).toBe(0.33); // past the reach of the model
     expect(riskForDay("2026-12-06", rows, usual, 4)[9]).toBe(0.33);
     expect(riskForDay("2026-12-04", rows, usual, 4)[14]).toBeNull();
-    // Late evening: the formula runs past midnight into the next day.
-    const late = [row(5, 22, "rested", { fatigue_risk: 0.9, clock_cos: 0, body_clock: 18 })];
-    expect(riskForDay("2026-12-06", late, usual, 4)[1]).toBeCloseTo(riskAhead(late[0], 3)![2].risk, 6);
+    // Late evening: the model runs past midnight into the next day.
+    const late = [awake(5, 22, "rested", 7)];
+    expect(riskForDay("2026-12-06", late, usual, 4)[1]).toBeCloseTo(riskAhead(late[0], 3)![2].risk, 9);
   });
 
   it("counts on how many days a window held a strained hour", () => {
@@ -116,15 +146,15 @@ describe("the lead sentence", () => {
     expect(other.headline).toBe("Participant G is Active now. 6 of Participant G's 9 past Active evening hours were followed by a tired hour within 3 hours.");
   });
 
-  it("says when the formula passes 1.0 soon, and plans around it when that is later", () => {
-    const soon = [...history, row(4, 20, "rested", { fatigue_risk: 0.95, clock_cos: 0, body_clock: 18 })];
+  it("says when the model reaches severe sleepiness soon, and plans around it when that is later", () => {
+    const soon = [...history, awake(4, 20, "rested", 6.3)];
     const o = describeOutlook({ ...base, rows: soon, current: "rested" })!;
     expect(o.verdict).toBe("soon");
     expect(o.headline).toMatch(/^You are Rested now\. If you stay awake, a tired stretch is likely from about 9:00 PM, an hour from now\.$/);
     expect(o.advice).toBe("Do what needs full attention before 9:00 PM, or take a break first.");
-    expect(o.evidence.join(" ")).toMatch(/passes 1\.0 around 9:00 PM/);
+    expect(o.evidence.join(" ")).toMatch(/predicted sleepiness reaches 7 of 9 \(severe\) around 9:00 PM \(7\.\d then, 6\.8 now\)/);
 
-    const later = [...history, row(4, 12, "rested", { fatigue_risk: 0.1, clock_cos: -1, body_clock: 12 })];
+    const later = [...history, awake(4, 12, "rested", 12)];
     const calm = describeOutlook({ ...base, rows: later, current: "rested", usual: Array(24).fill("asleep") })!;
     expect(calm.verdict).toBe("clear");
     expect(calm.headline).toBe("You are Rested now. No tired stretch is flagged for the next 3 hours.");
@@ -135,9 +165,9 @@ describe("the lead sentence", () => {
 
   it("is plain about being Fatigued, at high risk, asleep, or short of history", () => {
     expect(describeOutlook({ ...base, rows: [...history, row(4, 22, "fatigued")], current: "fatigued" })).toMatchObject({ verdict: "now", headline: "You are Fatigued now." });
-    const risky = describeOutlook({ ...base, rows: [...history, row(4, 5, "rested", { fatigue_risk: 1.56, clock_cos: 1, body_clock: 0 })], current: "rested" })!;
+    const risky = describeOutlook({ ...base, rows: [...history, awake(4, 5, "rested", 4)], current: "rested" })!;
     expect(risky.verdict).toBe("now");
-    expect(risky.headline).toBe("You are Rested now, but fatigue risk is already above the 1.0 line (1.56).");
+    expect(risky.headline).toBe("You are Rested now, but predicted sleepiness is already 8.2 of 9 (7 or more is severe).");
     expect(describeOutlook({ ...base, rows: [row(4, 3, "asleep")], current: "asleep" })).toMatchObject({ verdict: "asleep", advice: null });
     const fresh = describeOutlook({ ...base, rows: [row(4, 9, "rested")], current: "rested" })!;
     expect(fresh.verdict).toBe("clear");
@@ -165,13 +195,13 @@ describe("the team board flag", () => {
     expect(headsUp(dayRows(5, "sssssssrrrrrrrrrrraa"), "active")).toBeNull();
   });
 
-  it("flags high risk now and a formula crossing within 3 hours, and stays quiet for asleep or Fatigued", () => {
-    expect(headsUp([row(4, 5, "rested", { fatigue_risk: 1.2, clock_cos: 1, body_clock: 0 })], "rested")).toEqual({ kind: "now" });
-    const soon = headsUp([row(4, 20, "rested", { fatigue_risk: 0.95, clock_cos: 0, body_clock: 18 })], "rested")!;
-    expect(soon).toEqual({ kind: "formula", lag: 1, hour: 21 });
+  it("flags severe predicted sleepiness now and within 3 hours, and stays quiet for asleep or Fatigued", () => {
+    expect(headsUp([awake(4, 5, "rested", 4)], "rested")).toEqual({ kind: "now" });
+    const soon = headsUp([awake(4, 20, "rested", 6.3)], "rested")!;
+    expect(soon).toEqual({ kind: "model", lag: 1, hour: 21 });
     expect(headsUpText(soon).flag).toBe("Tired stretch likely by 9p");
-    expect(headsUpText({ kind: "now" }).flag).toBe("High fatigue risk now");
-    expect(headsUpText({ kind: "now" }, 3, true).flag).toBe("High fatigue risk at last reading");
+    expect(headsUpText({ kind: "now" }).flag).toBe("High predicted sleepiness now");
+    expect(headsUpText({ kind: "now" }, 3, true).flag).toBe("High predicted sleepiness at last reading");
     expect(headsUp([row(4, 22, "fatigued")], "fatigued")).toBeNull();
     expect(headsUp([row(4, 3, "asleep")], "asleep")).toBeNull();
     expect(headsUp([], "rested")).toBeNull();
