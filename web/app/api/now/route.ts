@@ -5,6 +5,7 @@
 //   SENSORBIO_API_KEY  organization API key
 //   LIVE_PARTICIPANT   the wearer's name as the dashboard shows it (or email / id)
 //   LIVE_ALIAS         label shown on the site, default "Live"
+//   LIVE_NAMES         optional JSON {"email": "name"}: shows that name on the band's live row (only the name is sent)
 //   LIVE_TEAM          optional. "auto" adds up to 8 more live rows: every other member whose band
 //                      uploaded in the last 60 minutes, as "Live 2", "Live 3", ... (no names).
 //   LIVE_AGE           the wearer's age in years (optional). Moves the heart-rate line for
@@ -20,7 +21,8 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
-import { fetchLiveReading, isoWithOffset, LiveError, recentUploaders, resolveParticipant, type LiveReading } from "../../../lib/server/sensorbio";
+import { fetchLiveReading, isoWithOffset, listUsers, LiveError, recentUploaders, resolveParticipant, type LiveReading } from "../../../lib/server/sensorbio";
+import { namesById, parseLiveNames } from "../../../lib/server/liveNames";
 import { lineForAge, parseAge } from "../../../lib/age";
 import { asleepFlag, possiblyAsleep, type PossiblyAsleepSpec } from "../../../lib/asleepCheck";
 import { placeReading, type MapFile } from "../../../lib/server/place";
@@ -92,7 +94,10 @@ export async function GET(req: Request) {
     const line = lineForAge(map.hr_moderate, age);
     const alias = (process.env.LIVE_ALIAS ?? "Live").trim() || "Live";
     const follow = participant.toLowerCase() === "auto" ? "auto" : "pinned";
-    const personFor = (r: LiveReading, a: string, f: string, wearer = true) => {
+    // LIVE_NAMES: names for bands whose wearers agreed to be shown by name. Any failure keeps "Live N".
+    const liveNames = parseLiveNames(process.env.LIVE_NAMES);
+    const nameOf: Map<string, string> = liveNames.size > 0 ? await listUsers(key).then((u) => namesById(u, liveNames)).catch(() => new Map()) : new Map();
+    const personFor = (r: LiveReading, a: string, f: string, wearer = true, name?: string) => {
       // LIVE_AGE is the main wearer's age only.
       const p = placeReading(line == null || !wearer ? map : { ...map, hr_moderate: line }, { hr: r.hr, rmssd: r.rmssd, steps: r.steps, hours_awake: r.hours_awake });
       if (!p) return null;
@@ -101,7 +106,7 @@ export async function GET(req: Request) {
       const maybeAsleep = possiblyAsleep({ alias: a, t: r.t, hr: r.hr, steps: r.steps }, spec) && spec ? asleepFlag(a, spec) : undefined;
       return {
         alias: a,
-        label: a,
+        label: name ?? a,
         node: p.node,
         state: p.state,
         ...(maybeAsleep ? { possibly_asleep: maybeAsleep } : {}),
@@ -122,7 +127,7 @@ export async function GET(req: Request) {
         placement: { method: p.method, features_used: p.features_used, distance: Math.round(p.distance * 100) / 100 },
       };
     };
-    const main = personFor(reading, alias, follow);
+    const main = personFor(reading, alias, follow, true, nameOf.get(userId));
     if (!main) return fail(500, "placement_failed", "The reading could not be placed on the map.");
 
     // Optional extra live rows (LIVE_TEAM=auto). Any failure here leaves the main wearer untouched.
@@ -132,9 +137,9 @@ export async function GET(req: Request) {
         const ids = (await recentUploaders(key, 60, 9, now)).filter((id) => id !== userId).slice(0, 8);
         const readings = await Promise.all(ids.map((id) => fetchLiveReading(key, id, now).catch(() => null)));
         let n = 2;
-        for (const r of readings) {
+        for (const [i, r] of readings.entries()) {
           if (!r || r.hr === null) continue;
-          const p = personFor(r, `${alias} ${n}`, "auto", false);
+          const p = personFor(r, `${alias} ${n}`, "auto", false, nameOf.get(ids[i]));
           if (p) {
             extra.push(p);
             n++;
