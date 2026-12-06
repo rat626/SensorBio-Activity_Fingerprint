@@ -23,6 +23,9 @@ struct HourRow: Identifiable, Equatable {
     var kss: Double?
     var alertness: Double?
     var hoursAwake: Double?
+    /// The reading's own values from the state engine, when the feed sends them.
+    var sleepHours: Double?
+    var effectiveAwake: Double?
     /// How the state was decided, for the "why" line.
     var basis: StateBasis = .engine
     var id: Date { start }

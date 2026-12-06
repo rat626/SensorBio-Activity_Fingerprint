@@ -22,7 +22,7 @@ struct BodyEntry: View {
         Group {
             switch model.bodyContent {
             case .ready(let file, let person):
-                let cards = SignalCard.cards(for: person, in: file)
+                let cards = SignalCard.cards(for: person, in: file, alias: model.followedAlias, dismissals: model.dismissals)
                 Button { open = true } label: {
                     Card("Body signals and your patterns") {
                         HStack(alignment: .top, spacing: 12) {
@@ -83,7 +83,7 @@ struct BodyView: View {
             VStack(spacing: 14) {
                 switch model.bodyContent {
                 case .ready(let file, let person):
-                    ready(file, person, label: model.snapshot?.personLabel ?? "This person", stoodIn: false)
+                    ready(file, person, alias: model.followedAlias, label: model.snapshot?.personLabel ?? "This person", stoodIn: false)
                 case .liveWearer(let file):
                     MessageCard(symbol: "dot.radiowaves.left.and.right", title: "Not available for the live wearer yet", message: BodyContent.liveWearerText) {
                         Picker("Look at a stored participant instead", selection: $pickedAlias) {
@@ -96,7 +96,7 @@ struct BodyView: View {
                         .tint(Theme.accent)
                     }
                     if let alias = pickedAlias, let person = file.people[alias] {
-                        ready(file, person, label: model.label(forAlias: alias), stoodIn: true)
+                        ready(file, person, alias: alias, label: model.label(forAlias: alias), stoodIn: true)
                     } else {
                         notice(file)
                     }
@@ -130,8 +130,8 @@ struct BodyView: View {
     }
 
     @ViewBuilder
-    private func ready(_ file: SignalsFile, _ person: SignalsPerson, label: String, stoodIn: Bool) -> some View {
-        let cards = SignalCard.cards(for: person, in: file)
+    private func ready(_ file: SignalsFile, _ person: SignalsPerson, alias: String?, label: String, stoodIn: Bool) -> some View {
+        let cards = SignalCard.cards(for: person, in: file, alias: alias, dismissals: model.dismissals)
         BannerLine(color: file.invented ? Theme.accent : BodyState.recovering.color,
                    text: file.invented ? "Sample signals. Invented numbers, not a real person."
                                        : "\(label), from the Vigil website's stored snapshot\(file.asOf.map { " of \(Fmt.dayTime($0))" } ?? ""). \(stoodIn ? "This is not the live band wearer." : "Not live.")")
@@ -141,7 +141,12 @@ struct BodyView: View {
         if cards.isEmpty {
             MessageCard(symbol: "hourglass", title: "Not available yet", message: "No signals have been worked out for this person yet.")
         }
-        ForEach(cards) { SignalCardView(card: $0) }
+        ForEach(cards) { card in
+            SignalCardView(card: card) { dismissed in
+                if let alias, let key = card.flagKey { model.setDismissed(dismissed, alias: alias, flagKey: key) }
+            }
+            .id(card.id)   // `-bodyScroll rest_hr_high` opens the screen at that card
+        }
 
         sectionTitle("Your patterns")
         if let patterns = person.patterns {
@@ -199,18 +204,22 @@ struct BodyView: View {
 
 private struct SignalCardView: View {
     var card: SignalCard
+    /// Called with true to dismiss the flag and false to undo.
+    var setDismissed: (Bool) -> Void = { _ in }
     @State private var showWhy = false
+    /// Launch argument `-bodyHours YES` opens "Hours we checked" (for screenshots).
+    @State private var showHours = UserDefaults.standard.bool(forKey: "bodyHours")
 
     var body: some View {
         Card {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Image(systemName: card.status.symbol).accessibilityHidden(true)
-                Text(card.status.label)
+                Image(systemName: card.dismissed ? "checkmark.circle" : card.status.symbol).accessibilityHidden(true)
+                Text(card.dismissed ? "Dismissed" : card.status.label)
             }
             .font(.caption.weight(.semibold))
-            .foregroundStyle(card.status == .unavailable ? Theme.muted : Theme.ink)
+            .foregroundStyle(card.status == .unavailable || card.dismissed ? Theme.muted : Theme.ink)
             .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(card.status.tint.opacity(0.2), in: Capsule())
+            .background((card.dismissed ? Theme.muted : card.status.tint).opacity(0.2), in: Capsule())
 
             Text(card.title).font(.headline).foregroundStyle(card.status == .unavailable ? Theme.muted : Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -226,6 +235,37 @@ private struct SignalCardView: View {
             }
             if let context = card.context {
                 Text(context).font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+            }
+            if card.dismissed {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(card.dismissedText ?? "Dismissed by you.").font(.footnote).foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                    Button("Undo") { setDismissed(false) }.font(.footnote.weight(.semibold)).tint(Theme.accent)
+                }
+            } else if let label = card.dismissLabel {
+                Button(label) { setDismissed(true) }
+                    .buttonStyle(.bordered).tint(Theme.accent).font(.subheadline.weight(.medium))
+                    .accessibilityHint("Dismisses this card on this phone")
+            }
+            if !card.hoursChecked.isEmpty {
+                DisclosureGroup("Hours we checked (\(card.hoursChecked.count))", isExpanded: $showHours) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(card.hoursChecked) { hour in
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(SignalFmt.hourChecked(hour)).font(.footnote.weight(.semibold)).foregroundStyle(Theme.ink)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                if let reason = hour.reason {
+                                    Text(reason).font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 8)
+                }
+                .font(.subheadline.weight(.medium))
+                .tint(Theme.accent)
             }
             if card.mayMean != nil || card.whatToDo != nil {
                 VStack(alignment: .leading, spacing: 8) {

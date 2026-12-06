@@ -53,14 +53,14 @@ final class AppModel: ObservableObject {
     private let defaults = UserDefaults.standard
 
     @Published var tab: AppTab
-    /// Personal, Team or Both. Kept on this phone only.
-    @Published var mode: AppMode { didSet { defaults.set(mode.rawValue, forKey: AppMode.defaultsKey); tab = mode.resolve(tab) } }
+    /// Personal, Team or Both. Kept on this phone, and on the person's account when signed in.
+    @Published var mode: AppMode { didSet { defaults.set(mode.rawValue, forKey: AppMode.defaultsKey); tab = mode.resolve(tab); account.phoneChanged(mode: mode) } }
     @Published var source: DataSourceKind { didSet { defaults.set(source.rawValue, forKey: "source"); sourceChanged() } }
     /// "live" for the band wearer on the website, or a participant alias from the public snapshot.
     @Published var feedPerson: String { didSet { defaults.set(feedPerson, forKey: "feedPerson"); sourceChanged() } }
     @Published var feedBase: String { didSet { defaults.set(feedBase, forKey: "feedBase") } }
-    @Published var age: Int { didSet { defaults.set(age, forKey: "age"); recomputeAfterSettings() } }
-    @Published var ageConfirmed: Bool { didSet { defaults.set(ageConfirmed, forKey: "ageConfirmed") } }
+    @Published var age: Int { didSet { defaults.set(age, forKey: "age"); recomputeAfterSettings(); if ageConfirmed { account.phoneChanged(age: age) } } }
+    @Published var ageConfirmed: Bool { didSet { defaults.set(ageConfirmed, forKey: "ageConfirmed"); if ageConfirmed { account.phoneChanged(age: age) } } }
     @Published var sleepNeed: Double { didSet { defaults.set(sleepNeed, forKey: "sleepNeed"); recomputeAfterSettings() } }
     @Published var usualBedHour: Double { didSet { defaults.set(usualBedHour, forKey: "usualBedHour") } }
     @Published var usualWakeHour: Double { didSet { defaults.set(usualWakeHour, forKey: "usualWakeHour") } }
@@ -77,8 +77,48 @@ final class AppModel: ObservableObject {
     @Published private(set) var signalsFile: SignalsFile?
     @Published private(set) var signalsLoaded = false
     private var signalsFetchedAt: Date?
+    /// Flags dismissed with one tap. Kept on this phone only.
+    @Published private(set) var dismissals = SignalDismissals.load()
+
+    func setDismissed(_ dismissed: Bool, alias: String, flagKey: String) {
+        if dismissed { dismissals.dismiss(alias: alias, flagKey: flagKey) } else { dismissals.undo(alias: alias, flagKey: flagKey) }
+        dismissals.save()
+    }
+
+    /// Names given to stored participants for the team screens. Kept on this phone only.
+    @Published private(set) var nicknames = Nicknames.load()
+
+    func setNickname(_ name: String, alias: String) {
+        nicknames.set(name, for: alias)
+        nicknames.save()
+    }
+
+    func resetNicknames() {
+        nicknames.reset()
+        nicknames.save()
+    }
+
+    /// Taps on "How sleepy do you feel right now?". Kept on this phone only.
+    @Published private(set) var ratings = SleepinessRating.load()
+
+    /// Who a rating belongs to: the alias being followed, "account", or the source's name.
+    var ratingPerson: String { followingAccount ? AccountStore.feedPersonTag : (followedAlias ?? source.rawValue) }
+
+    func addRating(felt: Int, predicted: Double?) {
+        let t = currentTime()
+        ratings.append(SleepinessRating(person: ratingPerson, t: t, hour: t.hourStart, felt: felt, predicted: predicted.map { ($0 * 100).rounded() / 100 }))
+        SleepinessRating.save(ratings)
+    }
+
+    func deleteRating(_ rating: SleepinessRating) {
+        ratings.removeAll { $0.id == rating.id }
+        SleepinessRating.save(ratings)
+    }
+
     /// The alias the personal screens are following, when the source has one.
     @Published private(set) var followedAlias: String?
+    /// True while the personal screens show the signed-in person's own account data.
+    @Published private(set) var followingAccount = false
     @Published private(set) var lastLoaded: Date?
     /// The clock the screens read, refreshed every 20 s so ages keep counting.
     @Published private(set) var now: Date
@@ -90,6 +130,8 @@ final class AppModel: ObservableObject {
     private var pollTask: Task<Void, Never>?
     private let sensorBio = SensorBioSource()
     let band = BandController()
+    /// Optional sign-in to the Vigil website. Does nothing while signed out.
+    let account = AccountStore()
     /// States seen from the live feed while the app has been running, by hour.
     private var seenLive: [Date: BodyState] = [:]
 
@@ -112,6 +154,7 @@ final class AppModel: ObservableObject {
         notifyBeforeFlagged = d.bool(forKey: "notifyBeforeFlagged")
         fixedNow = FeedDate.parse(d.string(forKey: "fixedNow"))
         now = fixedNow ?? Date()
+        account.model = self
     }
 
     private func currentTime() -> Date { fixedNow ?? Date() }
@@ -120,6 +163,8 @@ final class AppModel: ObservableObject {
 
     func start() {
         guard pollTask == nil else { return }
+        // Sign-in is optional and never waited for: the screens load whether or not this finishes.
+        Task { await account.start(base: feedBase) }
         pollTask = Task { [weak self] in
             var ticks = 0
             while !Task.isCancelled {
@@ -177,7 +222,8 @@ final class AppModel: ObservableObject {
                 guard bandEnabled else { throw SourceError.notConfigured("Direct band is switched off. Turn it on in Settings.") }
                 snap = try await band.snapshot(base: feedBase, now: now, age: age, sleepNeed: sleepNeed, groupModerateHR: groupModerateHR)
             }
-            snapshot = source == .feed ? applyAge(to: snap) : snap
+            // The website already applies the account's own age to "My account's data".
+            snapshot = source == .feed && !followingAccount ? applyAge(to: snap) : snap
             loadState = .loaded
             lastLoaded = now
         } catch {
@@ -225,7 +271,21 @@ final class AppModel: ObservableObject {
     }
 
     private func loadFeed(now: Date) async throws -> MySnapshot {
-        if feedPerson == "live" {
+        followingAccount = false
+        var accountNote: String?
+        if feedPerson == AccountStore.feedPersonTag {
+            do {
+                let snap = try Self.accountSnapshot(try await account.timeline(), now: now)
+                followedAlias = nil
+                followingAccount = true
+                return snap
+            } catch {
+                // The account's data could not be had: carry on with the live band, and say so.
+                let why = (error as? LocalizedError)?.errorDescription ?? "The request did not finish."
+                accountNote = "Your account's data could not be loaded (\(why)) Showing the live band instead."
+            }
+        }
+        if feedPerson == "live" || accountNote != nil {
             do {
                 let body = try await feedClient.now()
                 guard let p = body.people.first(where: { $0.live != false }) else {
@@ -234,13 +294,14 @@ final class AppModel: ObservableObject {
                 let t = p.t ?? now.addingTimeInterval(-(p.readingAgeMinutes ?? 0) * 60)
                 let reading = LiveReading(time: t, hr: p.hr, rmssd: p.rmssd,
                                           rmssdTime: p.rmssdAgeMinutes.map { now.addingTimeInterval(-$0 * 60) },
-                                          steps: p.steps, hoursAwake: p.hoursAwake)
+                                          steps: p.steps, hoursAwake: p.hoursAwake, sleepHours: p.sleepHours, effectiveAwake: p.effectiveAwake)
                 followedAlias = p.alias
                 seenLive[t.hourStart] = p.state
                 seenLive = seenLive.filter { now.timeIntervalSince($0.key) < 48 * 3600 }
                 let rows = seenLive.keys.sorted().map { HourRow(start: $0, state: seenLive[$0] ?? .unknown, basis: .engine) }
                 var notes = ["This is the band the Vigil website follows. Its state is worked out on the website's server."]
                 if p.hoursAwake == nil { notes.append("The feed did not say how long the wearer has been awake, so predicted sleepiness uses the usual sleep times in Settings.") }
+                if let accountNote { notes.insert(accountNote, at: 0) }
                 return MySnapshot(personLabel: "Live band", state: p.state, stateBasis: .engine, reading: reading, rows: rows,
                                   lastWake: p.hoursAwake.map { t.addingTimeInterval(-$0 * 3600) },
                                   isLive: true, asOf: now, notes: notes)
@@ -251,6 +312,7 @@ final class AppModel: ObservableObject {
                 followedAlias = first.alias
                 var snap = participantSnapshot(first)
                 snap.notes.insert("No live band reading right now (\(why)) Showing \(first.label) from the public snapshot instead.", at: 0)
+                if let accountNote { snap.notes.insert(accountNote, at: 0) }
                 return snap
             }
         }
@@ -261,12 +323,33 @@ final class AppModel: ObservableObject {
         return participantSnapshot(person)
     }
 
+    /// The signed-in person's own hours from the band linked to their account
+    /// (GET /api/me/timeline). States are the website's; nothing is recomputed here.
+    static func accountSnapshot(_ timeline: AccountTimeline, now: Date) throws -> MySnapshot {
+        guard let last = timeline.rows.last else {
+            throw SourceError.noRecentReading("Your linked band has no hours to show yet.")
+        }
+        let age = timeline.readingAgeMinutes
+        // Treated as live while the newest reading is under two hours old.
+        let live = age.map { $0 < 120 } ?? false
+        let time = age.map { now.addingTimeInterval(-$0 * 60) } ?? timeline.asOf ?? last.start
+        let records = timeline.rows.map { HourlyRecord(start: $0.start, asleep: $0.state == .asleep) }
+        let reading = LiveReading(time: time, hr: last.hr, rmssd: last.rmssd, rmssdTime: last.rmssd == nil ? nil : last.start, steps: last.steps,
+                                  sleepHours: last.sleepHours, effectiveAwake: last.effectiveAwake)
+        return MySnapshot(personLabel: "You", state: last.state, stateBasis: last.state == .asleep ? .asleep : .engine,
+                          reading: reading, rows: timeline.rows, sleeps: Pipeline.sleeps(in: records),
+                          isLive: live, asOf: live ? now : last.start.addingTimeInterval(3600),
+                          notes: ["From the band linked to your Vigil account. States are worked out on the website's server."
+                                  + (live ? "" : " The newest reading is not recent, so this is shown as of its last hour.")])
+    }
+
     /// A person from the website's public snapshot (aliases only), as of their newest hour.
     private func participantSnapshot(_ person: TeamPerson) -> MySnapshot {
         let rows = person.rows
         let last = rows[rows.count - 1]
         let records = rows.map { HourlyRecord(start: $0.start, asleep: $0.state == .asleep) }
-        let reading = LiveReading(time: last.start, hr: last.hr, rmssd: last.rmssd, rmssdTime: last.rmssd == nil ? nil : last.start, steps: last.steps)
+        let reading = LiveReading(time: last.start, hr: last.hr, rmssd: last.rmssd, rmssdTime: last.rmssd == nil ? nil : last.start, steps: last.steps,
+                                  sleepHours: last.sleepHours, effectiveAwake: last.effectiveAwake)
         let feed = feedPeople.first { $0.alias == person.alias }
         return MySnapshot(personLabel: person.label, state: last.state, stateBasis: last.state == .asleep ? .asleep : .engine,
                           reading: reading, rows: rows, sleeps: Pipeline.sleeps(in: records), restingHR: feed?.hrRest,

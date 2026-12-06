@@ -11,6 +11,7 @@ struct TeamBoardView: View {
     @EnvironmentObject private var model: AppModel
     @State private var dayIndex: Int?
     @State private var picked: Picked?
+    @State private var showNames = false
 
     private struct Picked: Equatable {
         var label: String
@@ -20,13 +21,32 @@ struct TeamBoardView: View {
 
     var body: some View {
         Page(title: part == .board ? "Board" : "Team") {
+            TeamBody(account: model.account, part: part, publicBody: { AnyView(publicBody) }, sections: { AnyView(sections($0)) })
+        }
+    }
+
+    @ViewBuilder
+    private func sections(_ team: TeamBoard) -> some View {
+        if part != .board { tiredAhead(team) }
+        if part != .overview { board(team) }
+        if part != .board { newest(team) }
+    }
+
+    /// The board every copy of the app shows: the website's public snapshot, or the sample.
+    @ViewBuilder
+    private var publicBody: some View {
+        Group {
             if let team = model.team, !team.people.isEmpty {
                 BannerLine(color: team.isSample ? Theme.accent : BodyState.recovering.color,
                            text: team.isSample ? "Sample team. Invented numbers, not real people."
                                                : "From the Vigil website's public snapshot. Stored, not live. People are shown under aliases.")
-                if part != .board { tiredAhead(team) }
-                if part != .overview { board(team) }
-                if part != .board { newest(team) }
+                // Nicknames are for showing only; the stored team itself keeps its alias labels.
+                sections(team.isSample ? team : model.nicknames.applied(to: team))
+                if !team.isSample {
+                    Button { showNames = true } label: { Label("Give participants your own names", systemImage: "pencil") }
+                        .font(.subheadline.weight(.medium)).tint(Theme.accent)
+                        .sheet(isPresented: $showNames) { NavigationStack { NamesView(closable: true) }.environmentObject(model).tint(Theme.accent) }
+                }
             } else if let team = model.team, team.people.isEmpty {
                 MessageCard(symbol: "person.3", title: "No one on the team yet", message: "The team data loaded, but it has no people in it.") {
                     Button("Try sample data") { model.source = .sample }.buttonStyle(.bordered)
@@ -93,6 +113,7 @@ struct TeamBoardView: View {
                     let byHour = Dictionary(person.rows.map { ($0.start, $0) }, uniquingKeysWith: { _, b in b })
                     VStack(alignment: .leading, spacing: 4) {
                         Text(person.label).font(.caption.weight(.semibold)).foregroundStyle(Theme.ink)
+                            .contextMenu { if model.team?.isSample == false, model.account.board == nil { Button("Rename") { showNames = true } } }
                         HStack(spacing: 2) {
                             ForEach(0..<24, id: \.self) { h in
                                 let t = day.addingTimeInterval(Double(h) * 3600)
@@ -207,6 +228,35 @@ private struct TiredRow: View {
             if !person.already {
                 Text(hours <= 1 ? "an hour later, if awake" : "\(hours) hours later, if awake").font(.caption2).foregroundStyle(Theme.muted)
             }
+        }
+    }
+}
+
+/// Chooses between the signed-in person's own team board and the public one. Signed out, or
+/// in no team, this is exactly the public board.
+private struct TeamBody: View {
+    @ObservedObject var account: AccountStore
+    var part: TeamBoardView.Part
+    var publicBody: () -> AnyView
+    var sections: (TeamBoard) -> AnyView
+
+    var body: some View {
+        TeamChoice(account: account)
+        if let own = account.board, let team = account.team {
+            BannerLine(color: account.isSample ? Theme.accent : BodyState.rested.color,
+                       text: account.isSample ? "Sample account team. Invented names and numbers."
+                                              : "\(team.name), from your Vigil account. Today's hours from each member's linked band. Names are shown to team members only.")
+            if own.people.isEmpty {
+                MessageCard(symbol: "person.3", title: "No readings on this board yet", message: "No member of this team has hours to show today.") { EmptyView() }
+            } else {
+                sections(own)
+            }
+            if part != .board { TeamMembersWithoutData(members: account.members) }
+        } else if account.teamKey != nil, account.boardLoading {
+            // The chooser above says the team's bands are being read.
+            EmptyView()
+        } else {
+            publicBody()
         }
     }
 }

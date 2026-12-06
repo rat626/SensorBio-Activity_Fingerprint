@@ -137,6 +137,49 @@ final class ModeTests: XCTestCase {
         XCTAssertFalse(list.isEmpty)
         XCTAssertTrue(list.allSatisfy { item in board.people.contains { $0.label == item.label } })
     }
+
+    // MARK: Nicknames for stored participants (invented names only)
+
+    func testNicknamesAreTrimmedLimitedAndFallBackToTheAlias() {
+        var names = Nicknames()
+        XCTAssertEqual(names.label(alias: "A", aliasLabel: "Participant A"), "Participant A")
+        names.set("  Invented Name \n", for: "A")
+        XCTAssertEqual(names.name(for: "A"), "Invented Name")
+        XCTAssertEqual(names.label(alias: "A", aliasLabel: "Participant A"), "Invented Name · Participant A")   // the alias stays visible
+        XCTAssertEqual(names.label(alias: "B", aliasLabel: "Participant B"), "Participant B")
+
+        names.set(String(repeating: "x", count: 60), for: "B")
+        XCTAssertEqual(names.name(for: "B")?.count, Nicknames.maxLength)
+        names.set("   ", for: "A")                                  // an empty name removes it
+        XCTAssertNil(names.name(for: "A"))
+        XCTAssertNil(Nicknames.clean("\n \n"))
+
+        names.reset()
+        XCTAssertTrue(names.isEmpty)
+        XCTAssertEqual(names.label(alias: "B", aliasLabel: "Participant B"), "Participant B")
+    }
+
+    func testNicknamesAreShownOnlyAndSurviveARestart() throws {
+        var names = Nicknames()
+        names.set("Invented One", for: "A")
+        let team = TeamBoard(people: [TeamPerson(alias: "A", label: "Participant A", rows: []), TeamPerson(alias: "B", label: "Participant B", rows: [])],
+                             isSample: false, fetchedAt: Date(timeIntervalSince1970: 0))
+        let shown = names.applied(to: team)
+        XCTAssertEqual(shown.people.map(\.label), ["Invented One · Participant A", "Participant B"])
+        XCTAssertEqual(shown.people.map(\.alias), ["A", "B"])
+        XCTAssertEqual(team.people[0].label, "Participant A")       // the stored team is untouched
+
+        // A name from the account, when there is one, wins over the phone's.
+        names.account["A"] = "Invented Owner Name"
+        XCTAssertEqual(names.name(for: "A"), "Invented Owner Name")
+        names.account = [:]
+
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "nickname-test"))
+        defaults.removePersistentDomain(forName: "nickname-test")
+        names.save(defaults)
+        XCTAssertEqual(Nicknames.load(defaults), names)
+        defaults.removePersistentDomain(forName: "nickname-test")
+    }
 }
 
 /// Body signals and own normal ranges. Everything here uses the invented sample bundled
@@ -166,8 +209,8 @@ final class SignalsTests: XCTestCase {
         let file = try sample()
         let person = try XCTUnwrap(file.people[SampleSignals.alias])
         let cards = SignalCard.cards(for: person, in: file)
-        XCTAssertEqual(cards.map(\.status), [.collecting, .flag, .clear, .unavailable])
-        XCTAssertEqual(cards.map(\.status.label), ["Still collecting", "Worth checking", "Nothing to flag", "Not available"])
+        XCTAssertEqual(cards.map(\.status), [.collecting, .flag, .flag, .unavailable])
+        XCTAssertEqual(cards.map(\.status.label), ["Still collecting", "Worth checking", "Worth checking", "Not available"])
 
         // Collecting: the engine's headline, plus have/need progress.
         XCTAssertEqual(cards[0].headline, "Still learning your baseline: 4 of 7 nights.")
@@ -182,13 +225,108 @@ final class SignalsTests: XCTestCase {
         XCTAssertEqual(cards[1].whatToDo, rule.whatToDo)
         XCTAssertNil(cards[1].progress)
 
-        // Clear and unavailable: no "may mean", no "what to do", no progress.
-        for card in cards[2...] {
+        // Unavailable: no "may mean", no "what to do", no progress.
+        for card in cards[3...] {
             XCTAssertNil(card.mayMean)
             XCTAssertNil(card.whatToDo)
             XCTAssertNil(card.progress)
         }
-        XCTAssertEqual(SignalCard.summary(cards), "1 worth checking · 1 nothing to flag · 1 still collecting · 1 not available")
+        XCTAssertEqual(SignalCard.summary(cards), "2 worth checking · 1 still collecting · 1 not available")
+    }
+
+    // MARK: One-tap dismissal and "Hours we checked"
+
+    func testAFlagIsDismissedByAliasAndKeyAndCanBeUndone() throws {
+        let file = try XCTUnwrap(SampleSignals.load(bundle: Bundle(for: AppModel.self)))
+        let person = try XCTUnwrap(file.people[SampleSignals.alias])
+        let key = "rest_hr_high:2026-12-06:awake"
+        var dismissals = SignalDismissals()
+
+        var card = try XCTUnwrap(SignalCard.cards(for: person, in: file, alias: "Sample", dismissals: dismissals).first { $0.id == "rest_hr_high" })
+        let rule = try XCTUnwrap(file.rule("rest_hr_high"))
+        XCTAssertEqual(card.flagKey, key)
+        XCTAssertEqual(card.dismissLabel, rule.dismiss?.label)       // the engine's words on the button
+        XCTAssertFalse(card.dismissed)
+        XCTAssertTrue(card.isOpenFlag)
+        XCTAssertNotNil(card.mayMean)
+
+        dismissals.dismiss(alias: "Sample", flagKey: key)
+        let cards = SignalCard.cards(for: person, in: file, alias: "Sample", dismissals: dismissals)
+        card = try XCTUnwrap(cards.first { $0.id == "rest_hr_high" })
+        XCTAssertTrue(card.dismissed)
+        XCTAssertFalse(card.isOpenFlag)
+        XCTAssertEqual(card.dismissedText, rule.dismiss?.done)
+        XCTAssertEqual(card.headline, "Heart rate averaged 105.2 bpm for 2 hours in a row with almost no steps (2026-12-06).")   // the reading stays
+        XCTAssertNil(card.mayMean)
+        // Not counted among signals worth checking, on the Now card either.
+        XCTAssertEqual(SignalCard.summary(cards), "1 worth checking · 1 still collecting · 1 not available · 1 dismissed by you")
+
+        // Another person with the same key is not dismissed.
+        XCTAssertFalse(try XCTUnwrap(SignalCard.cards(for: person, in: file, alias: "B", dismissals: dismissals).first { $0.id == "rest_hr_high" }).dismissed)
+
+        dismissals.undo(alias: "Sample", flagKey: key)
+        XCTAssertFalse(try XCTUnwrap(SignalCard.cards(for: person, in: file, alias: "Sample", dismissals: dismissals).first { $0.id == "rest_hr_high" }).dismissed)
+    }
+
+    func testANewEventFlagsAgainAndDismissalsSurviveARestart() throws {
+        func file(key: String) throws -> SignalsFile {
+            try XCTUnwrap(SignalsFile.decode(Data(#"""
+            {"rules": [{"id": "rest_hr_high", "title": "T", "dismiss": {"label": "This was exercise", "done": "Dismissed by you as exercise."}}],
+             "people": {"A": {"signals": [{"rule": "rest_hr_high", "status": "flag", "flag_key": "\#(key)", "headline": "H"}]}}}
+            """#.utf8)))
+        }
+        var dismissals = SignalDismissals()
+        dismissals.dismiss(alias: "A", flagKey: "rest_hr_high:2026-12-04:awake")
+
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "dismissal-test"))
+        defaults.removePersistentDomain(forName: "dismissal-test")
+        dismissals.save(defaults)
+        let loaded = SignalDismissals.load(defaults)
+        XCTAssertEqual(loaded, dismissals)
+        defaults.removePersistentDomain(forName: "dismissal-test")
+
+        let old = try file(key: "rest_hr_high:2026-12-04:awake"), new = try file(key: "rest_hr_high:2026-12-06:awake")
+        XCTAssertTrue(SignalCard.cards(for: old.people["A"]!, in: old, alias: "A", dismissals: loaded)[0].dismissed)
+        XCTAssertFalse(SignalCard.cards(for: new.people["A"]!, in: new, alias: "A", dismissals: loaded)[0].dismissed)
+    }
+
+    func testARuleWithNoDismissalShowsNoButton() throws {
+        let file = try XCTUnwrap(SignalsFile.decode(Data(#"""
+        {"rules": [{"id": "sleep_short", "title": "T", "dismiss": null}, {"id": "odd", "dismiss": {"done": "no label"}}, {"id": "old"}],
+         "people": {"A": {"signals": [{"rule": "sleep_short", "status": "flag", "flag_key": "sleep_short:2026-12-06"},
+                                      {"rule": "odd", "status": "flag", "flag_key": "odd:1"},
+                                      {"rule": "old", "status": "flag"},
+                                      {"rule": "rest", "status": "clear", "flag_key": "x"}]}}}
+        """#.utf8)))
+        var dismissals = SignalDismissals()
+        dismissals.dismiss(alias: "A", flagKey: "sleep_short:2026-12-06")
+        for card in SignalCard.cards(for: file.people["A"]!, in: file, alias: "A", dismissals: dismissals) {
+            XCTAssertNil(card.dismissLabel, card.id)
+            XCTAssertFalse(card.dismissed, card.id)      // a stored key cannot hide a card that has no button
+        }
+        // The bundled sample: the sleep card is a flag with no button.
+        let sample = try XCTUnwrap(SampleSignals.load(bundle: Bundle(for: AppModel.self)))
+        XCTAssertNil(try XCTUnwrap(sample.rule("sleep_short")).dismiss)
+        XCTAssertNil(SignalCard.cards(for: sample.people[SampleSignals.alias]!, in: sample).first { $0.id == "sleep_short" }?.dismissLabel)
+    }
+
+    func testHoursCheckedKeepTheEnginesReasonWordForWord() throws {
+        let file = try XCTUnwrap(SampleSignals.load(bundle: Bundle(for: AppModel.self)))
+        let card = try XCTUnwrap(SignalCard.cards(for: file.people[SampleSignals.alias]!, in: file).first { $0.id == "rest_hr_high" })
+        XCTAssertEqual(card.hoursChecked.count, 4)
+        XCTAssertEqual(card.hoursChecked[1].reason, "The hour after exercise, when heart rate can still be raised. Not flagged.")
+        XCTAssertEqual(card.hoursChecked[1].exerciseLikely, true)
+        XCTAssertEqual(card.context, "2 high heart rate hours with few steps looked like exercise and were not counted.")
+        XCTAssertTrue(SignalFmt.hourChecked(card.hoursChecked[2]).hasSuffix("104.6 bpm · 12 steps"))
+
+        // Missing or odd fields never stop the card.
+        let odd = try XCTUnwrap(SignalsFile.decode(Data(#"""
+        {"people": {"A": {"signals": [{"rule": "rest_hr_high", "status": "clear", "hours_checked": [{"reason": "R"}, 5, {"t": "bad", "hr": "101"}]}]}}}
+        """#.utf8)))
+        let hours = odd.people["A"]!.signals[0].hoursChecked
+        XCTAssertEqual(hours.count, 2)
+        XCTAssertEqual(hours[0].reason, "R")
+        XCTAssertEqual(hours[1].hr, 101)
     }
 
     func testAnUnknownStatusIsNeverAFlagOrAnAllClear() {
@@ -261,5 +399,96 @@ final class SignalsTests: XCTestCase {
             XCTAssertFalse(status.label.lowercased().contains("diagnos"))
         }
         XCTAssertFalse(BodyContent.unsupportedText.lowercased().contains("accuracy"))
+    }
+
+    // MARK: Self-rated sleepiness
+
+    private func rating(_ felt: Int, _ predicted: Double?, person: String = "Live") -> SleepinessRating {
+        let t = FeedDate.parse("2026-12-06T10:20:00-06:00")!
+        return SleepinessRating(person: person, t: t, hour: t.hourStart, felt: felt, predicted: predicted)
+    }
+
+    func testTheSelfRatingTextComesFromTheFile() throws {
+        let file = try sample()
+        let text = try XCTUnwrap(file.selfRating)
+        XCTAssertEqual(text.question, "How sleepy do you feel right now?")
+        XCTAssertEqual(text.scale.map(\.value), Array(1...9))
+        XCTAssertEqual(text.label(9), "Very sleepy, great effort to keep alert")
+        XCTAssertEqual(text.minPairs, 5)
+        XCTAssertEqual(text.closePoints, 1)
+        XCTAssertNotNil(text.caveat)
+        // No block, or an incomplete one: nothing is shown, and nothing is made up.
+        XCTAssertNil(try XCTUnwrap(SignalsFile.decode(Data(#"{"people": {}}"#.utf8))).selfRating)
+        XCTAssertNil(try XCTUnwrap(SignalsFile.decode(Data(#"{"self_rating": {"question": "Q", "scale": [{"value": 1}]}}"#.utf8))).selfRating)
+    }
+
+    func testPredictedAgainstFeltArithmetic() throws {
+        let text = try XCTUnwrap(try sample().selfRating)
+        // Differences (felt - predicted): +1, +2, -0.5, +0.5, +3; the rating with no prediction is not a pair.
+        let records = [rating(6, 5), rating(7, 5), rating(4, 4.5), rating(5, 4.5), rating(9, 6), rating(3, nil)]
+        let c = RatingComparison(records, minPairs: text.minPairs, closePoints: text.closePoints)
+        XCTAssertEqual(c.ratings, 6)
+        XCTAssertEqual(c.pairs, 5)
+        XCTAssertTrue(c.ready)
+        XCTAssertEqual(try XCTUnwrap(c.meanDifference), 1.2, accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(c.meanGap), 1.4, accuracy: 1e-9)
+        XCTAssertEqual(c.close, 3)                      // +1, -0.5 and +0.5 are within 1 point
+        XCTAssertEqual(c.direction, "sleepier")
+        XCTAssertEqual(c.text(text), "Over 5 ratings you felt sleepier than predicted by 1.4 points on average; 3 of 5 were within 1 point.")
+
+        let alert = RatingComparison([rating(3, 5), rating(4, 5), rating(5, 5.5), rating(2, 4), rating(5, 5)], minPairs: 5, closePoints: 1)
+        XCTAssertEqual(alert.direction, "more alert")
+        XCTAssertEqual(try XCTUnwrap(alert.meanDifference), -1.1, accuracy: 1e-9)
+        XCTAssertEqual(RatingComparison([rating(5, 5), rating(4, 4)], minPairs: 2, closePoints: 1).direction, "the same")
+    }
+
+    func testTooFewPairsShowsTheCollectingLine() throws {
+        let text = try XCTUnwrap(try sample().selfRating)
+        let c = RatingComparison([rating(6, 5), rating(7, nil), rating(4, 4.5)], minPairs: text.minPairs, closePoints: text.closePoints)
+        XCTAssertFalse(c.ready)
+        XCTAssertNil(c.meanGap)
+        XCTAssertEqual(c.text(text), "Rate a few more times: the comparison appears after 5 ratings that have a prediction (2 so far).")
+        XCTAssertEqual(RatingComparison.fill("{a} and {b} and {a}", ["a": "1", "b": "2"]), "1 and 2 and 1")
+        XCTAssertEqual(SignalFmt.trimmed(1.4), "1.4")
+        XCTAssertEqual(SignalFmt.trimmed(2), "2")
+        XCTAssertEqual(SignalFmt.trimmed(0.25), "0.25")
+    }
+
+    func testRatingsAreStoredOnTheDeviceAndRoundTrip() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "rating-test"))
+        defaults.removePersistentDomain(forName: "rating-test")
+        XCTAssertTrue(SleepinessRating.load(defaults).isEmpty)
+        let list = [rating(6, 5.25), rating(3, nil, person: "E")]
+        SleepinessRating.save(list, defaults)
+        XCTAssertEqual(SleepinessRating.load(defaults), list)
+        defaults.removePersistentDomain(forName: "rating-test")
+    }
+
+    // MARK: The reading's own effective hours awake
+
+    func testAFatiguedReadingUnderTheLineSaysWhy() throws {
+        let under = try XCTUnwrap(FatiguedNote.lines(state: .fatigued, effectiveAwake: 9.4))
+        XCTAssertEqual(under.underLine, "This reading's own effective hours awake are 9.4, under the 15.84 line; it is labelled Fatigued because its heart rate and HRV sit closest to the Fatigued group.")
+        let over = try XCTUnwrap(FatiguedNote.lines(state: .fatigued, effectiveAwake: 17.25))
+        XCTAssertNil(over.underLine)
+        XCTAssertTrue(over.effective.contains("17.25"))
+        XCTAssertNil(FatiguedNote.lines(state: .rested, effectiveAwake: 9.4))
+        XCTAssertNil(FatiguedNote.lines(state: .fatigued, effectiveAwake: nil))
+    }
+
+    func testFeedRowsCarryTheReadingsOwnHours() throws {
+        let rows = try JSONDecoder().decode([FeedTimelineRow].self, from: Data(#"""
+        [{"t": "2026-12-05T11:00:00-06:00", "state": "fatigued", "hours_awake": 6.0, "sleep_hours": 4.76, "effective_awake": 9.4, "kss": 6.1},
+         {"t": "2026-12-05T12:00:00-06:00", "state": "asleep", "hours_awake": null, "sleep_hours": null, "effective_awake": null}]
+        """#.utf8))
+        XCTAssertEqual(rows[0].hourRow?.effectiveAwake, 9.4)
+        XCTAssertEqual(rows[0].hourRow?.sleepHours, 4.76)
+        XCTAssertEqual(rows[0].hourRow?.hoursAwake, 6)
+        XCTAssertNil(rows[1].hourRow?.effectiveAwake)
+        let now = try JSONDecoder().decode(FeedNow.self, from: Data(#"""
+        {"people": [{"alias": "Live", "state": "fatigued", "hours_awake": 6, "sleep_hours": 4.76, "effective_awake": 9.4, "kss": 6.1}]}
+        """#.utf8))
+        XCTAssertEqual(now.people[0].effectiveAwake, 9.4)
+        XCTAssertEqual(now.people[0].kss, 6.1)
     }
 }

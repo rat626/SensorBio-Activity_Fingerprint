@@ -12,6 +12,10 @@ struct LiveReading: Equatable {
     /// Steps over about the last hour.
     var steps: Double?
     var hoursAwake: Double?
+    /// The reading's own sleep length and effective hours awake (hours awake plus sleep short
+    /// of 8.16 h), as sent by the state engine. Nil when the source does not send them.
+    var sleepHours: Double?
+    var effectiveAwake: Double?
 
     func ageMinutes(at now: Date) -> Double { max(0, now.timeIntervalSince(time) / 60) }
 }
@@ -48,11 +52,81 @@ struct TeamPerson: Identifiable, Equatable {
     var id: String { alias }
 }
 
+/// Names the person gives to stored participants, for the team screens only. Kept on this
+/// phone (UserDefaults, by alias). They are display only: never sent to the assistant or any
+/// server, never logged. The alias stays visible beside a nickname.
+struct Nicknames: Equatable {
+    static let defaultsKey = "participantNicknames"
+    static let maxLength = 24
+
+    /// Chosen on this phone, by alias.
+    private(set) var local: [String: String]
+    /// Given by the signed-in account, by alias. Wins over a local name. (Not filled yet.)
+    var account: [String: String] = [:]
+
+    init(local: [String: String] = [:]) { self.local = local }
+
+    /// Trimmed, one line, at most `maxLength` characters; nil when nothing is left.
+    static func clean(_ raw: String) -> String? {
+        let oneLine = raw.components(separatedBy: .newlines).joined(separator: " ").trimmingCharacters(in: .whitespaces)
+        let cut = String(oneLine.prefix(maxLength)).trimmingCharacters(in: .whitespaces)
+        return cut.isEmpty ? nil : cut
+    }
+
+    func name(for alias: String) -> String? { account[alias] ?? local[alias] }
+
+    /// An empty name removes the nickname.
+    mutating func set(_ raw: String, for alias: String) { local[alias] = Self.clean(raw) }
+    mutating func reset() { local = [:] }
+    var isEmpty: Bool { local.isEmpty && account.isEmpty }
+
+    /// "Maya · Participant A" with a nickname, "Participant A" without: the alias label is always shown.
+    func label(alias: String, aliasLabel: String) -> String {
+        guard let name = name(for: alias), name != aliasLabel else { return aliasLabel }
+        return "\(name) · \(aliasLabel)"
+    }
+
+    /// The team with nicknames put in front of the alias labels, for showing only.
+    func applied(to team: TeamBoard) -> TeamBoard {
+        var out = team
+        out.people = team.people.map { p in
+            var p = p
+            p.label = label(alias: p.alias, aliasLabel: p.label)
+            return p
+        }
+        return out
+    }
+
+    static func load(_ defaults: UserDefaults = .standard) -> Nicknames {
+        Nicknames(local: (defaults.dictionary(forKey: defaultsKey) as? [String: String]) ?? [:])
+    }
+    func save(_ defaults: UserDefaults = .standard) { defaults.set(local, forKey: Self.defaultsKey) }
+}
+
 struct TeamBoard: Equatable {
     var people: [TeamPerson]
     /// True when this is the bundled invented sample, not the website's data.
     var isSample: Bool
     var fetchedAt: Date
+}
+
+/// What to say under a Fatigued reading about its own effective hours awake.
+enum FatiguedNote {
+    struct Lines: Equatable {
+        var effective: String
+        /// Set when the reading is under the 15.84 h line, so its label came from heart rate and HRV.
+        var underLine: String?
+    }
+
+    static func lines(state: BodyState, effectiveAwake: Double?) -> Lines? {
+        guard state == .fatigued, let e = effectiveAwake, e.isFinite, e >= 0 else { return nil }
+        let x = SignalFmt.trimmed((e * 100).rounded() / 100)
+        let line = SignalFmt.trimmed(Science.criticalWakeHours)
+        return Lines(effective: "Effective hours awake for this reading: \(x) (hours awake plus any sleep short of \(SignalFmt.trimmed(Science.sleepNeedHours)) h).",
+                     underLine: e < Science.criticalWakeHours
+                        ? "This reading's own effective hours awake are \(x), under the \(line) line; it is labelled Fatigued because its heart rate and HRV sit closest to the Fatigued group."
+                        : nil)
+    }
 }
 
 enum SourceError: LocalizedError, Equatable {

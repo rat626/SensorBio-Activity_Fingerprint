@@ -65,6 +65,59 @@ Then in Xcode: if it says the project changed on disk, choose **Use Version on D
 git checkout -- ios/FatigueMap.xcodeproj/project.pbxproj
 ```
 
+## Your own names for the stored participants
+
+| Names | On the Team tab |
+| --- | --- |
+| ![Names](docs/screenshots/after/team-names-light.png) | ![Team](docs/screenshots/after/team-nicknames-light.png) |
+
+On the Team tab, "Give participants your own names" (also Settings > Team > Names, or press and hold a name on the hour board) lets you name each stored participant, up to 24 characters. A name is shown in front of the alias, "Your name · Participant A", so it stays clear the person is a stored participant. Names are kept on the phone only: they are not sent to the website or the assistant, and Reset all names removes them. The screenshots use invented names.
+
+## Signing in (optional)
+
+Settings > **Account** signs the app in to the same account as the Vigil website. It is optional. **Signed out, the app is exactly what it was before sign-in existed**: the live feed, sample data and all three modes work, and nothing waits for the sign-in service. If the sign-in service cannot be reached, or no key is available, Settings says "Sign-in is not set up" and nothing else changes.
+
+| Signed out | Sign-in screen | Signed in (invented account) | A team board (invented account) |
+| --- | --- | --- | --- |
+| ![Signed out](docs/screenshots/after/account-signed-out-light.png) | ![Sign-in](docs/screenshots/after/account-sign-in-light.png) | ![Signed in](docs/screenshots/after/account-sample-signed-in-light.png) | ![Team](docs/screenshots/after/account-sample-team-light.png) |
+
+Signed in, the app:
+
+- keeps **mode** and **age** in step with the website. On sign-in the account's value wins if it has one; if the account has none, the phone's value is sent, but only if you actually chose it (the default mode and the assumed age of 25 are never sent). After that, a change on the phone is sent to the account.
+- shows whether your **band is linked** to the account. If it is not, "Link the band under my account's email" asks first, then links the band registered under the email you verified. Linking by Sensor Bio sign-in is done on the website only.
+- adds **My account's data** to Settings > Vigil live feed > Show, once a band is linked: the Now and My day screens then follow your own band through the website. The first load can take up to a minute.
+- adds your **teams** to the Team tab: a "Showing" menu switches between the public snapshot and each team's board. Members' names are the ones they chose on the website and are shown to team members only.
+
+If any of these calls fails, the app says so in a short note and carries on as if signed out (for example, "My account's data" falls back to the live band).
+
+### How it is built
+
+- Sign-in uses Clerk's iOS SDK ([clerk-ios](https://github.com/clerk/clerk-ios) 1.8.0, `ClerkKit` and `ClerkKitUI`) and its own sign-in screen. All of it sits behind one file, `FatigueMap/Services/ClerkBridge.swift`.
+- **No key is in this repository.** When the app starts it reads the Clerk *publishable* key (public by design) from `GET /api/app/config` on the website and remembers it for the next launch. As a fallback you can put `FM_CLERK_PUBLISHABLE_KEY = pk_test_...` in your git-ignored `Local.xcconfig`. A secret key (`sk_...`) is refused by the app and must never be put anywhere in it.
+- The session is kept by Clerk in this phone's Keychain. For each request to the website the app asks Clerk for the plain session token and sends it as `Authorization: Bearer ...`. The token is never stored by the app and never logged.
+- The website routes used: `GET /api/account`, `PUT /api/me/mode`, `PUT /api/me/age`, `GET /api/me/timeline`, `POST /api/sensorbio/link`, `GET /api/teams/<key>/board`. The app does not sync the calendar.
+
+### Your first sign-in
+
+In the Clerk dashboard for the website's Clerk application (once):
+
+1. **Native applications**: switch on **Native API**.
+2. On the same page, add an iOS app: **App ID Prefix** is your Apple team id, **Bundle ID** is your own bundle id, the `FM_BUNDLE_ID` in your `ios/Local.xcconfig` (not `com.fatiguemap.app` unless that is what you use).
+3. For Google sign-in: under "Allowlist for mobile SSO redirect" add `<your bundle id>://callback`. The app builds this address from its own bundle id; nothing in the project needs changing.
+4. The sign-in screen offers whatever the dashboard has switched on (email and password, Google). Its title is the Clerk application's name, set in the dashboard.
+
+Then on the phone:
+
+1. Pull and run the app as usual. Open **Settings**. Under **Account** you should see "Sign in or create account" within a few seconds. ("Sign-in is not set up" means the phone could not read the key from the website: check the network and that `https://fatigue-map-gamma.vercel.app/api/app/config` shows a key.)
+2. Tap it. Clerk's screen opens. Sign in with the account you use on the website (email and password is the safest first try).
+3. The screen closes by itself. Account now shows **Signed in** with your email, **Your band** (Linked, or Not linked with a button), and **Teams**.
+4. If you chose a mode or age on the website, the phone switches to it. Change the mode on the phone, then reload the website's account page: it should show the new mode.
+5. With a band linked: Settings > Vigil live feed > Show > **My account's data**, then open Now. It reads "Vigil live feed · You".
+6. Team tab > **Showing** > one of your teams.
+7. **Sign out** returns the app to the live feed.
+
+If something goes wrong, a red note under Account says what. "The website did not accept this sign-in" means the website's Clerk keys and the app's publishable key belong to different Clerk applications, or Native API is off.
+
 ## Choosing where the data comes from
 
 Settings > **Data source** has four choices.
@@ -160,6 +213,28 @@ What you see depends on the data source:
 
 If the website does not serve the file, or it has nothing for the person, the screen says "Not available yet" and is not treated as an error.
 
+### Dismissing a card, and the hours that were checked
+
+| Flagged | Hours we checked | Dismissed |
+| --- | --- | --- |
+| ![Flagged](docs/screenshots/after/personal-body-flagged-light.png) | ![Hours](docs/screenshots/after/personal-body-hours-checked-light.png) | ![Dismissed](docs/screenshots/after/personal-body-dismissed-dark.png) |
+
+- A "Worth checking" card whose rule offers it has one button with the engine's own words, for example **This was exercise**. Tapping it puts the card in a quiet **Dismissed** state with the engine's sentence and an **Undo**. The reading stays on the card. A dismissed card is not counted as worth checking, on the Now screen either.
+- The choice is remembered on the phone only (by alias and the engine's `flag_key`) and is not sent anywhere. A new event has a new key, so it is flagged again. A rule with no dismissal (sleep length) has no button.
+- The heart-rate card lists **Hours we checked**: each waking hour above 100 bpm with few steps, with the engine's reason word for word (for example why an hour was treated as exercise and not flagged).
+
+## How sleepy do you feel right now?
+
+![Self-rating](docs/screenshots/after/personal-now-self-rating-light.png)
+
+On the Now screen (Personal and Both), one tap from 1 to 9 on the Karolinska Sleepiness Scale. Each tap is kept on the phone with the time and the model's predicted sleepiness for that hour, if there is one. Under **Predicted against how you felt** the app lists your ratings (each can be deleted) and, once enough of them have a prediction, says how far apart the two were on average.
+
+The question, the scale, the sentences, the number of ratings needed and the caveat all come from the website's `signals.json`; if that file is not available the row is not shown. It is a first check on a handful of your own ratings, not a validation of the model.
+
+## A Fatigued reading under the 15.84 hour line
+
+The website's data now carries each reading's own hours awake, sleep length and effective hours awake (hours awake plus any sleep short of 8.16 h). When the Now screen shows a Fatigued reading that the state engine decided, it shows the effective hours awake, and when that is under 15.84 it says the reading is labelled Fatigued because its heart rate and HRV sit closest to the Fatigued group.
+
 ## Age
 
 Age changes one rule: the heart rate at which an hour counts as Active without steps (resting + 40% of the way to 208 − 0.7 × age). It is stored on the phone only.
@@ -170,7 +245,7 @@ The model and the rules are a port of the Python in `engine/`. Every constant is
 
 `FatigueMapTests/python_reference.json` holds outputs from the Python engine (`engine.alertness` and `engine.labels`) for made-up inputs: the model's building blocks at many inputs, a 54-hour run with two sleeps through `add_alertness`, and the state rules on a grid of inputs. It contains no participant data. `ScienceTests.swift` asserts the Swift code gives the same numbers. If the engine changes, produce the file again from the engine and re-run the tests.
 
-`AppLogicTests.swift` covers decoding the website's files, the Sensor Bio parsers, the OAuth helpers, the sleep plan, the calendar advice, the age line, the chat request, the SDK token replies, and the mapping from band readings to the app's hourly table. `ModeTests.swift` covers which tabs each mode shows, the team's "heading for a tired stretch" list, and reading `signals.json` and turning each status into its card (using the invented sample only).
+`AppLogicTests.swift` covers decoding the website's files, the Sensor Bio parsers, the OAuth helpers, the sleep plan, the calendar advice, the age line, the chat request, the SDK token replies, and the mapping from band readings to the app's hourly table. `ModeTests.swift` covers which tabs each mode shows, the team's "heading for a tired stretch" list, reading `signals.json` and turning each status into its card, dismissing a card and undoing it, the hours checked, the self-rating arithmetic and wording, and the Fatigued note (using the invented sample only). `AccountTests.swift` covers the sync rule for mode and age, the requests to the website's account routes, reading their answers and errors, refusing anything that is not a well-formed publishable key, and turning account data into the screens' models (invented fixtures only).
 
 Run everything:
 
@@ -184,7 +259,15 @@ One difference from the engine, also stated in the app: the engine gives a state
 
 | Thing | Status |
 | --- | --- |
-| Build and 52 unit tests | Pass (Xcode 27.2), from a fresh clone too |
+| Build and 79 unit tests | Pass (Xcode 27.2), from a fresh clone too |
+| Sign-in: signed out | Seen in the simulator: the app starts, reads the publishable key from the website, shows "Sign in or create account", and every other screen is unchanged |
+| Sign-in: Clerk's screen | Seen opening in the simulator with an email field and "Continue with Google". **Nobody signed in**: no account was created and no password typed |
+| Sign-in: everything after signing in | **Not run with a real account.** Not checked: the website accepting the app's token, mode and age sync, linking a band, "My account's data", team boards, Google sign-in, sign-out, and staying signed in across launches. The screens were seen with an invented account (`-accountSample YES`) and the logic is unit-tested |
+| Sign-in on a real iPhone | **Not run** |
+| Dismissing a card, Undo, Hours we checked | Seen in the simulator with the invented sample. A stored participant's flagged card with the button was seen from the live website |
+| Your own names for participants | The Names screen and names on the Team tab seen in the simulator (names set by launch argument). **Typing a name, press-and-hold Rename, Reset and the Settings entry were not tapped** |
+| Self-rated sleepiness | Seen in the simulator with sample data: five taps, the comparison sentence, the list. Deleting a rating was not tapped |
+| The Fatigued note | **Not seen on screen** (no Fatigued reading was live). The wording and the 15.84 comparison are unit-tested |
 | Every tab in each of the three modes, the first-launch chooser, light and dark mode | Seen running on an iPhone 16 simulator (iOS 26.5) |
 | Large text | Now, My day, Calendar, Team, Board and the chooser seen at the "accessibility large" size on the iPhone 16 simulator. The other accessibility sizes and the Settings forms were **not checked** |
 | Live feed | Seen showing a real, recent reading for the live band wearer, and the stored participants under aliases |
@@ -219,4 +302,7 @@ Launch arguments, used for the screenshots:
 | `-ask "question"` | Open the assistant and ask |
 | `-openBand YES` | Show the Direct band screen |
 | `-openBody YES` | Open the Body screen from Now. `-bodyScroll "Your patterns"` starts at that section; `-bodyAlias C` picks a stored participant when following the live wearer |
+| `-openBody YES -bodyScroll rest_hr_high` | Open the Body screen at one card (by rule id). `-bodyHours YES` opens "Hours we checked" |
+| `-openSignIn YES` | With `-tab settings`: show the sign-in screen as soon as sign-in is ready |
+| `-accountSample YES` | An invented signed-in account with one invented team, for screenshots. No network. `-accountTeam sample-0123456789ab` shows its board; `-feedPerson account` follows its data |
 | `-seedCalendar YES` | Simulator debug builds only: add "Test:" events to the simulator's calendar |

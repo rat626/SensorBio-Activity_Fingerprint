@@ -9,6 +9,9 @@ packages:
   SensorBioSDK:
     url: https://github.com/GetSensr-io/mobile_sensorbio_sdk_ios_binary.git
     exactVersion: 7.0.0
+  Clerk:
+    url: https://github.com/clerk/clerk-ios
+    exactVersion: 1.8.0
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -24,6 +27,10 @@ targets:
     dependencies:
       - package: SensorBioSDK
         product: SensorBioSDK
+      - package: Clerk
+        product: ClerkKit
+      - package: Clerk
+        product: ClerkKitUI
     info:
       path: FatigueMap/Info.plist
       properties:
@@ -44,6 +51,7 @@ targets:
         UIBackgroundModes:
           - bluetooth-central
         ITSAppUsesNonExemptEncryption: false
+        FMClerkPublishableKey: $(FM_CLERK_PUBLISHABLE_KEY)
         CFBundleURLTypes:
           - CFBundleURLName: com.fatiguemap.oauth
             CFBundleURLSchemes:

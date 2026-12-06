@@ -1,6 +1,15 @@
 {
-  "originHash" : "485b412dc84eb94b19dbbf3325bc0b89ddbf5bbad8769f29b9b6f30add9de642",
+  "originHash" : "a034bdd0e50b499c0c15d1738c6bb195640c3c7ee2a162d3cd73cb3e329a57f8",
   "pins" : [
+    {
+      "identity" : "clerk-ios",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/clerk/clerk-ios",
+      "state" : {
+        "revision" : "5cf3120d114ba33383a3c98cb56c62da8f109520",
+        "version" : "1.8.0"
+      }
+    },
     {
       "identity" : "mobile_sensorbio_sdk_ios_binary",
       "kind" : "remoteSourceControl",
@@ -8,6 +17,24 @@
       "state" : {
         "revision" : "b0be4f8e1ed4a7048bd75d436df1c466f4f27942",
         "version" : "7.0.0"
+      }
+    },
+    {
+      "identity" : "nuke",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/kean/Nuke",
+      "state" : {
+        "revision" : "9e37a277bdb527bf3ae71156ded1423f495f5168",
+        "version" : "13.2.3"
+      }
+    },
+    {
+      "identity" : "phonenumberkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/PhoneNumberKit/PhoneNumberKit",
+      "state" : {
+        "revision" : "77bee85ba05da94379b8863e78720a2e61472307",
+        "version" : "5.0.16"
       }
     }
   ],

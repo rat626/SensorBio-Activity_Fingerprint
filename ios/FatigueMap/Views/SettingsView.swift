@@ -7,11 +7,13 @@ struct SettingsView: View {
         NavigationStack {
             Form {
             Group {
+                AccountSection(account: model.account)
+
                 Section {
                     ForEach(AppMode.allCases) { mode in
                         ModeRow(mode: mode, selected: model.mode == mode) { model.mode = mode }
                     }
-                } header: { Text(AppMode.question) } footer: { Text("\(AppMode.changeNote) The choice stays on this phone.") }
+                } header: { Text(AppMode.question) } footer: { ModeFooter(account: model.account) }
 
                 if model.mode.hasPersonal {
                     Section {
@@ -35,6 +37,7 @@ struct SettingsView: View {
                                 ForEach(model.team?.isSample == false ? model.team?.people ?? [] : []) { p in
                                     Text(p.label).tag(p.alias)
                                 }
+                                AccountPersonOption(account: model.account)
                             }
                         } header: { Text("Vigil live feed") } footer: {
                             Text("The live band wearer is checked once a minute. The others are people from the website's stored public snapshot, shown under aliases.")
@@ -102,6 +105,16 @@ struct SettingsView: View {
                     }
                 }
 
+                if model.mode.hasTeam {
+                    Section {
+                        NavigationLink { NamesView() } label: {
+                            LabeledContent("Names", value: model.nicknames.isEmpty ? "Aliases only" : "Your own names")
+                        }
+                    } header: { Text("Team") } footer: {
+                        Text("Give the stored participants names you choose. Kept on this phone only.")
+                    }
+                }
+
                 Section {
                     NavigationLink("Sources and thresholds") { SourcesView() }
                     LabeledContent("Last refreshed", value: model.lastLoaded.map { Fmt.time($0) } ?? "Not yet")
@@ -114,6 +127,7 @@ struct SettingsView: View {
             }
             .themedForm()
             .navigationTitle("Settings")
+            .modifier(SignInSheet(account: model.account))
         }
     }
 
