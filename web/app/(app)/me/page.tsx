@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import AgeField from "@/components/AgeField";
 import BodySignals from "@/components/BodySignals";
+import { healthCards } from "@/components/healthCards";
 import SelfRating from "@/components/SelfRating";
 import PatternsPanel from "@/components/PatternsPanel";
 import PersonView from "@/components/PersonView";
@@ -11,6 +12,7 @@ import { Loading } from "@/components/Shell";
 import { api, useAccount } from "@/lib/account";
 import { applyAge, ASSUMED_AGE, LINE_PER_YEAR } from "@/lib/age";
 import { useAge } from "@/lib/ageStore";
+import { useDismissals } from "@/lib/dismissStore";
 import { useMode } from "@/lib/modeStore";
 import { PATTERN_MIN_HOURS, PATTERN_PERCENTILES, patternsFromRows, useSignals } from "@/lib/signals";
 import { AUTH_ENABLED, REPLAY_FOLLOW } from "@/lib/config";
@@ -57,6 +59,7 @@ export default function MePage() {
   const { age } = useAge();
   const { mode } = useMode();
   const signals = useSignals();
+  const dismissals = useDismissals();
   // In Personal mode nothing on this page speaks of a team.
   const groupName = mode === "personal" ? "the sample group" : undefined;
   const [choice, setChoice] = useState<string | null>(null);
@@ -151,7 +154,12 @@ export default function MePage() {
             : "Assumed, not measured: age 25, and the sample group's resting heart rate, taken from sleep."
         }
         groupName={groupName}
-        settings={
+        settingsCards={[
+          {
+            id: "age",
+            title: "Age",
+            summary: m.age != null ? `Set to ${m.age}` : `Not set, ${ASSUMED_AGE} assumed`,
+            content: (
           <AgeField
             effect={
               m.age != null && m.hr_moderate != null ? (
@@ -162,34 +170,44 @@ export default function MePage() {
               ) : null
             }
           />
-        }
-        health={
-          signals && myPatterns ? (
-            <>
-              {signals.self_rating && (
-                <SelfRating
-                  spec={signals.self_rating}
-                  who="me"
-                  hour={last.t}
-                  predicted={last.kss ?? null}
-                  note={last.kss == null ? "Your own band's hours do not carry a prediction yet, so ratings are kept and compared once they do." : undefined}
-                />
-              )}
-              <BodySignals
-                data={signals}
-                signals={null}
-                empty="Body signals are worked out for the sample snapshot only so far. For your own band they are not computed yet, so no card is shown here. That is not the same as nothing to flag."
-              />
-              <PatternsPanel
-                map={data.map}
-                patterns={myPatterns}
-                data={signals}
-                me
-                name="You"
-                note={`Learned on this page from the ${m.rows.length} hours your band has sent so far. It updates as you wear it.`}
-              />
-            </>
-          ) : undefined
+            ),
+          },
+        ]}
+        cards={
+          signals && myPatterns
+            ? healthCards({
+                data: signals,
+                signals: null,
+                dismissals,
+                patterns: myPatterns,
+                rating: signals.self_rating ? (
+                  <SelfRating
+                    spec={signals.self_rating}
+                    who="me"
+                    hour={last.t}
+                    predicted={last.kss ?? null}
+                    note={last.kss == null ? "Your own band's hours do not carry a prediction yet, so ratings are kept and compared once they do." : undefined}
+                  />
+                ) : undefined,
+                body: (
+                  <BodySignals
+                    data={signals}
+                    signals={null}
+                    empty="Body signals are worked out for the sample snapshot only so far. For your own band they are not computed yet, so no card is shown here. That is not the same as nothing to flag."
+                  />
+                ),
+                ranges: (
+                  <PatternsPanel
+                    map={data.map}
+                    patterns={myPatterns}
+                    data={signals}
+                    me
+                    name="You"
+                    note={`Learned on this page from the ${m.rows.length} hours your band has sent so far. It updates as you wear it.`}
+                  />
+                ),
+              })
+            : undefined
         }
         action={
           <button type="button" className="btn" onClick={() => setShowSample(true)}>
@@ -229,8 +247,7 @@ export default function MePage() {
       banner={
         <div className="sample-banner" role="note">
           <div>
-            <strong>{lead}</strong> This is {person.label}&apos;s real week from the {mode === "personal" ? "sample data" : "sample team"}, shown the way your
-            own map would look: one body through the day.
+            <strong>{lead}</strong> {person.label}&apos;s real week, shown the way your own map would look.
           </div>
           <div className="sample-actions">
             <label>
@@ -255,24 +272,35 @@ export default function MePage() {
           </div>
         </div>
       }
-      health={
-        signals?.people[alias] ? (
-          <>
-            {signals.self_rating && shownRows.length > 0 && (
-              <SelfRating
-                spec={signals.self_rating}
-                who={alias}
-                hour={shownRows[shownRows.length - 1].t}
-                predicted={shownRows[shownRows.length - 1].kss ?? null}
-                note={`This is the sample, so the prediction is ${person.label}'s for their newest hour, not yours.`}
-              />
-            )}
-            <BodySignals data={signals} signals={signals.people[alias].signals} who={alias} note={`This is the sample, so "you" on these cards means ${person.label}.`} />
-            <PatternsPanel map={data.map} patterns={signals.people[alias].patterns} data={signals} me name="You" note={`This is the sample, so these are ${person.label}'s ranges.`} />
-          </>
-        ) : undefined
+      cards={
+        signals?.people[alias]
+          ? healthCards({
+              data: signals,
+              signals: signals.people[alias].signals,
+              who: alias,
+              dismissals,
+              patterns: signals.people[alias].patterns,
+              rating:
+                signals.self_rating && shownRows.length > 0 ? (
+                  <SelfRating
+                    spec={signals.self_rating}
+                    who={alias}
+                    hour={shownRows[shownRows.length - 1].t}
+                    predicted={shownRows[shownRows.length - 1].kss ?? null}
+                    note={`This is the sample, so the prediction is ${person.label}'s for their newest hour, not yours.`}
+                  />
+                ) : undefined,
+              body: <BodySignals data={signals} signals={signals.people[alias].signals} who={alias} note={`This is the sample, so "you" on these cards means ${person.label}.`} />,
+              ranges: <PatternsPanel map={data.map} patterns={signals.people[alias].patterns} data={signals} me name="You" note={`This is the sample, so these are ${person.label}'s ranges.`} />,
+            })
+          : undefined
       }
-      settings={
+      settingsCards={[
+        {
+          id: "age",
+          title: "Age",
+          summary: age !== null ? `Set to ${age}` : `Not set, ${ASSUMED_AGE} assumed`,
+          content: (
         <AgeField
           effect={
             aged && person.hr_moderate != null ? (
@@ -283,7 +311,9 @@ export default function MePage() {
             ) : null
           }
         />
-      }
+          ),
+        },
+      ]}
     />
   );
 }

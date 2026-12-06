@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import BodySignals from "@/components/BodySignals";
+import { healthCards } from "@/components/healthCards";
 import PatternsPanel from "@/components/PatternsPanel";
 import PersonView from "@/components/PersonView";
 import { Loading } from "@/components/Shell";
 import { useAccount } from "@/lib/account";
 import { useData } from "@/lib/data";
+import { useDismissals } from "@/lib/dismissStore";
 import { useLive } from "@/lib/live";
 import { useMode } from "@/lib/modeStore";
 import { nicknameId, teamIdOf } from "@/lib/nicknames";
@@ -24,6 +26,7 @@ export default function PersonPage() {
   // Team mode is about the people you look after, so a member's page leaves the personal calendar out.
   const { mode } = useMode();
   const signals = useSignals();
+  const dismissals = useDismissals();
   // Opened from a team the viewer owns ("?team=<key>"): their own name for this sample member is shown.
   // The name lives in their account only, so the public page keeps "Participant A".
   const { account } = useAccount();
@@ -72,13 +75,18 @@ export default function PersonPage() {
       asOfDay={dayOf(data.now.as_of)}
       scaledBy={person?.scaled_by}
       calendar={mode !== "team"}
-      health={
-        signals && own ? (
-          <>
-            <BodySignals data={signals} signals={own.signals} who={alias} note={`These cards are written to the wearer, so "you" here means ${name}.`} />
-            <PatternsPanel map={data.map} patterns={own.patterns} data={signals} me={false} name={name} note={`Written to the wearer, so "your" here means ${name}.`} />
-          </>
-        ) : undefined
+      cards={
+        signals && own
+          ? healthCards({
+              data: signals,
+              signals: own.signals,
+              who: alias,
+              dismissals,
+              patterns: own.patterns,
+              body: <BodySignals data={signals} signals={own.signals} who={alias} note={`These cards are written to the wearer, so "you" here means ${name}.`} />,
+              ranges: <PatternsPanel map={data.map} patterns={own.patterns} data={signals} me={false} name={name} note={`Written to the wearer, so "your" here means ${name}.`} />,
+            }).map((c) => (c.id === "patterns" ? { ...c, title: "Own ranges" } : c))
+          : undefined
       }
       action={
         <Link href={team ? `/teams/${team.key}` : "/team"} className="btn">

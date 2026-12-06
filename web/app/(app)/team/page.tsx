@@ -78,7 +78,6 @@ export default function TeamPage() {
             Sample team · {people.length} people · snapshot from {snapshotTime}
           </p>
           <h1>Team overview</h1>
-          <p className="sub">Who is rested, who is strained and who is heading for a tired stretch, from each person&apos;s Sensor Bio band.</p>
         </div>
         <div className="view-toggle" role="tablist" aria-label="View">
           <button type="button" role="tab" aria-selected={view === "board"} className={view === "board" ? "is-active" : undefined} onClick={() => pick("board")}>
@@ -97,7 +96,7 @@ export default function TeamPage() {
             {heading}
             <small> of {nowPeople.length}</small>
           </span>
-          <span className="kpi-note">Severe sleepiness now or likely within 3 hours</span>
+          <span className="kpi-note">Now or within 3 hours</span>
         </div>
         <div className="kpi">
           <span className="kpi-label">Strained now</span>
@@ -129,13 +128,7 @@ export default function TeamPage() {
         <section className="panel">
           <div className="panel-head">
             <div>
-              <h2>Everyone, hour by hour</h2>
-              <p className="sub">
-                One row per person, one column per hour, coloured by the state their body was in.{" "}
-                {boardDay === asOfDay
-                  ? `People expected to reach severe sleepiness soonest are at the top. This is a saved snapshot from ${snapshotTime}, not this minute.`
-                  : `Showing ${dayLabel(boardDay)}, an earlier recorded day.`}
-              </p>
+              <h2>{boardDay === asOfDay ? "Who needs attention first" : `Everyone on ${dayLabel(boardDay)}`}</h2>
               {status}
             </div>
             <div className="board-tools">
@@ -164,7 +157,9 @@ export default function TeamPage() {
             </div>
           </div>
           <TeamBoard map={map} people={people} timeline={timeline} now={nowPeople} day={boardDay} nowHour={boardDay === asOfDay ? hourOf(now.as_of) : null} />
-          <p className="footnote">Empty cells are hours with no reading, usually because the band was not worn or had not synced. Click a row to open that person.</p>
+          <p className="footnote">
+            One row per person, one column per hour. {boardDay === asOfDay ? "Soonest expected severe sleepiness first. " : ""}Empty cells have no reading. Click a row to open that person.
+          </p>
           {rules}
         </section>
       ) : (

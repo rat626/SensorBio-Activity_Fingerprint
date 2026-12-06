@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import AskBox from "@/components/AskBox";
+import AskBox, { useAskEnabled } from "@/components/AskBox";
+import SectionCards, { type SectionCard } from "@/components/SectionCards";
 import CalendarImport from "@/components/CalendarImport";
 import CircadianCard from "@/components/CircadianCard";
 import DayStrip, { disagrees, type StripEvent } from "@/components/DayStrip";
 import FlowSection from "@/components/FlowSection";
-import Fold from "@/components/Fold";
 import HourProfileChart from "@/components/HourProfileChart";
 import Legend from "@/components/Legend";
 import OutlookPanel from "@/components/OutlookPanel";
@@ -61,10 +61,10 @@ export interface PersonViewProps {
   banner?: ReactNode;
   /** Button or link at the right of the header. */
   action?: ReactNode;
-  /** Shown after the "what is likely next" and Ask panels, for settings such as age. */
-  settings?: ReactNode;
-  /** Health sections (body signals, own normal ranges), shown after the settings. */
-  health?: ReactNode;
+  /** Summary cards from the page: the health sections (rating, body signals, own ranges). Shown after Calendar and Ask. */
+  cards?: SectionCard[];
+  /** Summary cards shown last, for settings such as age. */
+  settingsCards?: SectionCard[];
   /** False leaves out the calendar section and every calendar sentence (Team mode). */
   calendar?: boolean;
 }
@@ -72,11 +72,12 @@ export interface PersonViewProps {
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const hours1 = (x: number) => (Math.round(x * 10) / 10).toLocaleString("en-US");
 
-export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRows, usual, group, groupName, circadian, hrModerate, ageNote, current, asOfDay, scaledBy, sample = true, banner, action, settings, health, calendar: withCalendar = true }: PersonViewProps) {
+export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRows, usual, group, groupName, circadian, hrModerate, ageNote, current, asOfDay, scaledBy, sample = true, banner, action, cards: pageCards = [], settingsCards = [], calendar: withCalendar = true }: PersonViewProps) {
   const me = mode === "me";
   const subject = me ? "You" : name;
   const your = me ? "your" : "their";
   const Your = me ? "Your" : `${name}'s`;
+  const askOn = useAskEnabled();
   const [day, setDay] = useState<string | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
 
@@ -296,22 +297,6 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
     };
   }, [latestRow, current?.state, current?.reading_age_minutes, cal, occurrences, flagHours, name, sample, outlook, calendarLine, worstLine, activeDay, rows, usual, sleep]);
 
-  // A link such as /me#calendar arrives before the data does, so the browser has nothing to
-  // scroll to yet. Go there once, when the sections exist.
-  const hasRows = allRows.length > 0;
-  useEffect(() => {
-    const id = window.location.hash.slice(1);
-    if (!hasRows || !/^[a-z-]+$/.test(id)) return;
-    // The Ask panel appears a moment later than the rest, so look a few times.
-    let tries = 0;
-    const timer = setInterval(() => {
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ block: "start" });
-      if (el || ++tries >= 10) clearInterval(timer);
-    }, 200);
-    return () => clearInterval(timer);
-  }, [hasRows]);
-
   const stateLine = current?.live
     ? `Live from ${your} band, reading ${ageLabel(current.reading_age_minutes ?? undefined)}.`
     : latestRow
@@ -320,65 +305,9 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
         : `From ${your} newest synced hour, ${lastSeen} on ${dayLabel(dayOf(latestRow.t))}.`
       : "No readings yet.";
 
-  return (
-    <div className="person">
-      {banner}
-      <section className="panel hero-panel">
-        <div className="hero-state">
-          <span className="avatar avatar-lg">{dot}</span>
-          <div className="person-title">
-            <p className="eyebrow">{eyebrow}</p>
-            <h1 className="state-word">
-              <span className="swatch swatch-lg" style={{ background: currentState.color }} />
-              {currentState.label}
-              {stale && <span className="badge badge-stale">Last seen {lastSeen}</span>}
-              {current?.live && <span className="badge badge-live">Live</span>}
-            </h1>
-            {verdict && <p className={`hero-verdict is-${verdict.tone}`}>{verdict.text}</p>}
-            <p className="sub">{stateLine}</p>
-          </div>
-          {action}
-        </div>
-        <div className="hero-grid">
-          <WakeGauge clock={clock} me={me} at={stale ? lastSeen : null} />
-          <dl className="hero-stats">
-            <div>
-              <dt>Heart rate</dt>
-              <dd>
-                {latestHr != null ? Math.round(latestHr) : "–"}
-                <small> bpm</small>
-              </dd>
-            </div>
-            <div>
-              <dt>HRV</dt>
-              <dd>
-                {latestHrv != null ? Math.round(latestHrv) : "–"}
-                <small> ms</small>
-              </dd>
-            </div>
-            <div>
-              <dt>Sleep, last night</dt>
-              <dd>
-                {clock ? clock.sleptHours : "–"}
-                <small> h</small>
-              </dd>
-            </div>
-            <div>
-              <dt>Days recorded</dt>
-              <dd>{days.length}</dd>
-            </div>
-          </dl>
-        </div>
-      </section>
-
-      {outlook && <OutlookPanel me={me} name={name} outlook={outlook} calendar={calendarLine} worst={worstLine} hasRisk={hasRisk} />}
-      {withCalendar && (
+  const calendarContent = (
       <section className="panel" id="calendar">
-        <h2>Calendar</h2>
-        <p className="sub">
-          Link a calendar and each event is checked against {hasRisk ? "predicted sleepiness" : `the hours ${me ? "you are" : "this person is"} usually Fatigued`}, so a meeting or a drive that
-          falls in a tired hour is flagged before it happens.
-        </p>
+        <p className="sub">Each event is checked against {hasRisk ? "predicted sleepiness" : "usually Fatigued hours"}, so a meeting or a drive in a tired hour is flagged before it happens.</p>
         <CalendarImport
           summary={cal ? `${occurrences.length} ${occurrences.length === 1 ? "event" : "events"} in range, ${flaggedTotal} ${hasRisk ? "with predicted sleepiness of 7 or more" : "in usually Fatigued hours"}` : null}
         />
@@ -413,7 +342,6 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
                 ))}
               </ul>
             )}
-            <p className="sub">Events also sit on the hour-by-hour strip under &quot;Day by day&quot; below.</p>
           </>
         )}
         <details className="howto fineprint">
@@ -425,15 +353,9 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
           </p>
         </details>
       </section>
-      )}
-      <AskBox context={chatContext} me={me} name={name} />
-      {health}
-      {settings}
-
-      <h2 className="fold-heading">More detail</h2>
-      {hasFit(circadian) && (
-        <Fold id="clock" title={`${Your} body clock`} hint={`The daily rhythm in ${your} heart rate, and where its low point falls.`}>
-          <CircadianCard
+  );
+  const clockContent = hasFit(circadian) ? (
+    <CircadianCard
           me={me}
           name={name}
           fit={circadian}
@@ -441,10 +363,9 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
           dayName={activeDay ? dayLabel(activeDay) : "the day shown"}
           nowHour={latestRow && activeDay === dayOf(latestRow.t) ? hourOf(latestRow.t) : null}
         />
-        </Fold>
-      )}
-
-      <Fold id="usual" title={`${Your} usual pattern`} hint={strainedWindow ? `Most often under strain from ${windowLabel(strainedWindow)}. Which state usually follows which, and the rules behind each state.` : "Which state usually follows which, and the rules behind each state."}>
+  ) : null;
+  const usualContent = (
+    <>
       {latestRow && (
         <FlowSection
           map={map}
@@ -525,9 +446,10 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
         </p>
         <StateRules withClock={hasRisk} hrModerate={hrModerate} hrWhose={me ? "you" : name} ageNote={ageNote} />
       </section>
-      </Fold>
-
-      <Fold id="days" title={"Day by day"} hint={`${days.length} recorded ${days.length === 1 ? "day" : "days"}, hour by hour, with heart rate, HRV and steps for any hour.`}>
+    </>
+  );
+  const daysContent = (
+    <>
       <section className="panel">
         <div className="panel-head">
           <div>
@@ -691,10 +613,9 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
           </div>
         </section>
       )}
-      </Fold>
-
-      {Object.keys(visits).length > 0 && (
-        <Fold id="fingerprint" title={`${Your} fingerprint on the state map`} hint={fingerprintSentence(subject, allRows, map, me)}>
+    </>
+  );
+  const fingerprintContent = (
           <section className="panel">
           <div className="panel-head">
             <div>
@@ -726,8 +647,89 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
               : `Readings are compared with ${me ? "your" : "this person's"} own averages, so the same heart rate can land two people on different circles.`}
           </p>
         </section>
-        </Fold>
-      )}
+  );
+
+  const dayCount = `${days.length} ${days.length === 1 ? "day" : "days"}`;
+  const sectionCards: SectionCard[] = [
+    ...(withCalendar
+      ? [
+          {
+            id: "calendar",
+            title: "Calendar",
+            summary: cal ? (flaggedTotal > 0 ? `${flaggedTotal} ${flaggedTotal === 1 ? "event" : "events"} in a tired hour` : `${upcoming.length} coming up, none in a tired hour`) : "Link it to check meetings",
+            tone: cal && flaggedTotal > 0 ? ("warn" as const) : undefined,
+            content: calendarContent,
+          },
+        ]
+      : []),
+    ...(askOn && chatContext ? [{ id: "ask", title: "Ask", summary: me ? "Ask about my day in plain words" : `Ask about ${name}'s day`, content: <AskBox context={chatContext} me={me} name={name} /> }] : []),
+    ...pageCards,
+    { id: "days", title: "Day by day", summary: `${dayCount}, hour by hour`, content: daysContent },
+    {
+      id: "usual",
+      title: "Usual pattern",
+      summary: strainedWindow ? `Most strained ${windowLabel(strainedWindow)}` : "No strained hours yet",
+      content: usualContent,
+    },
+    ...(clockContent ? [{ id: "clock", title: "Body clock", summary: `Daily rhythm in ${your} heart rate`, content: clockContent }] : []),
+    ...(Object.keys(visits).length > 0 ? [{ id: "fingerprint", title: "State map", summary: `Where ${your} hours land`, content: fingerprintContent }] : []),
+    ...settingsCards,
+  ];
+
+  return (
+    <div className="person">
+      {banner}
+      <section className="panel hero-panel">
+        <div className="hero-state">
+          <span className="avatar avatar-lg">{dot}</span>
+          <div className="person-title">
+            <p className="eyebrow">{eyebrow}</p>
+            <h1 className="state-word">
+              <span className="swatch swatch-lg" style={{ background: currentState.color }} />
+              {currentState.label}
+              {stale && <span className="badge badge-stale">Last seen {lastSeen}</span>}
+              {current?.live && <span className="badge badge-live">Live</span>}
+            </h1>
+            {verdict && <p className={`hero-verdict is-${verdict.tone}`}>{verdict.text}</p>}
+            {/* An old reading is spelled out in the panel below, so it is not said twice. */}
+            {!(stale && outlook) && <p className="sub">{stateLine}</p>}
+          </div>
+          {action}
+        </div>
+        <div className="hero-grid">
+          <WakeGauge clock={clock} at={stale ? lastSeen : null} />
+          <dl className="hero-stats">
+            <div>
+              <dt>Heart rate</dt>
+              <dd>
+                {latestHr != null ? Math.round(latestHr) : "–"}
+                <small> bpm</small>
+              </dd>
+            </div>
+            <div>
+              <dt>HRV</dt>
+              <dd>
+                {latestHrv != null ? Math.round(latestHrv) : "–"}
+                <small> ms</small>
+              </dd>
+            </div>
+            <div>
+              <dt>Last sleep</dt>
+              <dd>
+                {clock ? clock.sleptHours : "–"}
+                <small> h</small>
+              </dd>
+            </div>
+            <div>
+              <dt>Days</dt>
+              <dd>{days.length}</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      {outlook && <OutlookPanel me={me} name={name} outlook={outlook} calendar={calendarLine} worst={worstLine} hasRisk={hasRisk} />}
+      <SectionCards cards={sectionCards} label={me ? "More about my day" : `More about ${name}`} />
     </div>
   );
 }

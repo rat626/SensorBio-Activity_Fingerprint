@@ -5,7 +5,7 @@ import { ModeLanding } from "@/components/Mode";
 import { AUTH_ENABLED, DATA_SOURCE, SOURCES_URL } from "@/lib/config";
 import { MODE_HINT, MODE_QUESTION } from "@/lib/mode";
 
-export const metadata: Metadata = { title: "Vigil: see fatigue before it shows" };
+export const metadata: Metadata = { title: "Vigil: see a tired stretch coming" };
 
 const COLORS: Record<string, string> = { r: "#4c9f70", a: "#3b82c4", c: "#d9a441", f: "#c0504d", s: "#aab1bd" };
 
@@ -18,10 +18,20 @@ const PREVIEW = [
 ];
 
 const STATES = [
-  { key: "r", label: "Rested", text: "HRV at or above your own average and heart rate at or below it." },
-  { key: "a", label: "Active", text: "A thousand or more steps in the hour: you are moving." },
-  { key: "c", label: "Recovering", text: "HRV is down and heart rate is up against your own averages. Your body is under load." },
-  { key: "f", label: "Fatigued", text: "Under load, time awake plus missed sleep has passed 15.84 hours, and a published sleepiness model predicts severe sleepiness." },
+  { key: "r", label: "Rested", text: "HRV at or above your own average, heart rate at or below it." },
+  { key: "a", label: "Active", text: "1,000 or more steps in the hour, or a heart rate at moderate exercise level with no steps." },
+  { key: "c", label: "Recovering", text: "Strained: HRV down and heart rate up against your own averages." },
+  { key: "f", label: "Fatigued", text: "Strained, past about 16 hours awake counting missed sleep, and predicted sleepiness of 7 of 9 or more." },
+];
+
+// What the product does, one line each.
+const FEATURES = [
+  { title: "What is likely next", text: "One sentence per person: the state now, when severe sleepiness is expected, and what to do." },
+  { title: "Team board", text: "Everyone on one screen, sorted by who needs attention first." },
+  { title: "Calendar check", text: "Flags a meeting or a drive that lands in a tired hour, before it happens." },
+  { title: "Body signals", text: "Short sleep or a high resting heart rate, shown as worth checking. Never a diagnosis." },
+  { title: "Ask about my day", text: "Plain-language answers that explain the numbers on the page." },
+  { title: "Live band and iPhone app", text: "A worn band shows up within minutes, on the site and in the app." },
 ];
 
 export default function Landing() {
@@ -34,9 +44,7 @@ export default function Landing() {
         </Link>
         <nav className="site-nav" aria-label="Page sections">
           <a href="#choose">Choose your mode</a>
-          <a href="#teams">For teams</a>
-          <a href="#personal">For you</a>
-          <a href="#how">How it works</a>
+          <a href="#what">What it does</a>
           <a href="#science">The science</a>
         </nav>
         <div className="site-actions">
@@ -61,10 +69,16 @@ export default function Landing() {
         <section className="hero">
           <div className="hero-copy">
             <p className="pill">Built on Sensor Bio band data</p>
-            <h1>See fatigue before it shows.</h1>
+            <h1>See a tired stretch coming.</h1>
             <p className="hero-sub">
-              Vigil reads heart rate, HRV, steps and sleep from a Sensor Bio band and places every hour on a map of body states. Use it for a whole
-              team, or just for yourself.
+              Vigil reads a Sensor Bio band and says who is strained now, who is heading for severe sleepiness in the next hours, and what to move. For
+              the people you are responsible for, or just for you.
+            </p>
+            <p className="hero-cite">
+              Lab studies saw attention lapses begin after about 16 hours awake.{" "}
+              <a className="link" href={SOURCES_URL} target="_blank" rel="noreferrer">
+                Van Dongen and others, 2003
+              </a>
             </p>
             <div className="hero-cta">
               {AUTH_ENABLED ? (
@@ -95,7 +109,7 @@ export default function Landing() {
               <span />
               <span />
               <span />
-              <em>Team board · today</em>
+              <em>Illustration with invented people</em>
             </div>
             <div className="preview-body">
               {PREVIEW.map((p) => (
@@ -131,73 +145,26 @@ export default function Landing() {
 
         <section id="choose" className="choose">
           <h2>{MODE_QUESTION}</h2>
-          <p className="choose-sub">Pick one and the whole site reshapes around it: the menu, the home page and what each page shows. {MODE_HINT}</p>
+          <p className="choose-sub">{MODE_HINT}</p>
           <ModeLanding />
         </section>
 
-        <section className="split">
-          <article id="teams" className="feature">
-            <p className="feature-tag">For teams</p>
-            <h2>One board for the whole crew</h2>
-            <p>For managers, coaches and shift leads who need to know who can take the next load and who needs a break.</p>
-            <ul>
-              <li>Everyone, hour by hour, with the people under the most load at the top.</li>
-              <li>A shared state map where each person is a dot that moves as their body changes.</li>
-              <li>Replay any recorded day and watch a workout turn into recovery.</li>
-              {AUTH_ENABLED && <li>Create a team, then invite people with a link or add them by email.</li>}
-            </ul>
-            <Link href="/team" className="btn">
-              Open the sample team
-            </Link>
-          </article>
-          <article id="personal" className="feature feature-alt">
-            <p className="feature-tag">For you</p>
-            <h2>Your own map, no team attached</h2>
-            <p>For anyone who wants to know when they run out of steam, without sharing it with anybody.</p>
-            <ul>
-              <li>The state you are in right now, and how long you have been awake.</li>
-              <li>The hours of the day when your body is most often under strain.</li>
-              <li>Your fingerprint: the states you live in, and the ones you never reach.</li>
-              <li>Drop in your calendar to spot meetings that land in your tired hours.</li>
-            </ul>
-            <Link href="/me" className="btn">
-              See a personal map
-            </Link>
-          </article>
-        </section>
-
-        <section id="how" className="steps">
-          <h2>How it works</h2>
-          <ol>
-            <li>
-              <span className="step-n">1</span>
-              <h3>Wear the band</h3>
-              <p>A Sensor Bio band records heart rate, HRV, steps and sleep, and syncs every few minutes through its phone app.</p>
-            </li>
-            <li>
-              <span className="step-n">2</span>
-              <h3>{AUTH_ENABLED ? "Link your account" : "Readings arrive"}</h3>
-              <p>
-                {AUTH_ENABLED
-                  ? "Sign up, then connect your Sensor Bio account. Vigil can only read the data of the account you connect."
-                  : "Each hour of readings is compared with that person's own averages, not with anyone else's."}
-              </p>
-            </li>
-            <li>
-              <span className="step-n">3</span>
-              <h3>Read the map</h3>
-              <p>Every hour lands on a circle of the state map. You see the state now, the day so far, and the pattern over the week.</p>
-            </li>
-          </ol>
+        <section id="what" className="what">
+          <h2>What it does</h2>
+          <ul className="what-grid">
+            {FEATURES.map((f) => (
+              <li key={f.title}>
+                <h3>{f.title}</h3>
+                <p>{f.text}</p>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section id="science" className="science">
           <div>
-            <h2>Four states, each with a published rule</h2>
-            <p>
-              The cut-offs come from sleep and heart-rate research, and every one is listed with its source. Where a number is our own engineering choice, the
-              sources page says so.
-            </p>
+            <h2>Every state has a published rule</h2>
+            <p>Cut-offs come from sleep and heart-rate research, each listed with its source. Our own engineering choices are labelled as such.</p>
             <a className="btn" href={SOURCES_URL} target="_blank" rel="noreferrer">
               Read the sources
             </a>
