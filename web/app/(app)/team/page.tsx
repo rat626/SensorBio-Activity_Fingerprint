@@ -2,11 +2,13 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import ColorBy, { ClockNote, type ColorMode } from "@/components/ColorBy";
 import Legend from "@/components/Legend";
 import LiveLine from "@/components/LiveLine";
 import RankList from "@/components/RankList";
 import { Loading } from "@/components/Shell";
 import StateMap from "@/components/StateMap";
+import StateRules from "@/components/StateRules";
 import TeamBoard from "@/components/TeamBoard";
 import { useData } from "@/lib/data";
 import { useLive } from "@/lib/live";
@@ -21,6 +23,7 @@ export default function TeamPage() {
   // The team board is the landing view. /?view=map opens straight on the state map.
   const [view, setView] = useState<View>("board");
   const [day, setDay] = useState<string | null>(null);
+  const [colorBy, setColorBy] = useState<ColorMode>("state");
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("view") === "map") setView("map");
   }, []);
@@ -52,9 +55,8 @@ export default function TeamPage() {
       )}
     </>
   );
-  const rules = map.labelling === "rules" && (
-    <p className="footnote">States are assigned by rules on each circle&apos;s average heart rate, HRV, steps and hours awake.</p>
-  );
+  const withClock = Object.values(timeline).some((rows) => rows.some((r) => r.fatigue_risk != null));
+  const rules = map.labelling === "rules" && <StateRules withClock={withClock} />;
 
   return (
     <div className="room-wrap">
@@ -142,12 +144,16 @@ export default function TeamPage() {
                 <p className="sub">Snapshot as of {snapshotTime}.</p>
                 {status}
               </div>
-              <Legend map={map} />
+              <ColorBy map={map} mode={colorBy} onChange={setColorBy} />
             </div>
-            <p className="map-note">
-              <strong>This map is not a clock.</strong> Where a dot sits shows what the body is doing, not what time it is. For time, use the team board or
-              Replay.
-            </p>
+            {colorBy === "clock" ? (
+              <ClockNote />
+            ) : (
+              <p className="map-note">
+                <strong>This map is not a clock.</strong> Where a dot sits shows what the body is doing, not what time it is. For time, use the team board or
+                Replay.
+              </p>
+            )}
             <details className="howto" open>
               <summary>How to read this map</summary>
               <ol>
@@ -175,7 +181,7 @@ export default function TeamPage() {
               </ol>
               <p>Short version: look at which colour each dot is sitting on. Hover a circle to see its average numbers.</p>
             </details>
-            <StateMap map={map} placements={nowPeople} order={order} onSelect={(a) => router.push(`/person/${encodeURIComponent(a)}`)} />
+            <StateMap map={map} placements={nowPeople} order={order} colorBy={colorBy} onSelect={(a) => router.push(`/person/${encodeURIComponent(a)}`)} />
             {rules}
           </section>
           <aside className="panel side-panel">

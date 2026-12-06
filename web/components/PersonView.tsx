@@ -2,20 +2,24 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import CalendarImport from "@/components/CalendarImport";
+import CircadianCard from "@/components/CircadianCard";
 import DayStrip, { disagrees, type StripEvent } from "@/components/DayStrip";
 import FlowSection from "@/components/FlowSection";
 import HourProfileChart from "@/components/HourProfileChart";
 import Legend from "@/components/Legend";
+import RiskLine from "@/components/RiskLine";
 import StateMap from "@/components/StateMap";
+import StateRules from "@/components/StateRules";
 import WakeGauge from "@/components/WakeGauge";
 import { useCalendar } from "@/lib/calendarStore";
+import { hasFit, riskParts, riskSentence, riskyHours, usualRisk } from "@/lib/circadian";
 import { SOURCES_URL } from "@/lib/config";
-import { assignLanes, expandEvents, fatiguedHours } from "@/lib/ics";
+import { assignLanes, expandEvents, fatiguedHours, type Occurrence } from "@/lib/ics";
 import { bestWindow, hourProfile, sleepSummary, wakeClock, windowLabel } from "@/lib/insights";
 import { ageLabel } from "@/lib/live";
 import { fingerprintSentence, stateDef } from "@/lib/states";
 import { addDays, dayLabel, dayOf, hourLabel, hourOf, minutesLabel } from "@/lib/time";
-import type { MapData, StateKey, TimelineRow } from "@/lib/types";
+import type { Circadian, MapData, StateKey, TimelineRow } from "@/lib/types";
 
 export interface PersonViewProps {
   map: MapData;
@@ -35,6 +39,8 @@ export interface PersonViewProps {
   group?: TimelineRow[][];
   /** What that fallback is called in sentences. */
   groupName?: string;
+  /** The engine's circadian fit of this person's heart rate, when there is one. */
+  circadian?: Circadian | null;
   current?: { state: StateKey; live?: boolean; reading_age_minutes?: number | null };
   /** The day the data ends on, used to name "today". */
   asOfDay: string;
@@ -49,7 +55,7 @@ export interface PersonViewProps {
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const hours1 = (x: number) => (Math.round(x * 10) / 10).toLocaleString("en-US");
 
-export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRows, usual, group, groupName, current, asOfDay, scaledBy, banner, action }: PersonViewProps) {
+export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRows, usual, group, groupName, circadian, current, asOfDay, scaledBy, banner, action }: PersonViewProps) {
   const me = mode === "me";
   const subject = me ? "You" : name;
   const your = me ? "your" : "their";
@@ -72,16 +78,30 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
   const allDays = [...days, ...forecastDays];
   const activeDay = day && allDays.includes(day) ? day : (days[days.length - 1] ?? forecastDays[0] ?? null);
   const isForecast = !!activeDay && !days.includes(activeDay);
+  // Calendar check. With the engine's fatigue risk, an event is flagged where the risk is above
+  // 1.0: on a recorded day from that day's hours, on a later day from the usual risk at that
+  // clock hour. Without it, the older check against usually Fatigued hours is used.
+  const riskUsual = useMemo(() => usualRisk(allRows), [allRows]);
+  const hasRisk = riskUsual.some((r) => r != null);
+  const riskOn = useMemo(() => {
+    const out: Record<string, (number | null)[]> = {};
+    for (const r of allRows) (out[dayOf(r.t)] ??= Array(24).fill(null))[hourOf(r.t)] = r.fatigue_risk ?? null;
+    return out;
+  }, [allRows]);
+  const flagHours = useMemo(
+    () => (o: Occurrence) => (o.allDay ? [] : hasRisk ? riskyHours(o.startMin, o.endMin, riskOn[o.day] ?? riskUsual) : fatiguedHours(o, usual)),
+    [hasRisk, riskOn, riskUsual, usual],
+  );
   const stripEvents: StripEvent[] = useMemo(() => {
     const todays = occurrences.filter((o) => o.day === activeDay);
     const timed = todays.filter((o) => !o.allDay);
     const lanes = assignLanes(timed);
     return [
       ...todays.filter((o) => o.allDay).map((occ) => ({ occ, lane: 0, flaggedHours: [] })),
-      ...timed.map((occ, i) => ({ occ, lane: lanes[i], flaggedHours: fatiguedHours(occ, usual) })),
+      ...timed.map((occ, i) => ({ occ, lane: lanes[i], flaggedHours: flagHours(occ) })),
     ];
-  }, [occurrences, activeDay, usual]);
-  const flaggedTotal = useMemo(() => occurrences.filter((o) => fatiguedHours(o, usual).length > 0).length, [occurrences, usual]);
+  }, [occurrences, activeDay, flagHours]);
+  const flaggedTotal = useMemo(() => occurrences.filter((o) => flagHours(o).length > 0).length, [occurrences, flagHours]);
 
   const byDay = useMemo(() => {
     const out: Record<string, (TimelineRow | undefined)[]> = {};
@@ -127,6 +147,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
   const lastHour = rows.reduce((acc, r, h) => (r ? h : acc), -1);
   const selected = picked != null && rows[picked] ? picked : lastHour >= 0 ? lastHour : null;
   const sel = selected != null ? rows[selected] : undefined;
+  const selRisk = riskParts(sel);
 
   const present = rows.filter((r): r is TimelineRow => !!r);
   const tally = [...map.states.map((s) => s.key), "asleep"].map((key) => ({
@@ -191,6 +212,17 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
           </dl>
         </div>
       </section>
+
+      {hasFit(circadian) && (
+        <CircadianCard
+          me={me}
+          name={name}
+          fit={circadian}
+          rows={rows}
+          dayName={activeDay ? dayLabel(activeDay) : "the day shown"}
+          nowHour={latestRow && activeDay === dayOf(latestRow.t) ? hourOf(latestRow.t) : null}
+        />
+      )}
 
       {latestRow && (
         <FlowSection
@@ -270,6 +302,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
           </a>
           . With {days.length} {days.length === 1 ? "day" : "days"} of data this is an early pattern, not a diagnosis.
         </p>
+        <StateRules withClock={hasRisk} />
       </section>
 
       <section className="panel">
@@ -298,7 +331,16 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
           <Legend map={map} withAsleep />
         </div>
 
-        <DayStrip map={map} rows={rows} selected={selected} onSelect={setPicked} events={stripEvents} forecast={isForecast ? usual : null} />
+        <DayStrip
+          map={map}
+          rows={rows}
+          selected={selected}
+          onSelect={setPicked}
+          events={stripEvents}
+          forecast={isForecast ? usual : null}
+          flagNote={hasRisk ? "Fatigue risk above 1.0 then." : undefined}
+        />
+        {!isForecast && <RiskLine rows={rows} />}
 
         <div className="hour-detail" aria-live="polite">
           {sel && selected != null ? (
@@ -310,6 +352,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
                   {stateDef(map, sel.state).label}
                 </span>
                 {sel.workout && <span className="chip">Workout</span>}
+                {selRisk && <span className={`chip${selRisk.risk > 1 ? " chip-risk" : ""}`}>{riskSentence(selRisk)}</span>}
               </div>
               <dl className="stats">
                 <div>
@@ -448,10 +491,12 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
       <section className="panel">
         <h2>Calendar</h2>
         <p className="sub">
-          Events are checked against the hours {me ? "you are" : "this person is"} usually Fatigued. This is a rough forecast from a few days of data, not a prediction.
+          {hasRisk
+            ? `Events are checked against fatigue risk, which is sleep pressure plus ${me ? "your" : "this person's"} body clock. An event is flagged where the risk is above 1.0: on a recorded day from that day's hours, on a later day from the usual risk at that hour. The weight of the body clock and the 1.0 line are our own settings and have not been validated.`
+            : `Events are checked against the hours ${me ? "you are" : "this person is"} usually Fatigued. This is a rough forecast from a few days of data, not a prediction.`}
         </p>
         <CalendarImport
-          summary={cal ? `${occurrences.length} ${occurrences.length === 1 ? "event" : "events"} in range, ${flaggedTotal} in usually Fatigued hours` : null}
+          summary={cal ? `${occurrences.length} ${occurrences.length === 1 ? "event" : "events"} in range, ${flaggedTotal} ${hasRisk ? "with fatigue risk above 1.0" : "in usually Fatigued hours"}` : null}
         />
         {cal && (
           <>
@@ -470,12 +515,12 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
                           <span className="event-flag" aria-hidden="true">
                             !
                           </span>
-                          Usually Fatigued at {e.flaggedHours.map((h) => hourLabel(h, true)).join(", ")}
+                          {hasRisk ? "Fatigue risk above 1.0 at" : "Usually Fatigued at"} {e.flaggedHours.map((h) => hourLabel(h, true)).join(", ")}
                         </>
                       ) : e.occ.allDay ? (
                         "Not checked"
                       ) : (
-                        "No clash with usual Fatigued hours"
+                        hasRisk ? "Fatigue risk stays under 1.0" : "No clash with usual Fatigued hours"
                       )}
                     </span>
                   </li>

@@ -19,6 +19,8 @@ export interface MapNode {
   means?: FeatureVector;
   /** Centre in the scaled feature space, used to place a live reading. */
   center?: FeatureVector;
+  /** Mean hours since the heart-rate low for the hours in this circle, 0 to 24. */
+  body_clock?: number | null;
 }
 
 export interface Scaling {
@@ -45,6 +47,21 @@ export interface Person {
   usual_states?: (StateKey | null)[];
   /** "own" when readings are compared with this person's own averages, "group" when with the team's. */
   scaled_by?: string;
+  /** The circadian fit of this person's heart rate. Written by the state engine when it has one. */
+  circadian?: Circadian | null;
+}
+
+/**
+ * Fitted heart rate = baseline - amp * cos(2π(t - phi) / 24) + d * steps, with t in clock
+ * hours. phi is the clock hour of the heart-rate low.
+ */
+export interface Circadian {
+  phi: number;
+  baseline: number;
+  amp: number;
+  d?: number | null;
+  /** "own": fitted from this person's data. "group": the group's median, used when theirs is too thin. */
+  source?: "own" | "group" | (string & {});
 }
 
 export interface TimelineRow {
@@ -57,6 +74,12 @@ export interface TimelineRow {
   temp?: number | null;
   workout?: boolean;
   sleep_only_state?: StateKey | null;
+  /** Hours since this person's heart-rate low, 0 to 24. Waking hours only. */
+  body_clock?: number | null;
+  /** cos of the body clock: +1 at the heart-rate low, -1 twelve hours later. */
+  clock_cos?: number | null;
+  /** Sleep pressure plus the body-clock term; 1.0 is the line the engine flags. */
+  fatigue_risk?: number | null;
 }
 
 export type Timeline = Record<string, TimelineRow[]>;
