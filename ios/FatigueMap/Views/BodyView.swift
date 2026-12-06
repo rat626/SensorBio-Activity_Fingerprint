@@ -52,6 +52,10 @@ struct BodyView: View {
     @EnvironmentObject private var model: AppModel
     /// A stored participant picked to look at while the Now screen follows the live wearer.
     @State private var pickedAlias: String? = UserDefaults.standard.string(forKey: "bodyAlias")
+    /// The card whose detail sheet is open. Launch argument `-bodyCard rest_hr_high` opens one (for screenshots).
+    @State private var detailID: String? = UserDefaults.standard.string(forKey: "bodyCard")
+    @State private var showPatterns = UserDefaults.standard.bool(forKey: "bodyPatterns")
+    @State private var showAbout = UserDefaults.standard.bool(forKey: "bodyAbout")
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -101,7 +105,7 @@ struct BodyView: View {
         }
         }
         .navigationTitle("Body")
-        .navigationBarTitleDisplayMode(.large)
+        .navigationBarTitleDisplayMode(.inline)
         .refreshable { await model.refresh() }
     }
 
@@ -113,27 +117,110 @@ struct BodyView: View {
                                        : "\(label), from the Vigil website's stored snapshot\(file.asOf.map { " of \(Fmt.dayTime($0))" } ?? ""). \(stoodIn ? "This is not the live band wearer." : "Not live.")")
         notice(file)
 
-        sectionTitle("Body signals")
-        if cards.isEmpty {
+        if !cards.isEmpty {
+            Text(SignalCard.summary(cards)).font(.headline).foregroundStyle(Theme.ink)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
+                .fixedSize(horizontal: false, vertical: true)
+                .id("Body signals")
+        } else {
             MessageCard(symbol: "hourglass", title: "Not available yet", message: "No signals have been worked out for this person yet.")
         }
         ForEach(cards) { card in
-            SignalCardView(card: card) { dismissed in
+            SignalRow(card: card, open: { detailID = card.id }) { dismissed in
                 if let alias, let key = card.flagKey { model.setDismissed(dismissed, alias: alias, flagKey: key) }
             }
             .id(card.id)   // `-bodyScroll rest_hr_high` opens the screen at that card
         }
+        .sheet(isPresented: Binding(get: { detailID != nil && cards.contains { $0.id == detailID } }, set: { if !$0 { detailID = nil } })) {
+            InfoSheet("Body signal") {
+                if let card = cards.first(where: { $0.id == detailID }) {
+                    SignalCardView(card: card) { dismissed in
+                        if let alias, let key = card.flagKey { model.setDismissed(dismissed, alias: alias, flagKey: key) }
+                    }
+                }
+                notice(file, link: false)
+            }
+        }
 
-        sectionTitle("Your patterns")
-        if let patterns = person.patterns {
-            PatternsCard(patterns: patterns, method: file.patternMethod)
-        } else {
-            MessageCard(symbol: "hourglass", title: "Still collecting", message: "No normal ranges have been learned for this person yet.")
+        Button { showPatterns = true } label: {
+            SummaryRow(symbol: "waveform.path.ecg", title: "Your patterns",
+                       line: person.patterns?.headline ?? "Still collecting: no normal ranges have been learned yet.")
+        }
+        .buttonStyle(.plain)
+        .id("Your patterns")
+        .sheet(isPresented: $showPatterns) {
+            InfoSheet("Your patterns") {
+                if let patterns = person.patterns {
+                    PatternsCard(patterns: patterns, method: file.patternMethod)
+                } else {
+                    MessageCard(symbol: "hourglass", title: "Still collecting", message: "No normal ranges have been learned for this person yet.")
+                }
+            }
         }
 
         if !file.notAvailable.isEmpty {
-            sectionTitle("What we cannot check")
-            Card {
+            Button { showAbout = true } label: {
+                SummaryRow(symbol: "eye.slash", title: "What we cannot check",
+                           line: file.notAvailable.map(\.signal).joined(separator: ", "), tint: Theme.muted)
+            }
+            .buttonStyle(.plain)
+            .id("What we cannot check")
+        }
+    }
+
+    /// The engine's urgent line, always on the screen, with the first sentence of its disclaimer.
+    /// The whole disclaimer and "What we cannot check" are one tap away, word for word.
+    @ViewBuilder
+    private func notice(_ file: SignalsFile, link: Bool = true) -> AnyView {
+        AnyView(noticeBox(file, link: link))
+    }
+
+    @ViewBuilder
+    private func noticeBox(_ file: SignalsFile, link: Bool) -> some View {
+        if file.disclaimer != nil || file.urgent != nil {
+            VStack(alignment: .leading, spacing: 8) {
+                if let urgent = file.urgent {
+                    HStack(alignment: .top, spacing: 8) {
+                        Image(systemName: "cross.case.fill").foregroundStyle(BodyState.fatigued.color).accessibilityHidden(true)
+                        Text(urgent).font(.footnote.weight(.semibold)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                if let disclaimer = file.disclaimer {
+                    if link {
+                        Button { showAbout = true } label: {
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                Text(Self.firstSentence(disclaimer)).font(.footnote).foregroundStyle(Theme.ink)
+                                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                                Text("More").font(.footnote.weight(.semibold)).foregroundStyle(Theme.accent)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint("Shows the full note and what we cannot check")
+                    } else {
+                        Text(disclaimer).font(.footnote).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(12)
+            .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
+            .sheet(isPresented: link ? $showAbout : .constant(false)) {
+                InfoSheet("About these signals") { AnyView(about(file)) }
+            }
+        }
+    }
+
+    /// The first sentence of the engine's disclaimer, unchanged.
+    static func firstSentence(_ text: String) -> String {
+        guard let end = text.range(of: ". ") else { return text }
+        return String(text[..<end.lowerBound]) + "."
+    }
+
+    @ViewBuilder
+    private func about(_ file: SignalsFile) -> some View {
+        notice(file, link: false)
+        if !file.notAvailable.isEmpty {
+            Card("What we cannot check") {
                 ForEach(Array(file.notAvailable.enumerated()), id: \.element.id) { index, item in
                     if index > 0 { Divider().overlay(Theme.line) }
                     VStack(alignment: .leading, spacing: 2) {
@@ -149,32 +236,63 @@ struct BodyView: View {
         }
     }
 
-    /// The engine's disclaimer and its urgent line, always shown.
-    @ViewBuilder
-    private func notice(_ file: SignalsFile) -> some View {
-        if file.disclaimer != nil || file.urgent != nil {
-            VStack(alignment: .leading, spacing: 8) {
-                if let disclaimer = file.disclaimer {
-                    Text(disclaimer).font(.footnote).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
-                }
-                if let urgent = file.urgent {
-                    HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "cross.case.fill").foregroundStyle(BodyState.fatigued.color).accessibilityHidden(true)
-                        Text(urgent).font(.footnote.weight(.semibold)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            .background(Theme.accentSoft, in: RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
-        }
-    }
-
     private func sectionTitle(_ text: String) -> some View {
         Text(text).font(.title3.weight(.bold)).foregroundStyle(Theme.ink)
             .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 6).padding(.horizontal, 4)
             .accessibilityAddTraits(.isHeader)
             .id(text)
+    }
+}
+
+/// One signal in the list: its status, its title and the engine's one-line headline.
+private struct SignalRow: View {
+    var card: SignalCard
+    var open: () -> Void
+    var setDismissed: (Bool) -> Void
+
+    var body: some View {
+        let quiet = card.status == .unavailable || card.dismissed
+        VStack(alignment: .leading, spacing: 8) {
+            Button(action: open) {
+                HStack(alignment: .center, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            HStack(spacing: 4) {
+                                Image(systemName: card.dismissed ? "checkmark.circle" : card.status.symbol).accessibilityHidden(true)
+                                Text(card.dismissed ? "Dismissed" : card.status.label)
+                            }
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(quiet ? Theme.muted : Theme.ink)
+                            .padding(.horizontal, 8).padding(.vertical, 3)
+                            .background((card.dismissed ? Theme.muted : card.status.tint).opacity(0.2), in: Capsule())
+                            Text(card.title).font(.subheadline.weight(.semibold)).foregroundStyle(quiet ? Theme.muted : Theme.ink)
+                                .lineLimit(2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        }
+                        if let headline = card.headline {
+                            Text(headline).font(.footnote).foregroundStyle(quiet ? Theme.muted : Theme.ink)
+                                .lineLimit(card.isOpenFlag ? 3 : 2).multilineTextAlignment(.leading)
+                        }
+                        if let share = card.progressShare, let progress = card.progress {
+                            ProgressView(value: share).tint(Theme.accent).accessibilityLabel("Collected \(progress)")
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted).accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Shows what it may mean, what to do and why")
+            if card.isOpenFlag, let label = card.dismissLabel {
+                Button(label) { setDismissed(true) }
+                    .buttonStyle(.bordered).controlSize(.small).tint(Theme.accent)
+                    .accessibilityHint("Dismisses this card on this phone")
+            }
+        }
+        .padding(.horizontal, 14).padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous).stroke(card.isOpenFlag ? card.status.tint.opacity(0.7) : Theme.line, lineWidth: card.isOpenFlag ? 1.5 : 1))
     }
 }
 

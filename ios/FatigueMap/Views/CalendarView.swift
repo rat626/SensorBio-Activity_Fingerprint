@@ -5,6 +5,8 @@ import SwiftUI
 struct CalendarView: View {
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var calendar: CalendarStore
+    /// Launch argument `-openCalendarAbout YES` opens the sheet (for screenshots).
+    @State private var showAbout = UserDefaults.standard.bool(forKey: "openCalendarAbout")
 
     var body: some View {
         Page(title: "Calendar") {
@@ -61,25 +63,37 @@ struct CalendarView: View {
         let flagged = (a + b).filter { $0.status == .highRisk }.count
         let _ = model.notifyBeforeFlagged ? EventNotifier.schedule(for: a + b, now: Date()) : ()
 
-        if model.snapshot?.isLive == false {
-            MessageCard(symbol: "info.circle", title: "Based on usual sleep times",
-                        message: "The data on show is a stored snapshot, so today's check uses \(model.snapshot?.personLabel ?? "the person")'s usual bed and wake times, not last night's sleep.")
+        let todayNote = SleepPlan.currentSleepWindow(now: model.now, habits: f.today.habits, calendar: .current) != nil
+            ? "It is before your usual wake time, so today assumes you sleep from now until \(Fmt.clock(f.today.habits.wakeHour))."
+            : "The rest of today is checked as if you stay awake until each event."
+        let tomorrowNote = "Tomorrow assumes you sleep at your usual times tonight (\(Fmt.clock(f.tomorrow.habits.bedHour)) to \(Fmt.clock(f.tomorrow.habits.wakeHour))\(habitSource(f.tomorrow.habits)))."
+        let snapshotNote = model.snapshot?.isLive == false
+            ? "The data on show is a stored snapshot, so today's check uses \(model.snapshot?.personLabel ?? "the person")'s usual bed and wake times, not last night's sleep." : nil
+
+        HStack(spacing: 10) {
+            Image(systemName: flagged == 0 ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                .font(.title2).foregroundStyle(flagged == 0 ? BodyState.rested.color : BodyState.fatigued.color).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(flagged == 0 ? "No events fall in a high-risk hour." : "\(flagged) \(flagged == 1 ? "event falls" : "events fall") in a high-risk hour.")
+                    .font(.headline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                Text("High risk: predicted sleepiness of 7 of 9 or more." + (snapshotNote == nil ? "" : " Based on usual sleep times."))
+                    .font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
         }
-        Card {
-            Text(flagged == 0 ? "No events fall in a high-risk hour." : "\(flagged) \(flagged == 1 ? "event falls" : "events fall") in a high-risk hour.")
-                .font(.headline)
-            Text("High risk means predicted sleepiness of 7 of 9 or more during the event.").font(.footnote).foregroundStyle(Theme.muted)
-        }
-        day("Today, \(Fmt.day(today))", a,
-            note: SleepPlan.currentSleepWindow(now: model.now, habits: f.today.habits, calendar: .current) != nil
-                ? "It is before your usual wake time, so today assumes you sleep from now until \(Fmt.clock(f.today.habits.wakeHour))."
-                : "The rest of today is checked as if you stay awake until each event.")
-        day("Tomorrow, \(Fmt.day(tomorrow))", b,
-            note: "Tomorrow assumes you sleep at your usual times tonight (\(Fmt.clock(f.tomorrow.habits.bedHour)) to \(Fmt.clock(f.tomorrow.habits.wakeHour))\(habitSource(f.tomorrow.habits))).")
-        Text(CalendarAdvisor.basisLine(f.today))
-            .font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
-        Text("The suggested slot is the free time on the same day, inside your usual waking hours and long enough for the event, with the lowest predicted sleepiness. How the slot is picked is this app's own choice. Move the event yourself if you agree; the app does not change your calendar.")
-            .font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .combine)
+        day("Today", a)
+        day("Tomorrow", b)
+        MoreLine(text: "Read only: Vigil never changes your calendar. How events are checked") { showAbout = true }
+            .sheet(isPresented: $showAbout) {
+                InfoSheet("How events are checked") {
+                    Paragraphs(lines: ["High risk means predicted sleepiness of 7 of 9 or more during the event."]
+                               + [snapshotNote].compactMap { $0 }
+                               + [todayNote, tomorrowNote, CalendarAdvisor.basisLine(f.today),
+                                  "The suggested slot is the free time on the same day, inside your usual waking hours and long enough for the event, with the lowest predicted sleepiness. How the slot is picked is this app's own choice. Move the event yourself if you agree; the app does not change your calendar."])
+                }
+            }
     }
 
     private func habitSource(_ h: SleepHabits) -> String {
@@ -89,39 +103,60 @@ struct CalendarView: View {
         }
     }
 
-    private func day(_ title: String, _ items: [EventAdvice], note: String) -> some View {
+    private func day(_ title: String, _ items: [EventAdvice]) -> some View {
         Card(title) {
             if items.isEmpty {
                 Text("No timed events.").font(.subheadline).foregroundStyle(Theme.muted)
             }
-            ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                if index > 0 { Divider() }
+            // Flagged events first, opened; the others one line each.
+            let sorted = items.filter { $0.status == .highRisk } + items.filter { $0.status != .highRisk }
+            ForEach(Array(sorted.enumerated()), id: \.element.id) { index, item in
+                if index > 0 { Divider().overlay(Theme.line) }
                 EventRow(item: item)
             }
-            Text(note).font(.caption2).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
 
 private struct EventRow: View {
     var item: EventAdvice
+    @State private var open = false
 
     var body: some View {
+        let flagged = item.status == .highRisk
         VStack(alignment: .leading, spacing: 6) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top) { heading; Spacer(minLength: 8); badge }
-                VStack(alignment: .leading, spacing: 6) { heading; badge }
+            if flagged {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top) { heading; Spacer(minLength: 8); badge }
+                    VStack(alignment: .leading, spacing: 6) { heading; badge }
+                }
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(Fmt.time(item.event.start)).font(.caption).monospacedDigit().foregroundStyle(Theme.muted)
+                    Text(item.event.title).font(.subheadline).foregroundStyle(Theme.ink).lineLimit(open ? nil : 1)
+                    Spacer(minLength: 6)
+                    badge
+                }
             }
-            if let text = item.text {
-                Text(text).font(.footnote).fixedSize(horizontal: false, vertical: true)
+            if flagged || open, let text = item.text {
+                Text(text).font(.footnote).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
             }
-            if item.status == .highRisk, let k = item.peakKSS {
+            if !flagged, open {
+                Text(CalendarAdvisor.range(item.event.start, item.event.end)).font(.caption).foregroundStyle(Theme.muted)
+            }
+            if flagged, open, let k = item.peakKSS {
                 Text("Basis: predicted sleepiness \(Fmt.kss(k)) of 9 at its highest during the event (risk \(String(format: "%.2f", ThreeProcess.fatigueRisk(kss: k))), where 1.00 is the severe line)."
                      + (item.suggestion.map { " Suggested slot: mean \(Fmt.kss($0.meanKSS)), highest \(Fmt.kss($0.peakKSS))." } ?? ""))
                     .font(.caption2).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             }
+            if flagged, !open, item.peakKSS != nil {
+                Text("Tap for the numbers").font(.caption2).foregroundStyle(Theme.accent)
+            }
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 1)
+        .contentShape(Rectangle())
+        .onTapGesture { open.toggle() }
+        .accessibilityAddTraits(.isButton)
     }
 
     private var heading: some View {

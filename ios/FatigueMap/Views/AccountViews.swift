@@ -64,7 +64,7 @@ struct AccountSection: View {
         case .notSetUp: return "Sign-in is optional and is not switched on for this copy of the app or the website it reads. Everything else works as it is."
         case .ready:
             if account.isSample { return "Invented account for screenshots. No real person." }
-            if !account.signedIn { return "Optional. The same account as the Vigil website. Signed in, your mode and age follow you between the phone and the website, and you can see your own band and your teams. Signed out, everything works as it does now." }
+            if !account.signedIn { return "Optional. The same account as the Vigil website: your mode, age, band and teams follow you. Signed out, everything works as it does now." }
             if account.info?.link == nil, account.info != nil { return "Your mode and age are kept in step with the website. To see your own band here, link it: with the button above, or on the website under Account." }
             return "Your mode and age are kept in step with the website. Your sign-in is held in this phone's Keychain."
         }

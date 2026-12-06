@@ -129,6 +129,28 @@ final class ModeTests: XCTestCase {
         XCTAssertEqual(list.map(\.alias), ["Z", "A"])
     }
 
+    func testTeamAttentionListPutsAlreadyThenSoonThenTheRestAndDropsPeopleWithNoHours() {
+        let fresh = TeamPerson(alias: "M", label: "Participant M",
+                               rows: rows(from: hour(4, 20), to: hour(5, 8), sleep: [hour(4, 23)...hour(5, 6)]))
+        let asleep = TeamPerson(alias: "C", label: "Participant C",
+                                rows: rows(from: hour(4, 12), to: hour(5, 2), sleep: [hour(4, 23)...hour(5, 2)]))
+        let empty = TeamPerson(alias: "D", label: "Participant D", rows: [])
+        let already = TeamPerson(alias: "Z", label: "Participant Z",
+                                 rows: rows(from: hour(3, 20), to: hour(6, 3), sleep: [hour(3, 23)...hour(4, 6)]))
+        var soon: TeamPerson?
+        for end in 12...23 {
+            let p = TeamPerson(alias: "S", label: "Participant S",
+                               rows: rows(from: hour(4, 12), to: hour(5, end), sleep: [hour(5, 0)...hour(5, 3)]))
+            if let item = TeamOutlook.headingForTired([p], timeZone: zone).first, !item.already { soon = p; break }
+        }
+        let list = TeamOutlook.attention([fresh, asleep, empty, try! XCTUnwrap(soon), already], timeZone: zone)
+        XCTAssertEqual(list.map(\.alias), ["Z", "S", "M", "C"])
+        XCTAssertEqual(list.map(\.rank), [0, 1, 2, 2])
+        XCTAssertEqual(list[2].hour, hour(5, 8))
+        XCTAssertNil(list[2].tired)
+        XCTAssertEqual(list[3].state, .asleep)
+    }
+
     func testSampleTeamShowsOnlyAliasesAndHasSomeoneOnTheList() {
         let now = hour(6, 19).addingTimeInterval(40 * 60)
         let board = SampleData.teamBoard(now: now, age: 25, sleepNeed: Science.sleepNeedHours)
@@ -187,6 +209,16 @@ final class ModeTests: XCTestCase {
 final class SignalsTests: XCTestCase {
 
     private func sample() throws -> SignalsFile { try XCTUnwrap(SampleSignals.load(bundle: Bundle(for: AppModel.self))) }
+
+    @MainActor
+    func testBodyScreenShortNoticeIsTheEnginesOwnFirstSentence() throws {
+        let disclaimer = try XCTUnwrap(try sample().disclaimer)
+        let short = BodyView.firstSentence(disclaimer)
+        XCTAssertTrue(disclaimer.hasPrefix(short))
+        XCTAssertTrue(short.hasSuffix("."))
+        XCTAssertLessThan(short.count, disclaimer.count)
+        XCTAssertEqual(BodyView.firstSentence("One sentence only."), "One sentence only.")
+    }
 
     func testInventedSampleDecodes() throws {
         let file = try sample()

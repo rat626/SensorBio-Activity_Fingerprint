@@ -10,28 +10,25 @@ struct SettingsView: View {
                 AccountSection(account: model.account)
 
                 Section {
-                    ForEach(AppMode.allCases) { mode in
-                        ModeRow(mode: mode, selected: model.mode == mode) { model.mode = mode }
+                    Picker(AppMode.question, selection: $model.mode) {
+                        ForEach(AppMode.allCases) { Text($0.title).tag($0) }
                     }
-                } header: { Text(AppMode.question) } footer: { ModeFooter(account: model.account) }
+                    .pickerStyle(.segmented)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                } header: { Text(AppMode.question) } footer: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(model.mode.detail)
+                        ModeFooter(account: model.account)
+                    }
+                }
 
                 if model.mode.hasPersonal {
                     Section {
-                        AgeControl()
-                        DisclosureGroup("What age changes, and what it does not") { AgeExplainer().padding(.vertical, 4) }
-                            .font(.subheadline)
-                    } header: { Text("Your age") }
-
-                    Section {
-                        Picker("Data source", selection: $model.source) {
+                        Picker("Source", selection: $model.source) {
                             ForEach(DataSourceKind.allCases) { Text($0.title).tag($0) }
                         }
-                        .pickerStyle(.inline)
-                        .labelsHidden()
-                    } header: { Text("Data source") } footer: { Text(model.source.detail) }
-
-                    if model.source == .feed {
-                        Section {
+                        if model.source == .feed {
                             Picker("Show", selection: $model.feedPerson) {
                                 Text("Live band wearer").tag("live")
                                 ForEach(model.team?.isSample == false ? model.team?.people ?? [] : []) { p in
@@ -39,55 +36,31 @@ struct SettingsView: View {
                                 }
                                 AccountPersonOption(account: model.account)
                             }
-                        } header: { Text("Vigil live feed") } footer: {
-                            Text("The live band wearer is checked once a minute. The others are people from the website's stored public snapshot, shown under aliases.")
                         }
-                    }
-
-                    Section {
                         NavigationLink { SensorBioAccountView() } label: {
                             LabeledContent("My Sensor Bio account", value: accountStatus)
                         }
-                    } footer: {
-                        Text("Sign in, or paste an API key. Keys and tokens are stored in this phone's Keychain only.")
-                    }
-
-                    Section {
                         Toggle("Direct band (Bluetooth)", isOn: $model.bandEnabled)
                         if model.bandEnabled {
                             NavigationLink { BandView(band: model.band) } label: {
                                 LabeledContent("Pair and status", value: model.band.status)
                             }
                         }
-                    } footer: {
-                        Text("Reads the band straight over Bluetooth with the Sensor Bio SDK. Pairing here may take the band off the account the live feed reads: the pairing screen explains this before anything changes. Not yet proven against a band.")
+                    } header: { Text("Data") } footer: {
+                        Text(model.source.detail + (model.bandEnabled ? " Pairing over Bluetooth may take the band off the account the live feed reads: the pairing screen explains this before anything changes. Not yet proven against a band." : ""))
                     }
 
                     Section {
-                        VStack(alignment: .leading, spacing: 6) {
-                            HStack {
-                                Text("Sleep need")
-                                Spacer()
-                                Text("\(String(format: "%.2f", model.sleepNeed)) h").monospacedDigit().foregroundStyle(.secondary)
-                            }
-                            Slider(value: $model.sleepNeed, in: 6...10, step: 0.01)
-                            if abs(model.sleepNeed - Science.sleepNeedHours) > 0.005 {
-                                Button("Back to 8.16 h") { model.sleepNeed = Science.sleepNeedHours }.font(.footnote)
-                            }
+                        NavigationLink { AgePage() } label: { LabeledContent("Age", value: "\(model.age)") }
+                        NavigationLink { SleepPage() } label: {
+                            LabeledContent("Sleep", value: "\(String(format: "%.2f", model.sleepNeed)) h need")
                         }
-                        hourPicker("Usual bedtime", $model.usualBedHour)
-                        hourPicker("Usual wake time", $model.usualWakeHour)
-                    } header: { Text("Sleep") } footer: {
-                        Text("8.16 h is the sleep need from Van Dongen et al. 2003. Sleep short of it is added to hours awake. The usual times are used only for nights with no recorded sleep, and for tomorrow.")
-                    }
-
-                    Section {
                         Toggle("Alert before a high-risk event", isOn: Binding(get: { model.notifyBeforeFlagged }, set: { on in
                             model.notifyBeforeFlagged = on
                             if on { Task { await EventNotifier.requestPermission() } } else { EventNotifier.clear() }
                         }))
-                    } footer: {
-                        Text("One notification 30 minutes before an event that falls in a high-risk hour. Scheduled when you open the Calendar tab.")
+                    } header: { Text("You") } footer: {
+                        Text("The alert comes 30 minutes before, and is scheduled when you open the Calendar tab.")
                     }
 
                 } else {
@@ -98,9 +71,7 @@ struct SettingsView: View {
                             Text("Vigil website").tag(false)
                             Text("Sample data").tag(true)
                         }
-                        .pickerStyle(.inline)
-                        .labelsHidden()
-                    } header: { Text("Team data") } footer: {
+                    } header: { Text("Data") } footer: {
                         Text("The website's public snapshot shows real band wearers under aliases. It is stored, not live. Sample data is invented.")
                     }
                 }
@@ -110,9 +81,7 @@ struct SettingsView: View {
                         NavigationLink { NamesView() } label: {
                             LabeledContent("Names", value: model.nicknames.isEmpty ? "Aliases only" : "Your own names")
                         }
-                    } header: { Text("Team") } footer: {
-                        Text("Give the stored participants names you choose. Kept on this phone only.")
-                    }
+                    } header: { Text("Team") }
                 }
 
                 Section {
@@ -127,6 +96,7 @@ struct SettingsView: View {
             }
             .themedForm()
             .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
             .modifier(SignInSheet(account: model.account))
         }
     }
@@ -136,6 +106,55 @@ struct SettingsView: View {
         if SensorBioOAuth.isSignedIn { return "Signed in" }
         if Keychain.has(.apiKey) { return "API key saved" }
         return "Not configured"
+    }
+}
+
+/// Settings > Age: the stepper and what age changes.
+private struct AgePage: View {
+    var body: some View {
+        Form {
+            Group {
+                Section { AgeControl() }
+                Section { AgeExplainer().padding(.vertical, 4) } header: { Text("What age changes, and what it does not") }
+            }
+            .listRowBackground(Theme.surface)
+        }
+        .themedForm()
+        .navigationTitle("Age")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Settings > Sleep: sleep need and the usual bed and wake times.
+private struct SleepPage: View {
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        Form {
+            Group {
+                Section {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text("Sleep need")
+                            Spacer()
+                            Text("\(String(format: "%.2f", model.sleepNeed)) h").monospacedDigit().foregroundStyle(.secondary)
+                        }
+                        Slider(value: $model.sleepNeed, in: 6...10, step: 0.01)
+                        if abs(model.sleepNeed - Science.sleepNeedHours) > 0.005 {
+                            Button("Back to 8.16 h") { model.sleepNeed = Science.sleepNeedHours }.font(.footnote)
+                        }
+                    }
+                    hourPicker("Usual bedtime", $model.usualBedHour)
+                    hourPicker("Usual wake time", $model.usualWakeHour)
+                } footer: {
+                    Text("8.16 h is the sleep need from Van Dongen et al. 2003. Sleep short of it is added to hours awake. The usual times are used only for nights with no recorded sleep, and for tomorrow.")
+                }
+            }
+            .listRowBackground(Theme.surface)
+        }
+        .themedForm()
+        .navigationTitle("Sleep")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func hourPicker(_ title: String, _ value: Binding<Double>) -> some View {

@@ -7,6 +7,7 @@ struct DayView: View {
     @EnvironmentObject private var calendar: CalendarStore
     /// Days back from the reference day.
     @State private var daysBack = 0
+    @State private var showAbout = false
 
     var body: some View {
         Page(title: "My day") {
@@ -67,13 +68,21 @@ struct DayView: View {
         }
         .padding(.horizontal, 8)
 
-        Card("Predicted sleepiness") {
+        if let peak, let k = peak.kss {
+            HStack(spacing: 8) {
+                Chip(text: "Highest \(Fmt.kss(k)) at \(Fmt.hour(peak.date.hourStart))", color: k >= Science.kssSevere ? BodyState.fatigued.color : Theme.accent, filled: k >= Science.kssSevere)
+                if isRefDay, let f = firstSevere { Chip(text: "Reaches 7 at \(Fmt.time(f.date)) if awake", color: BodyState.recovering.color) }
+                Spacer(minLength: 0)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(summary(peak: peak, k: k, firstSevere: isRefDay ? firstSevere : nil))
+        }
+
+        Card("Predicted sleepiness, 1 to 9") {
             if points.filter({ !$0.asleep }).isEmpty {
                 Text("The model has no value for this day: it needs a sleep before it to start from.")
                     .font(.subheadline).foregroundStyle(Theme.muted)
             } else {
-                Text("Scale of 1 (very alert) to 9 (very sleepy), by time of day.")
-                    .font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
                 Chart {
                     ForEach(Array(sleeps.enumerated()), id: \.offset) { _, s in
                         RectangleMark(xStart: .value("Sleep start", max(s.start, dayStart)), xEnd: .value("Sleep end", min(s.end, dayEnd)),
@@ -123,10 +132,7 @@ struct DayView: View {
                         if let d = value.as(Date.self), d < dayEnd { AxisValueLabel(format: .dateTime.hour()).foregroundStyle(Theme.muted) }
                     }
                 }
-                .chartXAxisLabel(position: .bottom, alignment: .center) {
-                    Text("Time of day").font(.caption).foregroundStyle(Theme.muted)
-                }
-                .frame(height: 250)
+                .frame(height: 190)
                 .padding(.top, 18)   // room for the "now" label above the plot
                 .accessibilityLabel("Predicted sleepiness through the day on the Karolinska scale, 1 to 9")
 
@@ -136,14 +142,11 @@ struct DayView: View {
                     legendBox("sleep", BodyState.asleep.color.opacity(0.4))
                     if !events.isEmpty { legendBox("events", Theme.accent.opacity(0.8)) }
                 }
-                if let peak, let k = peak.kss {
-                    Text(summary(peak: peak, k: k, firstSevere: isRefDay ? firstSevere : nil))
-                        .font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
-                }
             }
         }
+        .padding(.top, -4)
 
-        Card("States through the day") {
+        Card {
             StateStrip(dayStart: dayStart, rows: rows)
             StateLegend(states: BodyState.waking + [.asleep] + (rows.contains { $0.state == .unknown } ? [.unknown] : []))
             if rows.isEmpty {
@@ -155,14 +158,12 @@ struct DayView: View {
         }
 
         if !events.isEmpty {
-            Card("Events on this day") {
+            Card("Events · highest predicted sleepiness") {
                 ForEach(events) { e in
                     let k = forecast.curve.peakKSS(from: e.start, to: e.end)
                     HStack {
-                        VStack(alignment: .leading) {
-                            Text(e.title).font(.subheadline.weight(.medium))
-                            Text(CalendarAdvisor.range(e.start, e.end)).font(.caption).foregroundStyle(Theme.muted)
-                        }
+                        Text(Fmt.time(e.start)).font(.caption).monospacedDigit().foregroundStyle(Theme.muted)
+                        Text(e.title).font(.subheadline.weight(.medium)).lineLimit(1)
                         Spacer()
                         if let k {
                             Text(Fmt.kss(k)).font(.subheadline.weight(.semibold)).monospacedDigit()
@@ -172,12 +173,19 @@ struct DayView: View {
                         }
                     }
                 }
-                Text("The number is the highest predicted sleepiness during the event, of 9.").font(.caption2).foregroundStyle(Theme.muted)
             }
         }
 
-        Text("Predicted sleepiness is the three-process model of alertness (Åkerstedt, Folkard and Portin 2004; settings from Ingre et al. 2014), a published group average run on \(basisWords(forecast)). It is not a measurement of you.")
-            .font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
+        MoreLine(text: "A published group-average model. It is not a measurement of you.") { showAbout = true }
+            .sheet(isPresented: $showAbout) {
+                InfoSheet("About this chart") {
+                    Paragraphs(lines: [
+                        "The scale runs from 1 (very alert) to 9 (very sleepy), by time of day. 7 or more is severe.",
+                        "The solid line is from recorded sleep. The dashed line is what the model gives if you stay awake. Shaded blocks are sleep; the small bars along the bottom are calendar events.",
+                        "Predicted sleepiness is the three-process model of alertness (Åkerstedt, Folkard and Portin 2004; settings from Ingre et al. 2014), a published group average run on \(basisWords(forecast)). It is not a measurement of you.",
+                    ])
+                }
+            }
     }
 
     private func basisWords(_ f: Forecast) -> String {
