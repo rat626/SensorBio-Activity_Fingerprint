@@ -84,10 +84,10 @@ struct TeamBoardView: View {
     @ViewBuilder
     private func attention(_ team: TeamBoard) -> some View {
         let list = TeamOutlook.attention(team.people)
-        let flagged = list.filter { $0.rank < 2 }.count
+        let flagged = list.filter(\.flagged).count
         Verdict(ok: flagged == 0,
-                title: flagged == 0 ? "No one is flagged." : "\(flagged) of \(team.people.count) \(flagged == 1 ? "reaches" : "reach") 7 of 9 within \(Science.horizonHours) hours.",
-                caption: "Predicted sleepiness after each person's newest reading, if they stay awake.")
+                title: flagged == 0 ? "No one is flagged." : "\(flagged) of \(list.count) \(flagged == 1 ? "needs" : "need") a check.",
+                caption: "Severe predicted sleepiness now, within \(Science.horizonHours) hours if they stay awake, or at an old last reading.")
         Card {
             ForEach(Array(list.enumerated()), id: \.element.id) { index, p in
                 if index > 0 { Divider().overlay(Theme.line) }
@@ -99,9 +99,10 @@ struct TeamBoardView: View {
             .sheet(isPresented: $showAbout) {
                 InfoSheet("About this list") {
                     Paragraphs(lines: [
-                        "People at 7 of 9 or more already come first, then people who reach 7 within \(Science.horizonHours) hours of their newest reading, then everyone else.",
-                        "From a published sleepiness model carried forward as if each person stays awake, starting at their newest stored hour. It is a group-average pattern, not a measurement of anyone and not a medical prediction. People asleep at their newest hour are left out.",
-                        "The number on the right is predicted sleepiness at the newest reading, of 9. Heart numbers are not shown on team screens.",
+                        "Order: severe predicted sleepiness now or within \(Science.horizonHours) hours comes first, then by state (Fatigued, Recovering, Active, Rested), then the soonest predicted crossing. Old readings and people asleep come last.",
+                        "A row names a time (\"Tired from about 9 PM\") only when the predicted crossing is more than \(TeamOutlook.bedtimeWindowHours) hours before the person's usual bedtime, taken from their own recorded nights: feeling sleepy around one's own bedtime is ordinary. Otherwise the row shows only the state. The bedtime comparison, the \(TeamOutlook.bedtimeWindowHours) hours and the order are our own settings.",
+                        "A reading more than \(Int(Science.staleReadingMinutes)) minutes older than the newest one is shown as \"Last seen\", with \"likely tired\" when predicted sleepiness was already 7 of 9 or more then. Nothing is said about now for that person.",
+                        "From a published sleepiness model carried forward as if each person stays awake, starting at their newest stored hour. It is a group-average pattern, not a measurement of anyone and not a medical prediction. Heart numbers are not shown on team screens.",
                     ])
                     Card("Colours") { StateLegend() }
                 }
@@ -204,12 +205,14 @@ private struct AttentionRow: View {
     }
 
     private func who(wrap: Bool) -> some View {
-        HStack(alignment: .center, spacing: 10) {
-            RoundedRectangle(cornerRadius: 3).fill(person.state.color).frame(width: 12, height: 12)
+        let old = person.outlook?.stale == true
+        return HStack(alignment: .center, spacing: 10) {
+            RoundedRectangle(cornerRadius: 3).fill(person.state.color.opacity(old ? 0.45 : 1)).frame(width: 12, height: 12)
             VStack(alignment: .leading, spacing: 1) {
                 Text(person.label).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
                     .lineLimit(wrap ? nil : 1).fixedSize(horizontal: false, vertical: wrap)
-                Text("\(person.state.label) · \(Fmt.dayTime(person.hour))").font(.caption).foregroundStyle(Theme.muted)
+                Text(person.detail).font(.caption.weight(person.outlook?.likelyTired == true ? .semibold : .regular))
+                    .foregroundStyle(person.outlook?.likelyTired == true ? Theme.ink : Theme.muted)
                     .lineLimit(wrap ? nil : 1).fixedSize(horizontal: false, vertical: wrap)
             }
         }
@@ -217,22 +220,19 @@ private struct AttentionRow: View {
 
     @ViewBuilder
     private var value: some View {
-        if let t = person.tired {
-            if t.already {
-                Chip(text: t.kssNow.map { "\(Fmt.kss($0)) now" } ?? "7 or more now", color: BodyState.fatigued.color, filled: true)
-            } else {
-                Chip(text: "7 at \(Fmt.hour(t.crossAt.hourStart))", color: BodyState.recovering.color)
+        if let o = person.outlook, !o.stale, !o.words.isEmpty, person.state != .asleep {
+            switch o.tone {
+            case .alert: Chip(text: o.words, color: BodyState.fatigued.color, filled: true)
+            case .warn: Chip(text: o.words, color: BodyState.recovering.color)
+            case .calm: Chip(text: o.words, color: Theme.muted)
+            case .muted: Text(o.words).font(.caption).foregroundStyle(Theme.muted)
             }
-        } else if person.state != .asleep, let k = person.kss {
-            Text(Fmt.kss(k)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Theme.muted)
         }
     }
 
     private var label: String {
-        var s = "\(person.label), \(person.state.label)"
-        if let t = person.tired {
-            s += t.already ? ", predicted sleepiness at 7 of 9 or more already" : ", reaches 7 of 9 at about \(Fmt.hour(t.crossAt.hourStart)) if awake"
-        } else if let k = person.kss, person.state != .asleep { s += ", predicted sleepiness \(Fmt.kss(k)) of 9" }
+        var s = "\(person.label), \(person.detail)"
+        if let o = person.outlook, !o.stale, !o.words.isEmpty, person.state != .asleep { s += ", \(o.words)" }
         return s
     }
 }

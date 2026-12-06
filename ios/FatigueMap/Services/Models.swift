@@ -42,6 +42,36 @@ struct MySnapshot: Equatable {
     var asOf: Date
     /// Plain notes for the wearer: fallbacks taken, what is missing.
     var notes: [String] = []
+    /// True when this live reading met the engine's "Possibly asleep" rule. `state` is then
+    /// "No clear state", so the reading is never counted as Recovering or Fatigued anywhere,
+    /// and `bandState` keeps what the band's own reading said.
+    var possiblyAsleep = false
+    var bandState: BodyState?
+    /// For a stored person: how many minutes older their newest hour is than the newest hour anyone has.
+    var behindMinutes: Double?
+
+    /// Set when the reading is more than 90 minutes old. The lead line says when it was, with
+    /// "likely tired" when predicted sleepiness was already 7 of 9 or more then; the body state comes second.
+    func oldReading(now: Date, kss: Double?, calendar: Calendar = .current) -> (lead: String, body: String)? {
+        guard let reading else { return nil }
+        let minutes = isLive ? reading.ageMinutes(at: now) : behindMinutes
+        guard let minutes, minutes >= Science.staleReadingMinutes else { return nil }
+        let shown = bandState ?? state
+        let severe = shown != .asleep && !possiblyAsleep && (shown == .fatigued || ThreeProcess.isSevere(kss: kss))
+        let lead = "Last seen \(TeamOutlook.aboutHour(calendar.component(.hour, from: reading.time)))\(severe ? ", likely tired" : "")"
+        return (lead, "\(shown.label) by heart readings then. The band has not synced since, so nothing is said about now.")
+    }
+
+    /// A live reading that meets the rule, relabelled. Anything else is returned unchanged.
+    func markingPossiblyAsleep(_ rule: PossiblyAsleep?, alias: String?, calendar: Calendar = .current) -> MySnapshot {
+        guard let rule, !possiblyAsleep, rule.applies(reading: reading, state: state, isLive: isLive, alias: alias, calendar: calendar) else { return self }
+        var out = self
+        out.possiblyAsleep = true
+        out.bandState = state
+        out.state = .unknown
+        if let hour = reading?.time.hourStart, let i = out.rows.lastIndex(where: { $0.start == hour }) { out.rows[i].state = .unknown }
+        return out
+    }
 }
 
 struct TeamPerson: Identifiable, Equatable {

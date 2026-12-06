@@ -129,26 +129,145 @@ final class ModeTests: XCTestCase {
         XCTAssertEqual(list.map(\.alias), ["Z", "A"])
     }
 
-    func testTeamAttentionListPutsAlreadyThenSoonThenTheRestAndDropsPeopleWithNoHours() {
-        let fresh = TeamPerson(alias: "M", label: "Participant M",
-                               rows: rows(from: hour(4, 20), to: hour(5, 8), sleep: [hour(4, 23)...hour(5, 6)]))
+    // MARK: Team list, worded and ordered as the website's (web/lib/outlook.ts)
+
+    private func outlook(_ state: BodyState = .rested, hour: Int = 12, tired: Bool = false, age: Double? = 0,
+                         lag: Int? = nil, forecast: Bool = true, bed: Int? = 23) -> SleepyOutlook {
+        TeamOutlook.sleepyOutlook(state: state, hour: hour, tiredNow: tired, ageMinutes: age, crossLag: lag, hasForecast: forecast, bedHour: bed)
+    }
+
+    func testTeamRowNamesATimeOnlyWhenTheCrossingIsMoreThanTwoHoursBeforeTheUsualBedtime() {
+        // Newest hour noon, usual bedtime 11 PM: bedtime is 11 hours away, so the window opens 9 hours out.
+        XCTAssertEqual(outlook(lag: 8).words, "Tired from about 8 PM")      // 3 hours before bedtime: said
+        XCTAssertEqual(outlook(lag: 8).rank, 8)
+        XCTAssertEqual(outlook(lag: 9).words, "")                           // exactly 2 hours before: ordinary bedtime sleepiness
+        XCTAssertEqual(outlook(lag: 11).words, "")
+        XCTAssertEqual(outlook(lag: 13).words, "")                          // after bedtime
+        XCTAssertEqual(outlook(lag: 9).rank, 60.09, accuracy: 1e-9)
+        // Hour only, 12-hour clock, across midnight.
+        XCTAssertEqual(outlook(hour: 11, lag: 14, bed: 6).words, "Tired from about 1 AM")
+        XCTAssertEqual(outlook(hour: 9, lag: 3, bed: 23).words, "Tired from about 12 PM")
+        XCTAssertEqual(outlook(hour: 9, lag: 3, bed: 23).tone, .warn)       // within the 3 hour look-ahead
+        XCTAssertEqual(outlook(lag: 8).tone, .calm)
+        // No recorded main sleep: no bedtime to compare with, so the time is said.
+        XCTAssertEqual(outlook(lag: 10, bed: nil).words, "Tired from about 10 PM")
+        // The other answers.
+        XCTAssertEqual(outlook(tired: true), SleepyOutlook(rank: 0, words: "Severe sleepiness now", tone: .alert))
+        XCTAssertEqual(outlook(.fatigued).rank, 0)
+        XCTAssertEqual(outlook(.asleep, tired: true), SleepyOutlook(rank: 95, words: "Asleep", tone: .muted))
+        XCTAssertEqual(outlook(forecast: false).rank, 80)
+        XCTAssertEqual(outlook(), SleepyOutlook(rank: 70, words: "", tone: .calm))
+        XCTAssertEqual(TeamOutlook.bedtimeWindowHours, 2)
+    }
+
+    func testOldReadingLeadsWithLastSeenAndSaysLikelyTiredOnlyFromSevenUp() {
+        XCTAssertEqual(outlook(hour: 5, tired: true, age: 420),
+                       SleepyOutlook(rank: 0.5, words: "Last seen 5 AM, likely tired", tone: .warn, likelyTired: true, stale: true))
+        XCTAssertEqual(outlook(hour: 8, age: 240), SleepyOutlook(rank: 90, words: "Last seen 8 AM", tone: .muted, stale: true))
+        XCTAssertEqual(outlook(.asleep, hour: 2, tired: true, age: 90).words, "Last seen 2 AM")   // asleep is never "likely tired"
+        XCTAssertFalse(outlook(age: 89).stale)                                                     // 90 minutes is the line
+        XCTAssertTrue(outlook(age: 90).stale)
+        // The row: when it was comes first, the body state second.
+        let row = TeamAttention(alias: "F", label: "Participant F", state: .rested, hour: hour(5, 5), outlook: outlook(hour: 5, tired: true, age: 420))
+        XCTAssertEqual(row.detail, "Last seen 5 AM, likely tired · Rested by heart readings then")
+        XCTAssertTrue(row.flagged)
+        XCTAssertEqual(TeamAttention(alias: "C", label: "Participant C", state: .rested, hour: hour(5, 8), outlook: outlook(hour: 8, age: 240)).detail,
+                       "Last seen 8 AM · Rested by heart readings then")
+        XCTAssertEqual(TeamAttention(alias: "A", label: "Participant A", state: .recovering, hour: hour(5, 11), outlook: outlook(.recovering)).detail, "Recovering")
+        // The Now card for a stored person whose newest hour is that far behind the others.
+        var snap = MySnapshot(personLabel: "Participant F", state: .rested, stateBasis: .engine,
+                              reading: LiveReading(time: hour(5, 5)), rows: [], isLive: false, asOf: hour(5, 6))
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = zone
+        XCTAssertNil(snap.oldReading(now: hour(5, 12), kss: 7.7, calendar: cal))
+        snap.behindMinutes = 420
+        XCTAssertEqual(snap.oldReading(now: hour(5, 12), kss: 7.68, calendar: cal)?.lead, "Last seen 5 AM, likely tired")
+        XCTAssertEqual(snap.oldReading(now: hour(5, 12), kss: 6.9, calendar: cal)?.lead, "Last seen 5 AM")
+        XCTAssertEqual(snap.oldReading(now: hour(5, 12), kss: 6.9, calendar: cal)?.body,
+                       "Rested by heart readings then. The band has not synced since, so nothing is said about now.")
+        // Live: by the age of the reading itself.
+        snap.isLive = true; snap.behindMinutes = nil
+        XCTAssertNil(snap.oldReading(now: hour(5, 6), kss: 8, calendar: cal))
+        XCTAssertEqual(snap.oldReading(now: hour(5, 7), kss: 8, calendar: cal)?.lead, "Last seen 5 AM, likely tired")
+    }
+
+    func testAttentionOrderIsTiredNowOrSoonThenStateThenSoonestCrossingWithOldAndAsleepLast() {
+        let rank = TeamOutlook.attentionRank
+        let load = TeamOutlook.load
+        // Severe now, likely tired at an old reading, within 3 hours: by the rank itself, whatever the state.
+        XCTAssertEqual(rank(outlook(tired: true), load(.rested)), 0)
+        XCTAssertEqual(rank(outlook(tired: true, age: 420), load(.rested)), 0.5)
+        XCTAssertEqual(rank(outlook(hour: 9, lag: 3), load(.rested)), 3)
+        // Then by state: Recovering with nothing ahead comes before Rested with a crossing 5 hours out.
+        XCTAssertLessThan(rank(outlook(.recovering), load(.recovering)), rank(outlook(hour: 9, lag: 5), load(.rested)))
+        // Same state: the sooner crossing first, and a named time before none.
+        XCTAssertLessThan(rank(outlook(hour: 9, lag: 5), load(.rested)), rank(outlook(hour: 9, lag: 8), load(.rested)))
+        XCTAssertLessThan(rank(outlook(hour: 9, lag: 8), load(.rested)), rank(outlook(), load(.rested)))
+        // No forecast, old readings and asleep come after everyone, in that order.
+        let tail = [rank(outlook(forecast: false), load(.fatigued)), rank(outlook(age: 240), load(.recovering)), rank(outlook(.asleep), load(.asleep))]
+        XCTAssertEqual(tail, tail.sorted())
+        XCTAssertGreaterThan(tail[0], rank(outlook(), load(.rested)))
+
+        // The whole list, from rows. Newest hour anyone has: Dec 5, noon.
+        let rested = TeamPerson(alias: "M", label: "Participant M",
+                                rows: rows(from: hour(4, 20), to: hour(5, 12), sleep: [hour(4, 23)...hour(5, 6)]))
+        let recovering = TeamPerson(alias: "R", label: "Participant R",
+                                    rows: rows(from: hour(4, 20), to: hour(5, 12), sleep: [hour(4, 23)...hour(5, 6)], awake: .recovering))
         let asleep = TeamPerson(alias: "C", label: "Participant C",
-                                rows: rows(from: hour(4, 12), to: hour(5, 2), sleep: [hour(4, 23)...hour(5, 2)]))
-        let empty = TeamPerson(alias: "D", label: "Participant D", rows: [])
+                                rows: rows(from: hour(4, 12), to: hour(5, 12), sleep: [hour(5, 4)...hour(5, 12)]))
+        let old = TeamPerson(alias: "O", label: "Participant O",
+                             rows: rows(from: hour(4, 20), to: hour(5, 8), sleep: [hour(4, 23)...hour(5, 6)]))
+        // Fatigued at the newest hour: severe now, whatever the model's number.
         let already = TeamPerson(alias: "Z", label: "Participant Z",
-                                 rows: rows(from: hour(3, 20), to: hour(6, 3), sleep: [hour(3, 23)...hour(4, 6)]))
-        var soon: TeamPerson?
-        for end in 12...23 {
-            let p = TeamPerson(alias: "S", label: "Participant S",
-                               rows: rows(from: hour(4, 12), to: hour(5, end), sleep: [hour(5, 0)...hour(5, 3)]))
-            if let item = TeamOutlook.headingForTired([p], timeZone: zone).first, !item.already { soon = p; break }
+                                 rows: rows(from: hour(4, 20), to: hour(5, 12), sleep: [hour(4, 23)...hour(5, 6)], awake: .fatigued))
+        let empty = TeamPerson(alias: "D", label: "Participant D", rows: [])
+        let list = TeamOutlook.attention([rested, asleep, old, empty, recovering, already], timeZone: zone)
+        XCTAssertEqual(list.map(\.alias), ["Z", "R", "M", "O", "C"])
+        XCTAssertEqual(list[0].outlook?.words, "Severe sleepiness now")
+        XCTAssertEqual(list.filter(\.flagged).map(\.alias), ["Z"])
+        XCTAssertEqual(list[3].detail, "Last seen 8 AM · Rested by heart readings then")
+        XCTAssertEqual(list[4].outlook?.words, "Asleep")
+        // Usual bedtime from recorded main sleeps (3 hours or longer), as a circular mean across midnight.
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = zone
+        XCTAssertEqual(TeamOutlook.usualBedHour(rested.rows, calendar: cal), 23)
+        let twoNights = rows(from: hour(3, 12), to: hour(5, 12), sleep: [hour(3, 23)...hour(4, 6), hour(5, 1)...hour(5, 7), hour(4, 14)...hour(4, 15)])
+        XCTAssertEqual(TeamOutlook.usualBedHour(twoNights, calendar: cal), 0)     // 11 PM and 1 AM; the 2 hour nap is not a main sleep
+        XCTAssertNil(TeamOutlook.usualBedHour(rows(from: hour(5, 8), to: hour(5, 12), sleep: []), calendar: cal))
+    }
+
+    func testPossiblyAsleepLiveReadingIsNeverCountedAsRecoveringOrFatigued() throws {
+        let rule = try XCTUnwrap(SignalsFile.decode(Data(#"""
+        {"rules": [], "people": {}, "possibly_asleep": {"label": "Possibly asleep", "note": "n", "rule": "r",
+          "group": {"hr_high": 80.0, "usual_hours": [3, 4, 5]}, "people": {}}}
+        """#.utf8))?.possiblyAsleep)
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = zone
+        let t = hour(5, 4).addingTimeInterval(600)
+        let live = MySnapshot(personLabel: "Live band", state: .recovering, stateBasis: .engine,
+                              reading: LiveReading(time: t, hr: 60, steps: 0),
+                              rows: [HourRow(start: hour(5, 3), state: .rested, basis: .engine), HourRow(start: hour(5, 4), state: .recovering, basis: .engine)],
+                              isLive: true, asOf: t)
+        let marked = live.markingPossiblyAsleep(rule, alias: nil, calendar: cal)
+        XCTAssertTrue(marked.possiblyAsleep)
+        XCTAssertEqual(marked.state, .unknown)
+        XCTAssertEqual(marked.bandState, .recovering)
+        XCTAssertEqual(marked.rows.map(\.state), [.rested, .unknown])
+        XCTAssertFalse(marked.rows.contains { $0.state == .recovering || $0.state == .fatigued })
+        // Not met (steps), a stored hour, or no rule: unchanged.
+        var moving = live; moving.reading?.steps = 40
+        XCTAssertEqual(moving.markingPossiblyAsleep(rule, alias: nil, calendar: cal), moving)
+        var stored = live; stored.isLive = false
+        XCTAssertEqual(stored.markingPossiblyAsleep(rule, alias: nil, calendar: cal), stored)
+        XCTAssertEqual(live.markingPossiblyAsleep(nil, alias: nil, calendar: cal), live)
+    }
+
+    func testLiveRowFollowIsOptionalAndTheNoteIsTheAgreedSentence() throws {
+        func person(_ extra: String) throws -> FeedNowPerson {
+            try XCTUnwrap(JSONDecoder().decode(FeedNow.self, from: Data(#"{"people":[{"alias":"live","label":"Live band","state":"rested","live":true\#(extra)}]}"#.utf8)).people.first)
         }
-        let list = TeamOutlook.attention([fresh, asleep, empty, try! XCTUnwrap(soon), already], timeZone: zone)
-        XCTAssertEqual(list.map(\.alias), ["Z", "S", "M", "C"])
-        XCTAssertEqual(list.map(\.rank), [0, 1, 2, 2])
-        XCTAssertEqual(list[2].hour, hour(5, 8))
-        XCTAssertNil(list[2].tired)
-        XCTAssertEqual(list[3].state, .asleep)
+        XCTAssertEqual(try person(#","follow":"auto""#).follow, "auto")
+        XCTAssertEqual(try person(#","follow":"pinned""#).follow, "pinned")
+        XCTAssertNil(try person("").follow)
+        let note = MainActor.assumeIsolated { AppModel.followsNewestNote }
+        XCTAssertEqual(note, "This row follows whichever band synced most recently, so it can be a different wearer from one reading to the next.")
     }
 
     func testSampleTeamShowsOnlyAliasesAndHasSomeoneOnTheList() {

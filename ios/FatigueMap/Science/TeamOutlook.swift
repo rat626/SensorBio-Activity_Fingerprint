@@ -77,35 +77,142 @@ enum TeamOutlook {
     }
 }
 
-/// One line of the team list: a person at their newest hour, and whether they need attention.
+/// What the team list says about one person's next hours. A mirror of `sleepyOutlook` in the
+/// website's web/lib/outlook.ts, so the phone and the website word and order the list alike.
+struct SleepyOutlook: Equatable {
+    enum Tone: Equatable { case alert, warn, calm, muted }
+    /// Lower sorts first: severe now, then the soonest crossing, then no forecast, old readings and asleep.
+    var rank: Double
+    /// "Severe sleepiness now", "Tired from about 9 PM", "Last seen 5 AM, likely tired", or empty.
+    var words: String
+    var tone: Tone
+    /// An old reading whose predicted sleepiness was already 7 of 9 or more.
+    var likelyTired = false
+    /// The reading is more than 90 minutes old: nothing is said about now.
+    var stale = false
+}
+
+/// One line of the team list: a person at their newest hour, and what is said about them.
 struct TeamAttention: Identifiable, Equatable {
     var alias: String
     var label: String
     var state: BodyState
     /// The start of the person's newest recorded hour.
     var hour: Date
-    var kss: Double?
-    var tired: TiredAhead?
+    var outlook: SleepyOutlook?
     var id: String { alias }
-    /// 0: at 7 or more already. 1: reaches 7 soon. 2: everyone else.
-    var rank: Int { tired.map { $0.already ? 0 : 1 } ?? 2 }
+    /// Severe now, within the look-ahead, or likely tired at an old last reading.
+    var flagged: Bool { (outlook?.rank ?? 99) <= Double(Science.horizonHours) }
+    /// The second line under the name. An old reading leads with when it was; the body state comes second.
+    var detail: String {
+        guard let o = outlook, o.stale else { return state.label }
+        return "\(o.words) · \(state.label) by heart readings then"
+    }
 }
 
 extension TeamOutlook {
-    /// Everyone with a reading, the people who need attention first: at 7 or more already,
-    /// then reaching 7 soon (soonest first), then the rest in the team's own order.
-    static func attention(_ people: [TeamPerson], timeZone: TimeZone = .current) -> [TeamAttention] {
-        let tired = headingForTired(people, timeZone: timeZone)
-        let byAlias = Dictionary(tired.map { ($0.alias, $0) }, uniquingKeysWith: { a, _ in a })
-        let order = Dictionary(tired.enumerated().map { ($1.alias, $0) }, uniquingKeysWith: { a, _ in a })
+    /// How close to the usual bedtime a predicted crossing counts as ordinary bedtime sleepiness.
+    /// Our own setting, the same as the website's BEDTIME_WINDOW_HOURS.
+    static let bedtimeWindowHours = 2
+
+    /// "9 PM": a clock hour said the way people say it.
+    static func aboutHour(_ hour: Int) -> String { "\(hour % 12 == 0 ? 12 : hour % 12) \(hour % 24 < 12 ? "AM" : "PM")" }
+
+    /// The usual hour of falling asleep, 0 to 23: the circular mean of the first hour of each
+    /// main sleep (3 hours or longer; a gap of one missing hour does not split a sleep). Nil with no main sleep.
+    static func usualBedHour(_ rows: [HourRow], calendar: Calendar) -> Int? {
+        var starts: [Date] = [], lengths: [Int] = []
+        var last: Date?
+        for r in rows where r.state == .asleep {
+            if let l = last, r.start.timeIntervalSince(l) <= 2 * 3600 + 1 { lengths[lengths.count - 1] += 1 }
+            else { starts.append(r.start); lengths.append(1) }
+            last = r.start
+        }
+        let hours = zip(starts, lengths).filter { $0.1 >= 3 }.map { Double(calendar.component(.hour, from: $0.0)) }
+        guard !hours.isEmpty else { return nil }
+        let x = hours.reduce(0) { $0 + cos($1 / 24 * 2 * .pi) }, y = hours.reduce(0) { $0 + sin($1 / 24 * 2 * .pi) }
+        let mean = atan2(y, x) / (2 * .pi) * 24
+        return Int(((mean + 24).truncatingRemainder(dividingBy: 24)).rounded()) % 24
+    }
+
+    /// How loaded a state is: 0 is the heaviest, so Recovering sorts before Rested.
+    static func load(_ state: BodyState) -> Int {
+        switch state {
+        case .fatigued: return 0
+        case .recovering: return 1
+        case .active: return 2
+        case .rested: return 3
+        case .asleep: return 4
+        default: return 5
+        }
+    }
+
+    /// Severe now or within the look-ahead first, then by state, then by the soonest crossing;
+    /// no forecast, old readings and people asleep last. The order is our own choice (the website's).
+    static func attentionRank(_ outlook: SleepyOutlook?, load: Int) -> Double {
+        let r = outlook?.rank ?? 85
+        if r <= Double(Science.horizonHours) { return r }
+        if r >= 80 { return 1000 + r }
+        return 100 + Double(load) * 100 + r
+    }
+
+    /// - Parameters:
+    ///   - ageMinutes: how much older this person's newest hour is than the board's newest hour.
+    ///   - crossLag: hours from the newest hour to the first predicted 7 of 9 if they stay awake, if any.
+    ///   - hasForecast: false when the model has no value to carry forward.
+    static func sleepyOutlook(state: BodyState, hour: Int, tiredNow: Bool, ageMinutes: Double?, crossLag: Int?, hasForecast: Bool, bedHour: Int?) -> SleepyOutlook {
+        if let age = ageMinutes, age >= Science.staleReadingMinutes {
+            let severe = state != .asleep && tiredNow
+            return SleepyOutlook(rank: severe ? 0.5 : 90, words: "Last seen \(aboutHour(hour))\(severe ? ", likely tired" : "")",
+                                 tone: severe ? .warn : .muted, likelyTired: severe, stale: true)
+        }
+        if state == .asleep { return SleepyOutlook(rank: 95, words: "Asleep", tone: .muted) }
+        if state == .fatigued || tiredNow { return SleepyOutlook(rank: 0, words: "Severe sleepiness now", tone: .alert) }
+        guard hasForecast else { return SleepyOutlook(rank: 80, words: "No forecast yet", tone: .muted) }
+        guard let lag = crossLag else { return SleepyOutlook(rank: 70, words: "", tone: .calm) }
+        // Hours from the newest reading to the usual bedtime. A bedtime at this very hour counts as now.
+        if let bed = bedHour, lag >= (bed - hour + 24) % 24 - bedtimeWindowHours {
+            return SleepyOutlook(rank: 60 + Double(lag) / 100, words: "", tone: .calm)
+        }
+        return SleepyOutlook(rank: Double(lag), words: "Tired from about \(aboutHour((hour + lag) % 24))", tone: lag <= Science.horizonHours ? .warn : .calm)
+    }
+
+    /// Everyone with a reading, in the website's order of who needs attention first.
+    /// `reference` is the board's "now": by default the newest hour anyone has.
+    static func attention(_ people: [TeamPerson], reference: Date? = nil, timeZone: TimeZone = .current) -> [TeamAttention] {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = timeZone
+        let newest = reference ?? people.compactMap { $0.rows.last?.start }.max()
         let all = people.enumerated().compactMap { index, p -> (Int, TeamAttention)? in
             guard let last = p.rows.last else { return nil }
-            return (index, TeamAttention(alias: p.alias, label: p.label, state: last.state, hour: last.start, kss: last.kss, tired: byAlias[p.alias]))
+            let asOf = last.start.addingTimeInterval(3600)
+            let sleeps = Pipeline.sleeps(in: p.rows.map { HourlyRecord(start: $0.start, asleep: $0.state == .asleep) })
+            let habits = SleepHabits.from(recorded: sleeps, timeZone: timeZone) ?? fallbackHabits
+            let ahead = OutlookBuilder.aheadHours
+            let forecast = ForecastBuilder.make(sleeps: sleeps, lastWake: nil, habits: habits, at: asOf,
+                                                stayAwakeUntil: last.start.addingTimeInterval(Double(ahead + 2) * 3600),
+                                                through: last.start.addingTimeInterval(Double(ahead + 26) * 3600), timeZone: timeZone)
+            let kssNow = last.kss ?? forecast.curve.kss(at: asOf)
+            var lag: Int?
+            var seen = false
+            if last.state != .asleep {
+                for k in 1...ahead {
+                    guard let v = forecast.curve.kss(at: last.start.addingTimeInterval(Double(k) * 3600)) else { break }
+                    seen = true
+                    if v >= Science.kssSevere { lag = k; break }
+                }
+            }
+            let outlook = sleepyOutlook(state: last.state, hour: cal.component(.hour, from: last.start),
+                                        tiredNow: last.state == .fatigued || ThreeProcess.isSevere(kss: kssNow),
+                                        ageMinutes: newest.map { $0.timeIntervalSince(last.start) / 60 },
+                                        crossLag: lag, hasForecast: seen, bedHour: usualBedHour(p.rows, calendar: cal))
+            return (index, TeamAttention(alias: p.alias, label: p.label, state: last.state, hour: last.start, outlook: outlook))
         }
         return all.sorted { a, b in
-            if a.1.rank != b.1.rank { return a.1.rank < b.1.rank }
-            if a.1.rank < 2 { return (order[a.1.alias] ?? 0) < (order[b.1.alias] ?? 0) }
-            return a.0 < b.0
+            let ra = attentionRank(a.1.outlook, load: load(a.1.state)), rb = attentionRank(b.1.outlook, load: load(b.1.state))
+            if ra != rb { return ra < rb }
+            let la = load(a.1.state), lb = load(b.1.state)
+            return la != lb ? la < lb : a.0 < b.0
         }.map(\.1)
     }
 }

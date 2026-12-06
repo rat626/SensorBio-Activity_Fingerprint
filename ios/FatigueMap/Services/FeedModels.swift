@@ -109,9 +109,11 @@ struct FeedNowPerson: Decodable {
     var hr, rmssd, rmssdAgeMinutes, steps, hoursAwake: Double?
     var sleepHours, effectiveAwake: Double?
     var kss, fatigueRisk: Double?
+    /// "auto" when the live row follows whichever band synced most recently, "pinned" for one band. Optional.
+    var follow: String?
 
     enum Keys: String, CodingKey {
-        case alias, label, state, live, t, hr, rmssd, steps, kss
+        case alias, label, state, live, t, hr, rmssd, steps, kss, follow
         case readingAgeMinutes = "reading_age_minutes"
         case rmssdAgeMinutes = "rmssd_age_minutes"
         case hoursAwake = "hours_awake"
@@ -127,6 +129,7 @@ struct FeedNowPerson: Decodable {
         live = c.lenientBool(.live)
         t = FeedDate.parse(c.lenientString(.t))
         readingAgeMinutes = c.lenientDouble(.readingAgeMinutes)
+        follow = c.lenientString(.follow)
         hr = c.lenientDouble(.hr)
         rmssd = c.lenientDouble(.rmssd)
         rmssdAgeMinutes = c.lenientDouble(.rmssdAgeMinutes)
