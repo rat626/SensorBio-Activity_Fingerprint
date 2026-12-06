@@ -91,3 +91,14 @@ describe("pickReplayStory", () => {
     expect(pickReplayStory(quiet)).toEqual({ day: "2026-12-05", alias: null });
   });
 });
+
+describe("fingerprintSentence", () => {
+  it("names the main states and when Fatigued starts", async () => {
+    const { fingerprintSentence } = await import("@/lib/states");
+    const s = fingerprintSentence("Participant A", timeline.A, map);
+    expect(s).toMatch(/^Participant A spends \d+% of recorded waking hours in Rested and Fatigued\. \d+ Fatigued hours, the earliest at 4 PM\.$/);
+    const calm = timeline.A.filter((r) => r.state !== "fatigued");
+    expect(fingerprintSentence("Participant A", calm, map)).toContain("No Fatigued hours have been recorded.");
+    expect(fingerprintSentence("X", [], map)).toBe("X has no waking readings yet.");
+  });
+});

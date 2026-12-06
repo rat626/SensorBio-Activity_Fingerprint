@@ -17,9 +17,16 @@ interface Props {
   /** Node ids the focused person has visited so far, oldest first. */
   trail?: string[];
   animate?: boolean;
+  /**
+   * Hours one person has spent on each circle. When given, the map becomes that person's
+   * fingerprint: circles they never visited fade out and the rest are sized by their hours.
+   */
+  visits?: Record<string, number>;
+  /** Hide the Asleep shelf under the map. */
+  noShelf?: boolean;
 }
 
-export default function StateMap({ map, placements, order, onSelect, focus, trail, animate = true }: Props) {
+export default function StateMap({ map, placements, order, onSelect, focus, trail, animate = true, visits, noShelf = false }: Props) {
   const [hover, setHover] = useState<string | null>(null);
   // The drawing is scaled down on a phone, so the dots are drawn larger there to stay readable.
   const [narrow, setNarrow] = useState(false);
@@ -37,8 +44,14 @@ export default function StateMap({ map, placements, order, onSelect, focus, trai
     const s = spots.get(n.id)!;
     return [s.x, s.y];
   };
-  const nodeR = (n: MapNode) => spots.get(n.id)!.r;
-  const showShelf = true;
+  const nodeR = (n: MapNode) => {
+    const r = spots.get(n.id)!.r;
+    if (!visits) return r;
+    const h = visits[n.id] ?? 0;
+    return h > 0 ? r * (0.55 + 0.75 * Math.sqrt(h / maxVisit)) : r * 0.6;
+  };
+  const showShelf = !noShelf;
+  const maxVisit = visits ? Math.max(1, ...Object.values(visits)) : 1;
   const totalH = H + (showShelf ? SHELF : 0);
 
   // Work out where each dot sits: spread around the circle when several people share it.
@@ -70,21 +83,58 @@ export default function StateMap({ map, placements, order, onSelect, focus, trai
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placements, nodesById, order, spots, DOT_R, narrow]);
 
-  // One label per state, above the highest circle of that state.
+  const dense = map.nodes.length > 20;
+
+  // State names. On a small map: one per state, above its highest circle. On a dense map the
+  // states interleave, so a name goes beside each sizeable group of joined circles of one state,
+  // pushed away from the middle of the map so it does not sit on top of circles.
   const labels = useMemo(() => {
-    // On a dense map the states interleave, so the legend and the hover card carry the names instead.
-    if (map.nodes.length > 20) return [];
-    return map.states
-      .map((s) => {
+    const out: { key: string; text: string; x: number; y: number; anchor?: "start" | "middle" | "end" }[] = [];
+    if (!dense) {
+      for (const s of map.states) {
         const ns = map.nodes.filter((n) => n.state === s.key);
-        if (ns.length === 0) return null;
+        if (ns.length === 0) continue;
         const top = ns.reduce((a, b) => (nodeXY(a)[1] - nodeR(a) < nodeXY(b)[1] - nodeR(b) ? a : b));
         const [x, y] = nodeXY(top);
-        return { s, x, y: y - nodeR(top) - 10 };
-      })
-      .filter((l): l is NonNullable<typeof l> => l !== null);
+        out.push({ key: s.key, text: s.label, x, y: y - nodeR(top) - 10 });
+      }
+      return out;
+    }
+    const cx = map.nodes.reduce((sum, n) => sum + nodeXY(n)[0], 0) / map.nodes.length;
+    const cy = map.nodes.reduce((sum, n) => sum + nodeXY(n)[1], 0) / map.nodes.length;
+    // For each state, find the quarter of the ring that holds most of its circles and put the
+    // name just outside the ring there.
+    const polar = map.nodes.map((n) => {
+      const [x, y] = nodeXY(n);
+      return { n, ang: Math.atan2(y - cy, x - cx), rad: Math.hypot(x - cx, y - cy) + nodeR(n) };
+    });
+    const span = Math.PI / 2;
+    const between = (a: number, from: number) => ((a - from + 4 * Math.PI) % (2 * Math.PI)) <= span;
+    for (const s of map.states) {
+      const mine = polar.filter((p) => p.n.state === s.key);
+      if (mine.length === 0) continue;
+      let best = mine.slice(0, 1);
+      for (const start of mine) {
+        const inside = mine.filter((p) => between(p.ang, start.ang));
+        if (inside.length > best.length) best = inside;
+      }
+      const mx = best.reduce((sum, p) => sum + Math.cos(p.ang), 0);
+      const my = best.reduce((sum, p) => sum + Math.sin(p.ang), 0);
+      const ang = Math.atan2(my, mx);
+      // Clear every circle near that direction, whatever its state.
+      const near = polar.filter((p) => Math.abs(((p.ang - ang + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) < 0.3);
+      const rad = Math.max(...best.map((p) => p.rad), ...near.map((p) => p.rad)) + 24;
+      const anchor = Math.cos(ang) > 0.35 ? "start" : Math.cos(ang) < -0.35 ? "end" : "middle";
+      let x = cx + rad * Math.cos(ang);
+      let y = cy + rad * Math.sin(ang) * 0.92;
+      x = anchor === "end" ? Math.max(92, x) : anchor === "start" ? Math.min(W - 110, x) : Math.min(W - 70, Math.max(70, x));
+      y = Math.min(H - 10, Math.max(20, y));
+      for (const o of out) if (Math.abs(o.y - y) < 24 && Math.abs(o.x - x) < 130) y = o.y + (y >= o.y ? 26 : -26);
+      out.push({ key: s.key, text: s.label, x, y, anchor });
+    }
+    return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [map, spots]);
+  }, [map, spots, dense]);
 
   const trailPoints = (trail ?? [])
     .map((id) => nodesById.get(id))
@@ -105,10 +155,10 @@ export default function StateMap({ map, placements, order, onSelect, focus, trai
             if (!na || !nb) return null;
             const [x1, y1] = nodeXY(na);
             const [x2, y2] = nodeXY(nb);
-            return <line key={`${a}-${b}`} x1={x1} y1={y1} x2={x2} y2={y2} className="map-edge" />;
+            return <line key={`${a}-${b}`} x1={x1} y1={y1} x2={x2} y2={y2} className={`map-edge${dense ? " is-dense" : ""}${visits ? " is-faded" : ""}`} />;
           })}
         </g>
-        {trailPoints && <polyline points={trailPoints} className="map-trail" />}
+        {trailPoints && !visits && <polyline points={trailPoints} className="map-trail" />}
         <g>
           {map.nodes.map((n) => {
             const [x, y] = nodeXY(n);
@@ -120,7 +170,7 @@ export default function StateMap({ map, placements, order, onSelect, focus, trai
                 cy={y}
                 r={nodeR(n)}
                 fill={s.color}
-                className={`map-node${hover === n.id ? " is-hover" : ""}`}
+                className={`map-node${hover === n.id ? " is-hover" : ""}${visits && !visits[n.id] ? " is-faded" : ""}`}
                 onMouseEnter={() => setHover(n.id)}
                 onMouseLeave={() => setHover((h) => (h === n.id ? null : h))}
                 onClick={() => setHover((h) => (h === n.id ? null : n.id))}
@@ -130,11 +180,12 @@ export default function StateMap({ map, placements, order, onSelect, focus, trai
         </g>
         <g>
           {labels.map((l) => (
-            <text key={l.s.key} x={l.x} y={l.y} className="map-label" textAnchor="middle">
-              {l.s.label}
+            <text key={l.key} x={l.x} y={l.y} className="map-label" textAnchor={l.anchor ?? "middle"} dy={dense ? "0.35em" : undefined}>
+              {l.text}
             </text>
           ))}
         </g>
+        {trailPoints && visits && <polyline points={trailPoints} className="map-trail is-path" />}
         {showShelf && (
           <g>
             <line x1={24} x2={W - 24} y1={H + 4} y2={H + 4} className="map-shelf-line" />
@@ -194,7 +245,13 @@ export default function StateMap({ map, placements, order, onSelect, focus, trai
             </dl>
           )}
           <div className="tip-foot">
-            {hoveredPeople.length ? `Here now: ${hoveredPeople.join(", ")}` : "Nobody here right now"}
+            {visits
+              ? visits[hovered.id]
+                ? `${visits[hovered.id]} ${visits[hovered.id] === 1 ? "hour" : "hours"} spent here`
+                : "Never been here"
+              : hoveredPeople.length
+                ? `Here now: ${hoveredPeople.join(", ")}`
+                : "Nobody here right now"}
           </div>
         </div>
       )}

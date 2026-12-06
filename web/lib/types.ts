@@ -43,6 +43,8 @@ export interface Person {
   days: string[];
   /** Usual state for each hour of the day (index = hour, Central time). */
   usual_states?: (StateKey | null)[];
+  /** "own" when readings are compared with this person's own averages, "group" when with the team's. */
+  scaled_by?: string;
 }
 
 export interface TimelineRow {
