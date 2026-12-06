@@ -1226,3 +1226,260 @@ select {
     flex: none;
   }
 }
+
+/* Room: view toggle and team board */
+
+.room-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.room-top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.view-toggle {
+  display: inline-flex;
+  background: #e9e8ec;
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.view-toggle button {
+  border: 0;
+  background: transparent;
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.view-toggle button.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(20, 24, 36, 0.15);
+}
+
+.board-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.board-day {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.board {
+  margin-top: 12px;
+}
+
+.board-row {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) 150px 70px;
+  gap: 14px;
+  align-items: center;
+  padding: 7px 8px;
+  border-radius: 10px;
+}
+
+.board-head {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding-bottom: 2px;
+}
+
+.board-person:hover {
+  background: #f1f0f4;
+}
+
+.board-cells {
+  display: grid;
+  grid-template-columns: repeat(24, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.board-axis span {
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.board-axis .is-now {
+  color: var(--ink);
+  font-weight: 800;
+  text-align: center;
+}
+
+.board-cell {
+  height: 34px;
+  border-radius: 4px;
+  position: relative;
+}
+
+.board-cell.is-empty {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.board-cell.is-now {
+  outline: 2.5px solid var(--ink);
+  outline-offset: 1px;
+  z-index: 1;
+}
+
+.board-cell.is-workout::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 1.5px #fff;
+}
+
+.board-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.board-name-text {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.board-state {
+  display: flex;
+  align-items: center;
+  font-size: 0.95rem;
+}
+
+.board-state small {
+  color: var(--muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.board-hours,
+.board-hours-head {
+  text-align: right;
+}
+
+.board-hours {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.board-hours strong {
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+
+.map-edge.is-dense {
+  stroke: #dcdde3;
+  stroke-width: 1.2;
+}
+
+@media (max-width: 800px) {
+  .board-tools {
+    align-items: flex-start;
+  }
+  .board-row {
+    grid-template-columns: 30px minmax(0, 1fr) 20px 34px;
+    gap: 8px;
+    padding: 6px 2px;
+  }
+  .board-name-text,
+  .board-state span:not(.swatch) {
+    display: none;
+  }
+  .board-head > span:first-child,
+  .board-head > span:nth-child(3) {
+    font-size: 0;
+  }
+  .board-hours-head {
+    font-size: 0;
+  }
+  .board-cells {
+    gap: 1px;
+  }
+  .board-cell {
+    height: 30px;
+    border-radius: 2px;
+  }
+  .board-axis {
+    font-size: 0.62rem;
+  }
+  .board-hours strong {
+    font-size: 1rem;
+  }
+}
+
+/* How to read the map, and the personal fingerprint */
+
+.howto {
+  margin: 10px 0 4px;
+  background: #f6f6f8;
+  border-radius: 12px;
+  padding: 10px 16px;
+  font-size: 0.92rem;
+  max-width: 900px;
+}
+
+.howto summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.howto ol {
+  margin: 8px 0 6px;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.howto p {
+  color: var(--muted);
+}
+
+.lead {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-top: 6px;
+  max-width: 62ch;
+}
+
+.map-node.is-faded {
+  fill: #e4e5ea;
+}
+
+.map-edge.is-faded {
+  stroke: #ececf0;
+}
+
+.map-trail.is-path {
+  opacity: 0.85;
+  stroke-width: 2.5;
+  stroke-dasharray: 1 7;
+  pointer-events: none;
+}
+
+.person .map-svg {
+  max-height: 560px;
+}

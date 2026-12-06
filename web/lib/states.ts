@@ -62,3 +62,31 @@ export function personLabel(people: Person[], alias: string, fallback?: string):
 
 /** One or two characters for the dot. Longer aliases, such as "Live", use their first letter. */
 export const dotText = (alias: string) => (alias.length <= 2 ? alias : alias.charAt(0).toUpperCase());
+
+const joinWords = (words: string[]) => (words.length <= 1 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`);
+
+/**
+ * One plain sentence about a person's pattern, from their own rows: the states that fill most
+ * of their waking hours, and when Fatigued shows up.
+ */
+export function fingerprintSentence(name: string, rows: TimelineRow[], map: MapData): string {
+  const awake = rows.filter((r) => r.state !== "asleep" && r.node);
+  if (awake.length === 0) return `${name} has no waking readings yet.`;
+  const counts = new Map<string, number>();
+  for (const r of awake) counts.set(r.state, (counts.get(r.state) ?? 0) + 1);
+  const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  const top = ranked.filter(([, n], i) => i === 0 || (i === 1 && n / awake.length >= 0.15)).map(([k]) => stateDef(map, k).label);
+  const share = Math.round((ranked.slice(0, top.length).reduce((sum, [, n]) => sum + n, 0) / awake.length) * 100);
+  const fatigued = awake.filter((r) => r.state === "fatigued");
+  let tail: string;
+  if (fatigued.length === 0) tail = "No Fatigued hours have been recorded";
+  else {
+    // Hours after midnight count as the end of the evening before.
+    const late = fatigued.map((r) => hourOf(r.t)).map((h) => (h < 5 ? h + 24 : h));
+    const first = Math.min(...late);
+    const h12 = (h: number) => `${h % 12 === 0 ? 12 : h % 12} ${h % 24 < 12 ? "AM" : "PM"}`;
+    const hours = `${fatigued.length} Fatigued ${fatigued.length === 1 ? "hour" : "hours"}`;
+    tail = first >= 18 ? `${hours}, none before ${h12(first)}` : `${hours}, the earliest at ${h12(first)}`;
+  }
+  return `${name} spends ${share}% of recorded waking hours in ${joinWords(top)}. ${tail}.`;
+}

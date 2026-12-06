@@ -1,6 +1,8 @@
 # Fatigue Map website
 
 Next.js and TypeScript app with three screens: Room (`/`), Replay (`/replay`) and Person (`/person/<alias>`).
+Room opens on the team board (one row per person, one column per hour); `/?view=map` opens it on the state map.
+The Person screen also shows that person's fingerprint: the shared map with only their circles lit, sized by their hours.
 It reads the four contract files (`map.json`, `people.json`, `timeline.json`, `now.json`) as static JSON.
 
 ## Run

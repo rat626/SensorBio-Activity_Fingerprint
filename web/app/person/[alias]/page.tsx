@@ -7,11 +7,12 @@ import CalendarImport from "@/components/CalendarImport";
 import DayStrip, { disagrees, type StripEvent } from "@/components/DayStrip";
 import Legend from "@/components/Legend";
 import { Loading } from "@/components/Shell";
+import StateMap from "@/components/StateMap";
 import { useData } from "@/lib/data";
 import { ageLabel, useLive } from "@/lib/live";
 import { useCalendar } from "@/lib/calendarStore";
 import { assignLanes, expandEvents, fatiguedHours } from "@/lib/ics";
-import { dotText, personLabel, stateDef, usualStates } from "@/lib/states";
+import { dotText, fingerprintSentence, personLabel, stateDef, usualStates } from "@/lib/states";
 import { addDays, dayLabel, dayOf, hourLabel, hourOf, minutesLabel } from "@/lib/time";
 import type { TimelineRow } from "@/lib/types";
 
@@ -61,6 +62,18 @@ export default function PersonPage() {
     for (const r of allRows) if (dayOf(r.t) === activeDay) byHour[hourOf(r.t)] = r;
     return byHour;
   }, [allRows, activeDay]);
+
+  // Fingerprint: hours spent on each circle over every recorded day, and the path through the day shown.
+  const visits = useMemo(() => {
+    const v: Record<string, number> = {};
+    for (const r of allRows) if (r.node) v[r.node] = (v[r.node] ?? 0) + 1;
+    return v;
+  }, [allRows]);
+  const dayPath = useMemo(() => {
+    const path: string[] = [];
+    for (const r of rows) if (r?.node && path[path.length - 1] !== r.node) path.push(r.node);
+    return path;
+  }, [rows]);
 
   if (!data) return <Loading error={error} />;
   const { map, now } = data;
@@ -181,6 +194,36 @@ export default function PersonPage() {
           )}
         </div>
       </section>
+
+      {Object.keys(visits).length > 0 && (
+        <section className="panel">
+          <div className="panel-head">
+            <div>
+              <h2>{personLabel(data.people, alias, current?.label)}&apos;s fingerprint</h2>
+              <p className="lead">{fingerprintSentence(personLabel(data.people, alias, current?.label), allRows, map)}</p>
+              <p className="sub">
+                This is the team&apos;s state map with only this person&apos;s circles lit up. A bigger circle means more of their hours were spent there, over{" "}
+                {days.length} recorded {days.length === 1 ? "day" : "days"}. Faded circles are states other people reach but this person has not.
+                {dayPath.length > 1 && activeDay ? ` The dotted line is their path through ${dayLabel(activeDay)}, ending at the dot.` : ""}
+              </p>
+            </div>
+            <Legend map={map} />
+          </div>
+          <StateMap
+            map={map}
+            visits={visits}
+            trail={dayPath}
+            noShelf
+            order={[alias]}
+            placements={dayPath.length ? [{ alias, node: dayPath[dayPath.length - 1], state: map.nodes.find((n) => n.id === dayPath[dayPath.length - 1])?.state ?? "rested" }] : []}
+          />
+          <p className="footnote">
+            {person?.scaled_by === "group"
+              ? "This person has under a day of data, so their readings are compared with the team's averages for now."
+              : "Readings are compared with this person's own averages, so the same heart rate can land two people on different circles."}
+          </p>
+        </section>
+      )}
 
       <section className="panel">
         <h2>Calendar</h2>
