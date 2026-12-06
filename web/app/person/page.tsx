@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Loading } from "@/components/Shell";
 import { useData } from "@/lib/data";
-import { stateDef } from "@/lib/states";
+import { dotText, stateDef } from "@/lib/states";
 
 export default function PeoplePage() {
   const { data, error } = useData();
@@ -20,7 +20,7 @@ export default function PeoplePage() {
           return (
             <li key={p.alias}>
               <Link href={`/person/${encodeURIComponent(p.alias)}`} className="person-card">
-                <span className="avatar">{p.alias}</span>
+                <span className="avatar">{dotText(p.alias)}</span>
                 <span>
                   <span className="rank-name">{p.label}</span>
                   <span className="rank-state">

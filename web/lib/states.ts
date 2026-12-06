@@ -54,3 +54,11 @@ export function pickReplayStory(timeline: Timeline): { day: string; alias: strin
   const fullest = Object.entries(coverage).sort((a, b) => b[1] - a[1] || b[0].localeCompare(a[0]))[0];
   return fullest ? { day: fullest[0], alias: null } : null;
 }
+
+/** Name to show for an alias: people.json first, then the label sent with a live reading. */
+export function personLabel(people: Person[], alias: string, fallback?: string): string {
+  return people.find((p) => p.alias === alias)?.label ?? fallback ?? (alias.length <= 2 ? `Participant ${alias}` : alias);
+}
+
+/** One or two characters for the dot. Longer aliases, such as "Live", use their first letter. */
+export const dotText = (alias: string) => (alias.length <= 2 ? alias : alias.charAt(0).toUpperCase());

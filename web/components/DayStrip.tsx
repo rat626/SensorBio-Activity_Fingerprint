@@ -2,7 +2,15 @@
 
 import type { MapData, StateKey, TimelineRow } from "@/lib/types";
 import { stateDef } from "@/lib/states";
-import { hourLabel } from "@/lib/time";
+import type { Occurrence } from "@/lib/ics";
+import { hourLabel, minutesLabel } from "@/lib/time";
+
+export interface StripEvent {
+  occ: Occurrence;
+  lane: number;
+  /** Hours of this event in which the person is usually Fatigued. */
+  flaggedHours: number[];
+}
 
 export const disagrees = (r: TimelineRow | undefined) =>
   !!r && r.sleep_only_state != null && r.sleep_only_state !== r.state;
@@ -13,16 +21,56 @@ interface Props {
   rows: (TimelineRow | undefined)[];
   selected: number | null;
   onSelect: (hour: number) => void;
+  events?: StripEvent[];
+  /** Usual state per hour. Drawn instead of readings on a day that has none yet. */
+  forecast?: (StateKey | null)[] | null;
 }
 
-export default function DayStrip({ map, rows, selected, onSelect }: Props) {
+export default function DayStrip({ map, rows, selected, onSelect, events = [], forecast = null }: Props) {
   const hours = Array.from({ length: 24 }, (_, h) => h);
   const hasBaseline = rows.some((r) => r?.sleep_only_state != null);
   const cellTitle = (h: number, state: StateKey | null | undefined) => `${hourLabel(h)}: ${stateDef(map, state).label}`;
 
+  const timed = events.filter((e) => !e.occ.allDay);
+  const allDay = events.filter((e) => e.occ.allDay);
+  const lanes = timed.reduce((n, e) => Math.max(n, e.lane + 1), 0);
+
   return (
     <div className="strip">
-      <div className="strip-caption">Measured state, hour by hour</div>
+      {events.length > 0 && (
+        <div className="strip-events">
+          <div className="strip-caption">Calendar</div>
+          {allDay.length > 0 && (
+            <div className="event-allday">
+              {allDay.map((e) => (
+                <span key={e.occ.id} className="chip chip-small">
+                  All day: {e.occ.summary}
+                </span>
+              ))}
+            </div>
+          )}
+          {lanes > 0 && (
+            <div className="event-lanes" style={{ height: lanes * 26 }}>
+              {timed.map((e) => (
+                <span
+                  key={e.occ.id}
+                  className={`event-bar${e.flaggedHours.length ? " is-flagged" : ""}`}
+                  title={`${e.occ.summary}, ${minutesLabel(e.occ.startMin)} to ${minutesLabel(e.occ.endMin)}${e.flaggedHours.length ? ". Usually Fatigued then." : ""}`}
+                  style={{
+                    left: `${(e.occ.startMin / 1440) * 100}%`,
+                    width: `${Math.max(((e.occ.endMin - e.occ.startMin) / 1440) * 100, 1.2)}%`,
+                    top: e.lane * 26,
+                  }}
+                >
+                  {e.flaggedHours.length > 0 && <span className="event-flag" aria-hidden="true">!</span>}
+                  <span className="event-text">{e.occ.summary}</span>
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      <div className="strip-caption">{forecast ? "Usual state at each hour (rough forecast, no readings for this day)" : "Measured state, hour by hour"}</div>
       <div className="strip-row strip-marks" aria-hidden="true">
         {hours.map((h) => (
           <span key={h} className="mark-slot">
@@ -34,6 +82,17 @@ export default function DayStrip({ map, rows, selected, onSelect }: Props) {
         {hours.map((h) => {
           const r = rows[h];
           const s = stateDef(map, r?.state);
+          if (forecast) {
+            const f = forecast[h];
+            return (
+              <span
+                key={h}
+                className={`cell is-forecast${f ? "" : " is-empty"}`}
+                title={f ? `${hourLabel(h)}: usually ${stateDef(map, f).label}` : `${hourLabel(h)}: no usual state`}
+                style={f ? { background: stateDef(map, f).color } : undefined}
+              />
+            );
+          }
           return (
             <button
               key={h}
@@ -74,16 +133,23 @@ export default function DayStrip({ map, rows, selected, onSelect }: Props) {
         ))}
       </div>
       <ul className="strip-key">
-        <li>
-          <span className="mark-workout" /> Workout
-        </li>
+        {!forecast && (
+          <li>
+            <span className="mark-workout" /> Workout
+          </li>
+        )}
+        {events.length > 0 && (
+          <li>
+            <span className="event-flag">!</span> Event in hours this person is usually Fatigued
+          </li>
+        )}
         {hasBaseline && (
           <li>
             <span className="key-outline" /> Outlined: the sleep-only estimate disagrees
           </li>
         )}
         <li>
-          <span className="key-empty" /> No reading yet
+          <span className="key-empty" /> {forecast ? "No usual state" : "No reading"}
         </li>
       </ul>
     </div>

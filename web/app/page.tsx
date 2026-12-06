@@ -7,6 +7,7 @@ import { Loading } from "@/components/Shell";
 import StateMap from "@/components/StateMap";
 import { useData } from "@/lib/data";
 import { ageLabel, useLive } from "@/lib/live";
+import { personLabel } from "@/lib/states";
 import { clockLabel, dayLabel, dayOf } from "@/lib/time";
 
 export default function RoomPage() {
@@ -18,7 +19,6 @@ export default function RoomPage() {
   const nowPeople = live.people;
   const order = [...people.map((p) => p.alias), ...nowPeople.map((p) => p.alias).filter((a) => !people.some((p) => p.alias === a))];
   const fatigued = nowPeople.filter((p) => p.state === "fatigued").length;
-  const label = (alias: string) => people.find((p) => p.alias === alias)?.label ?? `Participant ${alias}`;
   const snapshotTime = `${clockLabel(now.as_of)}, ${dayLabel(dayOf(now.as_of))}`;
 
   return (
@@ -34,7 +34,7 @@ export default function RoomPage() {
             {live.status === "live" && (
               <p className="live-line" role="status">
                 <span className="live-beacon" aria-hidden="true" />
-                {live.live.map((p) => `${label(p.alias)} is live from the band, reading ${ageLabel(p.reading_age_minutes)}`).join(". ")}.
+                {live.live.map((p) => `${personLabel(people, p.alias, p.label)} is live from the band, reading ${ageLabel(p.reading_age_minutes)}`).join(". ")}.
               </p>
             )}
             {live.status === "fallback" && (
