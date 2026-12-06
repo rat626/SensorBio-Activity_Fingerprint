@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import AskBox, { useAskEnabled } from "@/components/AskBox";
+import RingCard from "./RingCard";
 import SectionCards, { type SectionCard } from "@/components/SectionCards";
 import CalendarImport from "@/components/CalendarImport";
 import CircadianCard from "@/components/CircadianCard";
@@ -16,7 +17,7 @@ import StateRules from "@/components/StateRules";
 import WakeGauge from "@/components/WakeGauge";
 import { useCalendar } from "@/lib/calendarStore";
 import { CHAT_STATES, type ChatContext, type ChatState } from "@/lib/chat";
-import { circleNote, hasFit, riskyHours, sleepiness, sleepinessSentence, sleepinessShort, usualRisk } from "@/lib/circadian";
+import { circleNote, clockTime, hasFit, riskyHours, sleepiness, sleepinessSentence, sleepinessShort, usualRisk } from "@/lib/circadian";
 import { SOURCES_URL } from "@/lib/config";
 import { assignLanes, expandEvents, fatiguedHours, type Occurrence } from "@/lib/ics";
 import { bestWindow, hourProfile, sleepSummary, wakeClock, windowLabel } from "@/lib/insights";
@@ -673,6 +674,25 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
         ]
       : []),
     ...(askOn && chatContext ? [{ id: "ask", title: "Ask", summary: me ? "Ask about my day in plain words" : `Ask about ${name}'s day`, content: <AskBox context={chatContext} me={me} name={name} /> }] : []),
+    {
+      id: "ring",
+      title: "Around the clock",
+      summary: hasFit(circadian) ? `Heart rate lowest about ${clockTime(circadian.phi)}` : `${Your} usual day on a 24-hour clock`,
+      content: (
+        <RingCard
+          map={map}
+          me={me}
+          name={name}
+          alias={checkAlias}
+          usual={usual}
+          circadian={circadian}
+          sleep={sleep}
+          events={stripEvents}
+          dayName={activeDay ? dayLabel(activeDay) : "the day shown"}
+          flagNote={hasRisk ? "predicted sleepiness 7 of 9 or more" : "a usually Fatigued hour"}
+        />
+      ),
+    },
     ...pageCards,
     { id: "days", title: "Day by day", summary: `${dayCount}, hour by hour`, content: daysContent },
     {

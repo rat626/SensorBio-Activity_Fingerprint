@@ -11,17 +11,17 @@ describe("summary cards: a main row and a More row", () => {
   });
 
   it("keeps five main cards on the personal page and puts the rest behind More, in page order", () => {
-    const me = cards("calendar", "ask", "signals", "rating", "patterns", "days", "usual", "clock", "fingerprint", "age");
+    const me = cards("calendar", "ask", "ring", "signals", "rating", "patterns", "days", "usual", "clock", "fingerprint", "age");
     const { main, more } = splitCards(me);
     expect(MAIN_CARDS).toBe(5);
-    expect(idsOf(main)).toEqual(["calendar", "ask", "signals", "patterns", "days"]);
-    expect(idsOf(more)).toEqual(["rating", "usual", "clock", "fingerprint", "age"]);
+    expect(idsOf(main)).toEqual(["calendar", "ask", "ring", "signals", "patterns"]);
+    expect(idsOf(more)).toEqual(["rating", "days", "usual", "clock", "fingerprint", "age"]);
   });
 
   it("fills the main row from what the page has", () => {
-    const person = cards("calendar", "signals", "patterns", "days", "usual", "clock", "fingerprint");
-    expect(idsOf(splitCards(person).main)).toEqual(["calendar", "signals", "patterns", "days", "usual"]);
-    expect(idsOf(splitCards(person).more)).toEqual(["clock", "fingerprint"]);
+    const person = cards("calendar", "ring", "signals", "patterns", "days", "usual", "clock", "fingerprint");
+    expect(idsOf(splitCards(person).main)).toEqual(["calendar", "ring", "signals", "patterns", "days"]);
+    expect(idsOf(splitCards(person).more)).toEqual(["usual", "clock", "fingerprint"]);
     // A card the list does not know keeps its place after the known ones.
     const odd = cards("x", "calendar", "ask", "signals", "patterns", "days", "usual");
     expect(idsOf(splitCards(odd).more)).toEqual(["x", "usual"]);

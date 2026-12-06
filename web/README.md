@@ -79,7 +79,7 @@ The person asked for less text and less scrolling, so each main page answers its
 - **Personal pages** (`/me`, `/person/<alias>`): the state and one verdict, "what is likely next" with what to do, then a
   row of summary cards (`components/SectionCards.tsx`). Each card says its answer in one line (for example
   "1 worth checking") and opens its detail in place; only the open card is drawn. Cards: Calendar, Ask, Body signals,
-  How sleepy?, My patterns, Day by day, Usual pattern, Body clock, State map, Age. `/me#calendar`, `#signals`,
+  How sleepy?, My patterns, Around the clock, Day by day, Usual pattern, Body clock, State map, Age. `/me#calendar`, `#ring`, `#signals`,
   `#patterns`, `#ask`, `#rating`, `#days`, `#usual`, `#clock`, `#fingerprint` and `#age` open the matching card, so
   old links still work. The health card lines are counts read from `signals.json` (`components/healthCards.tsx`);
   nothing there words or decides a signal, and the safety wording inside Body signals is unchanged.
@@ -176,6 +176,18 @@ These show the circadian fit from the state engine. Each one appears only when t
 - **Calendar check**: with `fatigue_risk` present, an event is flagged where predicted sleepiness is 7 or more (recorded hours from their own value, the hours ahead from the model carried forward, later hours from the usual risk at that clock hour; see "What is likely next"). Without it, the older check against usually Fatigued hours is used.
 - **Colour by body clock** on the Team map and Replay (`components/ColorBy.tsx`): circles take a cyclic colour from each node's `body_clock`, and the ring is labelled from the heart-rate low. The default stays State.
 - **How states are decided** (`components/StateRules.tsx`): the engine's rules in plain words, with sources.
+
+## Around the clock (24-hour ring) and compare with a friend
+
+A card on My map and Person pages (`/me#ring`, `/person/<alias>#ring`), adapted from the ring in Tarun's
+[Circadian Fingerprint](https://github.com/rat626/Circadian-Fingerprint) project (`web/ring.js` there) and redrawn here as
+a React SVG. It uses only data the site already has; no new data file, and no rule is changed.
+
+- `lib/ring.ts`: geometry (midnight at the top, clockwise), `phaseArcs` (runs of the same usual state, joined across midnight), `lowRank`, `compareLines`. Pure, tested in `tests/ring.test.ts`.
+- `components/ClockRing.tsx`: the drawing. Band = the person's usual state at each clock hour; dark inner line = usual sleep (`sleepSummary`); marks on the outer edge = the shown day's linked calendar events (red where the calendar check flags them); dots = the clock hour of each sample person's heart-rate low (`people.json` `circadian.phi`, the engine's fit), the dark dot being the person shown; hand = the time now in Central time.
+- `components/RingCard.tsx`: the card, with **Compare with a friend**: pick a sample participant and the same clock is drawn for them beside it, with counted sentences (the two low points and the gap, in how many hours the usual state differs, up to three example hours) and, with a calendar linked, the events that land differently. The second person's events are checked against their usual predicted sleepiness at that clock hour.
+- Left out on purpose from that project: its `fatigue_risk` formula with the 0.5 weight (Vigil uses the published three-process model instead) and the Gemini voice input.
+- The ring is a clock. The state map is a separate picture and is not one; keep the wording apart.
 
 ## Modes: Personal, Team or Both
 
