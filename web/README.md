@@ -108,6 +108,16 @@ A person chooses how they use the site, and the choice reshapes it (`lib/mode.ts
 - **Links never break.** Every page opens in every mode. A page from a section the mode leaves out shows a note with "Switch to Both", "Switch to Team" or "Switch to Personal", and works underneath.
 - The iPhone app uses the same three values and the same names and one-line descriptions (`MODES` in `lib/mode.ts`). The app keeps its own choice on the phone.
 
+## Body signals and Your patterns
+
+Two health sections on My map and on a member's page (`components/BodySignals.tsx`, `components/PatternsPanel.tsx`, `lib/signals.ts`). They read `public/data/signals.json`, which the engine writes (`engine/README.md`, "Body signals"; sources in `engine/SOURCES.md`).
+
+- **Body signals.** One card per rule: "Worth checking", "Nothing to flag", "Still collecting" with a progress bar, or "Not available". A flagged card also shows what it may mean and what to do. "Why" opens the rule, what it needs, the evidence, the source and the engine's own choices. The disclaimer, the urgent line and "What we cannot check" are always shown.
+- **Your patterns.** For each state, the person's own usual heart rate and HRV range once that state has 24 hours, and "Still collecting: n of 24 hours" until then. The small print says how the ranges are made and how steady they are (a leave-one-day-out check). That check measures consistency. It is not accuracy, because nobody recorded what state people were really in, and the page never calls it accuracy.
+- **The words are the engine's.** The site lays the cards out and does not reword or decide one. The engine's validator checks the wording (no condition named as a finding, no diagnosis). The assistant is not sent the cards and is told not to interpret them.
+- **A linked band's own hours.** `signals.json` covers the sample snapshot only. For a signed-in person's own band the ranges are worked out on the page with the same arithmetic (`patternsFromRows`, checked in `tests/signals.test.ts` against the engine's output for every sample person), so they fill in as the band is worn. Body signal cards are not worked out for a linked band yet, and the page says so instead of showing "nothing to flag".
+- **Where they are left out.** Team mode (they are a personal view), any team board, and the mock data folder, which has no `signals.json`.
+
 ## Age
 
 A person can give their age on My map or Account (`components/AgeField.tsx`, rule in `lib/age.ts`). It changes one thing: the heart rate at which an hour counts as Active without steps.

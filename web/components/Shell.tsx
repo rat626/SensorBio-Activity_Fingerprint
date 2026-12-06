@@ -40,6 +40,8 @@ const NAV: { group: string; section: Section; items: NavItem[] }[] = [
     section: "personal",
     items: [
       { href: "/me", label: "My map", icon: "user" },
+      { href: "/me#signals", label: "Body signals", icon: "pulse", anchor: true },
+      { href: "/me#patterns", label: "My patterns", icon: "layers", anchor: true },
       { href: "/me#calendar", label: "My calendar", icon: "calendar", anchor: true },
       { href: "/me#ask", label: "Ask about my day", icon: "chat", anchor: true },
     ],

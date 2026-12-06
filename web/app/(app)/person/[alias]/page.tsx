@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo } from "react";
+import BodySignals from "@/components/BodySignals";
+import PatternsPanel from "@/components/PatternsPanel";
 import PersonView from "@/components/PersonView";
 import { Loading } from "@/components/Shell";
 import { useData } from "@/lib/data";
 import { useLive } from "@/lib/live";
 import { useMode } from "@/lib/modeStore";
+import { useSignals } from "@/lib/signals";
 import { dotText, personLabel, usualStates } from "@/lib/states";
 import { dayOf } from "@/lib/time";
 
@@ -18,6 +21,7 @@ export default function PersonPage() {
   const live = useLive(data?.now ?? null);
   // Team mode is about the people you look after, so a member's page leaves the personal calendar out.
   const { mode } = useMode();
+  const signals = useSignals();
   const rows = useMemo(() => data?.timeline[alias] ?? [], [data, alias]);
   const person = data?.people.find((p) => p.alias === alias);
   const usual = useMemo(() => usualStates(person, rows), [person, rows]);
@@ -39,6 +43,8 @@ export default function PersonPage() {
     );
   }
   const name = personLabel(data.people, alias, current?.label);
+  // Health cards are a personal view: Team mode leaves them out, like the calendar.
+  const own = mode !== "team" ? signals?.people[alias] : undefined;
   return (
     <PersonView
       map={data.map}
@@ -55,6 +61,14 @@ export default function PersonPage() {
       asOfDay={dayOf(data.now.as_of)}
       scaledBy={person?.scaled_by}
       calendar={mode !== "team"}
+      health={
+        signals && own ? (
+          <>
+            <BodySignals data={signals} signals={own.signals} note={`These cards are written to the wearer, so "you" here means ${name}.`} />
+            <PatternsPanel map={data.map} patterns={own.patterns} data={signals} me={false} name={name} note={`Written to the wearer, so "your" here means ${name}.`} />
+          </>
+        ) : undefined
+      }
       action={
         <Link href="/team" className="btn">
           Back to team

@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import AgeField from "@/components/AgeField";
+import BodySignals from "@/components/BodySignals";
+import PatternsPanel from "@/components/PatternsPanel";
 import PersonView from "@/components/PersonView";
 import { Loading } from "@/components/Shell";
 import { api, useAccount } from "@/lib/account";
 import { applyAge, ASSUMED_AGE, LINE_PER_YEAR } from "@/lib/age";
 import { useAge } from "@/lib/ageStore";
 import { useMode } from "@/lib/modeStore";
+import { PATTERN_MIN_HOURS, PATTERN_PERCENTILES, patternsFromRows, useSignals } from "@/lib/signals";
 import { AUTH_ENABLED, REPLAY_FOLLOW } from "@/lib/config";
 import { useData } from "@/lib/data";
 import { dotText, usualStates } from "@/lib/states";
@@ -52,6 +55,7 @@ export default function MePage() {
   const { account } = useAccount();
   const { age } = useAge();
   const { mode } = useMode();
+  const signals = useSignals();
   // In Personal mode nothing on this page speaks of a team.
   const groupName = mode === "personal" ? "the sample group" : undefined;
   const [choice, setChoice] = useState<string | null>(null);
@@ -110,6 +114,11 @@ export default function MePage() {
   const sampleUsual = useMemo(() => usualStates(aged?.becameActive ? undefined : person, shownRows), [aged, person, shownRows]);
   const myRows = mine.data?.rows;
   const myUsual = useMemo(() => usualStates(undefined, myRows ?? []), [myRows]);
+  // A linked band's own normal ranges, learned on this page from its own hours with the engine's settings.
+  const myPatterns = useMemo(
+    () => (myRows ? patternsFromRows(myRows, signals?.settings.pattern_min_hours ?? PATTERN_MIN_HOURS, signals?.settings.pattern_percentiles ?? PATTERN_PERCENTILES) : null),
+    [myRows, signals],
+  );
 
   if (!data || !account) return <Loading error={error} />;
   if (linked && mine.status === "loading") return <div className="notice">Reading your band…</div>;
@@ -152,6 +161,25 @@ export default function MePage() {
               ) : null
             }
           />
+        }
+        health={
+          signals && myPatterns ? (
+            <>
+              <BodySignals
+                data={signals}
+                signals={null}
+                empty="Body signals are worked out for the sample snapshot only so far. For your own band they are not computed yet, so no card is shown here. That is not the same as nothing to flag."
+              />
+              <PatternsPanel
+                map={data.map}
+                patterns={myPatterns}
+                data={signals}
+                me
+                name="You"
+                note={`Learned on this page from the ${m.rows.length} hours your band has sent so far. It updates as you wear it.`}
+              />
+            </>
+          ) : undefined
         }
         action={
           <button type="button" className="btn" onClick={() => setShowSample(true)}>
@@ -216,6 +244,14 @@ export default function MePage() {
             ) : null}
           </div>
         </div>
+      }
+      health={
+        signals?.people[alias] ? (
+          <>
+            <BodySignals data={signals} signals={signals.people[alias].signals} note={`This is the sample, so "you" on these cards means ${person.label}.`} />
+            <PatternsPanel map={data.map} patterns={signals.people[alias].patterns} data={signals} me name="You" note={`This is the sample, so these are ${person.label}'s ranges.`} />
+          </>
+        ) : undefined
       }
       settings={
         <AgeField
