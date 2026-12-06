@@ -67,6 +67,9 @@ def summarise(graph, prepared, z_scored):
         seen[signature] = record
         records.append(record)
 
+    for record in records:
+        # cos of the circular-mean body clock, so it stays within -1..1
+        record["clock_cos"] = float(np.cos(2 * np.pi * record["body_clock"] / 24))
     records.sort(key=lambda r: (r["body_clock"], r["members"]))
     for number, record in enumerate(records):
         record["id"] = f"n{number}"

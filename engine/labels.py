@@ -14,15 +14,19 @@ def rule_state(node):
     """State of one circle from its averages, or None when no rule fires.
 
     node needs: steps (raw mean per hour), hrv_z (mean z of Ln rMSSD), hr_z,
-    hr_excess_z and effective_awake (hours awake plus last night's sleep
-    shortfall). Sources for every number: engine/SOURCES.md.
+    hr_excess_z, effective_awake (hours awake plus last night's sleep
+    shortfall) and clock_cos (+1 at the person's HR low, -1 at the daytime peak). Sources for every number: engine/SOURCES.md.
     """
     if node["steps"] >= C.ACTIVE_STEPS_PER_HOUR:
         return "active"        # moving at least 10 min of moderate cadence per hour
-    if is_strained(node) and node["effective_awake"] >= C.CRITICAL_WAKE_HOURS:
-        return "fatigued"      # strained and past the critical wake period
+    if (
+        is_strained(node)
+        and node["effective_awake"] >= C.CRITICAL_WAKE_HOURS
+        and node["clock_cos"] > 0
+    ):
+        return "fatigued"      # strained, past the critical wake period, near the HR low
     if is_strained(node):
-        return "recovering"    # strained: parasympathetic activity not back to baseline
+        return "recovering"    # strained, but not long awake or not near the HR low
     if node["hrv_z"] >= 0 and node["hr_z"] <= 0:
         return "rested"        # HRV at or above, heart rate at or below, own baseline
     return None
@@ -46,6 +50,14 @@ def label_nodes(nodes):
         )
         node["state"] = nearest["state"]
     return nodes
+
+
+def fatigue_risk(effective_awake, clock_cos):
+    """Two-process score (Borbely 1982): sleep pressure plus body clock.
+    Sleep pressure = effective hours awake / 15.84; body clock = weight x
+    clock_cos. Above FATIGUE_RISK_THRESHOLD is flagged. The weight and the
+    threshold are ours and uncalibrated."""
+    return effective_awake / C.CRITICAL_WAKE_HOURS + C.CIRCADIAN_WEIGHT * clock_cos
 
 
 def effective_awake(hours_awake, sleep_hours):

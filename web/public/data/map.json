@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-05T18:18:30-06:00",
+ "generated_at": "2026-12-05T22:41:09-06:00",
  "labelling": "rules",
  "states": [
   {
@@ -92,7 +92,8 @@
    },
    "labelled_by": "nearest",
    "n_people": 3,
-   "body_clock": 0.26
+   "body_clock": 0.26,
+   "clock_cos": 0.998
   },
   {
    "id": "n1",
@@ -116,7 +117,8 @@
    },
    "labelled_by": "rule",
    "n_people": 2,
-   "body_clock": 0.7
+   "body_clock": 0.7,
+   "clock_cos": 0.983
   },
   {
    "id": "n2",
@@ -140,7 +142,8 @@
    },
    "labelled_by": "rule",
    "n_people": 2,
-   "body_clock": 2.13
+   "body_clock": 2.13,
+   "clock_cos": 0.849
   },
   {
    "id": "n3",
@@ -164,7 +167,8 @@
    },
    "labelled_by": "rule",
    "n_people": 4,
-   "body_clock": 2.51
+   "body_clock": 2.51,
+   "clock_cos": 0.792
   },
   {
    "id": "n4",
@@ -188,7 +192,8 @@
    },
    "labelled_by": "rule",
    "n_people": 5,
-   "body_clock": 2.95
+   "body_clock": 2.95,
+   "clock_cos": 0.716
   },
   {
    "id": "n5",
@@ -212,7 +217,8 @@
    },
    "labelled_by": "rule",
    "n_people": 3,
-   "body_clock": 3.22
+   "body_clock": 3.22,
+   "clock_cos": 0.665
   },
   {
    "id": "n6",
@@ -236,7 +242,8 @@
    },
    "labelled_by": "rule",
    "n_people": 7,
-   "body_clock": 4.08
+   "body_clock": 4.08,
+   "clock_cos": 0.481
   },
   {
    "id": "n7",
@@ -260,7 +267,8 @@
    },
    "labelled_by": "nearest",
    "n_people": 6,
-   "body_clock": 4.32
+   "body_clock": 4.32,
+   "clock_cos": 0.427
   },
   {
    "id": "n8",
@@ -284,7 +292,8 @@
    },
    "labelled_by": "rule",
    "n_people": 6,
-   "body_clock": 5.01
+   "body_clock": 5.01,
+   "clock_cos": 0.257
   },
   {
    "id": "n9",
@@ -308,7 +317,8 @@
    },
    "labelled_by": "rule",
    "n_people": 8,
-   "body_clock": 5.37
+   "body_clock": 5.37,
+   "clock_cos": 0.163
   },
   {
    "id": "n10",
@@ -332,7 +342,8 @@
    },
    "labelled_by": "rule",
    "n_people": 8,
-   "body_clock": 5.67
+   "body_clock": 5.67,
+   "clock_cos": 0.087
   },
   {
    "id": "n11",
@@ -356,7 +367,8 @@
    },
    "labelled_by": "rule",
    "n_people": 8,
-   "body_clock": 6.7
+   "body_clock": 6.7,
+   "clock_cos": -0.183
   },
   {
    "id": "n12",
@@ -380,7 +392,8 @@
    },
    "labelled_by": "rule",
    "n_people": 6,
-   "body_clock": 6.83
+   "body_clock": 6.83,
+   "clock_cos": -0.217
   },
   {
    "id": "n13",
@@ -404,7 +417,8 @@
    },
    "labelled_by": "rule",
    "n_people": 7,
-   "body_clock": 6.9
+   "body_clock": 6.9,
+   "clock_cos": -0.233
   },
   {
    "id": "n14",
@@ -428,7 +442,8 @@
    },
    "labelled_by": "rule",
    "n_people": 6,
-   "body_clock": 8.05
+   "body_clock": 8.05,
+   "clock_cos": -0.51
   },
   {
    "id": "n15",
@@ -452,7 +467,8 @@
    },
    "labelled_by": "rule",
    "n_people": 8,
-   "body_clock": 8.07
+   "body_clock": 8.07,
+   "clock_cos": -0.515
   },
   {
    "id": "n16",
@@ -476,7 +492,8 @@
    },
    "labelled_by": "rule",
    "n_people": 8,
-   "body_clock": 8.36
+   "body_clock": 8.36,
+   "clock_cos": -0.578
   },
   {
    "id": "n17",
@@ -500,7 +517,8 @@
    },
    "labelled_by": "rule",
    "n_people": 8,
-   "body_clock": 8.97
+   "body_clock": 8.97,
+   "clock_cos": -0.701
   },
   {
    "id": "n18",
@@ -524,7 +542,8 @@
    },
    "labelled_by": "rule",
    "n_people": 5,
-   "body_clock": 8.98
+   "body_clock": 8.98,
+   "clock_cos": -0.704
   },
   {
    "id": "n19",
@@ -548,7 +567,8 @@
    },
    "labelled_by": "rule",
    "n_people": 6,
-   "body_clock": 9.07
+   "body_clock": 9.07,
+   "clock_cos": -0.72
   },
   {
    "id": "n20",
@@ -572,7 +592,8 @@
    },
    "labelled_by": "nearest",
    "n_people": 7,
-   "body_clock": 9.08
+   "body_clock": 9.08,
+   "clock_cos": -0.722
   },
   {
    "id": "n21",
@@ -596,7 +617,8 @@
    },
    "labelled_by": "rule",
    "n_people": 4,
-   "body_clock": 9.35
+   "body_clock": 9.35,
+   "clock_cos": -0.77
   },
   {
    "id": "n22",
@@ -620,7 +642,8 @@
    },
    "labelled_by": "rule",
    "n_people": 7,
-   "body_clock": 9.7
+   "body_clock": 9.7,
+   "clock_cos": -0.824
   },
   {
    "id": "n23",
@@ -644,7 +667,8 @@
    },
    "labelled_by": "nearest",
    "n_people": 8,
-   "body_clock": 10.0
+   "body_clock": 10.0,
+   "clock_cos": -0.866
   },
   {
    "id": "n24",
@@ -668,7 +692,8 @@
    },
    "labelled_by": "rule",
    "n_people": 5,
-   "body_clock": 11.2
+   "body_clock": 11.2,
+   "clock_cos": -0.978
   },
   {
    "id": "n25",
@@ -692,7 +717,8 @@
    },
    "labelled_by": "nearest",
    "n_people": 7,
-   "body_clock": 11.3
+   "body_clock": 11.3,
+   "clock_cos": -0.983
   },
   {
    "id": "n26",
@@ -716,7 +742,8 @@
    },
    "labelled_by": "rule",
    "n_people": 6,
-   "body_clock": 11.38
+   "body_clock": 11.38,
+   "clock_cos": -0.987
   },
   {
    "id": "n27",
@@ -740,7 +767,8 @@
    },
    "labelled_by": "nearest",
    "n_people": 7,
-   "body_clock": 11.47
+   "body_clock": 11.47,
+   "clock_cos": -0.99
   },
   {
    "id": "n28",
@@ -764,7 +792,8 @@
    },
    "labelled_by": "nearest",
    "n_people": 8,
-   "body_clock": 12.74
+   "body_clock": 12.74,
+   "clock_cos": -0.981
   },
   {
    "id": "n29",
@@ -788,7 +817,8 @@
    },
    "labelled_by": "rule",
    "n_people": 8,
-   "body_clock": 12.77
+   "body_clock": 12.77,
+   "clock_cos": -0.98
   },
   {
    "id": "n30",
@@ -812,7 +842,8 @@
    },
    "labelled_by": "rule",
    "n_people": 2,
-   "body_clock": 12.9
+   "body_clock": 12.9,
+   "clock_cos": -0.972
   },
   {
    "id": "n31",
@@ -836,7 +867,8 @@
    },
    "labelled_by": "nearest",
    "n_people": 7,
-   "body_clock": 14.03
+   "body_clock": 14.03,
+   "clock_cos": -0.862
   },
   {
    "id": "n32",
@@ -860,7 +892,8 @@
    },
    "labelled_by": "nearest",
    "n_people": 8,
-   "body_clock": 14.09
+   "body_clock": 14.09,
+   "clock_cos": -0.854
   },
   {
    "id": "n33",
@@ -884,7 +917,8 @@
    },
    "labelled_by": "rule",
    "n_people": 7,
-   "body_clock": 14.47
+   "body_clock": 14.47,
+   "clock_cos": -0.797
   },
   {
    "id": "n34",
@@ -908,7 +942,8 @@
    },
    "labelled_by": "rule",
    "n_people": 4,
-   "body_clock": 14.85
+   "body_clock": 14.85,
+   "clock_cos": -0.734
   },
   {
    "id": "n35",
@@ -932,7 +967,8 @@
    },
    "labelled_by": "rule",
    "n_people": 6,
-   "body_clock": 15.03
+   "body_clock": 15.03,
+   "clock_cos": -0.701
   },
   {
    "id": "n36",
@@ -956,7 +992,8 @@
    },
    "labelled_by": "nearest",
    "n_people": 8,
-   "body_clock": 15.07
+   "body_clock": 15.07,
+   "clock_cos": -0.694
   },
   {
    "id": "n37",
@@ -980,7 +1017,8 @@
    },
    "labelled_by": "nearest",
    "n_people": 7,
-   "body_clock": 15.08
+   "body_clock": 15.08,
+   "clock_cos": -0.691
   },
   {
    "id": "n38",
@@ -1004,7 +1042,8 @@
    },
    "labelled_by": "rule",
    "n_people": 6,
-   "body_clock": 15.56
+   "body_clock": 15.56,
+   "clock_cos": -0.595
   },
   {
    "id": "n39",
@@ -1028,7 +1067,8 @@
    },
    "labelled_by": "nearest",
    "n_people": 8,
-   "body_clock": 15.79
+   "body_clock": 15.79,
+   "clock_cos": -0.548
   },
   {
    "id": "n40",
@@ -1052,7 +1092,8 @@
    },
    "labelled_by": "rule",
    "n_people": 6,
-   "body_clock": 15.82
+   "body_clock": 15.82,
+   "clock_cos": -0.54
   },
   {
    "id": "n41",
@@ -1076,7 +1117,8 @@
    },
    "labelled_by": "rule",
    "n_people": 7,
-   "body_clock": 17.07
+   "body_clock": 17.07,
+   "clock_cos": -0.24
   },
   {
    "id": "n42",
@@ -1100,7 +1142,8 @@
    },
    "labelled_by": "rule",
    "n_people": 8,
-   "body_clock": 17.52
+   "body_clock": 17.52,
+   "clock_cos": -0.125
   },
   {
    "id": "n43",
@@ -1124,7 +1167,8 @@
    },
    "labelled_by": "nearest",
    "n_people": 8,
-   "body_clock": 18.47
+   "body_clock": 18.47,
+   "clock_cos": 0.123
   },
   {
    "id": "n44",
@@ -1148,7 +1192,8 @@
    },
    "labelled_by": "rule",
    "n_people": 5,
-   "body_clock": 18.9
+   "body_clock": 18.9,
+   "clock_cos": 0.233
   },
   {
    "id": "n45",
@@ -1172,7 +1217,8 @@
    },
    "labelled_by": "rule",
    "n_people": 8,
-   "body_clock": 18.93
+   "body_clock": 18.93,
+   "clock_cos": 0.241
   },
   {
    "id": "n46",
@@ -1196,7 +1242,8 @@
    },
    "labelled_by": "rule",
    "n_people": 8,
-   "body_clock": 19.94
+   "body_clock": 19.94,
+   "clock_cos": 0.486
   },
   {
    "id": "n47",
@@ -1220,7 +1267,8 @@
    },
    "labelled_by": "rule",
    "n_people": 6,
-   "body_clock": 20.0
+   "body_clock": 20.0,
+   "clock_cos": 0.5
   },
   {
    "id": "n48",
@@ -1244,7 +1292,8 @@
    },
    "labelled_by": "rule",
    "n_people": 7,
-   "body_clock": 20.76
+   "body_clock": 20.76,
+   "clock_cos": 0.66
   },
   {
    "id": "n49",
@@ -1268,7 +1317,8 @@
    },
    "labelled_by": "rule",
    "n_people": 5,
-   "body_clock": 20.94
+   "body_clock": 20.94,
+   "clock_cos": 0.696
   },
   {
    "id": "n50",
@@ -1292,7 +1342,8 @@
    },
    "labelled_by": "rule",
    "n_people": 5,
-   "body_clock": 21.2
+   "body_clock": 21.2,
+   "clock_cos": 0.742
   },
   {
    "id": "n51",
@@ -1316,7 +1367,8 @@
    },
    "labelled_by": "rule",
    "n_people": 7,
-   "body_clock": 21.61
+   "body_clock": 21.61,
+   "clock_cos": 0.81
   },
   {
    "id": "n52",
@@ -1340,7 +1392,8 @@
    },
    "labelled_by": "rule",
    "n_people": 5,
-   "body_clock": 23.14
+   "body_clock": 23.14,
+   "clock_cos": 0.975
   },
   {
    "id": "n53",
@@ -1364,7 +1417,8 @@
    },
    "labelled_by": "rule",
    "n_people": 2,
-   "body_clock": 23.94
+   "body_clock": 23.94,
+   "clock_cos": 1.0
   }
  ],
  "edges": [

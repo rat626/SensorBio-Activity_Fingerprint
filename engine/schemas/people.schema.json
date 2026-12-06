@@ -47,6 +47,40 @@
      "own",
      "group"
     ]
+   },
+   "circadian": {
+    "type": "object",
+    "required": [
+     "phi",
+     "baseline",
+     "amp",
+     "d",
+     "source"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "phi": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 24
+     },
+     "baseline": {
+      "type": "number"
+     },
+     "amp": {
+      "type": "number",
+      "minimum": 0
+     },
+     "d": {
+      "type": "number"
+     },
+     "source": {
+      "enum": [
+       "own",
+       "group"
+      ]
+     }
+    }
    }
   }
  }
