@@ -65,6 +65,8 @@ The Room screen asks a live route once a minute and moves the dot marked Live.
   and the tired-stretch list, sits on the Asleep shelf of the map, and its hours awake are greyed. The live
   wearer uses the sample group's numbers. All three conditions are the engine's own choices, and the rule is
   never applied to stored hours. A linked band's fresh reading on `/me` gets the same check.
+  `/api/now` applies the same rule on the server and adds `possibly_asleep: {label, note}` to the live entry, so the
+  answer itself says it; `state` stays the placement by the heart numbers, and the page takes the route's word.
 - `NEXT_PUBLIC_LIVE=off` hides the Live dot. `NEXT_PUBLIC_LIVE_POLL_MS` changes how often it asks.
 
 ## One screen per page
@@ -143,7 +145,9 @@ Team overview (after the overnight review):
 nights the band recorded sleep within 2 hours of when the model first predicted severe sleepiness, against a plain
 15.84 hour rule, with the method and the caveat behind "How this was checked". It appears in "How states are
 decided", under "Why" on a person's page (with that person's own count, shown as it is, including 0 of 5) and in
-the science section of the home page. It is a first check: do not call it validation or accuracy.
+the science section of the home page. It is a first check: do not call it validation or accuracy. One extra
+line says where the misses are (`missLine`): it is worked out from the engine's own counts (people whose recorded
+sleep usually came more than the window after the predicted time) and is left out when the counts do not show that.
 
 ## Personal state flow
 
@@ -308,7 +312,7 @@ Teams:
   account record (`fm_nicknames`), come back only to them in `/api/account` as `nicknames`, and are never written to
   the team, the data files, logs or git. Public pages keep "Participant A"; a person page shows the owner's name only
   when opened from their team (`/person/A?team=<key>`). The page suggests invented names, because the sample people
-  are real hackathon wearers shown under aliases.
+  are real hackathon participants shown under aliases.
 - In Personal mode the Team menu is hidden, so the Account group shows "Start or join a team".
 
 Routes: `/api/account`, `/api/me/timeline`, `/api/sensorbio/{connect,callback,link}`, `/api/teams`,

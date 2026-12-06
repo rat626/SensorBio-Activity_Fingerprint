@@ -254,7 +254,7 @@ export default function TeamPage() {
           </div>
           <div className="add-col">
             <h2>Add sample participants</h2>
-            <p className="sub">For a demo. Real band data from Sensor Bio wearers, under aliases, as of the saved snapshot.</p>
+            <p className="sub">For a demo. Real band data from hackathon participants, under aliases, as of the saved snapshot.</p>
             <div className="sample-picks" role="group" aria-label="Sample participants on this team">
               {everyAlias.map((a) => (
                 <label key={a} className={choice.includes(a) ? "sample-pick is-on" : "sample-pick"}>
@@ -409,7 +409,7 @@ export default function TeamPage() {
         <h2>Members</h2>
         {owner && (samples.length > 0 || detail.members.length > 1) && (
           <p className="sub">
-            Give people your own names. Only you see them. Use invented names for sample participants: they are real hackathon wearers shown under aliases.
+            Give people your own names. Only you see them. Use invented names for sample participants: they are real hackathon participants shown under aliases.
           </p>
         )}
         <ul className="member-list">

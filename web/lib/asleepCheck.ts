@@ -43,9 +43,12 @@ export function possiblyAsleep(p: Reading, spec: PossiblyAsleepSpec | null | und
  * (the engine's words) are carried along so every page can say "Possibly asleep".
  */
 export function markPossiblyAsleep<T extends NowPerson>(people: T[], spec: PossiblyAsleepSpec | null | undefined): T[] {
-  return people.map((p) =>
-    possiblyAsleep(p, spec)
-      ? { ...p, measured_state: p.state, state: "asleep" as const, node: null, pending_state: undefined, moved_from: undefined, moved_at: undefined, possibly_asleep: { label: spec!.label, note: spec!.note } }
-      : p,
-  );
+  return people.map((p) => {
+    if (p.measured_state) return p; // already marked
+    // The live route applies the same rule on the server and says so; its word is taken as it is.
+    const flag = p.possibly_asleep ?? (possiblyAsleep(p, spec) ? { label: spec!.label, note: spec!.note } : null);
+    return flag
+      ? { ...p, measured_state: p.state, state: "asleep" as const, node: null, pending_state: undefined, moved_from: undefined, moved_at: undefined, possibly_asleep: flag }
+      : p;
+  });
 }

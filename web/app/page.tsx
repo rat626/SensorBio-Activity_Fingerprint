@@ -101,7 +101,7 @@ export default function Landing() {
               )}
             </div>
             <p className="hero-foot">
-              {DATA_SOURCE === "real" ? "The sample team is real band data from Sensor Bio wearers, shown under aliases." : "The sample team here is invented data."}
+              {DATA_SOURCE === "real" ? "The sample team is real band data from hackathon participants, shown under aliases." : "The sample team here is invented data."}
             </p>
           </div>
 
