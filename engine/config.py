@@ -53,12 +53,13 @@ SLEEP_NEED_HOURS = 8.16
 # convention is applied to heart rate above what clock + movement predict.
 SWC_SD = 0.5
 
-# After exercise. Stanley, Peake & Buchheit 2013 (Sports Med 43:1259-77):
-# cardiac parasympathetic recovery takes "up to 24 h following low-intensity
-# exercise" and longer after harder sessions. A waking hour counts as "after a
-# workout" for 24 h; a circle is Recovering when most of its hours are.
+# After exercise. Stanley, Peake & Buchheit 2013 (Sports Med 43:1259-77) use
+# cardiac parasympathetic activity (HRV) as the marker of recovery status: it
+# takes "up to 24 h following low-intensity exercise" to return, longer after
+# harder sessions. So a strained circle that is not past the critical wake
+# period is Recovering. The 24 h window is only used to report how many of
+# those hours follow a detected workout; the export has no workout record.
 RECOVERY_WINDOW_HOURS = 24
-RECOVERING_POST_SHARE = 0.5
 
 # Movement. Tudor-Locke et al. 2018 (Br J Sports Med 52:776-788): >=100
 # steps/min is the heuristic threshold for moderate intensity. The table is

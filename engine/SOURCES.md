@@ -11,7 +11,8 @@ number is not from a paper, this file says so. Checked on 2026-12-05.
 | `CRITICAL_WAKE_HOURS` | 15.84 h | Fatigued rule; sleep-only baseline | Van Dongen et al. 2003 [1]: "cumulative wakefulness in excess of a 15.84 h predicted performance lapses across all four experimental conditions". The authors give the estimate as 15.84 ± 0.73 h [2]. Williamson & Feyer 2000 [3] agree in size: after 17 to 19 hours without sleep, performance on some tests matched or was worse than at a blood alcohol level of 0.05%. |
 | `SLEEP_NEED_HOURS` | 8.16 h | Sleep shortfall added to hours awake | Van Dongen et al. 2003 [1]: "the average value for human sleep need to prevent cumulative neurobehavioral deficits would appear to be 8.16 h" (24 − 15.84). The same paper found that 4 h or 6 h of sleep per night for 14 days gave significant cumulative deficits. |
 | `SWC_SD` | 0.5 × own SD | "HRV low" and "heart rate high" | Buchheit 2014 [4] reviews the smallest worthwhile change for Ln rMSSD as a fraction of the person's own variation: 0.5 × CV (Le Meur et al. 2013) or 1 × CV (Plews et al. 2012, 2013). We use the 0.5 version on Ln rMSSD. |
-| `RECOVERY_WINDOW_HOURS` | 24 h | Recovering rule | Stanley, Peake & Buchheit 2013 [5]: cardiac parasympathetic recovery "is up to 24 h following low-intensity exercise", 24 to 48 h after threshold-intensity and at least 48 h after high-intensity exercise. Michael et al. 2017 [6] likewise report slower HRV recovery after harder exercise, up to 48 h. |
+| Recovering = strained | (uses `SWC_SD`) | Recovering rule | Stanley, Peake & Buchheit 2013 [5] use cardiac parasympathetic activity (HRV) as the marker of recovery status: it returns "up to 24 h following low-intensity exercise", 24 to 48 h after threshold-intensity and at least 48 h after high-intensity exercise. Michael et al. 2017 [6] likewise report slower HRV recovery after harder exercise, up to 48 h. |
+| `RECOVERY_WINDOW_HOURS` | 24 h | Reporting only | Same source [5]. Used to count how many Recovering hours follow a detected workout. It is not part of any rule, because the export has no workout record. |
 | `MODERATE_CADENCE` | 100 steps/min | Active rule; workout flag | Tudor-Locke et al. 2018 [7]: "≥100 steps/min is a consistent heuristic" for moderate intensity (3 METs) in adults. |
 
 ## How the rules use them
@@ -20,7 +21,7 @@ Each circle is labelled from its averages, in this order.
 
 1. **Active**: mean steps per hour ≥ 1,000.
 2. **Fatigued**: strained, and effective hours awake ≥ 15.84.
-3. **Recovering**: strained, and at least half of the circle's hours fall within 24 h after a workout.
+3. **Recovering**: strained, but not past the critical wake period.
 4. **Rested**: HRV at or above, and heart rate at or below, the person's own average.
 5. Otherwise the circle takes the state of the nearest rule-labelled circle (`labelled_by: "nearest"` in map.json).
 
@@ -36,7 +37,7 @@ These are stated so nobody mistakes them for findings.
 
 - **1,000 steps per hour for Active, 3,000 for a workout.** The published threshold is a cadence (100 steps/min). The table is hourly, so cadence is not visible. 1,000 and 3,000 are the counts that 10 and 30 minutes at that cadence produce. No published hourly-step threshold was found. Exercise without steps (cycling, weights) is missed.
 - **0.5 SD for heart rate.** The source [4] gives 0.5 × CV for HRV. Applying the same fraction to heart rate above prediction is our extension. Buchheit also notes there is "currently no evidence that changes greater than any fraction of the CV would actually be meaningful in practice".
-- **"At least half" of a circle's hours for Recovering.** A majority rule, not a published value.
+- **Recovering does not require a workout.** The sources describe low HRV with raised heart rate as incomplete recovery after exercise. The same pattern also appears with stress, illness, caffeine or alcohol, and the export has no workout record, so a Recovering hour means "the body is under load", not "this person exercised".
 - **Hourly daytime HRV.** The sources measure HRV under standard conditions (on waking or during sleep). Buchheit [4] warns that within-person variation from readings at irregular times "is questionable and likely misleading". Our hourly waking values are noisier than that, and each person's baseline here rests on about five days.
 - **Clustering settings** (Ward threshold, minimum circle size, 24 usable hours before a person is scaled against their own data) are engineering choices and carry no physiological claim.
 - The states are not a validated fatigue measure. Nothing here was checked against a performance test.

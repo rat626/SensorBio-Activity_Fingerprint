@@ -31,7 +31,7 @@ STRAINED = {"hrv_z": -0.8, "hr_excess_z": 0.7}
 
 def test_rules_cover_the_four_states():
     assert rule_state(node(steps=1400)) == "active"
-    assert rule_state(node(**STRAINED, post_workout_share=0.6)) == "recovering"
+    assert rule_state(node(**STRAINED)) == "recovering"
     assert rule_state(node(**STRAINED, effective_awake=17)) == "fatigued"
     assert rule_state(node(hrv_z=0.9, hr_z=-0.8)) == "rested"
     assert rule_state(node()) is None
@@ -47,8 +47,8 @@ def test_thresholds_are_the_published_values():
 def test_fatigue_needs_strain_and_the_critical_wake_period():
     # Long awake but HRV fine: the common late-evening case in the real data.
     assert rule_state(node(hrv_z=1.0, hr_z=-1.0, effective_awake=17)) == "rested"
-    # Strained but not past 15.84 h, and no workout behind it: no rule fires.
-    assert rule_state(node(**STRAINED, effective_awake=15.0)) is None
+    # Strained but not past 15.84 h: recovering, never rested.
+    assert rule_state(node(**STRAINED, effective_awake=15.0)) == "recovering"
     # A change smaller than the smallest worthwhile change is not strain.
     assert rule_state(node(hrv_z=-0.4, hr_excess_z=0.9, effective_awake=18)) is None
 

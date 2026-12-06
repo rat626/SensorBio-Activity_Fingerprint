@@ -14,15 +14,15 @@ def rule_state(node):
     """State of one circle from its averages, or None when no rule fires.
 
     node needs: steps (raw mean per hour), hrv_z (mean z of Ln rMSSD), hr_z,
-    hr_excess_z, effective_awake (hours awake plus last night's sleep shortfall)
-    and post_workout_share. Sources for every number: engine/SOURCES.md.
+    hr_excess_z and effective_awake (hours awake plus last night's sleep
+    shortfall). Sources for every number: engine/SOURCES.md.
     """
     if node["steps"] >= C.ACTIVE_STEPS_PER_HOUR:
         return "active"        # moving at least 10 min of moderate cadence per hour
     if is_strained(node) and node["effective_awake"] >= C.CRITICAL_WAKE_HOURS:
         return "fatigued"      # strained and past the critical wake period
-    if is_strained(node) and node["post_workout_share"] >= C.RECOVERING_POST_SHARE:
-        return "recovering"    # strained inside the post-exercise recovery window
+    if is_strained(node):
+        return "recovering"    # strained: parasympathetic activity not back to baseline
     if node["hrv_z"] >= 0 and node["hr_z"] <= 0:
         return "rested"        # HRV at or above, heart rate at or below, own baseline
     return None

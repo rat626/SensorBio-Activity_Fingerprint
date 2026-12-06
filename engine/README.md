@@ -20,12 +20,10 @@ python -m pytest engine/tests
 ```
 
 `data/hourly.csv` is the table from `feed/` (alias, timestamp, hr, rmssd, steps,
-temp, asleep, workout, sleep_onset, wake_time). Until that is on main, the same
-table can be built from the raw Drive export:
-
-```bash
-python -m engine.from_export /path/to/calculated_metrics/JID_folder
-```
+temp, asleep, workout, sleep_onset, wake_time); build it with
+`python -m feed build --source export`. `python -m engine.from_export` is an
+older stand-in that builds the same columns with Tarun's loader and is only a
+fallback.
 
 Everything under `data/` (raw export, hourly table, alias table) stays local and
 is never committed. The JSON files contain aliases and hourly aggregates only,
@@ -72,7 +70,7 @@ exists.
 | --- | --- |
 | Active | 1,000 or more steps per hour (10 minutes at the 100 steps/min moderate cadence) |
 | Fatigued | strained, and effective hours awake at or past the 15.84 h critical wake period |
-| Recovering | strained, and at least half of its hours fall within 24 h after a workout |
+| Recovering | strained, but not yet past the critical wake period |
 | Rested | HRV at or above, and heart rate at or below, the person's own average |
 | (none fits) | takes the state of the nearest rule-labelled circle |
 
