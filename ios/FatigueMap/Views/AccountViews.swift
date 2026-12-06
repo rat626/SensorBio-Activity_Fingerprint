@@ -4,7 +4,6 @@ import SwiftUI
 struct AccountSection: View {
     @ObservedObject var account: AccountStore
     @EnvironmentObject private var model: AppModel
-    @State private var showSignIn = false
     @State private var confirmLink = false
     @State private var confirmSignOut = false
 
@@ -17,24 +16,13 @@ struct AccountSection: View {
                 Label("Sign-in is not set up", systemImage: "person.crop.circle.badge.xmark").foregroundStyle(.secondary)
             case .ready:
                 if account.signedIn { signedIn } else {
-                    Button { showSignIn = true } label: { Label("Sign in or create account", systemImage: "person.crop.circle") }
+                    Button { account.showSignIn = true } label: { Label("Sign in or create account", systemImage: "person.crop.circle") }
                 }
             }
             if let note = account.note {
                 Text(note).font(.footnote).foregroundStyle(BodyState.fatigued.color).fixedSize(horizontal: false, vertical: true)
             }
         } header: { Text("Account") } footer: { Text(footer) }
-        .sheet(isPresented: $showSignIn) {
-            ClerkBridge.authView { showSignIn = false }.tint(Theme.accent)
-        }
-        .onChange(of: account.signedIn) { _, signedIn in if signedIn { showSignIn = false } }
-        .onAppear {
-            // Launch argument `-openSignIn YES` shows the sign-in screen (used to check it appears).
-            if UserDefaults.standard.bool(forKey: "openSignIn"), account.setup == .ready, !account.signedIn { showSignIn = true }
-        }
-        .onChange(of: account.setup) { _, setup in
-            if UserDefaults.standard.bool(forKey: "openSignIn"), setup == .ready, !account.signedIn { showSignIn = true }
-        }
     }
 
     @ViewBuilder
@@ -80,6 +68,26 @@ struct AccountSection: View {
             if account.info?.link == nil, account.info != nil { return "Your mode and age are kept in step with the website. To see your own band here, link it: with the button above, or on the website under Account." }
             return "Your mode and age are kept in step with the website. Your sign-in is held in this phone's Keychain."
         }
+    }
+}
+
+/// Presents Clerk's sign-in screen over Settings.
+struct SignInSheet: ViewModifier {
+    @ObservedObject var account: AccountStore
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: $account.showSignIn) {
+                ClerkBridge.authView { account.showSignIn = false }.tint(Theme.accent)
+            }
+            .onChange(of: account.signedIn) { _, signedIn in if signedIn { account.showSignIn = false } }
+            // Launch argument `-openSignIn YES` shows the sign-in screen (used to check it appears).
+            .onAppear { openIfAsked() }
+            .onChange(of: account.setup) { _, _ in openIfAsked() }
+    }
+
+    private func openIfAsked() {
+        if UserDefaults.standard.bool(forKey: "openSignIn"), account.setup == .ready, !account.signedIn { account.showSignIn = true }
     }
 }
 

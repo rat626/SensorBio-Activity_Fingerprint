@@ -34,6 +34,8 @@ final class AccountStore: ObservableObject {
     /// The newest answer of GET /api/account for the signed-in person.
     @Published private(set) var info: AccountInfo?
     @Published private(set) var busy = false
+    /// True while Clerk's sign-in screen is up.
+    @Published var showSignIn = false
     /// A short plain note when something to do with the account did not work.
     @Published private(set) var note: String?
     /// The team whose board the Team screens show; nil for the public snapshot.

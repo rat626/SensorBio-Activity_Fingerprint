@@ -117,6 +117,7 @@ struct SettingsView: View {
             }
             .themedForm()
             .navigationTitle("Settings")
+            .modifier(SignInSheet(account: model.account))
         }
     }
 

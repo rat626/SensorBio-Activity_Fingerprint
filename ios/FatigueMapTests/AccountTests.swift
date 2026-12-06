@@ -149,4 +149,75 @@ final class AccountTests: XCTestCase {
         XCTAssertNil(AppConfig.usableKey("$(FM_CLERK_PUBLISHABLE_KEY)"))
         XCTAssertNil(try JSONDecoder().decode(AppConfig.self, from: data("{}")).clerkPublishableKey)
     }
+
+    func testAMalformedPublishableKeyNeverReachesTheSignInSDK() {
+        // Right prefix, but not the base64 of "<host>$": the SDK would stop a debug build on these.
+        XCTAssertNil(AppConfig.usableKey("pk_test_abc"))
+        XCTAssertNil(AppConfig.usableKey("pk_test_"))
+        XCTAssertNil(AppConfig.usableKey("pk_test_ZXhhbXBsZQ"))                // "example": no "$", no dot
+        XCTAssertNil(AppConfig.usableKey("pk_test_ZXhhbXBsZSQ"))               // "example$": no dot
+        XCTAssertNil(AppConfig.usableKey("pk_test_ZXhhbXBsZS5leGFtcGxlL3gk"))  // "example.example/x$"
+        XCTAssertNotNil(AppConfig.usableKey("pk_live_ZXhhbXBsZS5leGFtcGxlJA=="))
+        XCTAssertNil(try JSONDecoder().decode(AppConfig.self, from: data(#"{"auth": false, "clerk_publishable_key": null}"#)).clerkPublishableKey)
+    }
+
+    // MARK: What the screens are given
+
+    @MainActor func testAccountDataBecomesTheWearersSnapshot() throws {
+        let now = FeedDate.parse("2026-12-06T10:20:00-06:00")!
+        let fresh = try AccountClient.parse(AccountTimeline.self, status: 200, data: data(#"""
+        {"reading_age_minutes": 6, "rows": [{"t": "2026-12-06T08:00:00-06:00", "state": "asleep", "hr": 52},
+                                            {"t": "2026-12-06T09:00:00-06:00", "state": "rested", "hr": 61, "rmssd": 58, "steps": 120}]}
+        """#))
+        let snap = try AppModel.accountSnapshot(fresh, now: now)
+        XCTAssertEqual(snap.personLabel, "You")
+        XCTAssertEqual(snap.state, .rested)
+        XCTAssertTrue(snap.isLive)
+        XCTAssertEqual(snap.asOf, now)
+        XCTAssertEqual(snap.reading?.hr, 61)
+        XCTAssertEqual(snap.reading?.ageMinutes(at: now) ?? 0, 6, accuracy: 0.01)
+        XCTAssertEqual(snap.rows.count, 2)
+
+        // A day-old reading is shown as of its last hour, not as live.
+        let old = try AccountClient.parse(AccountTimeline.self, status: 200, data: data(#"""
+        {"reading_age_minutes": 1500, "rows": [{"t": "2026-12-05T09:00:00-06:00", "state": "recovering"}]}
+        """#))
+        let stale = try AppModel.accountSnapshot(old, now: now)
+        XCTAssertFalse(stale.isLive)
+        XCTAssertEqual(stale.asOf, FeedDate.parse("2026-12-05T10:00:00-06:00"))
+
+        let empty = try AccountClient.parse(AccountTimeline.self, status: 200, data: data(#"{"rows": []}"#))
+        XCTAssertThrowsError(try AppModel.accountSnapshot(empty, now: now))
+    }
+
+    @MainActor func testOnlyMembersWithHoursGoOnTheBoard() throws {
+        let answer = try AccountClient.parse(AccountBoard.self, status: 200, data: data(#"""
+        {"key": "abc123-0123456789ab", "name": "Night shift", "members": [
+          {"id": "user_1", "name": "Sam Example", "you": true, "linked": true, "rows": [{"t": "2026-12-06T09:00:00-06:00", "state": "rested"}]},
+          {"id": "user_2", "name": "Pat Example", "you": false, "linked": false, "rows": []}]}
+        """#))
+        let board = AccountStore.teamBoard(from: answer)
+        XCTAssertFalse(board.isSample)
+        XCTAssertEqual(board.people.map(\.label), ["Sam Example (you)"])
+        XCTAssertEqual(board.people.first?.rows.first?.state, .rested)
+    }
+
+    func testABoardIsOnlyAskedForWithAWellFormedTeamKey() async {
+        let client = AccountClient(base: "https://fatigue-map-gamma.vercel.app", token: { XCTFail("no request should be made"); return "t" })
+        for key in ["", "../account", "abc/def", "abc-XYZ", "abc-0123456789ab/../x"] {
+            do { _ = try await client.board(key: key); XCTFail("accepted \(key)") } catch { XCTAssertEqual(error as? AccountError, .badReply) }
+        }
+    }
+
+    func testTheSampleAccountIsInventedAndDecodes() async throws {
+        let sample = SampleAccountBackend()
+        let info = try await sample.account()
+        XCTAssertTrue(info.signedIn)
+        XCTAssertEqual(info.teams.map(\.key), [SampleAccountBackend.teamKey])
+        let board = try await sample.board(key: SampleAccountBackend.teamKey)
+        XCTAssertTrue(board.members.allSatisfy { $0.name.hasPrefix("Sample ") })
+        XCTAssertTrue(board.members.contains { !$0.linked })
+        let timeline = try await sample.timeline()
+        XCTAssertFalse(timeline.rows.isEmpty)
+    }
 }
