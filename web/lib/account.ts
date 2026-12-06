@@ -21,6 +21,8 @@ export interface Account {
   age?: number | null;
   /** How this person chose to use the site (lib/mode.ts), or null when they have not chosen. */
   mode?: "personal" | "team" | "both" | null;
+  /** Ids of flagged Body signals events this person dismissed (lib/dismiss.ts). */
+  dismissed?: string[];
   can: { oauth: boolean; email: boolean };
   teams?: TeamSummary[];
   invites?: TeamSummary[];

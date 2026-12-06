@@ -96,6 +96,13 @@ def timeline_rows(table, map_data, per_person_stats):
                     bool(row.asleep), row.hours_awake, row.sleep_hours
                 ),
             }
+            # The reading's own numbers behind the Fatigued rule, so a screen can show
+            # them beside the state (the state itself belongs to the circle).
+            base.update({"hours_awake": None, "sleep_hours": None, "effective_awake": None})
+            if not row.asleep:
+                base["hours_awake"] = _num(row.hours_awake)
+                base["sleep_hours"] = _num(row.sleep_hours)
+                base["effective_awake"] = _num(row.effective_awake)
             base.update({"fatigue_risk": None, "alertness": None, "kss": None,
                          "kss_personal": None, "body_clock": None, "clock_cos": None})
             if row.asleep:
@@ -197,6 +204,10 @@ def now_json(timeline):
                 ),
                 "t": last["t"],
                 "reading_age_minutes": age,
+                "hours_awake": last.get("hours_awake"),
+                "sleep_hours": last.get("sleep_hours"),
+                "effective_awake": last.get("effective_awake"),
+                "kss": last.get("kss"),
             }
         )
     return {"as_of": latest, "people": people}
