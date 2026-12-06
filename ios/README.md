@@ -20,7 +20,26 @@ On first launch the app asks "How do you want to use Vigil?". The choice is kept
 | **Team** | The people I look after. The team board and who is heading for a tired stretch. Tabs: Team, Board, Settings. The age question is skipped. |
 | **Both** | Everything. My own map and my teams. Tabs: Now, My day, Team, Calendar, Settings. |
 
-**Heading for a tired stretch** lists the people, by alias, whose predicted sleepiness is 7 of 9 already or reaches 7 within the next 3 hours. It asks the same question the Now screen asks for the wearer: a published sleepiness model carried forward as if the person stays awake. For each person it starts at their newest stored hour, so it is not live. It is a group-average pattern, not a measurement of anyone and not a medical prediction. People asleep at their newest hour are left out.
+## One answer per screen
+
+Each screen answers one question at the top, on an iPhone 16 without scrolling. The reasons, numbers and full wording are one tap away.
+
+| Now | My day | Calendar | Body | Team |
+| --- | --- | --- | --- | --- |
+| ![Now](docs/screenshots/simple/after/now-live.png) | ![My day](docs/screenshots/simple/after/day-participant-e.png) | ![Calendar](docs/screenshots/simple/after/calendar-flagged-sample.png) | ![Body](docs/screenshots/simple/after/body-participant-e.png) | ![Team](docs/screenshots/simple/after/team-public-snapshot.png) |
+
+| Screen | At a glance | One tap away |
+| --- | --- | --- |
+| **Now** | The state, one sentence on what is next, one line on what to do, predicted sleepiness as a bar. Then the sleepiness question as one row and three rows that sum up Calendar, Body and My day | **Why**: the reasons, the model's number and risk, the readings behind it, the Active heart-rate line. The clock icon on the question row: your ratings. The speech-bubble button at the top: Ask about my day |
+| **My day** | The day's highest predicted sleepiness as a chip, the chart, the hour-by-hour state strip | The info line under the chart: what the lines mean and where the model comes from |
+| **Calendar** | How many events fall in a high-risk hour. Flagged events first, opened, with the suggestion. Other events one line each | Tap an event for its details and numbers. The info line: how events are checked |
+| **Body** | The urgent line, a count of the cards, one compact card per signal (status, title, one line) | Tap a card for what it may mean, what to do, hours checked and why. **More**: the full disclaimer and "What we cannot check". **Your patterns** opens the ranges |
+| **Team** | How many people reach 7 of 9, then one list: at 7 or more already, then reaching 7 soon, then everyone else | **Hour board** opens the board. The info line: how the list is made |
+| **Settings** | Account, mode, Data, You, Team, About | Age and Sleep have their own pages |
+
+The before and after pictures are in `docs/screenshots/simple/`. The pictures further down this page are from before this change, so some show the older, longer layout; the features they show work the same way.
+
+**Who needs attention** on the Team tab puts first the people, by alias, whose predicted sleepiness is 7 of 9 already or reaches 7 within the next 3 hours. It asks the same question the Now screen asks for the wearer: a published sleepiness model carried forward as if the person stays awake. For each person it starts at their newest stored hour, so it is not live. It is a group-average pattern, not a measurement of anyone and not a medical prediction. People asleep at their newest hour are left out.
 
 The colours follow the website: the same state colours and state names, and the website's page, card, text and violet colours. The website has no dark theme, so the dark colours are this app's own.
 
@@ -187,18 +206,19 @@ For today and tomorrow, each event is checked against predicted sleepiness. An e
 
 ## Ask about my day
 
-A card on the Now tab opens an assistant that explains the numbers already on screen. It appears only when the website says the assistant is set up (`GET /api/chat`).
+The speech-bubble button at the top of the Now tab opens an assistant that explains the numbers already on screen. It appears only when the website says the assistant is set up (`GET /api/chat`).
 
-When you ask, the phone sends to the Vigil server, which passes it to Groq: your question, the states and predicted sleepiness for the day, the summary sentences on the Now tab, usual sleep times, and (unless you switch it off) the titles and times of today's and tomorrow's events. Not sent: names, emails, age, heart rate or HRV numbers. No key is in the app. The card is hidden while the current state is "No clear state", because the server needs one of the named states.
+When you ask, the phone sends to the Vigil server, which passes it to Groq: your question, the states and predicted sleepiness for the day, the summary sentences on the Now tab, usual sleep times, and (unless you switch it off) the titles and times of today's and tomorrow's events. Not sent: names, emails, age, heart rate or HRV numbers. No key is in the app. The button is hidden while the current state is "No clear state", because the server needs one of the named states.
 
 ## Body signals and your patterns
 
-Personal and Both modes only. This is health data about one person, so it is never shown on the Team tab or the board. A card on the Now tab, under "Why", opens the **Body** screen.
+Personal and Both modes only. This is health data about one person, so it is never shown on the Team tab or the board. The **Body** row on the Now tab opens the **Body** screen.
 
 The Vigil engine decides every card and writes every sentence; the phone only shows them. They come from `data/signals.json` on the website (field notes in `engine/README.md`, sources in `engine/SOURCES.md`). Nothing is worked out on the phone, and nothing from this screen is sent to the Ask assistant.
 
-- **Body signals.** One card per rule, with a status: "Worth checking", "Nothing to flag", "Still collecting" (with a progress bar) or "Not available". A "Worth checking" card also shows the rule's own "what it may mean" and "what to do". "Why" opens the rule, what it needs, the evidence, the source link and our own choices. The engine's disclaimer and its urgent line are always shown, with a list of what cannot be checked.
-- **Your patterns.** For each state, the person's own usual heart rate and HRV range, or "Still collecting: 16 of 24 hours". The small print says how consistent the ranges are. It is a consistency check, not an accuracy figure: nobody recorded what state a person was really in.
+- **Body signals.** One compact card per rule, with a status: "Worth checking", "Nothing to flag", "Still collecting" (with a progress bar) or "Not available", the title and the engine's one-line headline. Tapping a card opens all of it: the rule's own "what it may mean" and "what to do", and "Why" with the rule, what it needs, the evidence, the source link and our own choices.
+- **Safety wording.** The engine's urgent line is always on the screen, in full. Under it is the first sentence of the engine's disclaimer with **More**, which opens the whole disclaimer and the list of what cannot be checked, word for word. The same list opens from the "What we cannot check" row. Every card's detail sheet repeats the urgent line and the full disclaimer.
+- **Your patterns.** One row that opens them. For each state, the person's own usual heart rate and HRV range, or "Still collecting: 16 of 24 hours". The small print says how consistent the ranges are. It is a consistency check, not an accuracy figure: nobody recorded what state a person was really in.
 
 These are signals worth checking, never a diagnosis.
 
@@ -219,21 +239,21 @@ If the website does not serve the file, or it has nothing for the person, the sc
 | --- | --- | --- |
 | ![Flagged](docs/screenshots/after/personal-body-flagged-light.png) | ![Hours](docs/screenshots/after/personal-body-hours-checked-light.png) | ![Dismissed](docs/screenshots/after/personal-body-dismissed-dark.png) |
 
-- A "Worth checking" card whose rule offers it has one button with the engine's own words, for example **This was exercise**. Tapping it puts the card in a quiet **Dismissed** state with the engine's sentence and an **Undo**. The reading stays on the card. A dismissed card is not counted as worth checking, on the Now screen either.
+- A "Worth checking" card whose rule offers it has one button with the engine's own words, for example **This was exercise**. The button is on the compact card and in its detail. Tapping it puts the card in a quiet **Dismissed** state; the detail shows the engine's sentence and an **Undo**. The reading stays on the card. A dismissed card is not counted as worth checking, on the Now screen either.
 - The choice is remembered on the phone only (by alias and the engine's `flag_key`) and is not sent anywhere. A new event has a new key, so it is flagged again. A rule with no dismissal (sleep length) has no button.
-- The heart-rate card lists **Hours we checked**: each waking hour above 100 bpm with few steps, with the engine's reason word for word (for example why an hour was treated as exercise and not flagged).
+- The heart-rate card's detail lists **Hours we checked**: each waking hour above 100 bpm with few steps, with the engine's reason word for word (for example why an hour was treated as exercise and not flagged).
 
 ## How sleepy do you feel right now?
 
 ![Self-rating](docs/screenshots/after/personal-now-self-rating-light.png)
 
-On the Now screen (Personal and Both), one tap from 1 to 9 on the Karolinska Sleepiness Scale. Each tap is kept on the phone with the time and the model's predicted sleepiness for that hour, if there is one. Under **Predicted against how you felt** the app lists your ratings (each can be deleted) and, once enough of them have a prediction, says how far apart the two were on average.
+On the Now screen (Personal and Both), one tap from 1 to 9 on the Karolinska Sleepiness Scale. Each tap is kept on the phone with the time and the model's predicted sleepiness for that hour, if there is one. The question is one row. The clock icon on it opens **Predicted against how you felt**, where the app lists your ratings (each can be deleted) and, once enough of them have a prediction, says how far apart the two were on average.
 
 The question, the scale, the sentences, the number of ratings needed and the caveat all come from the website's `signals.json`; if that file is not available the row is not shown. It is a first check on a handful of your own ratings, not a validation of the model.
 
 ## A Fatigued reading under the 15.84 hour line
 
-The website's data now carries each reading's own hours awake, sleep length and effective hours awake (hours awake plus any sleep short of 8.16 h). When the Now screen shows a Fatigued reading that the state engine decided, it shows the effective hours awake, and when that is under 15.84 it says the reading is labelled Fatigued because its heart rate and HRV sit closest to the Fatigued group.
+The website's data now carries each reading's own hours awake, sleep length and effective hours awake (hours awake plus any sleep short of 8.16 h). When the Now screen shows a Fatigued reading that the state engine decided, its **Why** sheet shows the effective hours awake, and when that is under 15.84 it says the reading is labelled Fatigued because its heart rate and HRV sit closest to the Fatigued group.
 
 ## Age
 
@@ -259,7 +279,8 @@ One difference from the engine, also stated in the app: the engine gives a state
 
 | Thing | Status |
 | --- | --- |
-| Build and 79 unit tests | Pass (Xcode 27.2), from a fresh clone too |
+| Build and 81 unit tests | Pass (Xcode 27.2), from a fresh clone too |
+| One answer per screen | Now, My day, Calendar, Body, Team and Settings seen on the iPhone 16 simulator in light mode with the answer visible without scrolling (Body and Settings scroll for their later rows). Now also seen in dark mode. The Why sheet, a Body card's detail, "About these signals" and the Hour board were opened by launch argument; Why, the Body row and a Body card were also tapped. **Not tapped**: the Calendar and My day rows on Now, the ratings sheet, Your patterns, tapping an event open, the info lines, the Age and Sleep pages |
 | Sign-in: signed out | Seen in the simulator: the app starts, reads the publishable key from the website, shows "Sign in or create account", and every other screen is unchanged |
 | Sign-in: Clerk's screen | Seen opening in the simulator with an email field and "Continue with Google". **Nobody signed in**: no account was created and no password typed |
 | Sign-in: everything after signing in | **Not run with a real account.** Not checked: the website accepting the app's token, mode and age sync, linking a band, "My account's data", team boards, Google sign-in, sign-out, and staying signed in across launches. The screens were seen with an invented account (`-accountSample YES`) and the logic is unit-tested |
@@ -269,7 +290,7 @@ One difference from the engine, also stated in the app: the engine gives a state
 | Self-rated sleepiness | Seen in the simulator with sample data: five taps, the comparison sentence, the list. Deleting a rating was not tapped |
 | The Fatigued note | **Not seen on screen** (no Fatigued reading was live). The wording and the 15.84 comparison are unit-tested |
 | Every tab in each of the three modes, the first-launch chooser, light and dark mode | Seen running on an iPhone 16 simulator (iOS 26.5) |
-| Large text | Now, My day, Calendar, Team, Board and the chooser seen at the "accessibility large" size on the iPhone 16 simulator. The other accessibility sizes and the Settings forms were **not checked** |
+| Large text | After the simpler layout: Now, Team, Calendar and Body seen at the "accessibility extra large" size on the iPhone 16 simulator; they stack and scroll, nothing is cut off. My day, the sheets, the Settings forms and the other accessibility sizes were **not checked** |
 | Live feed | Seen showing a real, recent reading for the live band wearer, and the stored participants under aliases |
 | Sample data | Seen on every tab |
 | Apple Calendar reading and suggestions | Seen in the simulator against test events, after granting access |
@@ -303,6 +324,9 @@ Launch arguments, used for the screenshots:
 | `-openBand YES` | Show the Direct band screen |
 | `-openBody YES` | Open the Body screen from Now. `-bodyScroll "Your patterns"` starts at that section; `-bodyAlias C` picks a stored participant when following the live wearer |
 | `-openBody YES -bodyScroll rest_hr_high` | Open the Body screen at one card (by rule id). `-bodyHours YES` opens "Hours we checked" |
+| `-openWhy YES` | Open the Why sheet on Now. `-openRatings YES` opens the ratings sheet |
+| `-openBody YES -bodyCard rest_hr_high` | Open one Body card's detail (by rule id). `-bodyAbout YES` opens "About these signals"; `-bodyPatterns YES` opens Your patterns |
+| `-openBoard YES` | With `-tab team` in Both mode: open the Hour board. `-openCalendarAbout YES` opens "How events are checked" on Calendar |
 | `-openSignIn YES` | With `-tab settings`: show the sign-in screen as soon as sign-in is ready |
 | `-accountSample YES` | An invented signed-in account with one invented team, for screenshots. No network. `-accountTeam sample-0123456789ab` shows its board; `-feedPerson account` follows its data |
 | `-seedCalendar YES` | Simulator debug builds only: add "Test:" events to the simulator's calendar |

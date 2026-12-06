@@ -26,21 +26,11 @@ struct AskEntry: View {
         Group {
             if chat.enabled, model.snapshot != nil, model.snapshot?.state != .unknown {
                 Button { open = true } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: "bubble.left.and.text.bubble.right").font(.title3)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Ask about my day").font(.headline)
-                            Text("An AI assistant explains the numbers on this screen. It does not decide any state or score.")
-                                .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.leading)
-                        }
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
-                    }
-                    .padding(16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color(UIColor.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    Label("Ask", systemImage: "bubble.left.and.text.bubble.right").labelStyle(.titleAndIcon)
+                        .font(.subheadline.weight(.semibold))
                 }
-                .buttonStyle(.plain)
+                .accessibilityLabel("Ask about my day")
+                .accessibilityHint("An AI assistant explains the numbers on this screen. It does not decide any state or score.")
                 .sheet(isPresented: $open) { AskView().environmentObject(model).environmentObject(calendar) }
             }
         }

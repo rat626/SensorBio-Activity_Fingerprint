@@ -206,7 +206,142 @@ struct Page<Content: View>: View {
             }
             .background(Theme.bg)
             .navigationTitle(title)
+            // A small title leaves the top of the screen for the answer.
+            .navigationBarTitleDisplayMode(.inline)
             .refreshable { await model.refresh() }
         }
+    }
+}
+
+/// A small coloured label for a number or a status.
+struct Chip: View {
+    var text: String
+    var color: Color
+    var filled = false
+    var body: some View {
+        Text(text).font(.caption.weight(.semibold)).monospacedDigit().lineLimit(1).fixedSize()
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .foregroundStyle(filled ? Color.white : Theme.ink)
+            .background(filled ? color : color.opacity(0.22), in: Capsule())
+    }
+}
+
+/// One tappable line that sums up another screen: a symbol, a title, one line and something small on the right.
+struct SummaryRow<Trailing: View>: View {
+    var symbol: String
+    var title: String
+    var line: String
+    var tint: Color = Theme.accent
+    var chevron = true
+    @ViewBuilder var trailing: Trailing
+
+    init(symbol: String, title: String, line: String, tint: Color = Theme.accent, chevron: Bool = true, @ViewBuilder trailing: () -> Trailing = { EmptyView() }) {
+        self.symbol = symbol; self.title = title; self.line = line; self.tint = tint; self.chevron = chevron
+        self.trailing = trailing()
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol).font(.body.weight(.semibold)).foregroundStyle(tint)
+                .frame(width: 34, height: 34)
+                .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                Text(line).font(.footnote).foregroundStyle(Theme.muted).lineLimit(2).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            trailing
+            if chevron { Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted).accessibilityHidden(true) }
+        }
+        .padding(.horizontal, 14).padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous).stroke(Theme.line, lineWidth: 1))
+        .contentShape(Rectangle())
+    }
+}
+
+/// A sheet for the detail behind a screen: a title, a Done button and a scrolling column.
+struct InfoSheet<Content: View>: View {
+    var title: String
+    @ViewBuilder var content: Content
+    @Environment(\.dismiss) private var dismiss
+
+    init(_ title: String, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 14) { content }
+                    .padding(.horizontal, 16).padding(.vertical, 12)
+            }
+            .background(Theme.bg)
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
+        }
+        .tint(Theme.accent)
+    }
+}
+
+/// One short line with the full wording a tap away.
+struct MoreLine: View {
+    var text: String
+    var action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(text).font(.caption).foregroundStyle(Theme.muted).multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Image(systemName: "info.circle").font(.caption).foregroundStyle(Theme.accent)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 4)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Shows the full text")
+    }
+}
+
+/// Plain paragraphs for an info sheet.
+struct Paragraphs: View {
+    var lines: [String]
+    var body: some View {
+        Card {
+            ForEach(lines, id: \.self) { line in
+                Text(line).font(.subheadline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+/// The answer at the top of a list screen: a tick or a warning, one headline and one small line.
+struct Verdict: View {
+    var ok: Bool
+    var title: String
+    var caption: String
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        HStack(spacing: 10) {
+            // At the largest text sizes the picture is dropped so the words get the width.
+            if !typeSize.isAccessibilitySize {
+                Image(systemName: ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                    .font(.title2).foregroundStyle(ok ? BodyState.rested.color : BodyState.fatigued.color).accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.headline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                Text(caption).font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .combine)
     }
 }

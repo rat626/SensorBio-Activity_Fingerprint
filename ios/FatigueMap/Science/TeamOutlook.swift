@@ -76,3 +76,36 @@ enum TeamOutlook {
         }
     }
 }
+
+/// One line of the team list: a person at their newest hour, and whether they need attention.
+struct TeamAttention: Identifiable, Equatable {
+    var alias: String
+    var label: String
+    var state: BodyState
+    /// The start of the person's newest recorded hour.
+    var hour: Date
+    var kss: Double?
+    var tired: TiredAhead?
+    var id: String { alias }
+    /// 0: at 7 or more already. 1: reaches 7 soon. 2: everyone else.
+    var rank: Int { tired.map { $0.already ? 0 : 1 } ?? 2 }
+}
+
+extension TeamOutlook {
+    /// Everyone with a reading, the people who need attention first: at 7 or more already,
+    /// then reaching 7 soon (soonest first), then the rest in the team's own order.
+    static func attention(_ people: [TeamPerson], timeZone: TimeZone = .current) -> [TeamAttention] {
+        let tired = headingForTired(people, timeZone: timeZone)
+        let byAlias = Dictionary(tired.map { ($0.alias, $0) }, uniquingKeysWith: { a, _ in a })
+        let order = Dictionary(tired.enumerated().map { ($1.alias, $0) }, uniquingKeysWith: { a, _ in a })
+        let all = people.enumerated().compactMap { index, p -> (Int, TeamAttention)? in
+            guard let last = p.rows.last else { return nil }
+            return (index, TeamAttention(alias: p.alias, label: p.label, state: last.state, hour: last.start, kss: last.kss, tired: byAlias[p.alias]))
+        }
+        return all.sorted { a, b in
+            if a.1.rank != b.1.rank { return a.1.rank < b.1.rank }
+            if a.1.rank < 2 { return (order[a.1.alias] ?? 0) < (order[b.1.alias] ?? 0) }
+            return a.0 < b.0
+        }.map(\.1)
+    }
+}
