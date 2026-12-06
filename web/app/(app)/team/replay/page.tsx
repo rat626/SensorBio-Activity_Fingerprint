@@ -126,14 +126,16 @@ export default function ReplayPage() {
   };
 
   return (
-    <section className="panel replay">
-      <div className="panel-head">
+    <div className="page">
+      <header className="page-head">
         <div>
-          <h1>Replay</h1>
+          <p className="eyebrow">Sample team</p>
+          <h1>Replay a day</h1>
           <p className="sub">One recorded day, hour by hour. Press play and watch the dots move across the map.</p>
         </div>
         <Legend map={map} />
-      </div>
+      </header>
+    <section className="panel replay">
 
       <div className="replay-stage">
         <div className="replay-clock" aria-live="off">
@@ -241,5 +243,6 @@ export default function ReplayPage() {
         </label>
       </div>
     </section>
+    </div>
   );
 }

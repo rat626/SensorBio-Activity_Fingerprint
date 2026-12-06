@@ -69,9 +69,9 @@ const joinWords = (words: string[]) => (words.length <= 1 ? words.join("") : `${
  * One plain sentence about a person's pattern, from their own rows: the states that fill most
  * of their waking hours, and when Fatigued shows up.
  */
-export function fingerprintSentence(name: string, rows: TimelineRow[], map: MapData): string {
+export function fingerprintSentence(name: string, rows: TimelineRow[], map: MapData, second = false): string {
   const awake = rows.filter((r) => r.state !== "asleep" && r.node);
-  if (awake.length === 0) return `${name} has no waking readings yet.`;
+  if (awake.length === 0) return `${name} ${second ? "have" : "has"} no waking readings yet.`;
   const counts = new Map<string, number>();
   for (const r of awake) counts.set(r.state, (counts.get(r.state) ?? 0) + 1);
   const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]);
@@ -88,5 +88,5 @@ export function fingerprintSentence(name: string, rows: TimelineRow[], map: MapD
     const hours = `${fatigued.length} Fatigued ${fatigued.length === 1 ? "hour" : "hours"}`;
     tail = first >= 18 ? `${hours}, none before ${h12(first)}` : `${hours}, the earliest at ${h12(first)}`;
   }
-  return `${name} spends ${share}% of recorded waking hours in ${joinWords(top)}. ${tail}.`;
+  return `${name} ${second ? "spend" : "spends"} ${share}% of recorded waking hours in ${joinWords(top)}. ${tail}.`;
 }

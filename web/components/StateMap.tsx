@@ -179,7 +179,8 @@ export default function StateMap({ map, placements, order, onSelect, focus, trai
           })}
         </g>
         <g>
-          {labels.map((l) => (
+          {/* On a dense map the states interleave, so names beside the ring mislead. The legend and hover carry them. */}
+          {(dense ? [] : labels).map((l) => (
             <text key={l.key} x={l.x} y={l.y} className="map-label" textAnchor={l.anchor ?? "middle"} dy={dense ? "0.35em" : undefined}>
               {l.text}
             </text>

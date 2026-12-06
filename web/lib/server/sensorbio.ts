@@ -51,16 +51,40 @@ async function get<T>(key: string, path: string, params: Record<string, string |
   return { status: res.status, json };
 }
 
-type OrgUser = { id: string; name?: string; email?: string };
+/** Whose data a request reads: one member through the organization key, or the owner of a user token. */
+export type SbAuth = { kind: "org"; key: string; userId: string } | { kind: "bearer"; token: string };
+
+/** GET for either kind of access. A user token reads only its owner, so it takes no user_id. */
+export async function sbGet<T>(auth: SbAuth, path: string, params: Record<string, string | number>): Promise<{ status: number; json: T | null }> {
+  const all = auth.kind === "org" ? { ...params, user_id: auth.userId } : params;
+  const qs = new URLSearchParams(Object.entries(all).map(([k, v]) => [k, String(v)])).toString();
+  const res = await fetch(`${API}${path}?${qs}`, {
+    headers: { Authorization: auth.kind === "org" ? `APIKey ${auth.key}` : `Bearer ${auth.token}`, Accept: "application/json" },
+    cache: "no-store",
+    signal: AbortSignal.timeout(10000),
+  });
+  if (res.status === 401 || res.status === 403) throw new LiveError("unauthorized", "Sensor Bio rejected the request", 502);
+  if (res.status === 204) return { status: 204, json: null };
+  const text = await res.text();
+  let json: T | null = null;
+  try {
+    json = text ? (JSON.parse(text) as T) : null;
+  } catch {
+    json = null;
+  }
+  return { status: res.status, json };
+}
+
+export type OrgUser = { id: string; name?: string; email?: string };
 type Biometric = { timestamp: number; tz_offset_mins?: number; bpm?: number; hrv?: number };
 type Device = { last_data_uploaded_at_ts?: number };
 type SleepSession = { sleep_onset?: number; wakeup_time?: number; start_timestamp?: number; end_timestamp?: number };
 type StepDetails = { metrics?: { type?: string; timeseries?: { time?: string; value?: number }[] }[] };
 
-const ms = (t: number) => (t && t < 1e11 ? t * 1000 : t);
+export const ms = (t: number) => (t && t < 1e11 ? t * 1000 : t);
 const norm = (s: unknown) => String(s ?? "").trim().toLowerCase();
 
-async function listUsers(key: string): Promise<OrgUser[]> {
+export async function listUsers(key: string): Promise<OrgUser[]> {
   const users: OrgUser[] = [];
   for (let page = 1; page <= 5; page++) {
     const r = await get<{ users?: OrgUser[]; pagination?: Record<string, number> }>(key, "/v1/organizations/users", { page, items_per_page: 100 });

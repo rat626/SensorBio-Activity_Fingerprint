@@ -1,0 +1,58 @@
+"use client";
+
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { useMemo } from "react";
+import PersonView from "@/components/PersonView";
+import { Loading } from "@/components/Shell";
+import { useData } from "@/lib/data";
+import { useLive } from "@/lib/live";
+import { dotText, personLabel, usualStates } from "@/lib/states";
+import { dayOf } from "@/lib/time";
+
+export default function PersonPage() {
+  const params = useParams<{ alias: string }>();
+  const alias = decodeURIComponent(params.alias);
+  const { data, error } = useData();
+  const live = useLive(data?.now ?? null);
+  const rows = useMemo(() => data?.timeline[alias] ?? [], [data, alias]);
+  const person = data?.people.find((p) => p.alias === alias);
+  const usual = useMemo(() => usualStates(person, rows), [person, rows]);
+
+  if (!data) return <Loading error={error} />;
+  const current = live.people.find((p) => p.alias === alias);
+  if (!person && rows.length === 0 && !current) {
+    return (
+      <section className="panel">
+        <h1>Person</h1>
+        <p className="sub">
+          There is no participant with the alias {alias}.{" "}
+          <Link href="/person" className="link">
+            See everyone
+          </Link>
+          .
+        </p>
+      </section>
+    );
+  }
+  const name = personLabel(data.people, alias, current?.label);
+  return (
+    <PersonView
+      map={data.map}
+      mode="member"
+      name={name}
+      dot={dotText(alias)}
+      eyebrow={`${name} · Sample team`}
+      rows={rows}
+      usual={usual}
+      current={current}
+      asOfDay={dayOf(data.now.as_of)}
+      scaledBy={person?.scaled_by}
+      action={
+        <Link href="/team" className="btn">
+          Back to team
+        </Link>
+      }
+    />
+  );
+}
