@@ -270,7 +270,7 @@ The sample file carries both blocks with the engine's wording and invented count
 
 The Team list mirrors `web/lib/outlook.ts`. A row shows the state only. It names a time ("Tired from about 9 PM", hour only) only when the predicted crossing of 7 of 9 is more than 2 hours before the person's usual bedtime, which is taken from their own recorded main sleeps (3 hours or longer). A reading more than 90 minutes older than the newest one leads with "Last seen 5 AM, likely tired" (predicted sleepiness 7 or more at that reading) or "Last seen 8 AM", then the body state: "Rested by heart readings then". The Now card leads the same way for a reading that old. Order: severe now or within 3 hours, then by state (Recovering before Rested), then the soonest crossing; old readings and people asleep last. The bedtime comparison, the 2 hours, the 90 minutes and the order are our own settings, listed as such under Sources.
 
-The phone works out the crossing with its own Swift port of the model from the recorded sleeps, so a row's time can differ from the website's, which carries the engine's stored numbers forward.
+For the crossing the phone carries the engine's stored value for the newest hour forward, exactly as the website does, so the two lists agree. Only when a row has no stored value does the phone use its own run of the model from the recorded sleeps.
 
 When the website's live row follows the newest band (`follow: "auto"` from `/api/now`), the Why sheet says so. A live reading that meets the engine's "Possibly asleep" rule is shown as that and is never counted as Recovering or Fatigued.
 
@@ -302,7 +302,7 @@ One difference from the engine, also stated in the app: the engine gives a state
 
 | Thing | Status |
 | --- | --- |
-| Build and 89 unit tests | Pass (Xcode 27.2), from a fresh clone too |
+| Build and 90 unit tests | Pass (Xcode 27.2), from a fresh clone too |
 | One answer per screen | Now, My day, Calendar, Body, Team and Settings seen on the iPhone 16 simulator in light mode with the answer visible without scrolling (Body and Settings scroll for their later rows). Now also seen in dark mode. The Why sheet, a Body card's detail, "About these signals" and the Hour board were opened by launch argument; Why, the Body row and a Body card were also tapped. **Not tapped**: the Calendar and My day rows on Now, the ratings sheet, Your patterns, tapping an event open, the info lines, the Age and Sleep pages |
 | Possibly asleep, first check | Seen in the simulator with a **real live reading** (0 steps, heart rate 61, 5:50 AM) and the repo's newest `signals.json`, served through a local stand-in for the website because the deployed site was not yet serving the two new blocks. Also seen with sample data (`-possiblyAsleepDemo YES`). Against the deployed site it has **not** been seen. The rule and decoding are unit-tested |
 | Sign-in: signed out | Seen in the simulator: the app starts, reads the publishable key from the website, shows "Sign in or create account", and every other screen is unchanged |
