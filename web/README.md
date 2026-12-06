@@ -131,6 +131,9 @@ Team overview (after the overnight review):
 - A reading older than 90 minutes leads with when it was taken: "Last seen 5 AM, likely tired" when predicted
   sleepiness was already 7 of 9 or more at that reading, with the body state second ("Rested by heart readings
   then"). The person page and the People list do the same.
+- A fresh reading that is not Asleep or Fatigued but already has predicted sleepiness of 7 of 9 or more leads the
+  person page with "Likely tired", with "Rested by heart readings" second, the same headline as the iPhone app. The
+  sentence under it is `heroVerdict`'s, unchanged. No sample person is in that case on the Dec 5 snapshot.
 - One word per state. The state is called Recovering everywhere, and the tile that counts both is "Recovering or
   Fatigued". The word "Strained" is not shown anywhere: "How states are decided" names five states only and
   spells the shared test out as "low HRV with a raised heart rate".

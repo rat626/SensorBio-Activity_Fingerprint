@@ -209,6 +209,8 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
   const lastSeenHour = latestRow ? hourOf(latestRow.t) : null;
   // Predicted sleepiness was already 7 of 9 or more at the newest reading.
   const likelyTired = !!latestRow && (current?.state ?? latestRow.state) === latestRow.state && latestRow.state !== "asleep" && !!sleepiness(latestRow)?.severe;
+  // The same case as heroVerdict's "rested by heart readings, but predicted sleepiness is severe": fresh, not Asleep, not Fatigued.
+  const likelyTiredNow = likelyTired && !stale && !maybeAsleep && (current?.state ?? latestRow?.state) !== "fatigued";
   const verdict = useMemo(() => {
     if (!latestRow) return null;
     const state = current?.state ?? latestRow.state;
@@ -703,6 +705,19 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
                 <p className="hero-then">
                   <span className="swatch" style={{ background: currentState.color }} />
                   {currentState.label} by heart readings then
+                </p>
+              </>
+            ) : likelyTiredNow ? (
+              // A fresh reading whose predicted sleepiness is already severe leads with that, like the app. The body state comes second.
+              <>
+                <h1 className="state-word">
+                  <span className="swatch swatch-lg swatch-warn" />
+                  Likely tired
+                  {current?.live && <span className="badge badge-live">Live</span>}
+                </h1>
+                <p className="hero-then">
+                  <span className="swatch" style={{ background: currentState.color }} />
+                  {currentState.label} by heart readings
                 </p>
               </>
             ) : (

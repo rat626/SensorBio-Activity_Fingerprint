@@ -3358,3 +3358,8 @@ h3 {
 .sum-cards-more {
   margin-top: 0;
 }
+
+/* "Likely tired": a fresh reading whose predicted sleepiness is already severe. */
+.swatch-warn {
+  background: #e2b25a;
+}
