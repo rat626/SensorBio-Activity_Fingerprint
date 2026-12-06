@@ -15,7 +15,7 @@ export type LiveReading = {
   t: string;
   hr: number | null;
   rmssd: number | null;
-  /** steps in the current local hour so far */
+  /** steps over roughly the last 60 minutes */
   steps: number | null;
   hours_awake: number | null;
   /** local hour of day, 0-23.99 */
@@ -162,8 +162,12 @@ export async function fetchLiveReading(key: string, user_id: string, now = Date.
   // hourly buckets: `time` ends in Z but holds the local hour
   const localHour = new Date(now + offset * 60_000).getUTCHours();
   const series = stepsRes?.json?.metrics?.find((m) => m.type === "Steps")?.timeseries ?? [];
-  const bucket = series.find((p) => p.time && new Date(p.time).getUTCHours() === localHour);
-  const steps = stepsRes?.status === 200 ? Math.round(bucket?.value ?? 0) : null;
+  const inHour = (h: number) => series.find((p) => p.time && new Date(p.time).getUTCHours() === h)?.value ?? 0;
+  // Steps over roughly the last 60 minutes: this hour so far plus the unexpired
+  // share of the previous hour, so the count does not drop to 0 on the hour.
+  const minute = new Date(now + offset * 60_000).getUTCMinutes();
+  const prev = localHour > 0 ? inHour(localHour - 1) * (1 - minute / 60) : 0;
+  const steps = stepsRes?.status === 200 ? Math.round(inHour(localHour) + prev) : null;
 
   let sessions = sleepToday?.json?.data ?? [];
   if (!sessions.length) {
