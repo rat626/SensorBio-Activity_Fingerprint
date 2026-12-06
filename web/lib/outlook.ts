@@ -202,6 +202,47 @@ export function headsUp(rows: TimelineRow[], current: string, horizon = HORIZON_
   return null;
 }
 
+export interface SleepyOutlook {
+  /** Lower sorts first: now, then the soonest expected, then unknown, old readings and asleep. */
+  rank: number;
+  /** Words only, no numbers: when severe sleepiness is expected if the person stays awake. */
+  words: string;
+  tone: "alert" | "warn" | "calm" | "muted";
+}
+
+/**
+ * For the team board: when the alertness model reaches severe sleepiness (7 of 9) if this
+ * person stays awake, as a coarse bucket in words. An old reading is never carried forward.
+ */
+export function sleepyOutlook(rows: TimelineRow[], current: string, ageMinutes?: number | null, live = false): SleepyOutlook | null {
+  const latest = rows[rows.length - 1];
+  if (!latest) return null;
+  if (isStaleAge(ageMinutes, live)) {
+    const severe = current !== "asleep" && latest.state === current && isTired(latest);
+    return { rank: severe ? 0.5 : 90, words: `Last seen ${hourLabel(hourOf(latest.t), true)}${severe ? ", severe sleepiness then" : ""}`, tone: severe ? "warn" : "muted" };
+  }
+  if (current === "asleep") return { rank: 95, words: "Asleep", tone: "muted" };
+  if (current === "fatigued" || (latest.state === current && isTired(latest))) return { rank: 0, words: "Severe sleepiness now", tone: "alert" };
+  const steps = latest.state === current ? riskAhead(latest, AHEAD_HOURS) : null;
+  if (!steps) return { rank: 80, words: "No forecast yet", tone: "muted" };
+  const cross = firstRisky(steps);
+  if (!cross) return { rank: 70, words: `No tired stretch in the next ${steps.length} h`, tone: "calm" };
+  if (cross.lag <= HORIZON_HOURS) return { rank: cross.lag, words: `Tired stretch within ${HORIZON_HOURS} h`, tone: "warn" };
+  const part = dayPart(cross.hour);
+  const when = part === "evening" ? "this evening" : part === "night" ? "tonight" : part === "afternoon" ? "this afternoon" : "by morning";
+  return { rank: cross.lag, words: `Tired stretch ${when}`, tone: "calm" };
+}
+
+/**
+ * Said under a Fatigued reading whose own sum of hours awake and missed sleep is under the
+ * published 15.84 hour line: the label belongs to the group of similar hours the reading
+ * sits closest to, not to the reading's own sum.
+ */
+export function effectiveNote(state: string, effective: number | null | undefined, line = 15.84): string | null {
+  if (state !== "fatigued" || effective == null || !Number.isFinite(effective) || effective >= line) return null;
+  return `This reading's own effective hours awake are ${(Math.round(effective * 10) / 10).toFixed(1)}, under the ${line} line; it is labelled Fatigued because its heart rate and HRV sit closest to the Fatigued group.`;
+}
+
 /** Words for the team board: a short flag, and one sentence saying why. States and counts only, no heart numbers. */
 export function headsUpText(h: HeadsUp, horizon = HORIZON_HOURS, stale = false): { flag: string; why: string } {
   if (h.kind === "now") {
@@ -213,6 +254,46 @@ export function headsUpText(h: HeadsUp, horizon = HORIZON_HOURS, stale = false):
     return { flag: `Tired stretch likely by ${hourLabel(h.hour, true)}`, why: `If they stay awake, predicted sleepiness reaches 7 of 9 at about ${hourLabel(h.hour)}.` };
   }
   return { flag: "Tired stretch likely", why: `In ${h.hits} of their ${h.n} past ${h.part} hours in this state, a tired hour followed within ${horizon} hours.` };
+}
+
+/**
+ * A reading this old cannot say what is true now, only how things stood then. The page and
+ * the team board say "last seen" instead of "now" past this age. An engineering choice.
+ */
+export const STALE_MINUTES = 90;
+export const isStaleAge = (minutes: number | null | undefined, live = false): boolean => !live && minutes != null && minutes >= STALE_MINUTES;
+
+/** "7 h" or "45 min", for how old a reading is. */
+export const ageWords = (minutes: number): string => (minutes >= 90 ? `${Math.round(minutes / 60)} h` : `${Math.round(minutes)} min`);
+
+export interface Verdict {
+  /** One sentence that joins the measured state with predicted sleepiness. */
+  text: string;
+  tone: "calm" | "warn" | "alert" | "muted";
+}
+
+/**
+ * The single verdict under a person's name. The state comes from heart readings and time
+ * awake; predicted sleepiness comes from the alertness model. They can disagree (rested
+ * heart readings after 20 hours awake), so the sentence always says both.
+ */
+export function heroVerdict(o: { state: string; label: string; kss: number | null; severe: boolean; hoursAwake: number | null; stale: boolean }): Verdict {
+  const was = o.stale ? "was" : "is";
+  const kss = o.kss != null ? kssText(o.kss) : null;
+  const after = o.hoursAwake != null && o.hoursAwake > 0 ? ` after ${Math.round(o.hoursAwake)} h awake` : "";
+  const then = o.stale ? " at the last reading" : "";
+  if (o.state === "asleep") return { text: `Asleep${then}.`, tone: o.stale ? "muted" : "calm" };
+  if (o.state === "fatigued") {
+    return { text: `Fatigued${then}: strained heart readings, a long time awake${kss ? ` and predicted sleepiness of ${kss} of 9` : ""}.`, tone: o.stale ? "muted" : "alert" };
+  }
+  if (o.severe && kss) {
+    return {
+      text: `${o.label} by heart readings, but predicted sleepiness ${was} severe${then}: ${kss} of 9${after}. Treat this as tired, not rested.`,
+      tone: o.stale ? "warn" : "alert",
+    };
+  }
+  if (kss) return { text: `${o.label}${then}. Predicted sleepiness ${was} ${kss} of 9, under the severe line of 7.`, tone: o.stale ? "muted" : o.state === "recovering" ? "warn" : "calm" };
+  return { text: `${o.label}${then}. No predicted sleepiness for this reading yet.`, tone: o.stale ? "muted" : "calm" };
 }
 
 /** How far the model is carried forward for the page and the calendar: about one waking day. An engineering choice. */
@@ -229,10 +310,16 @@ export interface OutlookInput {
   label: (state: string) => string;
   /** Usual state at each hour of the day, to say when a time falls after the usual bedtime. */
   usual?: (string | null)[];
+  /** Minutes between the newest reading and the time the page is showing, when known. */
+  ageMinutes?: number | null;
+  /** True for a live band reading, which is never treated as old. */
+  live?: boolean;
+  /** True when the page shows a saved snapshot, so ages are counted to the snapshot and not to this minute. */
+  snapshot?: boolean;
 }
 
 export interface OutlookText {
-  verdict: "asleep" | "now" | "soon" | "likely" | "clear";
+  verdict: "asleep" | "now" | "soon" | "likely" | "clear" | "stale";
   /** The lead sentence. */
   headline: string;
   /** What the past hours and the model say, with their numbers. */
@@ -246,7 +333,7 @@ export interface OutlookText {
 
 
 /** The lead sentence for a person's page, the numbers behind it, and a suggestion. */
-export function describeOutlook({ me, name, rows, group, groupName, current, label, usual }: OutlookInput): OutlookText | null {
+export function describeOutlook({ me, name, rows, group, groupName, current, label, usual, ageMinutes, live, snapshot }: OutlookInput): OutlookText | null {
   const latest = rows[rows.length - 1];
   if (!latest) return null;
   const Who = me ? "You" : name;
@@ -255,6 +342,28 @@ export function describeOutlook({ me, name, rows, group, groupName, current, lab
   const stay = me ? "you stay" : `${name} stays`;
   const State = label(current);
   const hour = hourOf(latest.t);
+
+  // An old reading says how things stood then. Nothing is claimed about now or the next hours.
+  if (isStaleAge(ageMinutes, live)) {
+    const were = me ? "were" : "was";
+    const kss = latest.kss ?? (latest.fatigue_risk != null ? latest.fatigue_risk * KSS_SEVERE : null);
+    const severe = current !== "asleep" && isTired(latest);
+    const what = current === "asleep" ? "asleep" : `${State}${severe && kss != null ? `, with predicted sleepiness of ${kssText(kss)} of 9 (7 or more is severe)` : ""}`;
+    return {
+      verdict: "stale",
+      headline: `Last seen at ${hourLabel(hour)}, ${ageWords(ageMinutes!)} ${snapshot ? "before this snapshot" : "ago"}: ${Who} ${were} ${what}. The band has not synced since, so nothing is said about now.`,
+      evidence: [
+        current === "asleep"
+          ? `${Who} may still be asleep, or the band may be off the wrist.`
+          : severe
+            ? `If ${me ? "you" : name} stayed awake after that reading, sleepiness will not have eased. If ${me ? "you" : "they"} went to sleep, the band will show it at the next sync.`
+            : `Readings older than ${STALE_MINUTES} minutes are shown as "last seen" and are not used to flag the hours ahead.`,
+      ],
+      advice: me ? "Open the Sensor Bio app on your phone so the band syncs." : severe ? "Check in with them directly if what they are doing needs full attention." : null,
+      fromHour: null,
+      expectation: null,
+    };
+  }
 
   if (current === "asleep") {
     return { verdict: "asleep", headline: `${Who} ${are} asleep now.`, evidence: [], advice: null, fromHour: null, expectation: null };

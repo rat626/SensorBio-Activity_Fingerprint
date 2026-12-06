@@ -1,4 +1,5 @@
 import { ageLabel } from "@/lib/live";
+import { effectiveNote } from "@/lib/outlook";
 import { personLabel, stateDef } from "@/lib/states";
 import type { MapData, NowPerson, Person } from "@/lib/types";
 
@@ -10,7 +11,14 @@ export function liveNumbers(p: NowPerson): string[] {
   if (p.hr != null) out.push(`heart rate ${Math.round(p.hr)} bpm`);
   if (p.rmssd != null) out.push(`HRV ${Math.round(p.rmssd)} ms`);
   if (p.steps != null) out.push(`${Math.round(p.steps).toLocaleString("en-US")} steps in the last hour`);
-  if (p.hours_awake != null) out.push(`awake ${Math.round(p.hours_awake)} h`);
+  if (p.hours_awake != null) {
+    const h1 = (x: number) => (Math.round(x * 10) / 10).toFixed(1);
+    out.push(
+      p.effective_awake != null && p.sleep_hours != null
+        ? `awake ${h1(p.hours_awake)} h after ${h1(p.sleep_hours)} h of sleep, which counts as ${h1(p.effective_awake)} h with missed sleep added (the Fatigued rule compares this with 15.84 h)`
+        : `awake ${h1(p.hours_awake)} h`,
+    );
+  }
   return out;
 }
 
@@ -36,6 +44,7 @@ export default function LiveLine({ map, people, live }: { map: MapData; people: 
                 Newest numbers: {numbers.join(", ")}.{p.pending_state ? "" : " The dot sits on the circle whose averages are closest to these."}
               </p>
             )}
+            {effectiveNote(p.state, p.effective_awake) && <p className="live-why">{effectiveNote(p.state, p.effective_awake)}</p>}
             {p.pending_state && (
               <p className="live-why">
                 These point to {label(p.pending_state)}. The dot moves if the next reading agrees, so one odd reading does not make it jump.

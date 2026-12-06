@@ -70,6 +70,31 @@ A tired stretch is flagged when predicted sleepiness is already 7 or more, when 
 - **Team board**: "Heading for a tired stretch" lists people the same rules flag, from their own hours only (the group's pattern never flags anyone). Teammates see the flag and its reason in words and counts, never heart rate or HRV numbers. On a real team's board only today's states are loaded, so the pattern flag rarely has enough hours yet.
 - Our own settings, not published numbers: the 3 hour look-ahead, the 50% line, the split into morning (5 AM to noon), afternoon (to 5 PM), evening (to 10 PM) and night, and the 16 hour reach of the model. The line at 7 is the published "severe sleepiness" level on the Karolinska scale. The model uses published default settings for an average person, so the page says this is a pattern and a group-average model carried forward, not a measurement and not medical advice.
 
+Page shape and old readings (after the overnight review):
+
+- A person's page leads with one verdict that joins the measured state with predicted sleepiness
+  (`heroVerdict` in `lib/outlook.ts`), then What is likely next, Calendar, Ask, Body signals and Your patterns.
+  Body clock, usual pattern, day by day and the fingerprint sit under "More detail", closed until opened
+  (`components/Fold.tsx`; `#clock`, `#usual`, `#days` and `#fingerprint` open them). Long explanations sit behind
+  "How this is worked out".
+- A reading that is 90 minutes old or more (`STALE_MINUTES`, our own choice) is shown as "Last seen 5:00 AM". The
+  page then says how things stood at that reading and claims nothing about now or the hours ahead.
+- The time-awake bar shows the mark as 16 h; the exact published figure, 15.84 h, stays in the rules and sources.
+
+Team overview (after the overnight review):
+
+- The four tiles are: heading for a tired stretch, strained now, Fatigued hours over the recorded days, and people
+  not seen for 90 minutes. The board is sorted by who is expected to reach severe sleepiness soonest and says so in
+  words only ("Tired stretch tonight"), from `sleepyOutlook` in `lib/outlook.ts`. It is the same published model
+  carried forward as if the person stays awake; an old reading is never carried forward.
+- This is the sample board, worked out in the browser from the snapshot. A real team's board
+  (`/api/teams/<key>/board`) still sends states only, so it has no outlook words.
+- The newest day is labelled as a saved snapshot, not "today". "Show the hardest day" jumps to the recorded day
+  with the most Fatigued hours.
+- A live reading and a Fatigued hour show hours awake with missed sleep counted (`effective_awake`). When that sum
+  is under 15.84 h, a note says the label comes from the group of similar hours (`effectiveNote`). The rule itself
+  is not changed here.
+
 ## Personal state flow
 
 Below that is the person's pattern in detail (`components/FlowSection.tsx`, counts in `lib/flow.ts`). The five-state diagram sits under "See the detail".
