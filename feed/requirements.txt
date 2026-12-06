@@ -1,0 +1,4 @@
+pandas
+numpy
+httpx[http2]
+pytest

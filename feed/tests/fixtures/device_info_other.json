@@ -1,0 +1,10 @@
+{
+ "devices": [
+  {
+   "type": "kairos_wristband",
+   "battery_percentage": 40,
+   "last_data_uploaded_at_ts": 1796400000000,
+   "last_updated_at_tz_offset_mins": -360
+  }
+ ]
+}
