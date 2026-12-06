@@ -118,6 +118,17 @@ Two health sections on My map and on a member's page (`components/BodySignals.ts
 - **A linked band's own hours.** `signals.json` covers the sample snapshot only. For a signed-in person's own band the ranges are worked out on the page with the same arithmetic (`patternsFromRows`, checked in `tests/signals.test.ts` against the engine's output for every sample person), so they fill in as the band is worn. Body signal cards are not worked out for a linked band yet, and the page says so instead of showing "nothing to flag".
 - **Where they are left out.** Team mode (they are a personal view), any team board, and the mock data folder, which has no `signals.json`.
 
+One-tap dismissal and the exercise check (engine PR 48):
+
+- A "Worth checking" card whose rule has a `dismiss` entry shows that entry's button, for example "This was exercise".
+  One tap turns the card into a quiet "Dismissed" card with an Undo. It is no longer counted in the heading, and the
+  reading stays on the card. Only `<alias>|<flag_key>` is remembered (`lib/dismiss.ts`): in the account for a signed-in
+  person (`PUT /api/me/dismissed`, private Clerk metadata `fm_dismissed`), in this browser (`fm_dismissed`) otherwise.
+  A new event has a new key, so it flags again. Dismissing never changes a rule.
+- The rest heart rate card lists "Hours we checked": each waking hour above 100 bpm with few steps, whether it was
+  counted or left out as likely exercise, and the engine's own reason. The site does not decide this; it prints
+  `hours_checked[]` from `signals.json`.
+
 ## Age
 
 A person can give their age on My map or Account (`components/AgeField.tsx`, rule in `lib/age.ts`). It changes one thing: the heart rate at which an hour counts as Active without steps.

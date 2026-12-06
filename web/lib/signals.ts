@@ -24,6 +24,20 @@ export interface SignalRule {
   may_mean: string;
   what_to_do: string;
   our_choices: string[];
+  /** The one-tap dismissal for this card, in the engine's words, or null when it has none. */
+  dismiss?: { label: string; done: string } | null;
+}
+
+/** One waking hour the rest heart rate rule looked at, and whether it looked like exercise. */
+export interface HourChecked {
+  t: string;
+  hr: number;
+  steps: number;
+  exercise_likely: boolean;
+  basis: "state" | "after_exercise" | "minute_heart_rate" | "hourly";
+  minutes?: number;
+  exercise_minutes?: number;
+  reason: string;
 }
 
 export interface Signal {
@@ -34,6 +48,9 @@ export interface Signal {
   context?: string;
   have?: number;
   need?: number;
+  /** Stable id of the flagged event, for one-tap dismissal. Only on a flagged card. */
+  flag_key?: string;
+  hours_checked?: HourChecked[];
 }
 
 export interface Band {

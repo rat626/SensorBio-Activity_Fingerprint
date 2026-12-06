@@ -2284,6 +2284,126 @@ h3 {
   overflow-wrap: anywhere;
 }
 
+.signal-card.is-dismissed {
+  border-left-color: #c4c8d0;
+  background: var(--surface);
+}
+
+.signal-card.is-dismissed .signal-headline {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.signal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.signal-dismiss,
+.signal-undo {
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 999px;
+}
+
+.signal-dismiss {
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  border: 1px solid #c8811b;
+  background: #fff;
+  color: #6b4300;
+}
+
+.signal-dismiss:hover {
+  background: #fbe6bd;
+}
+
+.signal-dismissed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--soft);
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.signal-undo {
+  padding: 4px 12px;
+  font-size: 0.82rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.signal-dismiss:focus-visible,
+.signal-undo:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.signal-hours {
+  font-size: 0.86rem;
+}
+
+.signal-hours summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+  width: fit-content;
+}
+
+.signal-hours ul {
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.signal-hours li {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-left: 3px solid #c8811b;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.signal-hours li.is-out {
+  border-left-color: #4c9f70;
+}
+
+.signal-hour-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.signal-hour-head span {
+  color: var(--muted);
+}
+
+.signal-hour-tag {
+  margin-left: auto;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.signal-hour-reason {
+  margin-top: 2px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
 .signal-empty {
   margin-top: 14px;
   padding: 14px 16px;

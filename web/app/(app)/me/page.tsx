@@ -248,7 +248,7 @@ export default function MePage() {
       health={
         signals?.people[alias] ? (
           <>
-            <BodySignals data={signals} signals={signals.people[alias].signals} note={`This is the sample, so "you" on these cards means ${person.label}.`} />
+            <BodySignals data={signals} signals={signals.people[alias].signals} who={alias} note={`This is the sample, so "you" on these cards means ${person.label}.`} />
             <PatternsPanel map={data.map} patterns={signals.people[alias].patterns} data={signals} me name="You" note={`This is the sample, so these are ${person.label}'s ranges.`} />
           </>
         ) : undefined

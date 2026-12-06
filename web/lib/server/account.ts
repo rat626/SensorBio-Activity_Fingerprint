@@ -9,6 +9,7 @@
 //   fm_calendar   the calendar address this person linked (a secret: never sent back to the browser)
 //   fm_age        this person's age in years, if they gave it (only the Active heart-rate line uses it)
 //   fm_mode       how this person uses the site: "personal", "team" or "both" (lib/mode.ts)
+//   fm_dismissed  ids of flagged Body signals events this person dismissed (lib/dismiss.ts)
 
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { auth, clerkClient } from "@clerk/nextjs/server";
@@ -72,6 +73,7 @@ export interface Meta {
   fm_calendar?: CalendarLink | null;
   fm_age?: number | null;
   fm_mode?: "personal" | "team" | "both" | null;
+  fm_dismissed?: string[];
   fm_teams?: TeamRecord[];
   fm_member_of?: string[];
   fm_invites?: string[];
