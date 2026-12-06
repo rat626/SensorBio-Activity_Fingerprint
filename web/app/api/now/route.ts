@@ -134,7 +134,11 @@ export async function GET(req: Request) {
     const extra: NonNullable<ReturnType<typeof personFor>>[] = [];
     if ((process.env.LIVE_TEAM ?? "").trim().toLowerCase() === "auto") {
       try {
-        const ids = (await recentUploaders(key, 60, 9, now)).filter((id) => id !== userId).slice(0, 8);
+        // Named wearers (LIVE_NAMES) come first, so a full board never pushes them off; a band with no
+        // reading in the last 90 minutes is still left out below.
+        const named = [...nameOf.keys()].filter((id) => id !== userId);
+        const recent = (await recentUploaders(key, 60, 9, now)).filter((id) => id !== userId && !named.includes(id));
+        const ids = [...named, ...recent].slice(0, 8);
         const readings = await Promise.all(ids.map((id) => fetchLiveReading(key, id, now).catch(() => null)));
         let n = 2;
         for (const [i, r] of readings.entries()) {
