@@ -111,6 +111,18 @@ My map and each Person page have a small box for asking about the day in words (
 - **Limits:** 400 characters a question, 16 KB a request, 6 questions a minute and 40 an hour per visitor, 40 a minute overall. The counters are in memory, so they are per server instance: a brake, not a hard limit. Answers are capped at 350 tokens.
 - The route is open to signed-out visitors so the public sample and the phone app can use it. It never goes through sign-in.
 
+## Pairing pass for the phone app (SDK token)
+
+The iPhone app can pair a band over Bluetooth with Sensor Bio's SDK. The SDK needs a single-use token that only a server holding the organization's SDK Key can ask for, so the site has one route for it (`app/api/sdk/token/route.ts`, `lib/server/sdkToken.ts`). The website itself never uses it.
+
+- **Settings (server only):** `SENSORBIO_SDK_KEY` (the organization's SDK Key) and `SDK_PAIRING_CODE` (a passcode of 8 characters or more, chosen by the team and typed once into the app). Without both, or with a shorter code, the route is off. Optional `SENSORBIO_SDK_HOST` names another Sensor Bio host for a staging key; only `sensorbio.com` hosts are accepted. A change to any of these needs a new deployment.
+- **Route:** `GET /api/sdk/token` answers `{"enabled": true|false}` and nothing else. `POST /api/sdk/token` with the header `x-pairing-code: <code>` and no body answers `{"sdk_token", "organization_id", "expires_at"}`. `expires_at` is passed on when Sensor Bio sends one and is `null` otherwise; their documented default is five minutes, single use. Errors are `{"error", "message"}` with 401 (code missing or wrong), 429 (too many attempts), 502 (Sensor Bio refused or could not be reached; `upstream_status` carries their status, or `null`) or 503 (not set up). Every answer is sent with `Cache-Control: no-store`.
+- **How the token is asked for:** one `POST https://api.sensorbio.com/sdk/v1/token` with `Authorization: SDKKey ...` and an empty JSON body, over HTTP/2 (`lib/server/h2.ts`), because Sensor Bio refuses HTTP/1.x with status 464. A fresh token is asked for on every call and none is kept.
+- **Why a shared code.** Sensor Bio's guidance is to hand a token only to a user your own sign-in has identified. The phone app has no sign-in, so a shared passcode stands in for that. It is weaker: anyone who has the code can register a user in the organization. Keep the code to the team, change it after the event, and remove `SDK_PAIRING_CODE` to switch pairing off.
+- **Limits:** 5 attempts a minute per visitor and 30 an hour overall, counted before the code is checked, so wrong guesses use them up too. The counters are in memory, per server instance: a brake, not a hard limit. The code is compared in constant time.
+- **Nothing secret is logged:** only "sdk token failed" with Sensor Bio's status. The key, the code and the token never appear in a log, a page or an address.
+- **Not yet run for real:** the call to Sensor Bio cannot be made from the build machines used here; it is covered by tests with a stand-in and has to be tried once from the phone.
+
 ## Calendar: link or file
 
 On My map or a Person page there are two ways to bring a calendar in.
