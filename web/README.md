@@ -78,9 +78,13 @@ The person asked for less text and less scrolling, so each main page answers its
   `#patterns`, `#ask`, `#rating`, `#days`, `#usual`, `#clock`, `#fingerprint` and `#age` open the matching card, so
   old links still work. The health card lines are counts read from `signals.json` (`components/healthCards.tsx`);
   nothing there words or decides a signal, and the safety wording inside Body signals is unchanged.
+- With more than six cards, five are shown and the rest sit behind a "More" card that names them (`splitCards`:
+  Calendar, Ask, Body signals, My patterns and Day by day come first). A link or menu item to a card in the More row
+  opens the row by itself. Five is our own choice.
 - The numbers behind a sentence (counts, the model, sources) sit under "Why" in the outlook panel.
 - **Team overview**: tiles, then one board sorted by who needs attention first; the legend, day picker and
-  "hardest day" button share one row.
+  "hardest day" button share one row. The "Fatigued" hours column is left out on a day when nobody had a Fatigued
+  hour (a column of zeros), and counts the day shown when an earlier day is picked.
 - **Home page**: one headline about the outcome, one cited line, six one-line features, the rules.
 - **Phone**: a Menu button opens the full menu as a list (the old sideways-scrolling row cut items off).
 

@@ -69,6 +69,11 @@ export default function TeamBoard({ map, people, timeline, now, day, nowHour, na
   const byLoad = sortByLoad(now);
   const rows = nowHour != null ? [...byLoad].sort((a, b) => attentionRank(read.get(a.alias)?.outlook, STATE_LOAD[a.state] ?? 5) - attentionRank(read.get(b.alias)?.outlook, STATE_LOAD[b.state] ?? 5)) : byLoad;
   const flagged = rows.filter((p) => flags.get(p.alias));
+  // Hours in Fatigued on the day shown: the snapshot's own count for the newest day, counted from the rows for an earlier one.
+  const fatiguedHours = (p: NowPerson) =>
+    nowHour != null ? (p.hours_fatigued_today ?? 0) : (timeline[p.alias] ?? []).filter((r) => dayOf(r.t) === day && r.state === "fatigued").length;
+  // A column of zeros says nothing, so it is left out on a day when nobody had a Fatigued hour.
+  const showHours = rows.some((p) => fatiguedHours(p) > 0);
 
   return (
     <>
@@ -85,7 +90,7 @@ export default function TeamBoard({ map, people, timeline, now, day, nowHour, na
             ))}
       </p>
     )}
-    <div className="board" role="table" aria-label="State of each person for each hour of the day">
+    <div className={`board${showHours ? "" : " no-hours"}`} role="table" aria-label="State of each person for each hour of the day">
       <div className="board-row board-head" role="row">
         <span role="columnheader">Person</span>
         <span className="board-cells board-axis" role="columnheader" aria-label="Hour of the day">
@@ -96,9 +101,11 @@ export default function TeamBoard({ map, people, timeline, now, day, nowHour, na
           ))}
         </span>
         <span role="columnheader"><span title="The state now, and when predicted sleepiness reaches severe if the person stays awake">{nowHour != null ? "State and outlook" : "State at newest reading"}</span></span>
-        <span role="columnheader" className="board-hours-head" title="Hours in Fatigued today">
-          Fatigued
-        </span>
+        {showHours && (
+          <span role="columnheader" className="board-hours-head" title="Hours in Fatigued on this day">
+            Fatigued
+          </span>
+        )}
       </div>
       {rows.map((p) => {
         const byHour: (TimelineRow | undefined)[] = Array(24).fill(undefined);
@@ -178,9 +185,11 @@ export default function TeamBoard({ map, people, timeline, now, day, nowHour, na
                 </>
               )}
             </span>
-            <span className="board-hours" role="cell">
-              <strong>{p.hours_fatigued_today}</strong> h
-            </span>
+            {showHours && (
+              <span className="board-hours" role="cell">
+                <strong>{fatiguedHours(p)}</strong> h
+              </span>
+            )}
           </Link>
         );
       })}

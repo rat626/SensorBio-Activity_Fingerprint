@@ -3331,3 +3331,30 @@ h3 {
   margin-top: 6px;
   opacity: 0.85;
 }
+
+/* Team board on a day with no Fatigued hours: the column of zeros is left out. */
+.board.no-hours .board-row {
+  grid-template-columns: 170px minmax(0, 1fr) 190px;
+}
+@media (max-width: 800px) {
+  .board.no-hours .board-row {
+    grid-template-columns: 30px minmax(0, 1fr) 20px;
+  }
+}
+
+/* Summary cards: the "More" card and the row it opens. */
+.sum-card.sum-more {
+  background: transparent;
+  border-style: dashed;
+  box-shadow: none;
+}
+.sum-card.sum-more.is-open {
+  background: var(--soft);
+  color: var(--ink);
+}
+.sum-card.sum-more.is-open .sum-text {
+  color: var(--muted);
+}
+.sum-cards-more {
+  margin-top: 0;
+}
