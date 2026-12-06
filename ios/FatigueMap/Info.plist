@@ -39,6 +39,10 @@
 	<string>Vigil uses Bluetooth to connect to your Sensor Bio band and read heart rate when Direct band is switched on.</string>
 	<key>NSBluetoothPeripheralUsageDescription</key>
 	<string>Vigil uses Bluetooth to connect to your Sensor Bio band.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Vigil turns your spoken question into text. Audio stays on this phone when your iPhone supports it.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Vigil turns your spoken question into text. Audio stays on this phone when your iPhone supports it.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Vigil reads your events to show which ones fall in hours of high predicted sleepiness. It never changes your calendar.</string>
 	<key>UIBackgroundModes</key>

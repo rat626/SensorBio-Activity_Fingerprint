@@ -280,11 +280,15 @@ Heart readings can look Rested after 18 hours awake. When predicted sleepiness i
 
 "Possibly asleep" uses the website's own answer from `/api/now` when it sends one (label and note as returned), with the phone's copy of the rule as the fallback. Under the label the card says "If awake: Rested" (the state the heart numbers give), so a Fatigued reading is not hidden; the reading is still not counted as Recovering or Fatigued.
 
-## Your day, around the clock
+## Around the clock
 
-On My day (Personal and Both modes), the row "Your day, around the clock" opens a 24-hour clock of the day, midnight at the top, running clockwise. The thick ring is the state of each recorded hour in the usual colours. The thin inner arc is usual sleep (clock hours asleep on at least half of the recorded days: a pattern in past days, not a prediction). Marks on the outer edge are the day's calendar events, read only. The hand is the newest reading. The small dots are each stored participant's heart-rate low hour, from the daily rhythm the engine fits to their own heart rate (`circadian.phi` in `people.json`), shown under aliases; the larger dot is the person on screen. The idea comes from a teammate's ring view; it is drawn here from data the app already has, and its sleepiness numbers stay the three-process model's. `-tab day -openDayClock YES` opens it for a screenshot.
+The card "Around the clock" leads My day (Personal and Both modes): a 24-hour clock, midnight at the top, running clockwise. It is the main personal graph; the predicted sleepiness line chart sits below it and stays as the evidence for the model. The thick ring is the usual state of each clock hour (the feed's `usual_states` when present, otherwise the most common state per clock hour in the recorded days: a pattern in past days, not a prediction). The thin inner arc is usual sleep (clock hours asleep on at least half of the recorded days; this is the app's own rule, the website uses mean bedtime to mean wake time). Marks on the outer edge are the day's calendar events, read only. The hand is now, or the newest reading for a stored snapshot. The summary reads "Heart rate lowest about 5:14 AM": the low hour of the daily rhythm the engine fits to the person's own heart rate (`circadian.phi` in `people.json`). The small dots are the other stored participants' low hours, shown under aliases; the larger dot is the person on screen. On Now, the My day row shows a small version of the same ring. The idea comes from a teammate's ring view; it is drawn here from data the app already has, and its sleepiness numbers stay the three-process model's.
 
-**Compare with a friend.** Under the ring, pick a second stored participant by alias. The two rings are shown side by side (each person's newest recorded day), with one line on each person's usual sleep and how far apart their heart-rate low hours are. Aliases only. `-clockFriend B` picks the second person for a screenshot.
+**Compare with a friend.** The button under the ring opens "Your day, around the clock" with a picker: Nobody, or a second stored participant by alias. The two rings are shown side by side with the website's sentences: where the two heart-rate lows fall, in how many of the 24 hours the usual state differs, and up to three example hours. Aliases only. `-tab day -openDayClock YES -clockFriend B` opens it for a screenshot.
+
+## Voice to text
+
+The Ask box has a Speak button. Tap it to start, tap Stop to finish; the words fill the text field as they are heard and nothing is sent until the person presses Ask. It uses Apple's Speech framework, with recognition kept on the phone whenever the iPhone supports it (`requiresOnDeviceRecognition`), so the audio does not leave the device then. If Speech Recognition or the microphone is switched off for Vigil, or no recogniser or microphone is available, the box says so in one plain sentence and typing still works. Vigil stores no audio.
 
 ## A Fatigued reading under the 15.84 hour line
 
@@ -314,7 +318,7 @@ One difference from the engine, also stated in the app: the engine gives a state
 
 | Thing | Status |
 | --- | --- |
-| Build and 94 unit tests | Pass (Xcode 27.2), from a fresh clone too |
+| Build and 96 unit tests | Pass (Xcode 27.2), from a fresh clone too |
 | One answer per screen | Now, My day, Calendar, Body, Team and Settings seen on the iPhone 16 simulator in light mode with the answer visible without scrolling (Body and Settings scroll for their later rows). Now also seen in dark mode. The Why sheet, a Body card's detail, "About these signals" and the Hour board were opened by launch argument; Why, the Body row and a Body card were also tapped. **Not tapped**: the Calendar and My day rows on Now, the ratings sheet, Your patterns, tapping an event open, the info lines, the Age and Sleep pages |
 | Possibly asleep, first check | Seen in the simulator with a **real live reading** (0 steps, heart rate 61, 5:50 AM) and the repo's newest `signals.json`, served through a local stand-in for the website because the deployed site was not yet serving the two new blocks. Also seen with sample data (`-possiblyAsleepDemo YES`). Against the deployed site it has **not** been seen. The rule and decoding are unit-tested |
 | Sign-in: signed out | Seen in the simulator: the app starts, reads the publishable key from the website, shows "Sign in or create account", and every other screen is unchanged |

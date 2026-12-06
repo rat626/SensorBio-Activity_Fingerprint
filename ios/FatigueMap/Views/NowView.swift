@@ -416,7 +416,12 @@ struct DaySummary: View {
         Button { model.tab = .day } label: {
             SummaryRow(symbol: "chart.xyaxis.line", title: "My day",
                        line: peak.flatMap { p in p.kss.map { "Highest \(Fmt.kss($0)) of 9 at about \(Fmt.hour(p.date.hourStart))." } } ?? "No predicted sleepiness for today yet.") {
-                if awake.count > 1 { Sparkline(points: points, dayStart: dayStart, now: ref).frame(width: 84, height: 34) }
+                // A small copy of the 24-hour clock from My day: usual states, usual sleep and the hand.
+                if let snap = model.snapshot {
+                    DayClockRing(clock: DayClock.thumbnail(rows: snap.rows, usualFromFeed: model.feedPeople.first { $0.alias == model.followedAlias }?.usualStates,
+                                                           dayStart: dayStart, now: ref), center: "", compact: true)
+                        .frame(width: 46, height: 46)
+                }
             }
         }
         .buttonStyle(.plain)

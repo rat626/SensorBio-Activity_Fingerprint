@@ -56,6 +56,36 @@ struct DayView: View {
         let peak = points.filter { !$0.asleep }.max { ($0.kss ?? 0) < ($1.kss ?? 0) }
         let firstSevere = points.first { !$0.asleep && $0.date > ref && ThreeProcess.isSevere(kss: $0.kss) }
 
+        let me = snap.personLabel == "You"
+        let feed = model.feedPeople.first { $0.alias == model.followedAlias }
+        let refStart = cal.startOfDay(for: ref)
+        let clock = DayClock.make(rows: snap.rows, usualFromFeed: feed?.usualStates, dayStart: refStart,
+                                  events: eventsFor(dayStart: refStart, dayEnd: refStart.addingTimeInterval(24 * 3600), snap: snap), now: ref,
+                                  lows: model.feedPeople.filter { $0.alias != model.followedAlias }.compactMap(\.heartLowHour),
+                                  ownLow: feed?.heartLowHour)
+        let others = (model.team?.people ?? []).filter { !$0.rows.isEmpty && $0.label != snap.personLabel && $0.alias != model.followedAlias }
+        Card(DayClock.cardTitle) {
+            Text(clock.summary(me: me)).font(.subheadline.weight(.medium)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+            DayClockRing(clock: clock, center: Fmt.day(refStart)).frame(maxWidth: 300).frame(maxWidth: .infinity)
+            if let line = clock.nowLine(name: me ? nil : snap.personLabel, live: snap.isLive) {
+                Text(line).font(.subheadline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+            }
+            DayClockLegend(clock: clock, live: snap.isLive)
+            Button { showClock = true } label: {
+                HStack(spacing: 6) {
+                    Text(others.isEmpty ? "About this clock" : "Compare with a friend").font(.subheadline.weight(.semibold))
+                    Image(systemName: "chevron.right").font(.caption.weight(.semibold))
+                    Spacer(minLength: 0)
+                }
+                .foregroundStyle(Theme.accent).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .sheet(isPresented: $showClock) {
+            DayClockSheet(clock: clock, who: snap.personLabel, me: me, day: refStart, live: snap.isLive, others: others,
+                          feedPeople: model.feedPeople)
+        }
+
         HStack {
             Button { daysBack += 1 } label: { Image(systemName: "chevron.left").frame(width: 36, height: 36) }
                 .accessibilityLabel("Earlier day")
@@ -176,23 +206,6 @@ struct DayView: View {
                         }
                     }
                 }
-            }
-        }
-
-        if isRefDay {
-            Button { showClock = true } label: {
-                SummaryRow(symbol: "clock", title: DayClock.title, line: "A 24-hour clock of this day: states, usual sleep, events.")
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint("Opens the 24-hour clock of the day")
-            .sheet(isPresented: $showClock) {
-                DayClockSheet(clock: DayClock.make(rows: snap.rows, dayStart: dayStart, events: events, now: ref,
-                                                   lows: model.feedPeople.compactMap(\.heartLowHour),
-                                                   ownLow: model.feedPeople.first { $0.alias == model.followedAlias }?.heartLowHour),
-                              who: snap.personLabel, day: dayStart, live: snap.isLive,
-                              others: (model.team?.people ?? []).filter { !$0.rows.isEmpty && $0.label != snap.personLabel && $0.alias != model.followedAlias },
-                              lowByAlias: Dictionary(model.feedPeople.compactMap { p in p.heartLowHour.map { (p.alias, $0) } }, uniquingKeysWith: { a, _ in a }),
-                              allLows: model.feedPeople.compactMap(\.heartLowHour))
             }
         }
 
@@ -317,6 +330,9 @@ struct HourAxis: View {
 /// Hours are clock hours from the start of the day; a span may run past 24 when it crosses midnight.
 struct DayClock: Equatable {
     static let title = "Your day, around the clock"
+    /// The card's name, as on the website.
+    static let cardTitle = "Around the clock"
+    static func heading(name: String?) -> String { name.map { "\($0)'s day, around the clock" } ?? title }
 
     struct Span: Equatable {
         var start: Double
@@ -328,8 +344,13 @@ struct DayClock: Equatable {
         var state: BodyState
     }
 
-    /// The day's recorded hours, with neighbouring hours in the same state joined.
+    /// The usual state at each clock hour, with neighbouring hours in the same state joined.
     var states: [StateArc] = []
+    /// The usual state at each clock hour, 24 entries; nil where there is no data.
+    var usual: [BodyState?] = []
+    /// How many of the other stored participants have a later heart-rate low, and how many others there are.
+    var laterCount: Int?
+    var othersCount: Int?
     /// Clock hours that are usually asleep across the recorded days.
     var usualSleep: [Span] = []
     /// Calendar events inside the day.
@@ -399,13 +420,105 @@ struct DayClock: Equatable {
         }
     }
 
-    static func make(rows: [HourRow], dayStart: Date, events: [CalEvent], now: Date, lows: [Double], ownLow: Double?,
+    /// The usual state per clock hour, by the website's rule: the engine's `usual_states` when the feed has
+    /// all 24, otherwise the most common recorded state at that clock hour (a tie goes to the more loaded state).
+    static func usualStates(fromFeed feed: [String?]?, rows: [HourRow], calendar: Calendar = .current) -> [BodyState?] {
+        if let feed, feed.count == 24 { return feed.map { $0.flatMap { BodyState(rawValue: $0) } } }
+        var counts = [[BodyState: Int]](repeating: [:], count: 24)
+        for r in rows where r.state != .unknown { counts[calendar.component(.hour, from: r.start)][r.state, default: 0] += 1 }
+        return counts.map { c in c.max { ($0.value, -TeamOutlook.load($0.key)) < ($1.value, -TeamOutlook.load($1.key)) }?.key }
+    }
+
+    /// Runs of the same usual state around the day.
+    static func arcs(usual: [BodyState?]) -> [StateArc] {
+        var out: [StateArc] = []
+        for (h, state) in usual.enumerated() {
+            guard let state else { continue }
+            if let last = out.last, last.state == state, last.end == Double(h) { out[out.count - 1].end = Double(h + 1) }
+            else { out.append(StateArc(start: Double(h), end: Double(h + 1), state: state)) }
+        }
+        return out
+    }
+
+    /// `lows` are the other stored participants' heart-rate low hours (not this person's).
+    static func make(rows: [HourRow], usualFromFeed: [String?]? = nil, dayStart: Date, events: [CalEvent], now: Date, lows: [Double], ownLow: Double?,
                      calendar: Calendar = .current) -> DayClock {
         let h = now.timeIntervalSince(dayStart) / 3600
-        return DayClock(states: stateArcs(rows: rows, dayStart: dayStart), usualSleep: usualSleep(rows: rows, calendar: calendar),
+        let usual = usualStates(fromFeed: usualFromFeed, rows: rows, calendar: calendar)
+        let others = lows.filter { $0.isFinite }.map { ($0.truncatingRemainder(dividingBy: 24) + 24).truncatingRemainder(dividingBy: 24) }
+        return DayClock(states: arcs(usual: usual), usual: usual,
+                        laterCount: ownLow == nil || others.isEmpty ? nil : others.filter { $0 > ownLow! }.count,
+                        othersCount: ownLow == nil || others.isEmpty ? nil : others.count,
+                        usualSleep: usualSleep(rows: rows, calendar: calendar),
                         events: eventSpans(events, dayStart: dayStart), now: h >= 0 && h < 24 ? h : nil,
-                        lows: lows.filter { $0.isFinite }.map { ($0.truncatingRemainder(dividingBy: 24) + 24).truncatingRemainder(dividingBy: 24) },
-                        ownLow: ownLow)
+                        lows: others, ownLow: ownLow)
+    }
+
+    /// What the small ring on Now shows: usual states, usual sleep and the hand. No events, dots or words.
+    static func thumbnail(rows: [HourRow], usualFromFeed: [String?]?, dayStart: Date, now: Date, calendar: Calendar = .current) -> DayClock {
+        make(rows: rows, usualFromFeed: usualFromFeed, dayStart: dayStart, events: [], now: now, lows: [], ownLow: nil, calendar: calendar)
+    }
+
+    /// "5:14 AM" for 5.23 hours (website: clockTime).
+    static func clockTime(_ hours: Double) -> String {
+        let wrapped = (hours.truncatingRemainder(dividingBy: 24) + 24).truncatingRemainder(dividingBy: 24)
+        let total = Int((wrapped * 60).rounded()) % 1440
+        let h = total / 60, m = total % 60
+        return "\(h % 12 == 0 ? 12 : h % 12):\(m < 10 ? "0" : "")\(m) \(h < 12 ? "AM" : "PM")"
+    }
+    /// "10:00 AM" (website: hourLabel).
+    static func hourLabel(_ h: Int) -> String { clockTime(Double(h)) }
+
+    /// The card's one-line answer, in the website's words.
+    func summary(me: Bool) -> String {
+        ownLow.map { "Heart rate lowest about \(DayClock.clockTime($0))" } ?? "\(me ? "Your" : "Their") usual day on a 24-hour clock"
+    }
+
+    /// The words in the middle of the ring.
+    var centerLines: [String] {
+        guard let low = ownLow else { return [] }
+        var out = [DayClock.clockTime(low), "heart rate lowest"]
+        if let later = laterCount, let of = othersCount { out.append("earlier than \(later) of \(of) others") }
+        return out
+    }
+
+    /// "12:00 PM. Participant E is usually Recovering at this hour." Nil when that hour has no usual state.
+    func nowLine(name: String?, live: Bool) -> String? {
+        guard let now, usual.count == 24, let state = usual[Int(now) % 24] else { return nil }
+        return "\(live ? "Now" : "Newest reading"), \(DayClock.hourLabel(Int(now))). \(name.map { "\($0) is" } ?? "You are") usually \(state.label) at this hour."
+    }
+
+    struct Side {
+        /// nil for the person themself ("You").
+        var name: String?
+        var low: Double?
+        var usual: [BodyState?]
+        var subject: String { name.map { "\($0) is" } ?? "you are" }
+        var possessive: String { name.map { "\($0)'s" } ?? "Your" }
+    }
+
+    /// Plain sentences on how two people's days differ, word for word as the website's `compareLines`. Counts only.
+    static func compareLines(_ a: Side, _ b: Side) -> [String] {
+        var lines: [String] = []
+        if let la = a.low, let lb = b.low {
+            let gap = hoursLater(lb, than: la), size = abs(gap), text = String(format: "%.1f", size)
+            lines.append(size < 0.25
+                ? "\(a.possessive) heart rate and \(b.possessive) are lowest at about the same time, around \(clockTime(la))."
+                : "\(a.possessive) heart rate is lowest around \(clockTime(la)) and \(b.possessive) around \(clockTime(lb)), \(text) \(text == "1.0" ? "hour" : "hours") \(gap > 0 ? "later" : "earlier").")
+        }
+        guard a.usual.count == 24, b.usual.count == 24 else { return lines }
+        let both = (0..<24).filter { a.usual[$0] != nil && b.usual[$0] != nil }
+        let differ = both.filter { a.usual[$0] != b.usual[$0] }
+        if !both.isEmpty {
+            lines.append(differ.isEmpty ? "In the \(both.count) hours both have data for, the usual state is the same."
+                                        : "The usual state differs in \(differ.count) of the \(both.count) hours both have data for.")
+            // Waking differences first: one asleep and one awake says less about the day.
+            let awake = differ.filter { a.usual[$0] != .asleep && b.usual[$0] != .asleep }
+            for h in (awake.isEmpty ? differ : awake).prefix(3) {
+                lines.append("At \(hourLabel(h)): \(a.subject) usually \(a.usual[h]!.label), \(b.subject) usually \(b.usual[h]!.label).")
+            }
+        }
+        return lines
     }
 
     /// The longest usual sleep, taken as the night.
@@ -415,21 +528,6 @@ struct DayClock: Equatable {
     static func hoursLater(_ b: Double, than a: Double) -> Double {
         let d = (b - a).truncatingRemainder(dividingBy: 24)
         return d > 12 ? d - 24 : (d < -12 ? d + 24 : d)
-    }
-
-    /// One plain line on how the same hours land on two people: usual sleep, and the heart-rate low when both have one.
-    static func compareLine(a: DayClock, nameA: String, b: DayClock, nameB: String) -> String {
-        func sleep(_ c: DayClock, _ name: String) -> String {
-            c.mainSleep.map { "\(name) usually sleeps \(words($0))." } ?? "\(name) has no usual sleep recorded yet."
-        }
-        var out = [sleep(a, nameA), sleep(b, nameB)]
-        if let la = a.ownLow, let lb = b.ownLow {
-            let d = hoursLater(lb, than: la), n = Int(abs(d).rounded())
-            let at = { (h: Double) in TeamOutlook.aboutHour(Int(h.rounded()) % 24) }
-            out.append(n == 0 ? "Their heart rates are lowest at about the same hour, around \(at(la))."
-                              : "Heart rate is lowest around \(at(la)) for \(nameA) and around \(at(lb)) for \(nameB): the same clock hour falls about \(n) \(n == 1 ? "hour" : "hours") \(d > 0 ? "earlier" : "later") in \(nameB)'s daily rhythm.")
-        }
-        return out.joined(separator: " ")
     }
 
     /// "11 PM to 7 AM", for the line under the ring.
@@ -449,11 +547,13 @@ struct DayClockRing: View {
         Canvas { ctx, size in
             let side = min(size.width, size.height)
             let c = CGPoint(x: size.width / 2, y: size.height / 2)
-            let outer = side / 2 - (compact ? 6 : 40)   // events sit just outside the state band
-            let band = max(14, side * 0.085)
-            let r = outer - band / 2 - 8       // middle of the state band
+            // A thumbnail (the My day row on Now) is only the coloured band and the hand.
+            let tiny = side < 80
+            let outer = side / 2 - (tiny ? 1 : compact ? 6 : 40)   // events sit just outside the state band
+            let band = tiny ? side * 0.2 : max(14, side * 0.085)
+            let r = outer - band / 2 - (tiny ? 0 : 8)       // middle of the state band
             let inner = r - band / 2 - 9       // usual sleep
-            let dots = inner - 14              // heart-rate lows
+            let dots = inner - 10              // heart-rate lows
 
             func arc(_ from: Double, _ to: Double, radius: Double) -> Path {
                 Path { p in
@@ -467,13 +567,13 @@ struct DayClockRing: View {
                 ctx.stroke(arc(a.start, a.end, radius: r), with: .color(a.state.color), style: StrokeStyle(lineWidth: band, lineCap: .butt))
             }
             // Hour ticks every 3 hours, across the band.
-            for h in stride(from: 0.0, to: 24.0, by: 3.0) {
+            for h in tiny ? [] : Array(stride(from: 0.0, to: 24.0, by: 3.0)) {
                 var tick = Path()
                 tick.move(to: DayClock.point(hour: h, radius: r - band / 2, center: c))
                 tick.addLine(to: DayClock.point(hour: h, radius: r + band / 2, center: c))
                 ctx.stroke(tick, with: .color(Theme.surface.opacity(0.9)), lineWidth: 1.5)
             }
-            for s in clock.usualSleep {
+            for s in tiny ? [] : clock.usualSleep {
                 ctx.stroke(arc(s.start, s.end, radius: inner), with: .color(BodyState.asleep.color), style: StrokeStyle(lineWidth: 5, lineCap: .round))
             }
             for e in clock.events {
@@ -485,21 +585,31 @@ struct DayClockRing: View {
                 let p = DayClock.point(hour: low, radius: dots, center: c)
                 ctx.fill(Path(ellipseIn: CGRect(x: p.x - 3, y: p.y - 3, width: 6, height: 6)), with: .color(Theme.muted.opacity(0.55)))
             }
-            if let own = clock.ownLow {
+            if let own = clock.ownLow, !tiny {
                 let p = DayClock.point(hour: own, radius: dots, center: c)
                 ctx.fill(Path(ellipseIn: CGRect(x: p.x - 5, y: p.y - 5, width: 10, height: 10)), with: .color(Theme.ink))
             }
             if let now = clock.now {
                 var hand = Path()
-                hand.move(to: DayClock.point(hour: now, radius: dots - 12, center: c))
-                hand.addLine(to: DayClock.point(hour: now, radius: outer + 6, center: c))
-                ctx.stroke(hand, with: .color(Theme.ink), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                hand.move(to: tiny ? c : DayClock.point(hour: now, radius: dots - 12, center: c))
+                hand.addLine(to: DayClock.point(hour: now, radius: tiny ? outer : outer + 6, center: c))
+                ctx.stroke(hand, with: .color(Theme.ink), style: StrokeStyle(lineWidth: tiny ? 2 : 2.5, lineCap: .round))
             }
             for (h, text) in compact ? [] : [(0.0, "12 AM"), (6.0, "6 AM"), (12.0, "12 PM"), (18.0, "6 PM")] {
                 ctx.draw(Text(text).font(.caption2.weight(.medium)).foregroundStyle(Theme.muted),
                          at: DayClock.point(hour: h, radius: outer + 20, center: c))
             }
-            if !compact { ctx.draw(Text(center).font(.footnote.weight(.semibold)).foregroundStyle(Theme.ink), at: c) }
+            if !compact {
+                let lines = clock.centerLines
+                if lines.isEmpty {
+                    ctx.draw(Text(center).font(.footnote.weight(.semibold)).foregroundStyle(Theme.ink), at: c)
+                } else {
+                    // The dots sit on the right-hand side of the face for most people, so the words keep to the middle.
+                    ctx.draw(Text(lines[0]).font(.system(.title3, design: .rounded, weight: .bold)).foregroundStyle(Theme.ink), at: CGPoint(x: c.x, y: c.y - 16))
+                    ctx.draw(Text(lines[1]).font(.caption2.weight(.medium)).foregroundStyle(Theme.muted), at: CGPoint(x: c.x, y: c.y + 4))
+                    if lines.count > 2 { ctx.draw(Text(lines[2]).font(.caption2).foregroundStyle(Theme.muted), at: CGPoint(x: c.x, y: c.y + 18)) }
+                }
+            }
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityElement(children: .ignore)
@@ -519,26 +629,23 @@ struct DayClockRing: View {
 struct DayClockSheet: View {
     var clock: DayClock
     var who: String
+    var me = false
     var day: Date
     var live: Bool
     /// Stored participants to compare with, by alias. Empty when there are none (the section is then hidden).
     var others: [TeamPerson] = []
-    var lowByAlias: [String: Double] = [:]
-    var allLows: [Double] = []
+    var feedPeople: [FeedPerson] = []
     @State private var showAbout = false
     /// Launch argument `-clockFriend B` picks the second person (for screenshots).
     @State private var friendAlias = UserDefaults.standard.string(forKey: "clockFriend")
 
     var body: some View {
-        InfoSheet(DayClock.title) {
-            Card {
-                DayClockRing(clock: clock, center: Fmt.day(day)).frame(maxWidth: 340).frame(maxWidth: .infinity)
-                DayClockLegend(clock: clock, live: live)
-            }
+        InfoSheet(DayClock.cardTitle) {
+            Text(DayClock.heading(name: me ? nil : who)).font(.headline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
+            if !others.isEmpty { compare }
             if let line = summary {
                 Text(line).font(.subheadline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
             }
-            if !others.isEmpty { compare }
             MoreLine(text: "A 24-hour clock of this day, midnight at the top.") { showAbout = true }
                 .sheet(isPresented: $showAbout) {
                     InfoSheet("About this clock") { Paragraphs(lines: DayClockSheet.about) }
@@ -552,28 +659,34 @@ struct DayClockSheet: View {
         let friend = others.first { $0.alias == friendAlias }
         Card("Compare with a friend") {
             Menu {
+                Button("Nobody") { friendAlias = nil }
                 ForEach(others, id: \.alias) { p in Button(p.label) { friendAlias = p.alias } }
-                if friend != nil { Button("No one", role: .destructive) { friendAlias = nil } }
             } label: {
                 HStack {
-                    Text(friend?.label ?? "Choose a stored participant").font(.subheadline.weight(.semibold))
+                    Text(friend?.label ?? "Nobody").font(.subheadline.weight(.semibold))
                     Image(systemName: "chevron.up.chevron.down").font(.caption)
                     Spacer(minLength: 0)
                 }
                 .foregroundStyle(Theme.accent)
             }
-            .accessibilityLabel("Second person: \(friend?.label ?? "none chosen")")
+            .accessibilityLabel("Compare with a friend: \(friend?.label ?? "Nobody")")
             if let friend, let last = friend.rows.last {
                 let start = Calendar.current.startOfDay(for: last.start)
-                let other = DayClock.make(rows: friend.rows, dayStart: start, events: [], now: last.start, lows: allLows, ownLow: lowByAlias[friend.alias])
+                let feed = feedPeople.first { $0.alias == friend.alias }
+                let other = DayClock.make(rows: friend.rows, usualFromFeed: feed?.usualStates, dayStart: start, events: [], now: last.start,
+                                          lows: feedPeople.filter { $0.alias != friend.alias }.compactMap(\.heartLowHour), ownLow: feed?.heartLowHour)
                 HStack(alignment: .top, spacing: 12) {
-                    side(clock, name: who, day: day)
+                    side(clock, name: me ? "You" : who, day: day)
                     side(other, name: friend.label, day: start)
                 }
-                Text(DayClock.compareLine(a: clock, nameA: who, b: other, nameB: friend.label))
-                    .font(.subheadline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
-                Text("Each ring is that person's newest recorded day; the dot is their own heart-rate low. Stored participants are real hackathon participants, shown under aliases.")
+                ForEach(DayClock.compareLines(DayClock.Side(name: me ? nil : who, low: clock.ownLow, usual: clock.usual),
+                                              DayClock.Side(name: friend.label, low: other.ownLow, usual: other.usual)), id: \.self) { line in
+                    Text(line).font(.subheadline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                }
+                Text("Each ring is that person's usual day; the dot is their own heart-rate low. Stored participants are real hackathon participants, shown under aliases.")
                     .font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+            } else {
+                DayClockRing(clock: clock, center: Fmt.day(day)).frame(maxWidth: 300).frame(maxWidth: .infinity)
             }
         }
     }
@@ -582,7 +695,6 @@ struct DayClockSheet: View {
         VStack(spacing: 4) {
             Text(name).font(.caption.weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(1).minimumScaleFactor(0.7)
             DayClockRing(clock: c, center: Fmt.day(day), compact: true)
-            Text(Fmt.day(day)).font(.caption2).foregroundStyle(Theme.muted)
         }
         .frame(maxWidth: .infinity)
     }
@@ -590,17 +702,17 @@ struct DayClockSheet: View {
     private var summary: String? {
         var parts: [String] = []
         if let s = clock.usualSleep.max(by: { $0.end - $0.start < $1.end - $1.start }) { parts.append("Usual sleep \(DayClock.words(s)).") }
-        if let low = clock.ownLow { parts.append("Heart rate is usually lowest around \(TeamOutlook.aboutHour(Int(low.rounded()) % 24)).") }
+        if let low = clock.ownLow { parts.append("Heart rate lowest about \(DayClock.clockTime(low)).") }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 
     static let about = [
         "This is a 24-hour clock of one day. Midnight is at the top, noon at the bottom, and the day runs clockwise.",
-        "The thick ring is the state of each recorded hour, in the same colours as everywhere else: Asleep, Active, Fatigued, Recovering, Rested. Hours with no reading are left grey.",
+        "The thick ring is the usual state at each clock hour, in the same colours as everywhere else: Asleep, Active, Fatigued, Recovering, Rested. Hours with no data are left grey. Usual means the most common state at that hour across the recorded days: a pattern in past days, not a prediction.",
         "The thin inner arc is usual sleep: the clock hours that were asleep on at least half of the recorded days. It is a pattern in past days, not a prediction of tonight.",
         "The marks on the outer edge are calendar events for this day. The calendar is only read, never changed.",
         "The hand is the time of the newest reading (now, for a live band).",
-        "The small dots are the clock hour of each stored participant's heart-rate low, from the daily rhythm fitted to their own heart rate. The larger dot is this person's. They show how differently the same hours land on different bodies. They are group information from stored snapshots, shown under aliases.",
+        "Each dot is the hour one person's heart rate is lowest, from the daily rhythm fitted to their own heart rate: the dark dot is this person, the grey dots are the stored participants. The words in the middle give that time and how many of the others have a later one. They show how differently the same hours land on different bodies. They are group information from stored snapshots, shown under aliases.",
     ]
 }
 
@@ -611,7 +723,7 @@ struct DayClockLegend: View {
     var body: some View {
         FlowLayout(spacing: 12, lineSpacing: 6) {
             ForEach(Array(Set(clock.states.map(\.state))).sorted { $0.label < $1.label }, id: \.self) { s in
-                item(s.label) { RoundedRectangle(cornerRadius: 2).fill(s.color).frame(width: 12, height: 10) }
+                item("usually \(s.label)") { RoundedRectangle(cornerRadius: 2).fill(s.color).frame(width: 12, height: 10) }
             }
             if !clock.usualSleep.isEmpty { item("usual sleep") { Capsule().fill(BodyState.asleep.color).frame(width: 16, height: 4) } }
             if !clock.events.isEmpty { item("events") { Capsule().fill(Theme.accent).frame(width: 16, height: 4) } }

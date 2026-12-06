@@ -1,4 +1,6 @@
 import SwiftUI
+import Speech
+import AVFoundation
 
 /// Asked once per launch: is the assistant set up on the website? Hidden until it says yes.
 @MainActor
@@ -62,6 +64,9 @@ struct AskView: View {
     @State private var modelName: String?
     @AppStorage("chatIncludeEvents") private var includeEvents = true
     @FocusState private var focused: Bool
+    @StateObject private var voice = VoiceInput()
+    /// What was typed before the microphone was switched on; spoken words are added after it.
+    @State private var typedBeforeVoice = ""
 
     /// The events the Calendar screen is showing, checked the same way.
     private var advice: [EventAdvice] {
@@ -144,6 +149,10 @@ struct AskView: View {
                 .onChange(of: log.count) { _, _ in if let last = log.last { withAnimation { proxy.scrollTo(last.id, anchor: .top) } } }
             }
             .safeAreaInset(edge: .bottom) {
+                VStack(alignment: .leading, spacing: 6) {
+                if let note = voice.problem ?? (voice.listening ? VoiceInput.listeningNote : nil) {
+                    Text(note).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                }
                 HStack(spacing: 8) {
                     TextField(isYou ? "For example: when should I take a break?" : "Ask about this day", text: $text, axis: .vertical)
                         .lineLimit(1...3)
@@ -152,10 +161,27 @@ struct AskView: View {
                         .submitLabel(.send)
                         .onSubmit { Task { await ask(text) } }
                         .onChange(of: text) { _, new in if new.count > ChatLimits.question { text = String(new.prefix(ChatLimits.question)) } }
-                    Button(busy ? "Asking…" : "Ask") { Task { await ask(text) } }
+                    Button {
+                        if !voice.listening { typedBeforeVoice = text }
+                        voice.toggle()
+                    } label: {
+                        Label(VoiceInput.label(listening: voice.listening), systemImage: VoiceInput.symbol(listening: voice.listening))
+                            .labelStyle(.titleAndIcon)
+                            .font(.subheadline.weight(.medium))
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(voice.listening ? .red : Theme.ink)
+                    .accessibilityLabel(VoiceInput.label(listening: voice.listening))
+                    Button(busy ? "Asking…" : "Ask") { voice.stop(); Task { await ask(text) } }
                         .buttonStyle(.borderedProminent)
                         .disabled(busy || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
+                }
+                .onChange(of: voice.transcript) { _, spoken in
+                    guard voice.listening || !spoken.isEmpty else { return }
+                    text = VoiceInput.joined(typed: typedBeforeVoice, spoken: spoken)
+                }
+                .onDisappear { voice.stop() }
                 .padding(.horizontal, 16).padding(.vertical, 10)
                 .background(.bar)
             }
@@ -194,5 +220,146 @@ struct AskView: View {
             log[index].problem = (error as? ChatError)?.errorDescription ?? ChatError.unreachable.errorDescription
         }
         busy = false
+    }
+}
+
+
+// MARK: - Voice to text
+
+/// Turns a spoken question into text for the Ask box. Tap to start, tap to stop; the words
+/// fill the text field and the person still presses Ask. Recognition runs on the phone when
+/// the iPhone supports it, so the audio does not leave the device then.
+@MainActor
+final class VoiceInput: ObservableObject {
+    enum Permission: Equatable { case allowed, denied, restricted, notAsked }
+    enum Problem: Equatable { case speechDenied, microphoneDenied, restricted, recognizerUnavailable, noMicrophone, couldNotStart }
+
+    @Published private(set) var listening = false
+    @Published private(set) var transcript = ""
+    @Published private(set) var problem: String?
+
+    private let engine = AVAudioEngine()
+    private var request: SFSpeechAudioBufferRecognitionRequest?
+    private var task: SFSpeechRecognitionTask?
+    private var tapped = false
+
+    nonisolated static let listeningNote = "Listening. Tap Stop when you are done, then press Ask."
+
+    nonisolated static func symbol(listening: Bool) -> String { listening ? "stop.circle.fill" : "mic.fill" }
+    nonisolated static func label(listening: Bool) -> String { listening ? "Stop" : "Speak" }
+
+    /// What stands in the way of listening, if anything, from the two permissions and the recogniser.
+    nonisolated static func problem(speech: Permission, microphone: Permission, recognizerAvailable: Bool) -> Problem? {
+        if speech == .restricted || microphone == .restricted { return .restricted }
+        if speech == .denied { return .speechDenied }
+        if microphone == .denied { return .microphoneDenied }
+        if !recognizerAvailable { return .recognizerUnavailable }
+        return nil
+    }
+
+    nonisolated static func message(_ problem: Problem) -> String {
+        switch problem {
+        case .speechDenied: return "Voice to text is switched off for Vigil. To speak your question, turn on Speech Recognition for Vigil in the Settings app. You can still type it."
+        case .microphoneDenied: return "The microphone is switched off for Vigil. To speak your question, turn on Microphone for Vigil in the Settings app. You can still type it."
+        case .restricted: return "Voice to text is not allowed on this iPhone. You can still type your question."
+        case .recognizerUnavailable: return "Voice to text is not available right now. You can still type your question."
+        case .noMicrophone: return "No microphone was found. You can still type your question."
+        case .couldNotStart: return "Voice to text could not start. You can still type your question."
+        }
+    }
+
+    /// Spoken words go after what was already typed, within the question length limit.
+    nonisolated static func joined(typed: String, spoken: String) -> String {
+        let before = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        let joined = before.isEmpty ? spoken : (spoken.isEmpty ? before : before + " " + spoken)
+        return String(joined.prefix(ChatLimits.question))
+    }
+
+    func toggle() {
+        if listening { stop() } else { Task { await start() } }
+    }
+
+    func stop() {
+        guard listening || tapped else { return }
+        if engine.isRunning { engine.stop() }
+        if tapped { engine.inputNode.removeTap(onBus: 0); tapped = false }
+        request?.endAudio()
+        task?.finish()
+        request = nil
+        task = nil
+        listening = false
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    private func fail(_ p: Problem) {
+        stop()
+        problem = Self.message(p)
+    }
+
+    private func start() async {
+        problem = nil
+        transcript = ""
+        let speech = await Self.askSpeech()
+        let microphone: Permission = speech == .allowed ? await Self.askMicrophone() : .notAsked
+        let recognizer = SFSpeechRecognizer()
+        if let p = Self.problem(speech: speech, microphone: microphone, recognizerAvailable: recognizer?.isAvailable ?? false) { return fail(p) }
+        guard let recognizer, speech == .allowed, microphone == .allowed else { return fail(.couldNotStart) }
+        do {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.record, mode: .measurement, options: .duckOthers)
+            try session.setActive(true, options: .notifyOthersOnDeactivation)
+            let input = engine.inputNode
+            let format = input.outputFormat(forBus: 0)
+            guard format.sampleRate > 0, format.channelCount > 0 else { return fail(.noMicrophone) }
+            let request = SFSpeechAudioBufferRecognitionRequest()
+            request.shouldReportPartialResults = true
+            // Keep the audio on the phone whenever this iPhone can recognise speech by itself.
+            if recognizer.supportsOnDeviceRecognition { request.requiresOnDeviceRecognition = true }
+            self.request = request
+            Self.tap(input, format: format, into: request)
+            tapped = true
+            engine.prepare()
+            try engine.start()
+            task = Self.recognise(recognizer, request) { [weak self] words, finished in
+                Task { @MainActor in
+                    guard let self, self.listening else { return }
+                    if let words { self.transcript = words }
+                    if finished { self.stop() }
+                }
+            }
+            listening = true
+        } catch {
+            fail(.couldNotStart)
+        }
+    }
+
+    // These run off the main thread, so they are kept outside the main actor.
+    nonisolated private static func tap(_ input: AVAudioInputNode, format: AVAudioFormat, into request: SFSpeechAudioBufferRecognitionRequest) {
+        input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in request.append(buffer) }
+    }
+
+    nonisolated private static func recognise(_ recognizer: SFSpeechRecognizer, _ request: SFSpeechAudioBufferRecognitionRequest, _ report: @escaping @Sendable (String?, Bool) -> Void) -> SFSpeechRecognitionTask {
+        recognizer.recognitionTask(with: request) { result, error in
+            report(result?.bestTranscription.formattedString, error != nil || (result?.isFinal ?? false))
+        }
+    }
+
+    nonisolated private static func askSpeech() async -> Permission {
+        await withCheckedContinuation { done in
+            SFSpeechRecognizer.requestAuthorization { status in
+                switch status {
+                case .authorized: done.resume(returning: .allowed)
+                case .denied: done.resume(returning: .denied)
+                case .restricted: done.resume(returning: .restricted)
+                default: done.resume(returning: .notAsked)
+                }
+            }
+        }
+    }
+
+    nonisolated private static func askMicrophone() async -> Permission {
+        await withCheckedContinuation { done in
+            AVAudioApplication.requestRecordPermission { granted in done.resume(returning: granted ? .allowed : .denied) }
+        }
     }
 }

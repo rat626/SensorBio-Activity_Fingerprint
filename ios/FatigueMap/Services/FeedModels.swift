@@ -79,6 +79,8 @@ struct FeedPerson: Decodable {
     var scaledBy: String?
     /// The clock hour of the heart-rate low in the engine's daily-rhythm fit (`circadian.phi` in people.json).
     var heartLowHour: Double?
+    /// The engine's usual state for each clock hour, 24 entries, when people.json has them.
+    var usualStates: [String?]?
 
     private struct Rhythm: Decodable {
         var phi: Double?
@@ -88,6 +90,7 @@ struct FeedPerson: Decodable {
 
     enum Keys: String, CodingKey {
         case alias, label, circadian
+        case usualStates = "usual_states"
         case hrRest = "hr_rest"
         case hrModerate = "hr_moderate"
         case scaledBy = "scaled_by"
@@ -101,6 +104,7 @@ struct FeedPerson: Decodable {
         hrModerate = c.lenientDouble(.hrModerate)
         scaledBy = c.lenientString(.scaledBy)
         heartLowHour = ((try? c.decodeIfPresent(Rhythm.self, forKey: .circadian)) ?? nil)?.phi.flatMap { $0.isFinite ? $0 : nil }
+        usualStates = (try? c.decodeIfPresent([String?].self, forKey: .usualStates)) ?? nil
     }
 
     /// The name to show. Only ever an alias: a label from the feed is used as it is, and the
