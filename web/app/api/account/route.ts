@@ -4,6 +4,7 @@
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { AUTH_ON, displayName, handle, json, metaOf } from "@/lib/server/account";
 import { parseAge } from "@/lib/age";
+import { parseMode } from "@/lib/mode";
 import { emailLinkConfigured, oauthConfigured } from "@/lib/server/link";
 import { teamsFor } from "@/lib/server/teamList";
 
@@ -26,6 +27,7 @@ export function GET() {
       name: displayName(user),
       link: link ? { method: link.method, linked_at: link.linked_at } : null,
       age: parseAge(metaOf(user).fm_age),
+      mode: parseMode(metaOf(user).fm_mode),
       can,
       teams,
       invites,

@@ -8,6 +8,7 @@
 //   fm_invites    keys of teams this person was invited to and has not answered
 //   fm_calendar   the calendar address this person linked (a secret: never sent back to the browser)
 //   fm_age        this person's age in years, if they gave it (only the Active heart-rate line uses it)
+//   fm_mode       how this person uses the site: "personal", "team" or "both" (lib/mode.ts)
 
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { auth, clerkClient } from "@clerk/nextjs/server";
@@ -70,6 +71,7 @@ export interface Meta {
   fm_sensorbio?: SbLink | null;
   fm_calendar?: CalendarLink | null;
   fm_age?: number | null;
+  fm_mode?: "personal" | "team" | "both" | null;
   fm_teams?: TeamRecord[];
   fm_member_of?: string[];
   fm_invites?: string[];

@@ -8,6 +8,7 @@ import { Loading } from "@/components/Shell";
 import { api, useAccount } from "@/lib/account";
 import { applyAge, ASSUMED_AGE, LINE_PER_YEAR } from "@/lib/age";
 import { useAge } from "@/lib/ageStore";
+import { useMode } from "@/lib/modeStore";
 import { AUTH_ENABLED, REPLAY_FOLLOW } from "@/lib/config";
 import { useData } from "@/lib/data";
 import { dotText, usualStates } from "@/lib/states";
@@ -50,6 +51,9 @@ export default function MePage() {
   const { data, error } = useData();
   const { account } = useAccount();
   const { age } = useAge();
+  const { mode } = useMode();
+  // In Personal mode nothing on this page speaks of a team.
+  const groupName = mode === "personal" ? "the sample group" : undefined;
   const [choice, setChoice] = useState<string | null>(null);
   const [mine, setMine] = useState<{ status: "idle" | "loading" | "ready" | "error"; data?: Mine; message?: string }>({ status: "idle" });
   const [showSample, setShowSample] = useState(false);
@@ -136,7 +140,8 @@ export default function MePage() {
             ? `Worked out with your age of ${m.age} and the sample group's resting heart rate, taken from sleep.`
             : "Assumed, not measured: age 25, and the sample group's resting heart rate, taken from sleep."
         }
-        banner={
+        groupName={groupName}
+        settings={
           <AgeField
             effect={
               m.age != null && m.hr_moderate != null ? (
@@ -179,15 +184,15 @@ export default function MePage() {
       hrModerate={aged?.line ?? person.hr_moderate}
       ageNote={aged ? `Worked out with your age of ${age}, as a what-if on this sample person. Resting heart rate is taken from their sleep.` : undefined}
       group={Object.values(data.timeline)}
+      groupName={groupName}
       current={current}
       asOfDay={dayOf(data.now.as_of)}
       scaledBy={person.scaled_by}
       banner={
-        <>
         <div className="sample-banner" role="note">
           <div>
-            <strong>{lead}</strong> This is {person.label}&apos;s real week from the sample team, shown the way your own map would look. No team, no
-            leaderboard: just one body through the day.
+            <strong>{lead}</strong> This is {person.label}&apos;s real week from the {mode === "personal" ? "sample data" : "sample team"}, shown the way your
+            own map would look: one body through the day.
           </div>
           <div className="sample-actions">
             <label>
@@ -211,6 +216,8 @@ export default function MePage() {
             ) : null}
           </div>
         </div>
+      }
+      settings={
         <AgeField
           effect={
             aged && person.hr_moderate != null ? (
@@ -221,7 +228,6 @@ export default function MePage() {
             ) : null
           }
         />
-        </>
       }
     />
   );
