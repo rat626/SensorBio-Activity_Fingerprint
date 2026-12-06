@@ -1,0 +1,360 @@
+import Foundation
+import SwiftUI
+
+enum DataSourceKind: String, CaseIterable, Identifiable {
+    case feed, sensorBio, band, sample
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .feed: return "Fatigue Map live feed"
+        case .sensorBio: return "My Sensor Bio account"
+        case .band: return "Direct band (Bluetooth)"
+        case .sample: return "Sample data"
+        }
+    }
+    var detail: String {
+        switch self {
+        case .feed: return "The band reading the Fatigue Map website shows, checked once a minute. No sign-in."
+        case .sensorBio: return "Your own readings from Sensor Bio, with your sign-in or a key you paste. States are worked out on this phone."
+        case .band: return "Straight from the band. Needs the Sensor Bio SDK, which this build does not include."
+        case .sample: return "Invented numbers so you can try the app with no band and no network."
+        }
+    }
+}
+
+enum AppTab: String, CaseIterable {
+    case now, day, team, calendar, settings
+}
+
+enum LoadState: Equatable {
+    case idle, loading, loaded
+    case failed(String)
+}
+
+/// Where the model's sleep times came from, so the screens can say so.
+enum SleepBasis: Equatable {
+    case recorded(SleepEpisode)
+    case wakeTimeOnly(Date)
+    case assumed
+}
+
+struct Forecast {
+    var curve: SleepinessCurve
+    var habits: SleepHabits
+    var basis: SleepBasis
+    var now: Date
+}
+
+/// App state: settings, the loaded snapshot, and the forecast built from them.
+/// Settings (including age) are kept in UserDefaults on this device only. Keys and
+/// tokens are kept in the Keychain (Keychain.swift).
+@MainActor
+final class AppModel: ObservableObject {
+    private let defaults = UserDefaults.standard
+
+    @Published var tab: AppTab
+    @Published var source: DataSourceKind { didSet { defaults.set(source.rawValue, forKey: "source"); sourceChanged() } }
+    /// "live" for the band wearer on the website, or a participant alias from the public snapshot.
+    @Published var feedPerson: String { didSet { defaults.set(feedPerson, forKey: "feedPerson"); sourceChanged() } }
+    @Published var feedBase: String { didSet { defaults.set(feedBase, forKey: "feedBase") } }
+    @Published var age: Int { didSet { defaults.set(age, forKey: "age"); recomputeAfterSettings() } }
+    @Published var ageConfirmed: Bool { didSet { defaults.set(ageConfirmed, forKey: "ageConfirmed") } }
+    @Published var sleepNeed: Double { didSet { defaults.set(sleepNeed, forKey: "sleepNeed"); recomputeAfterSettings() } }
+    @Published var usualBedHour: Double { didSet { defaults.set(usualBedHour, forKey: "usualBedHour") } }
+    @Published var usualWakeHour: Double { didSet { defaults.set(usualWakeHour, forKey: "usualWakeHour") } }
+    @Published var bandEnabled: Bool { didSet { defaults.set(bandEnabled, forKey: "bandEnabled") } }
+    @Published var notifyBeforeFlagged: Bool { didSet { defaults.set(notifyBeforeFlagged, forKey: "notifyBeforeFlagged") } }
+
+    @Published private(set) var snapshot: MySnapshot?
+    @Published private(set) var team: TeamBoard?
+    @Published private(set) var feedPeople: [FeedPerson] = []
+    @Published private(set) var groupModerateHR: Double?
+    @Published private(set) var loadState: LoadState = .idle
+    @Published private(set) var teamError: String?
+    @Published private(set) var lastLoaded: Date?
+    /// The clock the screens read, refreshed every 20 s so ages keep counting.
+    @Published private(set) var now: Date
+    /// Bumped when a key or sign-in changes, so Settings redraws.
+    @Published var credentialsVersion = 0
+
+    /// Set by the launch argument `-fixedNow 2026-12-06T21:30:00-06:00`, for repeatable screenshots.
+    private let fixedNow: Date?
+    private var pollTask: Task<Void, Never>?
+    private let sensorBio = SensorBioSource()
+    let band: BandSource = SensorBioBand()
+    /// States seen from the live feed while the app has been running, by hour.
+    private var seenLive: [Date: BodyState] = [:]
+
+    init() {
+        let d = UserDefaults.standard
+        // `-key value` launch arguments land in UserDefaults, which is how the README's
+        // screenshot commands pick a tab and a source.
+        tab = AppTab(rawValue: d.string(forKey: "tab") ?? "") ?? .now
+        source = DataSourceKind(rawValue: d.string(forKey: "source") ?? "") ?? .feed
+        feedPerson = d.string(forKey: "feedPerson") ?? "live"
+        feedBase = d.string(forKey: "feedBase") ?? FeedClient.defaultBase
+        age = d.object(forKey: "age") as? Int ?? Science.assumedAge
+        ageConfirmed = d.bool(forKey: "ageConfirmed")
+        sleepNeed = d.object(forKey: "sleepNeed") as? Double ?? Science.sleepNeedHours
+        usualBedHour = d.object(forKey: "usualBedHour") as? Double ?? Science.fallbackBedHour
+        usualWakeHour = d.object(forKey: "usualWakeHour") as? Double ?? Science.fallbackWakeHour
+        bandEnabled = d.bool(forKey: "bandEnabled")
+        notifyBeforeFlagged = d.bool(forKey: "notifyBeforeFlagged")
+        fixedNow = FeedDate.parse(d.string(forKey: "fixedNow"))
+        now = fixedNow ?? Date()
+    }
+
+    private func currentTime() -> Date { fixedNow ?? Date() }
+
+    // MARK: Loading
+
+    func start() {
+        guard pollTask == nil else { return }
+        pollTask = Task { [weak self] in
+            var ticks = 0
+            while !Task.isCancelled {
+                guard let self else { return }
+                if ticks % 3 == 0 { await self.refresh() }       // about once a minute
+                self.now = self.currentTime()
+                ticks += 1
+                try? await Task.sleep(nanoseconds: 20_000_000_000)
+            }
+        }
+    }
+
+    private func sourceChanged() {
+        snapshot = nil
+        loadState = .idle
+        Task { await sensorBio.reset(); await refresh() }
+    }
+
+    private func recomputeAfterSettings() {
+        // Age and sleep need feed the rules, so states worked out on the phone are redone.
+        guard source != .band else { return }
+        Task { await refresh() }
+    }
+
+    func credentialsChanged() {
+        credentialsVersion += 1
+        Task { await sensorBio.reset(); if source == .sensorBio { await refresh() } }
+    }
+
+    func refresh() async {
+        let now = currentTime()
+        self.now = now
+        if snapshot == nil { loadState = .loading }
+        do {
+            let snap: MySnapshot
+            switch source {
+            case .sample:
+                snap = SampleData.snapshot(now: now, age: age, sleepNeed: sleepNeed)
+                team = SampleData.teamBoard(now: now, age: age, sleepNeed: sleepNeed)
+                teamError = nil
+            case .feed:
+                await loadTeamIfNeeded()
+                snap = try await loadFeed(now: now)
+            case .sensorBio:
+                await loadTeamIfNeeded()
+                snap = try await loadSensorBio(now: now)
+            case .band:
+                await loadTeamIfNeeded()
+                guard bandEnabled else { throw SourceError.notConfigured("Direct band is switched off. Turn it on in Settings.") }
+                try await band.connect()
+                let reading = try await band.latestReading()
+                snap = MySnapshot(personLabel: "You", state: .unknown, stateBasis: .rules, reading: reading, isLive: true, asOf: now)
+            }
+            snapshot = source == .feed ? applyAge(to: snap) : snap
+            loadState = .loaded
+            lastLoaded = now
+        } catch {
+            loadState = .failed((error as? LocalizedError)?.errorDescription ?? "Something went wrong.")
+        }
+    }
+
+    private var feedClient: FeedClient { FeedClient(base: feedBase) }
+
+    /// The team board and the public snapshot. Fetched once, then every 10 minutes.
+    private func loadTeamIfNeeded() async {
+        if let team, !team.isSample, Date().timeIntervalSince(team.fetchedAt) < 600 { return }
+        do {
+            let (board, people) = try await feedClient.team()
+            team = board
+            feedPeople = people
+            teamError = nil
+            groupModerateHR = (try? await feedClient.map())?.hrModerate
+        } catch {
+            if team?.isSample ?? true { team = nil }
+            teamError = (error as? LocalizedError)?.errorDescription ?? "The team data could not be loaded."
+        }
+    }
+
+    private func loadFeed(now: Date) async throws -> MySnapshot {
+        if feedPerson == "live" {
+            do {
+                let body = try await feedClient.now()
+                guard let p = body.people.first(where: { $0.live != false }) else {
+                    throw SourceError.noRecentReading("The live route answered with no reading.")
+                }
+                let t = p.t ?? now.addingTimeInterval(-(p.readingAgeMinutes ?? 0) * 60)
+                let reading = LiveReading(time: t, hr: p.hr, rmssd: p.rmssd,
+                                          rmssdTime: p.rmssdAgeMinutes.map { now.addingTimeInterval(-$0 * 60) },
+                                          steps: p.steps, hoursAwake: p.hoursAwake)
+                seenLive[t.hourStart] = p.state
+                seenLive = seenLive.filter { now.timeIntervalSince($0.key) < 48 * 3600 }
+                let rows = seenLive.keys.sorted().map { HourRow(start: $0, state: seenLive[$0] ?? .unknown, basis: .engine) }
+                var notes = ["This is the band the Fatigue Map website follows. Its state is worked out on the website's server."]
+                if p.hoursAwake == nil { notes.append("The feed did not say how long the wearer has been awake, so predicted sleepiness uses the usual sleep times in Settings.") }
+                return MySnapshot(personLabel: "Live band", state: p.state, stateBasis: .engine, reading: reading, rows: rows,
+                                  lastWake: p.hoursAwake.map { t.addingTimeInterval(-$0 * 3600) },
+                                  isLive: true, asOf: now, notes: notes)
+            } catch {
+                // No live reading: show the first person of the public snapshot instead, and say so.
+                let why = (error as? LocalizedError)?.errorDescription ?? "No live reading."
+                guard let first = team?.people.first(where: { !$0.rows.isEmpty }), !(team?.isSample ?? true) else { throw error }
+                var snap = participantSnapshot(first)
+                snap.notes.insert("No live band reading right now (\(why)) Showing \(first.label) from the public snapshot instead.", at: 0)
+                return snap
+            }
+        }
+        guard let person = team?.people.first(where: { $0.alias == feedPerson }), !person.rows.isEmpty else {
+            throw SourceError.badResponse(teamError ?? "\(feedPerson) is not in the public snapshot.")
+        }
+        return participantSnapshot(person)
+    }
+
+    /// A person from the website's public snapshot (aliases only), as of their newest hour.
+    private func participantSnapshot(_ person: TeamPerson) -> MySnapshot {
+        let rows = person.rows
+        let last = rows[rows.count - 1]
+        let records = rows.map { HourlyRecord(start: $0.start, asleep: $0.state == .asleep) }
+        let reading = LiveReading(time: last.start, hr: last.hr, rmssd: last.rmssd, rmssdTime: last.rmssd == nil ? nil : last.start, steps: last.steps)
+        let feed = feedPeople.first { $0.alias == person.alias }
+        return MySnapshot(personLabel: person.label, state: last.state, stateBasis: last.state == .asleep ? .asleep : .engine,
+                          reading: reading, rows: rows, sleeps: Pipeline.sleeps(in: records), restingHR: feed?.hrRest,
+                          isLive: false, asOf: last.start.addingTimeInterval(3600),
+                          notes: ["A stored snapshot from the Fatigue Map website, not a live reading. States and predicted sleepiness for past hours are the state engine's own."])
+    }
+
+    private func loadSensorBio(now: Date) async throws -> MySnapshot {
+        let auth: SensorBioAuth
+        let identity: String
+        if SensorBioOAuth.isSignedIn {
+            auth = .bearer(try await SensorBioOAuth.validAccessToken(now: Date()))
+            identity = "oauth"
+        } else if let key = Keychain.get(.apiKey) {
+            let user = Keychain.get(.apiUserId)
+            auth = .apiKey(key, userId: user)
+            identity = "key:\(user ?? "")"
+        } else {
+            throw SourceError.notConfigured("Not configured. In Settings, sign in to Sensor Bio or paste an API key.")
+        }
+        return try await sensorBio.load(client: SensorBioClient(auth: auth), identity: identity, now: now, age: age,
+                                        sleepNeed: sleepNeed, groupModerateHR: groupLine(age: age))
+    }
+
+    // MARK: Age and the Active heart-rate line
+
+    /// The website's group Active line is published for the engine's assumed age of 25.
+    /// The line is resting + 0.40 x (HRmax - resting), so the group's resting heart rate can
+    /// be read back out of it and the line redrawn for another age.
+    var groupRestingHR: Double? {
+        guard let line = groupModerateHR else { return nil }
+        let rest = (line - Science.moderateHeartRateReserve * Science.hrMax(age: Science.assumedAge)) / (1 - Science.moderateHeartRateReserve)
+        return rest > 30 && rest < 110 ? rest : nil
+    }
+
+    func groupLine(age: Int) -> Double? { groupRestingHR.map { Science.moderateHeartRate(resting: $0, age: age) } }
+
+    struct ActiveLine: Equatable {
+        var bpm: Double
+        var resting: Double
+        /// True when the resting heart rate is this person's own (median over sleep).
+        var own: Bool
+    }
+
+    /// The heart rate at or above which an hour counts as Active without steps, for an age.
+    func activeLine(age: Int) -> ActiveLine? {
+        if let rest = snapshot?.restingHR { return ActiveLine(bpm: Science.moderateHeartRate(resting: rest, age: age), resting: rest, own: true) }
+        if let rest = groupRestingHR { return ActiveLine(bpm: Science.moderateHeartRate(resting: rest, age: age), resting: rest, own: false) }
+        return nil
+    }
+
+    /// The website's data is built with the assumed age of 25. With another age given, the
+    /// engine's per-hour heart-rate rule is re-applied as the website does (web/lib/age.ts):
+    /// a waking hour whose heart rate reaches the line for this age is Active. Hours that are
+    /// Active only because of the age-25 line are left as they are, because their state
+    /// without the heart-rate route needs the engine.
+    private func applyAge(to snap: MySnapshot) -> MySnapshot {
+        guard ageConfirmed, age != Science.assumedAge else { return snap }
+        let rest = snap.restingHR ?? groupRestingHR
+        guard let rest else { return snap }
+        let line = Science.moderateHeartRate(resting: rest, age: age)
+        var out = snap
+        var changed = 0
+        out.rows = snap.rows.map { r in
+            guard r.state != .asleep, r.state != .active, let hr = r.hr, hr >= line else { return r }
+            var r = r
+            r.state = .active
+            changed += 1
+            return r
+        }
+        if snap.state != .asleep, snap.state != .active, let hr = snap.reading?.hr, hr >= line {
+            out.state = .active
+            out.notes.append("Shown as Active because the heart rate reaches your line for age \(age) (\(Int(line.rounded())) bpm).")
+        }
+        if changed > 0 {
+            out.notes.append("With age \(age), \(changed) past \(changed == 1 ? "hour counts" : "hours count") as Active by heart rate that did not at the assumed age of \(Science.assumedAge).")
+        }
+        return out
+    }
+
+    // MARK: Forecast
+
+    /// "Now" for the me screens: the real time for a live reading, the snapshot's own time otherwise.
+    var referenceNow: Date { (snapshot?.isLive ?? true) ? now : (snapshot?.asOf ?? now) }
+
+    var settingsHabits: SleepHabits { SleepHabits(bedHour: usualBedHour, wakeHour: usualWakeHour, basis: .settings) }
+
+    var habits: SleepHabits {
+        SleepHabits.from(recorded: snapshot?.sleeps ?? [], timeZone: .current) ?? settingsHabits
+    }
+
+    /// The sleepiness model along the recorded sleeps, with usual nights assumed where
+    /// nothing is recorded. A recorded sleep is used only if it ended in the 30 hours before
+    /// `at` (as the website does); older than that, hours awake would be a guess.
+    func forecast(at moment: Date, stayAwakeUntil: Date, through: Date) -> Forecast {
+        let habits = self.habits
+        var recorded = (snapshot?.sleeps ?? []).filter { $0.start < moment }
+        var basis: SleepBasis = .assumed
+        var lastWake: Date?
+        if let last = recorded.last, moment.timeIntervalSince(min(last.end, moment)) <= 30 * 3600 {
+            basis = .recorded(last)
+        } else {
+            recorded = []
+            if let wake = snapshot?.lastWake, wake <= moment, moment.timeIntervalSince(wake) <= 48 * 3600 {
+                lastWake = wake
+                basis = .wakeTimeOnly(wake)
+            }
+        }
+        let episodes = SleepPlan.episodes(recorded: recorded, now: moment, habits: habits, stayAwakeUntil: stayAwakeUntil,
+                                          through: through, lastWake: lastWake)
+        return Forecast(curve: SleepinessCurve(episodes: episodes, now: moment), habits: habits, basis: basis, now: moment)
+    }
+
+    /// For Now and My day: the rest of the reference day is drawn as if the person stays awake.
+    func dayForecast() -> Forecast {
+        let ref = referenceNow
+        let endOfDay = Calendar.current.startOfDay(for: ref).addingTimeInterval(24 * 3600)
+        return forecast(at: ref, stayAwakeUntil: endOfDay, through: endOfDay.addingTimeInterval(24 * 3600))
+    }
+
+    /// For the Calendar: always anchored on the real clock, because events are real.
+    func calendarForecasts() -> (today: Forecast, tomorrow: Forecast) {
+        let endOfToday = Calendar.current.startOfDay(for: now).addingTimeInterval(24 * 3600)
+        let through = endOfToday.addingTimeInterval(48 * 3600)
+        // In the small hours, before the usual wake time, "today" still has a night's sleep ahead of it.
+        let inSleepWindow = SleepPlan.currentSleepWindow(now: now, habits: habits, calendar: .current) != nil
+        return (forecast(at: now, stayAwakeUntil: inSleepWindow ? now : endOfToday, through: through),
+                forecast(at: now, stayAwakeUntil: now, through: through))
+    }
+}

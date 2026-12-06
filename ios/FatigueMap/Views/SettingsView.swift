@@ -1,0 +1,237 @@
+import SwiftUI
+
+struct SettingsView: View {
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    AgeControl()
+                    DisclosureGroup("What age changes, and what it does not") { AgeExplainer().padding(.vertical, 4) }
+                        .font(.subheadline)
+                } header: { Text("Your age") }
+
+                Section {
+                    Picker("Data source", selection: $model.source) {
+                        ForEach(DataSourceKind.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+                } header: { Text("Data source") } footer: { Text(model.source.detail) }
+
+                if model.source == .feed {
+                    Section {
+                        Picker("Show", selection: $model.feedPerson) {
+                            Text("Live band wearer").tag("live")
+                            ForEach(model.team?.isSample == false ? model.team?.people ?? [] : []) { p in
+                                Text(p.label).tag(p.alias)
+                            }
+                        }
+                    } header: { Text("Fatigue Map live feed") } footer: {
+                        Text("The live band wearer is checked once a minute. The others are people from the website's stored public snapshot, shown under aliases.")
+                    }
+                }
+
+                Section {
+                    NavigationLink { SensorBioAccountView() } label: {
+                        LabeledContent("My Sensor Bio account", value: accountStatus)
+                    }
+                } footer: {
+                    Text("Sign in, or paste an API key. Keys and tokens are stored in this phone's Keychain only.")
+                }
+
+                Section {
+                    Toggle("Direct band (Bluetooth)", isOn: $model.bandEnabled)
+                    if model.bandEnabled {
+                        LabeledContent("Status", value: model.band.availability.title)
+                        Text(model.band.availability.detail).font(.footnote).foregroundStyle(.secondary)
+                    }
+                } footer: {
+                    Text("Bluetooth cannot be tested in the iOS Simulator, and this path has not been run against a band.")
+                }
+
+                Section {
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Text("Sleep need")
+                            Spacer()
+                            Text("\(String(format: "%.2f", model.sleepNeed)) h").monospacedDigit().foregroundStyle(.secondary)
+                        }
+                        Slider(value: $model.sleepNeed, in: 6...10, step: 0.01)
+                        if abs(model.sleepNeed - Science.sleepNeedHours) > 0.005 {
+                            Button("Back to 8.16 h") { model.sleepNeed = Science.sleepNeedHours }.font(.footnote)
+                        }
+                    }
+                    hourPicker("Usual bedtime", $model.usualBedHour)
+                    hourPicker("Usual wake time", $model.usualWakeHour)
+                } header: { Text("Sleep") } footer: {
+                    Text("8.16 h is the sleep need from Van Dongen et al. 2003. Sleep short of it is added to hours awake. The usual times are used only for nights with no recorded sleep, and for tomorrow.")
+                }
+
+                Section {
+                    Toggle("Alert before a high-risk event", isOn: Binding(get: { model.notifyBeforeFlagged }, set: { on in
+                        model.notifyBeforeFlagged = on
+                        if on { Task { await EventNotifier.requestPermission() } } else { EventNotifier.clear() }
+                    }))
+                } footer: {
+                    Text("One notification 30 minutes before an event that falls in a high-risk hour. Scheduled when you open the Calendar tab.")
+                }
+
+                Section {
+                    NavigationLink("Sources and thresholds") { SourcesView() }
+                    LabeledContent("Last refreshed", value: model.lastLoaded.map { Fmt.time($0) } ?? "Not yet")
+                    Button("Refresh now") { Task { await model.refresh() } }
+                } header: { Text("About") } footer: {
+                    Text("Fatigue Map is a hackathon project. The states are not a validated fatigue measure and nothing here is medical advice.")
+                }
+            }
+            .navigationTitle("Settings")
+        }
+    }
+
+    private var accountStatus: String {
+        _ = model.credentialsVersion
+        if SensorBioOAuth.isSignedIn { return "Signed in" }
+        if Keychain.has(.apiKey) { return "API key saved" }
+        return "Not configured"
+    }
+
+    private func hourPicker(_ title: String, _ value: Binding<Double>) -> some View {
+        DatePicker(title, selection: Binding(
+            get: { Calendar.current.startOfDay(for: Date()).addingTimeInterval(value.wrappedValue * 3600) },
+            set: { d in
+                let c = Calendar.current.dateComponents([.hour, .minute], from: d)
+                value.wrappedValue = Double(c.hour ?? 0) + Double(c.minute ?? 0) / 60
+            }), displayedComponents: .hourAndMinute)
+    }
+}
+
+/// Sign-in and API key for the "My Sensor Bio account" source.
+struct SensorBioAccountView: View {
+    @EnvironmentObject private var model: AppModel
+    @State private var clientId = ""
+    @State private var clientSecret = ""
+    @State private var redirect = SensorBioOAuth.redirectURI
+    @State private var pasted = ""
+    @State private var apiKey = ""
+    @State private var userId = ""
+    @State private var message: String?
+    @State private var busy = false
+    @State private var oauth = OAuthSession()
+
+    var body: some View {
+        Form {
+            Section {
+                LabeledContent("Status", value: status)
+                if model.source != .sensorBio {
+                    Button("Use this as the data source") { model.source = .sensorBio }
+                }
+            }
+
+            Section {
+                SecureField(Keychain.has(.apiKey) ? "A key is saved. Paste to replace." : "Paste your API key", text: $apiKey)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                TextField(Keychain.has(.apiUserId) ? "A user id is saved. Paste to replace." : "User id (optional)", text: $userId)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                Button("Save key") {
+                    if !apiKey.isEmpty { Keychain.set(.apiKey, apiKey) }
+                    if !userId.isEmpty { Keychain.set(.apiUserId, userId) }
+                    apiKey = ""; userId = ""
+                    message = "Saved to the Keychain."
+                    model.credentialsChanged()
+                }
+                .disabled(apiKey.isEmpty && userId.isEmpty)
+                if Keychain.has(.apiKey) {
+                    Button("Remove key", role: .destructive) {
+                        Keychain.set(.apiKey, nil); Keychain.set(.apiUserId, nil)
+                        message = "Key removed."
+                        model.credentialsChanged()
+                    }
+                }
+            } header: { Text("Simplest: paste an API key") } footer: {
+                Text("Sent as \"Authorization: APIKey …\". An organization key reads one member at a time, so add that member's user id. The key never leaves the Keychain except in requests to api.sensorbio.com.")
+            }
+
+            Section {
+                if SensorBioOAuth.config == nil {
+                    Text("Not configured: enter the client id and secret of an OAuth application from platform.sensorbio.com > Developers.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                TextField(Keychain.has(.oauthClientId) ? "Client id saved. Paste to replace." : "Client id", text: $clientId)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                SecureField(Keychain.has(.oauthClientSecret) ? "Client secret saved. Paste to replace." : "Client secret", text: $clientSecret)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                TextField("Redirect address", text: $redirect)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                Button("Save sign-in settings") {
+                    if !clientId.isEmpty { Keychain.set(.oauthClientId, clientId) }
+                    if !clientSecret.isEmpty { Keychain.set(.oauthClientSecret, clientSecret) }
+                    UserDefaults.standard.set(redirect, forKey: SensorBioOAuth.redirectDefaultsKey)
+                    clientId = ""; clientSecret = ""
+                    message = "Saved."
+                    model.credentialsChanged()
+                }
+                if SensorBioOAuth.isSignedIn {
+                    Button("Sign out", role: .destructive) {
+                        SensorBioOAuth.signOut()
+                        message = "Signed out."
+                        model.credentialsChanged()
+                    }
+                } else {
+                    Button(busy ? "Signing in…" : "Sign in with Sensor Bio") { run { try await oauth.signIn() } }
+                        .disabled(busy || SensorBioOAuth.config == nil)
+                }
+            } header: { Text("Sign in (OAuth)") } footer: {
+                Text("The redirect address must match the one registered for your OAuth application exactly. The app can catch \(SensorBioOAuth.defaultRedirect). Sensor Bio's documentation asks for an https address in production and says a client secret belongs on a server, so entering yours here is a shortcut for a demo on your own phone. This sign-in has not been tested: no client id was available when the app was built.")
+            }
+
+            if let config = SensorBioOAuth.config, !SensorBioOAuth.isSignedIn {
+                Section {
+                    Link("Open the sign-in page in Safari", destination: SensorBioOAuth.authorizeURL(config, state: "manual"))
+                    TextField("Paste the address you were sent to", text: $pasted)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                    Button("Finish sign-in") {
+                        run {
+                            guard let url = URL(string: pasted.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+                                throw SourceError.badResponse("That is not an address.")
+                            }
+                            try await SensorBioOAuth.exchange(code: SensorBioOAuth.code(fromRedirect: url, expectedState: "manual"), config: config)
+                        }
+                    }
+                    .disabled(pasted.isEmpty || busy)
+                } header: { Text("If your redirect is a web address") } footer: {
+                    Text("After you approve, the browser goes to your redirect address with ?code=… on the end. Copy that whole address and paste it here.")
+                }
+            }
+
+            if let message {
+                Section { Text(message).font(.footnote) }
+            }
+        }
+        .navigationTitle("Sensor Bio account")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var status: String {
+        _ = model.credentialsVersion
+        if SensorBioOAuth.isSignedIn { return "Signed in" }
+        if Keychain.has(.apiKey) { return "API key saved" }
+        return "Not configured"
+    }
+
+    private func run(_ work: @escaping () async throws -> Void) {
+        busy = true
+        message = nil
+        Task {
+            do {
+                try await work()
+                message = "Signed in."
+            } catch {
+                message = (error as? LocalizedError)?.errorDescription ?? "Sign-in failed."
+            }
+            busy = false
+            model.credentialsChanged()
+        }
+    }
+}

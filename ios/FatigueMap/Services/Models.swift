@@ -1,0 +1,122 @@
+import Foundation
+
+/// The newest reading from the band, in the units the screens show.
+struct LiveReading: Equatable {
+    /// Time of the newest heart-rate reading.
+    var time: Date
+    var hr: Double?
+    /// rMSSD in ms. The band often sends 0, so this is the last value above 0.
+    var rmssd: Double?
+    /// When the rMSSD value was measured, if known.
+    var rmssdTime: Date?
+    /// Steps over about the last hour.
+    var steps: Double?
+    var hoursAwake: Double?
+
+    func ageMinutes(at now: Date) -> Double { max(0, now.timeIntervalSince(time) / 60) }
+}
+
+/// Everything the "me" screens need, whichever source it came from.
+struct MySnapshot: Equatable {
+    /// Who this is, in words safe to show: "Live band", "Participant A", "Sample person", "You".
+    var personLabel: String
+    var state: BodyState
+    var stateBasis: StateBasis
+    var reading: LiveReading?
+    /// Hourly history, oldest first. May be empty for a live feed that sends only the newest reading.
+    var rows: [HourRow] = []
+    /// Recorded sleeps, oldest first.
+    var sleeps: [SleepEpisode] = []
+    /// Set when the source gives hours awake but no sleep record.
+    var lastWake: Date?
+    var baseline: Baseline?
+    var usableHours: Int?
+    var restingHR: Double?
+    /// True when the reading is from a band being worn now; false for a stored snapshot.
+    var isLive: Bool
+    /// "Now" for this snapshot: the real time when live, the end of the newest hour otherwise.
+    var asOf: Date
+    /// Plain notes for the wearer: fallbacks taken, what is missing.
+    var notes: [String] = []
+}
+
+struct TeamPerson: Identifiable, Equatable {
+    var alias: String
+    /// Always an alias such as "Participant A", never a real name.
+    var label: String
+    var rows: [HourRow]
+    var id: String { alias }
+}
+
+struct TeamBoard: Equatable {
+    var people: [TeamPerson]
+    /// True when this is the bundled invented sample, not the website's data.
+    var isSample: Bool
+    var fetchedAt: Date
+}
+
+enum SourceError: LocalizedError, Equatable {
+    case notConfigured(String)
+    case unauthorized
+    case noRecentReading(String)
+    case network(String)
+    case badResponse(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .notConfigured(let m), .noRecentReading(let m), .network(let m), .badResponse(let m): return m
+        case .unauthorized: return "Sensor Bio did not accept the key or sign-in."
+        }
+    }
+}
+
+extension Date {
+    /// Start of the hour containing this moment.
+    var hourStart: Date { Date(timeIntervalSince1970: (timeIntervalSince1970 / 3600).rounded(.down) * 3600) }
+}
+
+enum Fmt {
+    static func hour(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.dateFormat = Calendar.current.component(.minute, from: date) == 0 ? "h a" : "h:mm a"
+        return f.string(from: date)
+    }
+    static func time(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.dateFormat = "h:mm a"
+        return f.string(from: date)
+    }
+    static func day(_ date: Date) -> String {
+        let f = DateFormatter()
+        f.dateFormat = "EEE, MMM d"
+        return f.string(from: date)
+    }
+    static func dayTime(_ date: Date) -> String { "\(day(date)), \(time(date))" }
+
+    /// "4 min old", "1 h 20 min old".
+    static func age(minutes: Double?) -> String {
+        guard let minutes, minutes.isFinite else { return "age unknown" }
+        let m = Int(max(0, minutes.rounded()))
+        if m < 1 { return "under a minute old" }
+        if m < 60 { return "\(m) min old" }
+        if m < 48 * 60 { return "\(m / 60) h \(m % 60) min old" }
+        return "\(m / 1440) days old"
+    }
+
+    /// One decimal. A value just under 7 is rounded down so it never reads 7.0 without being flagged (as the website does).
+    static func kss(_ k: Double) -> String {
+        String(format: "%.1f", k < Science.kssSevere ? (k * 10).rounded(.down) / 10 : k)
+    }
+
+    static func hours(_ h: Double) -> String {
+        let total = Int((h * 60).rounded())
+        return total % 60 == 0 ? "\(total / 60) h" : "\(total / 60) h \(total % 60) min"
+    }
+
+    /// 23.5 becomes "11:30 PM".
+    static func clock(_ hour: Double) -> String {
+        let total = (Int((hour * 60).rounded()) % 1440 + 1440) % 1440
+        let h = total / 60, m = total % 60
+        return "\(h % 12 == 0 ? 12 : h % 12):\(String(format: "%02d", m)) \(h < 12 ? "AM" : "PM")"
+    }
+}

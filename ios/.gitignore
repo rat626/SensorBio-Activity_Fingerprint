@@ -1,0 +1,13 @@
+# Xcode
+xcuserdata/
+*.xcuserstate
+build/
+DerivedData/
+.build/
+*.ipa
+*.dSYM
+# Never commit secrets. The app takes keys only at runtime (Keychain).
+Secrets.xcconfig
+*.secret.xcconfig
+.env
+.env.*
