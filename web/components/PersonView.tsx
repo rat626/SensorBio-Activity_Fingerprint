@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type ReactNode } from "react";
+import AskBox from "@/components/AskBox";
 import CalendarImport from "@/components/CalendarImport";
 import CircadianCard from "@/components/CircadianCard";
 import DayStrip, { disagrees, type StripEvent } from "@/components/DayStrip";
@@ -13,6 +14,7 @@ import StateMap from "@/components/StateMap";
 import StateRules from "@/components/StateRules";
 import WakeGauge from "@/components/WakeGauge";
 import { useCalendar } from "@/lib/calendarStore";
+import { CHAT_STATES, type ChatContext, type ChatState } from "@/lib/chat";
 import { circleNote, hasFit, riskyHours, sleepiness, sleepinessSentence, sleepinessShort, usualRisk } from "@/lib/circadian";
 import { SOURCES_URL } from "@/lib/config";
 import { assignLanes, expandEvents, fatiguedHours, type Occurrence } from "@/lib/ics";
@@ -52,6 +54,8 @@ export interface PersonViewProps {
   asOfDay: string;
   /** "group" when the readings are compared with the team's averages. */
   scaledBy?: string;
+  /** False when these are the reader's own readings. Sample participants otherwise. */
+  sample?: boolean;
   /** Shown above everything, for example the sample-data notice. */
   banner?: ReactNode;
   /** Button or link at the right of the header. */
@@ -61,7 +65,7 @@ export interface PersonViewProps {
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const hours1 = (x: number) => (Math.round(x * 10) / 10).toLocaleString("en-US");
 
-export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRows, usual, group, groupName, circadian, hrModerate, ageNote, current, asOfDay, scaledBy, banner, action }: PersonViewProps) {
+export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRows, usual, group, groupName, circadian, hrModerate, ageNote, current, asOfDay, scaledBy, sample = true, banner, action }: PersonViewProps) {
   const me = mode === "me";
   const subject = me ? "You" : name;
   const your = me ? "your" : "their";
@@ -188,7 +192,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
     const nowDay = dayOf(latestRow.t);
     const nowHour = hourOf(latestRow.t);
     const upcoming = occurrences
-      .filter((o) => !o.allDay && o.day <= addDays(nowDay, 2) && (o.day > nowDay || o.endMin > (nowHour + 1) * 60))
+      .filter((o) => !o.allDay && o.day <= addDays(nowDay, 2) && (o.day > nowDay || (o.day === nowDay && o.endMin > (nowHour + 1) * 60)))
       .sort((a, b) => a.day.localeCompare(b.day) || a.startMin - b.startMin);
     const hit = upcoming
       .map((o) => ({ o, hours: flagHours(o).filter((h) => o.day > nowDay || h > nowHour) }))
@@ -216,6 +220,51 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
       strainedWindow.total
     } recorded hours there, on ${d.days} of ${d.of} ${d.of === 1 ? "day" : "days"}.`;
   }, [strainedWindow, allRows, me, name]);
+
+  // What the "Ask about my day" assistant is given: only numbers and sentences already on this page.
+  const chatContext = useMemo<ChatContext | null>(() => {
+    if (!latestRow) return null;
+    const known = (x: string | null | undefined): ChatState | null => (CHAT_STATES.includes(x as ChatState) ? (x as ChatState) : null);
+    const nowState = known(current?.state ?? latestRow.state);
+    if (!nowState) return null;
+    const nowDay = dayOf(latestRow.t);
+    const nowHour = hourOf(latestRow.t);
+    const hhmm = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+    const events = cal
+      ? occurrences
+          .filter((o) => !o.allDay && o.day <= addDays(nowDay, 2) && (o.day > nowDay || (o.day === nowDay && o.endMin > (nowHour + 1) * 60)))
+          .sort((a, b) => a.day.localeCompare(b.day) || a.startMin - b.startMin)
+          .slice(0, 12)
+          .map((o) => ({
+            title: o.summary,
+            day: o.day,
+            start: hhmm(o.startMin),
+            end: hhmm(o.endMin),
+            flagged: flagHours(o).some((h) => o.day > nowDay || h > nowHour),
+          }))
+      : undefined;
+    return {
+      subject: name,
+      sample,
+      as_of: latestRow.t,
+      now: { state: nowState, sleepiness: sleepiness(latestRow)?.kss ?? null, reading_age_minutes: current?.reading_age_minutes ?? null },
+      headline: outlook?.headline,
+      advice: outlook?.advice ?? undefined,
+      evidence: outlook?.evidence,
+      calendar_line: calendarLine?.text,
+      hardest_hours: worstLine ?? undefined,
+      day: {
+        date: activeDay,
+        hours: rows.flatMap((r, h) => {
+          const st = known(r?.state);
+          return r && st ? [{ h, state: st, sleepiness: sleepiness(r)?.kss ?? null }] : [];
+        }),
+      },
+      usual: usual.map((u) => known(u)),
+      sleep: sleep ? { usual_bed_hour: sleep.bedHour, usual_wake_hour: sleep.wakeHour, average_hours: sleep.averageHours, nights: sleep.nights } : undefined,
+      events,
+    };
+  }, [latestRow, current?.state, current?.reading_age_minutes, cal, occurrences, flagHours, name, sample, outlook, calendarLine, worstLine, activeDay, rows, usual, sleep]);
 
   const stateLine = current?.live
     ? `Live from ${your} band, reading ${ageLabel(current.reading_age_minutes ?? undefined)}.`
@@ -273,6 +322,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
       </section>
 
       {outlook && <OutlookPanel me={me} name={name} outlook={outlook} calendar={calendarLine} worst={worstLine} hasRisk={hasRisk} />}
+      <AskBox context={chatContext} me={me} name={name} />
 
       {hasFit(circadian) && (
         <CircadianCard
