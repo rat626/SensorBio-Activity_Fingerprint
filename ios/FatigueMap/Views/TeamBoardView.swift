@@ -28,7 +28,7 @@ struct TeamBoardView: View {
     var body: some View {
         Page(title: part == .board ? "Board" : "Team") {
             VStack(spacing: 14) {
-                TeamBody(account: model.account, part: part, publicBody: { AnyView(publicBody) }, sections: { AnyView(sections($0)) })
+                TeamBody(account: model.account, part: part, publicTeam: model.team, local: model.nicknames, publicBody: { AnyView(publicBody) }, sections: { AnyView(sections($0)) })
             }
             .toolbar { if asSheet { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } } }
         }
@@ -221,7 +221,7 @@ private struct AttentionRow: View {
             if t.already {
                 Chip(text: t.kssNow.map { "\(Fmt.kss($0)) now" } ?? "7 or more now", color: BodyState.fatigued.color, filled: true)
             } else {
-                Chip(text: "7 at about \(Fmt.hour(t.crossAt.hourStart))", color: BodyState.recovering.color)
+                Chip(text: "7 at \(Fmt.hour(t.crossAt.hourStart))", color: BodyState.recovering.color)
             }
         } else if person.state != .asleep, let k = person.kss {
             Text(Fmt.kss(k)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Theme.muted)
@@ -242,15 +242,18 @@ private struct AttentionRow: View {
 private struct TeamBody: View {
     @ObservedObject var account: AccountStore
     var part: TeamBoardView.Part
+    var publicTeam: TeamBoard?
+    var local: Nicknames
     var publicBody: () -> AnyView
     var sections: (TeamBoard) -> AnyView
 
     var body: some View {
         TeamChoice(account: account)
-        if let own = account.board, let team = account.team {
+        if let own = account.shownBoard(publicTeam: publicTeam, local: local), let team = account.team {
             BannerLine(color: account.isSample ? Theme.accent : BodyState.rested.color,
                        text: account.isSample ? "Sample account team. Invented names and numbers."
-                                              : "\(team.name), from your Vigil account. Names are shown to team members only.")
+                                              : "\(team.name), from your Vigil account. Names are shown to team members only."
+                                                + (own.people.contains { $0.alias.hasPrefix("s:") } ? " Sample members are stored participants from the public snapshot, not live." : ""))
             if own.people.isEmpty {
                 MessageCard(symbol: "person.3", title: "No readings on this board yet", message: "No member of this team has hours to show today.") { EmptyView() }
             } else {

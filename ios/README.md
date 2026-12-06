@@ -106,6 +106,8 @@ Signed in, the app:
 - shows whether your **band is linked** to the account. If it is not, "Link the band under my account's email" asks first, then links the band registered under the email you verified. Linking by Sensor Bio sign-in is done on the website only.
 - adds **My account's data** to Settings > Vigil live feed > Show, once a band is linked: the Now and My day screens then follow your own band through the website. The first load can take up to a minute.
 - adds your **teams** to the Team tab: a "Showing" menu switches between the public snapshot and each team's board. Members' names are the ones they chose on the website and are shown to team members only.
+- shows a team's **sample members**: stored participants the team's owner added on the website. They are drawn from the public snapshot, listed after the real members and marked "Sample" (for example "Participant A · Sample"); they are stored, not live.
+- shows **your account's names** for members on that board. A name you gave on the website comes first, then a name kept on this phone, then the alias. Account names are held in memory while you are signed in; they are never stored on the phone and never shown signed out. **Read only**: giving or changing an account name, and adding sample members, is done on the website. Dismissals and ratings are not synced; they stay on the phone.
 
 If any of these calls fails, the app says so in a short note and carries on as if signed out (for example, "My account's data" falls back to the live band).
 
@@ -279,11 +281,12 @@ One difference from the engine, also stated in the app: the engine gives a state
 
 | Thing | Status |
 | --- | --- |
-| Build and 81 unit tests | Pass (Xcode 27.2), from a fresh clone too |
+| Build and 83 unit tests | Pass (Xcode 27.2), from a fresh clone too |
 | One answer per screen | Now, My day, Calendar, Body, Team and Settings seen on the iPhone 16 simulator in light mode with the answer visible without scrolling (Body and Settings scroll for their later rows). Now also seen in dark mode. The Why sheet, a Body card's detail, "About these signals" and the Hour board were opened by launch argument; Why, the Body row and a Body card were also tapped. **Not tapped**: the Calendar and My day rows on Now, the ratings sheet, Your patterns, tapping an event open, the info lines, the Age and Sleep pages |
 | Sign-in: signed out | Seen in the simulator: the app starts, reads the publishable key from the website, shows "Sign in or create account", and every other screen is unchanged |
 | Sign-in: Clerk's screen | Seen opening in the simulator with an email field and "Continue with Google". **Nobody signed in**: no account was created and no password typed |
 | Sign-in: everything after signing in | **Not run with a real account.** Not checked: the website accepting the app's token, mode and age sync, linking a band, "My account's data", team boards, Google sign-in, sign-out, and staying signed in across launches. The screens were seen with an invented account (`-accountSample YES`) and the logic is unit-tested |
+| Sample members and account names on a team board | **Not seen on screen**: they need a real signed-in team. The rules (ids, cleaning, order, which name wins) are unit-tested against the website's shapes. If the extra call fails the board shows members only |
 | Sign-in on a real iPhone | **Not run** |
 | Dismissing a card, Undo, Hours we checked | Seen in the simulator with the invented sample. A stored participant's flagged card with the button was seen from the live website |
 | Your own names for participants | The Names screen and names on the Team tab seen in the simulator (names set by launch argument). **Typing a name, press-and-hold Rename, Reset and the Settings entry were not tapped** |
