@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import AgeField from "@/components/AgeField";
 import BodySignals from "@/components/BodySignals";
+import SelfRating from "@/components/SelfRating";
 import PatternsPanel from "@/components/PatternsPanel";
 import PersonView from "@/components/PersonView";
 import { Loading } from "@/components/Shell";
@@ -165,6 +166,15 @@ export default function MePage() {
         health={
           signals && myPatterns ? (
             <>
+              {signals.self_rating && (
+                <SelfRating
+                  spec={signals.self_rating}
+                  who="me"
+                  hour={last.t}
+                  predicted={last.kss ?? null}
+                  note={last.kss == null ? "Your own band's hours do not carry a prediction yet, so ratings are kept and compared once they do." : undefined}
+                />
+              )}
               <BodySignals
                 data={signals}
                 signals={null}
@@ -248,6 +258,15 @@ export default function MePage() {
       health={
         signals?.people[alias] ? (
           <>
+            {signals.self_rating && shownRows.length > 0 && (
+              <SelfRating
+                spec={signals.self_rating}
+                who={alias}
+                hour={shownRows[shownRows.length - 1].t}
+                predicted={shownRows[shownRows.length - 1].kss ?? null}
+                note={`This is the sample, so the prediction is ${person.label}'s for their newest hour, not yours.`}
+              />
+            )}
             <BodySignals data={signals} signals={signals.people[alias].signals} who={alias} note={`This is the sample, so "you" on these cards means ${person.label}.`} />
             <PatternsPanel map={data.map} patterns={signals.people[alias].patterns} data={signals} me name="You" note={`This is the sample, so these are ${person.label}'s ranges.`} />
           </>

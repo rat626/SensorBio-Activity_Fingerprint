@@ -9,6 +9,8 @@ export interface TeamSummary {
   role: "owner" | "member";
   owner: string;
   people: number;
+  /** Sample participants added to the team for a demo. */
+  samples?: number;
 }
 
 export interface Account {
@@ -23,6 +25,10 @@ export interface Account {
   mode?: "personal" | "team" | "both" | null;
   /** Ids of flagged Body signals events this person dismissed (lib/dismiss.ts). */
   dismissed?: string[];
+  /** This person's self-ratings of sleepiness (lib/rating.ts). */
+  ratings?: unknown[];
+  /** Names this person gave to members of teams they own (lib/nicknames.ts). Only they see them. */
+  nicknames?: Record<string, string>;
   can: { oauth: boolean; email: boolean };
   teams?: TeamSummary[];
   invites?: TeamSummary[];

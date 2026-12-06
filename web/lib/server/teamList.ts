@@ -9,6 +9,8 @@ export interface TeamSummary {
   role: "owner" | "member";
   owner: string;
   people: number;
+  /** Sample participants added to the team for a demo. Not counted in people. */
+  samples: number;
 }
 
 /** Teams this person owns or joined, and invitations waiting for an answer. */
@@ -20,6 +22,7 @@ export async function teamsFor(client: Clerk, user: User): Promise<{ teams: Team
     role: "owner",
     owner: displayName(user),
     people: t.members.length + 1,
+    samples: t.samples?.length ?? 0,
   }));
 
   const joined = meta.fm_member_of ?? [];
@@ -43,11 +46,11 @@ export async function teamsFor(client: Clerk, user: User): Promise<{ teams: Team
   for (const key of joined) {
     const hit = await lookup(key);
     // A team that was deleted, or one this person was removed from, drops out of the list.
-    if (hit && hit.team.members.includes(user.id)) teams.push({ key, name: hit.team.name, role: "member", owner: displayName(hit.owner), people: hit.team.members.length + 1 });
+    if (hit && hit.team.members.includes(user.id)) teams.push({ key, name: hit.team.name, role: "member", owner: displayName(hit.owner), people: hit.team.members.length + 1, samples: hit.team.samples?.length ?? 0 });
   }
   for (const key of invited) {
     const hit = await lookup(key);
-    if (hit) invites.push({ key, name: hit.team.name, role: "member", owner: displayName(hit.owner), people: hit.team.members.length + 1 });
+    if (hit) invites.push({ key, name: hit.team.name, role: "member", owner: displayName(hit.owner), people: hit.team.members.length + 1, samples: hit.team.samples?.length ?? 0 });
   }
   return { teams, invites };
 }

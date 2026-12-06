@@ -2,14 +2,16 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import BodySignals from "@/components/BodySignals";
 import PatternsPanel from "@/components/PatternsPanel";
 import PersonView from "@/components/PersonView";
 import { Loading } from "@/components/Shell";
+import { useAccount } from "@/lib/account";
 import { useData } from "@/lib/data";
 import { useLive } from "@/lib/live";
 import { useMode } from "@/lib/modeStore";
+import { nicknameId, teamIdOf } from "@/lib/nicknames";
 import { useSignals } from "@/lib/signals";
 import { dotText, personLabel, usualStates } from "@/lib/states";
 import { dayOf } from "@/lib/time";
@@ -22,6 +24,11 @@ export default function PersonPage() {
   // Team mode is about the people you look after, so a member's page leaves the personal calendar out.
   const { mode } = useMode();
   const signals = useSignals();
+  // Opened from a team the viewer owns ("?team=<key>"): their own name for this sample member is shown.
+  // The name lives in their account only, so the public page keeps "Participant A".
+  const { account } = useAccount();
+  const [teamKey, setTeamKey] = useState<string | null>(null);
+  useEffect(() => setTeamKey(new URLSearchParams(window.location.search).get("team")), []);
   const rows = useMemo(() => data?.timeline[alias] ?? [], [data, alias]);
   const person = data?.people.find((p) => p.alias === alias);
   const usual = useMemo(() => usualStates(person, rows), [person, rows]);
@@ -42,7 +49,11 @@ export default function PersonPage() {
       </section>
     );
   }
-  const name = personLabel(data.people, alias, current?.label);
+  const label = personLabel(data.people, alias, current?.label);
+  const team = teamKey ? account?.teams?.find((t) => t.key === teamKey) : undefined;
+  const nickId = team ? nicknameId("sample", alias, teamIdOf(team.key) ?? "") : null;
+  const mine = (nickId && account?.nicknames?.[nickId]) || null;
+  const name = mine ?? label;
   // Health cards are a personal view: Team mode leaves them out, like the calendar.
   const own = mode !== "team" ? signals?.people[alias] : undefined;
   return (
@@ -51,7 +62,7 @@ export default function PersonPage() {
       mode="member"
       name={name}
       dot={dotText(alias)}
-      eyebrow={`${name} · Sample team`}
+      eyebrow={team ? `${mine ? `${label} · ` : ""}Sample participant · ${team.name}` : `${name} · Sample team`}
       rows={rows}
       usual={usual}
       circadian={person?.circadian}
@@ -70,7 +81,7 @@ export default function PersonPage() {
         ) : undefined
       }
       action={
-        <Link href="/team" className="btn">
+        <Link href={team ? `/teams/${team.key}` : "/team"} className="btn">
           Back to team
         </Link>
       }

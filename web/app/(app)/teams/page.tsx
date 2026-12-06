@@ -41,6 +41,23 @@ export default function TeamsPage() {
     }
   };
 
+  const owns = (account.teams ?? []).some((t) => t.role === "owner");
+  const createPanel = (
+          <section className="panel">
+            <h2>Create a team</h2>
+            <p className="sub">Name it, then add members: an invite link for real people, or the sample participants for a demo.</p>
+            <form className="form-row" onSubmit={create}>
+              <label className="field">
+                Team name
+                <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Night shift, Ward 4" maxLength={60} required minLength={2} />
+              </label>
+              <button type="submit" className="btn btn-primary" disabled={busy || name.trim().length < 2}>
+                {busy ? "Creating…" : "Create team"}
+              </button>
+            </form>
+          </section>
+  );
+
   const sample = (
     <Link href="/team" className="team-card">
       <span className="status-pill">Sample</span>
@@ -55,7 +72,7 @@ export default function TeamsPage() {
         <div>
           <p className="eyebrow">Team</p>
           <h1>My teams</h1>
-          <p className="sub">A team is a group of people who agree to share their body states with each other, hour by hour.</p>
+          <p className="sub">People who agree to share their state for each hour with each other.</p>
         </div>
       </header>
 
@@ -110,6 +127,8 @@ export default function TeamsPage() {
             </section>
           )}
 
+          {!owns && createPanel}
+
           <div className="card-grid">
             {(account.teams ?? []).map((t) => (
               <Link key={t.key} href={`/teams/${t.key}`} className="team-card">
@@ -117,26 +136,16 @@ export default function TeamsPage() {
                 <h3>{t.name}</h3>
                 <p className="team-meta">
                   {t.people} {t.people === 1 ? "person" : "people"}
+                  {t.samples ? ` · ${t.samples} sample` : ""}
                   {t.role === "member" ? ` · owned by ${t.owner}` : ""}
                 </p>
+                {t.role === "owner" && <span className="team-card-action">Open to add members</span>}
               </Link>
             ))}
             {sample}
           </div>
 
-          <section className="panel">
-            <h2>Create a team</h2>
-            <p className="sub">You become its owner. Next you get an invite link to share, and you can invite people by email.</p>
-            <form className="form-row" onSubmit={create}>
-              <label className="field">
-                Team name
-                <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Night shift, Ward 4" maxLength={60} required minLength={2} />
-              </label>
-              <button type="submit" className="btn btn-primary" disabled={busy || name.trim().length < 2}>
-                {busy ? "Creating…" : "Create team"}
-              </button>
-            </form>
-          </section>
+          {owns && createPanel}
         </>
       )}
     </div>
