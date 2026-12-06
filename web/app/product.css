@@ -1814,3 +1814,53 @@ div.live-line p {
 .howto.age-detail {
   margin-top: 8px;
 }
+
+/* Ask about my day */
+.ask-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ask-form .input {
+  flex: 1 1 auto;
+}
+
+.ask-ideas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.ask-log {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ask-q {
+  margin: 0;
+  font-weight: 600;
+}
+
+.ask-a {
+  margin: 4px 0 0;
+  padding: 10px 14px;
+  background: var(--soft);
+  border-radius: 12px;
+  white-space: pre-wrap;
+}
+
+.ask-wait {
+  color: var(--muted);
+}
+
+@media (max-width: 560px) {
+  .ask-form {
+    flex-direction: column;
+  }
+}

@@ -129,6 +129,7 @@ export default function MePage() {
         current={{ state: last.state, live: fresh, reading_age_minutes: m.reading_age_minutes }}
         asOfDay={dayOf(m.as_of)}
         scaledBy="group"
+        sample={false}
         hrModerate={m.hr_moderate}
         ageNote={
           m.age != null
