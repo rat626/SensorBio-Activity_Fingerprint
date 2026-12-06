@@ -3,10 +3,13 @@ import SwiftUI
 struct NowView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// Launch argument `-openWhy YES` opens the Why sheet (for screenshots).
+    @State private var showWhy = UserDefaults.standard.bool(forKey: "openWhy")
 
     var body: some View {
         Page(title: "Now") {
             SourceBanner()
+                .toolbar { ToolbarItem(placement: .topBarTrailing) { AskEntry() } }
             if let snap = model.snapshot {
                 content(snap)
             } else {
@@ -30,20 +33,27 @@ struct NowView: View {
 
     @ViewBuilder
     private func content(_ snap: MySnapshot) -> some View {
-        let now = model.referenceNow
-        let forecast = model.forecast(at: now, stayAwakeUntil: now.addingTimeInterval(Double(OutlookBuilder.aheadHours + 1) * 3600),
-                                      through: now.addingTimeInterval(24 * 3600))
-        let second = snap.personLabel == "You"
-        let who = second ? "You" : (snap.personLabel == "Live band" ? "The band wearer" : snap.personLabel)
-        let outlook = OutlookBuilder.describe(who: who, second: second, state: snap.state, now: now, curve: forecast.curve, rows: snap.rows)
-        // For a stored snapshot the engine's own value for the newest hour is shown; live, the model at this minute.
-        let kss = snap.isLive ? forecast.curve.kss(at: now) : (snap.rows.last?.kss ?? forecast.curve.kss(at: now.addingTimeInterval(-1800)))
-
+        let f = NowFacts(model: model, snap: snap)
         if case .failed(let message) = model.loadState {
-            MessageCard(symbol: "wifi.exclamationmark", title: "Could not refresh", message: "\(message) Showing the last reading.", tint: BodyState.recovering.color)
+            BannerLine(color: BodyState.recovering.color, text: "Could not refresh. \(message) Showing the last reading.")
         }
-        hero(snap, now: now, outlook: outlook)
-        Card("Why") {
+        hero(snap, now: f.now, outlook: f.outlook, kss: f.kss)
+            .sheet(isPresented: $showWhy) {
+                InfoSheet("Why") { why(snap, f) }.environmentObject(model)
+            }
+        if let rating = model.signalsFile?.selfRating {
+            SelfRatingCard(rating: rating, predicted: snap.state == .asleep ? nil : f.kss)
+        }
+        if model.mode.tabs.contains(.calendar) { CalendarSummary() }
+        BodyEntry()
+        if model.mode.tabs.contains(.day) { DaySummary() }
+    }
+
+    /// Everything behind the answer: the reasons, the model's number and the readings.
+    @ViewBuilder
+    private func why(_ snap: MySnapshot, _ f: NowFacts) -> some View {
+        let outlook = f.outlook, forecast = f.forecast, kss = f.kss
+        Card("Why \(snap.state.label)") {
             Text(snap.state.meaning).font(.subheadline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
             ForEach(outlook.evidence, id: \.self) { line in
                 Text(line).font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
@@ -55,15 +65,10 @@ struct NowView: View {
                     Text(under).font(.footnote).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Text(basisText(snap.stateBasis, own: second)).font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+            Text(basisText(snap.stateBasis, own: f.second)).font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             Text("A pattern is a count of past hours, not a prediction. The model is a published group average, not a measurement of one person.")
                 .font(.caption2).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
         }
-        if let rating = model.signalsFile?.selfRating {
-            SelfRatingCard(rating: rating, predicted: snap.state == .asleep ? nil : kss)
-        }
-        BodyEntry()
-        AskEntry()
         Card("Predicted sleepiness") {
             if snap.state == .asleep {
                 Text("Not scored while asleep.").font(.subheadline).foregroundStyle(Theme.muted)
@@ -85,7 +90,7 @@ struct NowView: View {
                 Text("Not known yet: the model needs one sleep to start from.").font(.subheadline).foregroundStyle(Theme.muted)
             }
         }
-        numbers(snap, now: now, forecast: forecast)
+        numbers(snap, now: f.now, forecast: forecast)
         activeLineCard()
         if !snap.notes.isEmpty {
             Card("Good to know") {
@@ -111,55 +116,67 @@ struct NowView: View {
         }
     }
 
-    /// The top of the screen, in reading order: the state, one sentence, what to do.
-    private func hero(_ snap: MySnapshot, now: Date, outlook: Outlook) -> some View {
+    /// The top of the screen, in reading order: the state, what is next, what to do.
+    private func hero(_ snap: MySnapshot, now: Date, outlook: Outlook, kss: Double?) -> some View {
         let age = snap.reading?.ageMinutes(at: snap.isLive ? model.now : now)
         let stale = snap.isLive && (age ?? 0) > Science.staleReadingMinutes
         let plain = snap.state == .unknown
         let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
-        return VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 14) {
-                Image(systemName: snap.state.symbol).font(.title.weight(.semibold))
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: snap.state.symbol).font(.title2.weight(.semibold))
                     .foregroundStyle(plain ? Theme.ink : Color.white)
-                    .frame(width: 60, height: 60)
+                    .frame(width: 52, height: 52)
                     .background(snap.state.color, in: Circle())
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(snap.isLive ? "Right now" : "At the newest reading").font(.subheadline).foregroundStyle(Theme.muted)
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        if stale { Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true) }
+                        Text(snap.isLive ? "Reading \(Fmt.age(minutes: age))" + (stale ? ". The band may not have synced." : "")
+                                         : "Reading from \(Fmt.dayTime(snap.reading?.time ?? snap.asOf))")
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .font(.caption.weight(.medium))
+                    .foregroundStyle(stale ? BodyState.fatigued.color : Theme.muted)
                     Text(snap.state.label).font(.system(.largeTitle, design: .rounded, weight: .bold)).foregroundStyle(Theme.ink)
                         .lineLimit(2).minimumScaleFactor(0.6)
                 }
                 Spacer(minLength: 0)
+                Button { showWhy = true } label: {
+                    Label("Why", systemImage: "info.circle").font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 10).padding(.vertical, 6)
+                        .background(Theme.surface, in: Capsule())
+                }
+                .buttonStyle(.plain).foregroundStyle(Theme.accent)
+                .accessibilityHint("Shows the reasons and the numbers behind this")
             }
             Text(outlook.headline).font(.body.weight(.medium)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
             if snap.state != .asleep {
-                HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: "lightbulb.fill").foregroundStyle(Theme.accent).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("What to do").font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
-                        Text(outlook.advice ?? "Nothing to change for the next \(Science.horizonHours) hours.")
-                            .font(.subheadline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
-                    }
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: "lightbulb.fill").font(.footnote).foregroundStyle(Theme.accent).accessibilityHidden(true)
+                    Text(outlook.advice ?? "Nothing to change for the next \(Science.horizonHours) hours.")
+                        .font(.subheadline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
-                .padding(12)
-                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("What to do: " + (outlook.advice ?? "Nothing to change for the next \(Science.horizonHours) hours."))
+                if let kss {
+                    HStack(alignment: .center, spacing: 10) {
+                        Text("Predicted sleepiness").font(.caption).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.7)
+                        MiniKSSBar(kss: kss)
+                        Text("\(Fmt.kss(kss)) of 9").font(.subheadline.weight(.bold)).monospacedDigit()
+                            .foregroundStyle(kss >= Science.kssSevere ? BodyState.fatigued.color : Theme.ink)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Predicted sleepiness \(Fmt.kss(kss)) of 9. 7 or more is severe.")
+                }
             }
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Image(systemName: stale ? "exclamationmark.triangle.fill" : "clock").accessibilityHidden(true)
-                Text(snap.isLive ? "Reading \(Fmt.age(minutes: age))" + (stale ? ". The band may not have synced." : "")
-                                 : "Reading from \(Fmt.dayTime(snap.reading?.time ?? snap.asOf))")
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .font(.footnote.weight(.medium))
-            .foregroundStyle(stale ? BodyState.fatigued.color : Theme.muted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(18)
+        .padding(16)
         .background(snap.state.color.opacity(plain ? 0.35 : 0.16), in: shape)
         .background(Theme.surface, in: shape)
         .overlay(shape.stroke(snap.state.color.opacity(0.55), lineWidth: 1.5))
-        .accessibilityElement(children: .combine)
     }
 
     private func basisText(_ b: StateBasis, own: Bool) -> String {
@@ -216,5 +233,131 @@ struct NowView: View {
                     .font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+}
+
+/// What the Now screen and its Why sheet both work from.
+struct NowFacts {
+    var now: Date
+    var forecast: Forecast
+    var second: Bool
+    var outlook: Outlook
+    var kss: Double?
+
+    @MainActor
+    init(model: AppModel, snap: MySnapshot) {
+        now = model.referenceNow
+        forecast = model.forecast(at: now, stayAwakeUntil: now.addingTimeInterval(Double(OutlookBuilder.aheadHours + 1) * 3600),
+                                  through: now.addingTimeInterval(24 * 3600))
+        second = snap.personLabel == "You"
+        let who = second ? "You" : (snap.personLabel == "Live band" ? "The band wearer" : snap.personLabel)
+        outlook = OutlookBuilder.describe(who: who, second: second, state: snap.state, now: now, curve: forecast.curve, rows: snap.rows)
+        // For a stored snapshot the engine's own value for the newest hour is shown; live, the model at this minute.
+        kss = snap.isLive ? forecast.curve.kss(at: now) : (snap.rows.last?.kss ?? forecast.curve.kss(at: now.addingTimeInterval(-1800)))
+    }
+}
+
+/// The 1 to 9 scale as one thin bar with the severe line at 7, for a single row.
+struct MiniKSSBar: View {
+    var kss: Double
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let x = { (k: Double) in w * (k - 1) / 8 }
+            ZStack(alignment: .leading) {
+                Capsule().fill(Theme.track)
+                Capsule().fill(kss >= Science.kssSevere ? BodyState.fatigued.color : Theme.accent)
+                    .frame(width: max(6, x(min(9, max(1, kss)))))
+                Rectangle().fill(Theme.ink).frame(width: 2, height: 12).offset(x: x(Science.kssSevere) - 1)
+            }
+            .frame(maxHeight: .infinity)
+        }
+        .frame(height: 8)
+    }
+}
+
+/// Today's and tomorrow's events in one line. Tapping opens the Calendar tab.
+struct CalendarSummary: View {
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var calendar: CalendarStore
+
+    var body: some View {
+        let usingSample = model.source == .sample && (calendar.access != .granted || calendar.events.isEmpty)
+        let events: [CalEvent]? = usingSample ? CalendarStore.sampleEvents(day: model.now) : (calendar.access == .granted ? calendar.events : nil)
+        Button { model.tab = .calendar } label: {
+            if let events {
+                let f = model.calendarForecasts()
+                let today = Calendar.current.startOfDay(for: model.now)
+                let all = CalendarAdvisor.advise(events: events, dayStart: today, forecast: f.today, now: model.now, dayName: "today")
+                    + CalendarAdvisor.advise(events: events, dayStart: today.addingTimeInterval(24 * 3600), forecast: f.tomorrow, now: model.now, dayName: "tomorrow")
+                let flagged = all.filter { $0.status == .highRisk }
+                SummaryRow(symbol: "calendar", title: "Calendar",
+                           line: flagged.first.map { "\($0.event.title), \(CalendarAdvisor.range($0.event.start, $0.event.end))" }
+                               ?? (all.isEmpty ? "No timed events today or tomorrow." : "\(all.count) \(all.count == 1 ? "event" : "events") today and tomorrow."),
+                           tint: flagged.isEmpty ? Theme.accent : BodyState.fatigued.color) {
+                    if !flagged.isEmpty { Chip(text: "\(flagged.count) high risk", color: BodyState.fatigued.color, filled: true) }
+                    else if !all.isEmpty { Chip(text: "Clear", color: BodyState.rested.color) }
+                }
+            } else {
+                SummaryRow(symbol: "calendar", title: "Calendar",
+                           line: calendar.access == .denied ? "Calendar access is off." : "Check your events against predicted sleepiness.")
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens the Calendar tab")
+        .task(id: model.now.hourStart) { calendar.load(from: Calendar.current.startOfDay(for: model.now)) }
+    }
+}
+
+/// Today's predicted sleepiness as a small line. Tapping opens My day.
+struct DaySummary: View {
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        let ref = model.referenceNow
+        let dayStart = Calendar.current.startOfDay(for: ref)
+        let points = model.dayForecast().curve.points(from: dayStart, to: dayStart.addingTimeInterval(24 * 3600 + 1), step: 1800)
+        let awake = points.filter { !$0.asleep && $0.kss != nil }
+        let peak = awake.max { ($0.kss ?? 0) < ($1.kss ?? 0) }
+        Button { model.tab = .day } label: {
+            SummaryRow(symbol: "chart.xyaxis.line", title: "My day",
+                       line: peak.flatMap { p in p.kss.map { "Highest \(Fmt.kss($0)) of 9 at about \(Fmt.hour(p.date.hourStart))." } } ?? "No predicted sleepiness for today yet.") {
+                if awake.count > 1 { Sparkline(points: points, dayStart: dayStart, now: ref).frame(width: 84, height: 34) }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens My day")
+    }
+}
+
+/// Predicted sleepiness across one day with no axes: the line, the severe line at 7 and a dot for now.
+struct Sparkline: View {
+    var points: [SleepinessCurve.Point]
+    var dayStart: Date
+    var now: Date
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            let x = { (d: Date) in w * d.timeIntervalSince(dayStart) / (24 * 3600) }
+            let y = { (k: Double) in h * (1 - (min(9, max(1, k)) - 1) / 8) }
+            ZStack(alignment: .topLeading) {
+                Path { p in p.move(to: CGPoint(x: 0, y: y(Science.kssSevere))); p.addLine(to: CGPoint(x: w, y: y(Science.kssSevere))) }
+                    .stroke(BodyState.fatigued.color.opacity(0.7), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                Path { p in
+                    var pen = false
+                    for pt in points {
+                        guard !pt.asleep, let k = pt.kss else { pen = false; continue }
+                        let c = CGPoint(x: x(pt.date), y: y(k))
+                        if pen { p.addLine(to: c) } else { p.move(to: c); pen = true }
+                    }
+                }
+                .stroke(Theme.accent, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                if now >= dayStart, now < dayStart.addingTimeInterval(24 * 3600) {
+                    Rectangle().fill(Theme.ink.opacity(0.5)).frame(width: 1, height: h).offset(x: x(now))
+                }
+            }
+        }
+        .accessibilityHidden(true)
     }
 }

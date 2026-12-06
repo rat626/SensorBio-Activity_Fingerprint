@@ -19,54 +19,30 @@ struct BodyEntry: View {
     @State private var open = UserDefaults.standard.bool(forKey: "openBody")
 
     var body: some View {
-        Group {
+        Button { open = true } label: {
             switch model.bodyContent {
             case .ready(let file, let person):
                 let cards = SignalCard.cards(for: person, in: file, alias: model.followedAlias, dismissals: model.dismissals)
-                Button { open = true } label: {
-                    Card("Body signals and your patterns") {
-                        HStack(alignment: .top, spacing: 12) {
-                            VStack(alignment: .leading, spacing: 6) {
-                                if !cards.isEmpty {
-                                    Text(SignalCard.summary(cards)).font(.subheadline.weight(.medium)).foregroundStyle(Theme.ink)
-                                        .fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
-                                }
-                                if let headline = person.patterns?.headline {
-                                    Text(headline).font(.footnote).foregroundStyle(Theme.muted)
-                                        .fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
-                                }
-                                Text("Signals worth checking, from your own numbers.").font(.caption2).foregroundStyle(Theme.muted)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)
-                        }
-                    }
+                let flags = cards.filter(\.isOpenFlag).count
+                SummaryRow(symbol: "heart.text.square", title: "Body",
+                           line: cards.isEmpty ? (person.patterns?.headline ?? "Your patterns") : SignalCard.summary(cards),
+                           tint: flags > 0 ? BodyState.recovering.color : Theme.accent) {
+                    if flags > 0 { Chip(text: "\(flags) to check", color: BodyState.recovering.color) }
+                    else if !cards.isEmpty { Chip(text: "Clear", color: BodyState.rested.color) }
                 }
-                .buttonStyle(.plain)
-                .accessibilityHint("Opens body signals and your patterns")
             case .loading:
-                EmptyView()
+                SummaryRow(symbol: "heart.text.square", title: "Body", line: "Getting body signals…")
             case .unsupportedSource:
-                Card("Body signals and your patterns") { quiet(BodyContent.unsupportedText) }
+                SummaryRow(symbol: "heart.text.square", title: "Body", line: "Not available for this source yet.", tint: Theme.muted)
             case .liveWearer:
-                Card("Body signals and your patterns") {
-                    quiet(BodyContent.liveWearerText)
-                    Button("Look at a stored participant instead") { open = true }.font(.subheadline.weight(.medium))
-                }
+                SummaryRow(symbol: "heart.text.square", title: "Body", line: "Not for the live wearer yet. Look at a stored participant.", tint: Theme.muted)
             case .notAvailable, .noPerson:
-                Card("Body signals and your patterns") {
-                    quiet("Not available yet for \(model.snapshot?.personLabel ?? "this person"). Nothing is wrong: the Vigil engine has not published them here yet.")
-                }
+                SummaryRow(symbol: "heart.text.square", title: "Body", line: "Not available yet for \(model.snapshot?.personLabel ?? "this person").", tint: Theme.muted)
             }
         }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens body signals and your patterns")
         .navigationDestination(isPresented: $open) { BodyView() }
-    }
-
-    private func quiet(_ text: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "hourglass").foregroundStyle(Theme.muted).accessibilityHidden(true)
-            Text(text).font(.subheadline).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
-        }
     }
 }
 
