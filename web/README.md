@@ -204,3 +204,27 @@ Teams:
 Routes: `/api/account`, `/api/me/timeline`, `/api/sensorbio/{connect,callback,link}`, `/api/teams`,
 `/api/teams/<key>` and its `invite`, `join`, `leave` and `board`. Server code is in `lib/server/`.
 `tests/teams.test.ts` and `tests/timeline.test.ts` run these against stand-ins for Clerk and Sensor Bio.
+
+## Sign-in from the iPhone app
+
+The app signs in with Clerk's iOS SDK against the same Clerk instance as the website, so it is the same account:
+the same mode, age, band link, calendar and teams.
+
+- `GET /api/app/config` is public and answers `{ "auth": true|false, "clerk_publishable_key": "pk_..."|null }`.
+  The app reads it when it starts, so no key is committed. Only the publishable key can come out of this route
+  (`lib/server/appConfig.ts`); the secret key never leaves the server.
+- The app then sends the plain Clerk session token on every account request: `Authorization: Bearer <token>`
+  (Swift: `try await clerk.auth.getToken()`). It must be the ordinary session token, not one made from a JWT template.
+- Nothing else changes on the server. The account routes already ask Clerk who the caller is (`auth()` behind
+  `proxy.ts`), and Clerk reads the session token from the `__session` cookie for the browser or from the
+  `Authorization` header for the app. No route checks cookies, Origin or a CSRF token, except the two browser-only
+  Sensor Bio sign-in routes (`/api/sensorbio/connect` and `/callback`), which the app does not use.
+- Every rule is the same for the app as for the browser: `/api/me/*` only ever returns the caller's own data, the
+  team board gives states only, and a band is linked by an email the account has verified, never a typed one.
+- `tests/appAuth.test.ts` checks, with a made-up key pair, that the installed Clerk library accepts a session token
+  sent in the header with no cookie, and turns down a token it did not sign, an expired one, and a template token.
+
+In the Clerk dashboard the instance needs **Native API** switched on (Native applications page), and the iOS app
+registered there with its App ID Prefix and Bundle ID. That is a setting only the account owner can change.
+
+Not run with a real account: a real sign-in in the app followed by a real call to these routes.
