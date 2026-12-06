@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { MapData, NowPerson, Person } from "@/lib/types";
-import { stateDef } from "@/lib/states";
+import { dotText, personLabel, stateDef } from "@/lib/states";
 
 interface Props {
   map: MapData;
@@ -9,7 +9,6 @@ interface Props {
 }
 
 export default function RankList({ map, people, now }: Props) {
-  const label = (alias: string) => people.find((p) => p.alias === alias)?.label ?? `Participant ${alias}`;
   const ranked = [...now].sort((a, b) => b.hours_fatigued_today - a.hours_fatigued_today || a.alias.localeCompare(b.alias));
   const max = Math.max(1, ...ranked.map((p) => p.hours_fatigued_today));
   return (
@@ -19,10 +18,10 @@ export default function RankList({ map, people, now }: Props) {
         return (
           <li key={p.alias}>
             <Link href={`/person/${encodeURIComponent(p.alias)}`} className="rank-row">
-              <span className="avatar">{p.alias}</span>
+              <span className="avatar">{dotText(p.alias)}</span>
               <span className="rank-main">
                 <span className="rank-name">
-                  {label(p.alias)}
+                  {personLabel(people, p.alias, p.label)}
                   {p.live && <span className="badge badge-live">Live</span>}
                 </span>
                 <span className="rank-state">

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { layoutMap, MAP_H as H, MAP_W as W } from "@/lib/layout";
 import type { MapData, MapNode, Placement } from "@/lib/types";
-import { stateDef } from "@/lib/states";
+import { dotText, stateDef } from "@/lib/states";
 
 const SHELF = 76;
 
@@ -151,7 +151,7 @@ export default function StateMap({ map, placements, order, onSelect, focus, trai
               style={{ transform: `translate(${x}px, ${y}px)`, transition: animate ? undefined : "none" }}
               role={onSelect ? "link" : undefined}
               tabIndex={onSelect ? 0 : undefined}
-              aria-label={`Participant ${p.alias}, ${stateDef(map, p.state).label}${p.live ? ", live" : ""}`}
+              aria-label={`${p.label ?? `Participant ${p.alias}`}, ${stateDef(map, p.state).label}${p.live ? ", live" : ""}`}
               onClick={onSelect ? () => onSelect(p.alias) : undefined}
               onKeyDown={onSelect ? (e) => (e.key === "Enter" || e.key === " ") && onSelect(p.alias) : undefined}
             >
@@ -159,7 +159,7 @@ export default function StateMap({ map, placements, order, onSelect, focus, trai
               <circle r={DOT_R + 4.5} className="map-dot-halo" fill={stateDef(map, p.state).color} />
               <circle r={DOT_R} className="map-dot-body" />
               <text className="map-dot-letter" textAnchor="middle" dy="0.36em">
-                {p.alias}
+                {dotText(p.alias)}
               </text>
               {p.live && (
                 <g transform={`translate(0, ${-DOT_R - 16})`}>

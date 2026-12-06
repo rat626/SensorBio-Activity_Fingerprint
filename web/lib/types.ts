@@ -67,6 +67,8 @@ export interface NowPerson {
   live?: boolean;
   /** Minutes between this person's newest reading and as_of (or now, for a live reading). */
   reading_age_minutes?: number;
+  /** Display name, sent by the live route for a wearer who is not in people.json. */
+  label?: string;
   /** Time of this person's newest reading. */
   t?: string;
 }
@@ -86,6 +88,7 @@ export interface AllData {
 /** One dot on the map. */
 export interface Placement {
   alias: string;
+  label?: string;
   node: string | null;
   state: StateKey;
   live?: boolean;

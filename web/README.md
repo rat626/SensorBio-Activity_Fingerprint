@@ -41,3 +41,14 @@ The Room screen asks a live route once a minute and moves the dot marked Live.
 - The screen shows the reading's age. After two failed tries in a row it goes back to the snapshot and says so.
 - `lib/place.ts` has `placeReading(map, reading)`, which the route can use to put a raw reading on the nearest circle.
 - `NEXT_PUBLIC_LIVE=off` hides the Live dot. `NEXT_PUBLIC_LIVE_POLL_MS` changes how often it asks.
+
+## Calendar import
+
+On the Person screen, drop an `.ics` file (or choose one) exported from Apple, Google or Outlook calendar.
+
+- The file is parsed in the browser by `lib/ics.ts` and kept only in the tab's memory. Nothing is uploaded or stored.
+- Events are drawn above the day strip. Events in hours where the person is usually Fatigued get a "!" flag.
+- Days after the last recorded day that have events appear as extra tabs marked "forecast". Their strip shows the person's usual state at each hour.
+- The usual states come from `usual_states` in `people.json`, or from the timeline when that is missing.
+- `public/sample-calendar.ics` is an invented calendar behind the "Try a sample calendar" button.
+- Supported: timed and all-day events, time zones (IANA names and common Outlook names), events crossing midnight, daily, weekly, monthly and yearly repeats with `INTERVAL`, `COUNT`, `UNTIL`, `BYDAY` (weekly) and `EXDATE`. Not supported: edited single instances of a repeating event, and `BYDAY` rules on monthly repeats.

@@ -3,13 +3,16 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import DayStrip, { disagrees } from "@/components/DayStrip";
+import CalendarImport from "@/components/CalendarImport";
+import DayStrip, { disagrees, type StripEvent } from "@/components/DayStrip";
 import Legend from "@/components/Legend";
 import { Loading } from "@/components/Shell";
 import { useData } from "@/lib/data";
 import { ageLabel, useLive } from "@/lib/live";
-import { stateDef } from "@/lib/states";
-import { dayLabel, dayOf, hourLabel, hourOf } from "@/lib/time";
+import { useCalendar } from "@/lib/calendarStore";
+import { assignLanes, expandEvents, fatiguedHours } from "@/lib/ics";
+import { dotText, personLabel, stateDef, usualStates } from "@/lib/states";
+import { addDays, dayLabel, dayOf, hourLabel, hourOf, minutesLabel } from "@/lib/time";
 import type { TimelineRow } from "@/lib/types";
 
 export default function PersonPage() {
@@ -25,7 +28,33 @@ export default function PersonPage() {
     const set = new Set<string>(allRows.map((r) => dayOf(r.t)));
     return [...set].sort();
   }, [allRows]);
-  const activeDay = day ?? days[days.length - 1] ?? null;
+  const cal = useCalendar();
+  const asOfDay = data ? dayOf(data.now.as_of) : null;
+  const person = data?.people.find((p) => p.alias === alias);
+  const usual = useMemo(() => usualStates(person, allRows), [person, allRows]);
+  // Calendar events from the first recorded day to two weeks past the snapshot.
+  const occurrences = useMemo(() => {
+    if (!cal || !asOfDay) return [];
+    return expandEvents(cal.events, days[0] ?? addDays(asOfDay, -7), addDays(asOfDay, 14));
+  }, [cal, asOfDay, days]);
+  // Days that have events but no readings yet show the usual pattern as a forecast.
+  const forecastDays = useMemo(() => {
+    const lastData = days[days.length - 1] ?? "";
+    return [...new Set(occurrences.map((o) => o.day))].filter((d) => d > lastData).slice(0, 7);
+  }, [occurrences, days]);
+  const allDays = [...days, ...forecastDays];
+  const activeDay = day && allDays.includes(day) ? day : (days[days.length - 1] ?? forecastDays[0] ?? null);
+  const isForecast = !!activeDay && !days.includes(activeDay);
+  const stripEvents: StripEvent[] = useMemo(() => {
+    const todays = occurrences.filter((o) => o.day === activeDay);
+    const timed = todays.filter((o) => !o.allDay);
+    const lanes = assignLanes(timed);
+    return [
+      ...todays.filter((o) => o.allDay).map((occ) => ({ occ, lane: 0, flaggedHours: [] })),
+      ...timed.map((occ, i) => ({ occ, lane: lanes[i], flaggedHours: fatiguedHours(occ, usual) })),
+    ];
+  }, [occurrences, activeDay, usual]);
+  const flaggedTotal = useMemo(() => occurrences.filter((o) => fatiguedHours(o, usual).length > 0).length, [occurrences, usual]);
 
   const rows = useMemo(() => {
     const byHour: (TimelineRow | undefined)[] = Array(24).fill(undefined);
@@ -34,8 +63,7 @@ export default function PersonPage() {
   }, [allRows, activeDay]);
 
   if (!data) return <Loading error={error} />;
-  const { map, people, now } = data;
-  const person = people.find((p) => p.alias === alias);
+  const { map, now } = data;
   const current = live.people.find((p) => p.alias === alias);
   if (!person && allRows.length === 0 && !current) {
     return (
@@ -66,9 +94,9 @@ export default function PersonPage() {
   return (
     <div className="person">
       <section className="panel person-head">
-        <span className="avatar avatar-lg">{alias}</span>
+        <span className="avatar avatar-lg">{dotText(alias)}</span>
         <div className="person-title">
-          <p className="eyebrow">{person?.label ?? `Participant ${alias}`}</p>
+          <p className="eyebrow">{personLabel(data.people, alias, current?.label)}</p>
           <h1 className="state-word">
             <span className="swatch swatch-lg" style={{ background: currentState.color }} />
             {currentState.label}
@@ -90,9 +118,9 @@ export default function PersonPage() {
       <section className="panel">
         <div className="panel-head">
           <div>
-            <h2>{isToday ? "Today, midnight to now" : "Whole day"}</h2>
+            <h2>{isForecast ? "Upcoming day" : isToday ? "Today, midnight to now" : "Whole day"}</h2>
             <div className="day-tabs" role="tablist" aria-label="Day">
-              {days.map((d) => (
+              {allDays.map((d) => (
                 <button
                   key={d}
                   type="button"
@@ -105,6 +133,7 @@ export default function PersonPage() {
                   }}
                 >
                   {dayLabel(d)}
+                  {!days.includes(d) ? " (forecast)" : ""}
                 </button>
               ))}
             </div>
@@ -112,7 +141,7 @@ export default function PersonPage() {
           <Legend map={map} withAsleep />
         </div>
 
-        <DayStrip map={map} rows={rows} selected={selected} onSelect={setPicked} />
+        <DayStrip map={map} rows={rows} selected={selected} onSelect={setPicked} events={stripEvents} forecast={isForecast ? usual : null} />
 
         <div className="hour-detail" aria-live="polite">
           {sel && selected != null ? (
@@ -148,11 +177,51 @@ export default function PersonPage() {
               </dl>
             </>
           ) : (
-            <p className="sub">No readings for this day yet.</p>
+            <p className="sub">{isForecast ? "No readings for this day yet. The strip shows this person's usual state at each hour." : "No readings for this day yet."}</p>
           )}
         </div>
       </section>
 
+      <section className="panel">
+        <h2>Calendar</h2>
+        <p className="sub">
+          Events are checked against the hours this person is usually Fatigued. This is a rough forecast from a few days of data, not a prediction.
+        </p>
+        <CalendarImport
+          summary={cal ? `${occurrences.length} ${occurrences.length === 1 ? "event" : "events"} in range, ${flaggedTotal} in usually Fatigued hours` : null}
+        />
+        {cal && (
+          <>
+            <h3 className="cal-day">{activeDay ? dayLabel(activeDay) : ""}</h3>
+            {stripEvents.length === 0 ? (
+              <p className="sub">No events on this day. Pick another day above.</p>
+            ) : (
+              <ul className="event-list">
+                {stripEvents.map((e) => (
+                  <li key={e.occ.id} className={e.flaggedHours.length ? "is-flagged" : undefined}>
+                    <span className="event-time">{e.occ.allDay ? "All day" : `${minutesLabel(e.occ.startMin)} to ${minutesLabel(e.occ.endMin)}`}</span>
+                    <span className="event-name">{e.occ.summary}</span>
+                    <span className="event-verdict">
+                      {e.flaggedHours.length > 0 ? (
+                        <>
+                          <span className="event-flag" aria-hidden="true">!</span>
+                          Usually Fatigued at {e.flaggedHours.map((h) => hourLabel(h, true)).join(", ")}
+                        </>
+                      ) : e.occ.allDay ? (
+                        "Not checked"
+                      ) : (
+                        "No clash with usual Fatigued hours"
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+      </section>
+
+      {!isForecast && (
       <section className="panel">
         <h2>Hours in each state{activeDay ? `, ${dayLabel(activeDay)}` : ""}</h2>
         <div className="tiles">
@@ -175,6 +244,7 @@ export default function PersonPage() {
             : `In ${nDisagree} of ${present.length} hours the measured state differs from what sleep and wake times alone would suggest.`}
         </p>
       </section>
+      )}
     </div>
   );
 }
