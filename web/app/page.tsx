@@ -51,7 +51,9 @@ export default function RoomPage() {
       <aside className="panel side-panel">
         <h2>Hours in Fatigued today</h2>
         <p className="sub">
-          {fatigued} of {nowPeople.length} people are in Fatigued right now.
+          {nowPeople.every((p) => p.hours_fatigued_today === 0)
+            ? "Nobody has spent an hour in Fatigued today. People under the most load right now are listed first."
+            : `${fatigued} of ${nowPeople.length} people are in Fatigued right now.`}
         </p>
         <RankList map={map} people={people} now={nowPeople} />
       </aside>
