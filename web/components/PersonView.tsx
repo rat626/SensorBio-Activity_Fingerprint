@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import AskBox, { useAskEnabled } from "@/components/AskBox";
 import RingCard from "./RingCard";
+import SleepRing from "./SleepRing";
 import PlanBox, { type CheckedPlan } from "./PlanBox";
 import SectionCards, { type SectionCard } from "@/components/SectionCards";
 import CalendarImport from "@/components/CalendarImport";
@@ -773,6 +774,10 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
             {/* An old reading is spelled out in the panel below, so it is not said twice. */}
             {!(stale && outlook) && <p className="sub">{stateLine}</p>}
           </div>
+          {(() => {
+            const s = latestRow && !maybeAsleep && !stale ? sleepiness(latestRow) : null;
+            return s ? <SleepRing kss={s.kss} note="Karolinska Sleepiness Scale, 1 to 9, from the three-process model. 7 or more is severe sleepiness." /> : null;
+          })()}
           {action}
         </div>
         <div className="hero-grid">

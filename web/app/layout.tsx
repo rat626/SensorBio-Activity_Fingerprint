@@ -6,6 +6,7 @@ import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import { AUTH_ENABLED } from "@/lib/config";
 import "./product.css";
+import "./health.css";
 
 export const metadata: Metadata = {
   title: { default: "Vigil", template: "%s · Vigil" },
