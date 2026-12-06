@@ -11,3 +11,4 @@ Secrets.xcconfig
 *.secret.xcconfig
 .env
 .env.*
+Local.xcconfig

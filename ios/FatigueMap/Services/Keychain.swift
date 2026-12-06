@@ -11,6 +11,10 @@ enum Keychain {
         case oauthClientSecret = "sensorbio.oauth.clientSecret"
         case accessToken = "sensorbio.oauth.accessToken"
         case refreshToken = "sensorbio.oauth.refreshToken"
+        /// The code typed in Settings that the website asks for before it hands out an SDK token.
+        case bandPairingCode = "sensorbio.band.pairingCode"
+        /// The fixed id this phone registers with the Sensor Bio SDK, so re-pairing returns to the same SDK user.
+        case bandUserId = "sensorbio.band.userId"
     }
 
     private static let service = "com.fatiguemap.app"

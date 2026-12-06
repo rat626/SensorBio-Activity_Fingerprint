@@ -1,0 +1,13 @@
+// Signing settings for the app target.
+//
+// The defaults below build for the simulator with no team. To sign for your own iPhone
+// without editing the project, copy Local.example.xcconfig to Local.xcconfig and fill it in.
+// Local.xcconfig is ignored by git, so your team id is never committed, and it survives
+// `git pull` and `xcodegen generate`.
+FM_DEVELOPMENT_TEAM =
+FM_BUNDLE_ID = com.fatiguemap.app
+
+#include? "Local.xcconfig"
+
+DEVELOPMENT_TEAM = $(FM_DEVELOPMENT_TEAM)
+PRODUCT_BUNDLE_IDENTIFIER = $(FM_BUNDLE_ID)

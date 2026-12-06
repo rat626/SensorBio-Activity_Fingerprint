@@ -280,4 +280,96 @@ final class AppLogicTests: XCTestCase {
         XCTAssertEqual(FatigueMapChat().url.absoluteString, "https://fatigue-map-gamma.vercel.app/api/chat")
         XCTAssertEqual(ChatContextBuilder.history([("a", "b"), ("c", nil)]), [ChatTurn(role: "user", content: "a"), ChatTurn(role: "assistant", content: "b")])
     }
+
+    // MARK: Direct band
+
+    func testSDKTokenReplies() throws {
+        let ok = try SDKTokenService.parse(status: 200, data: Data(#"{"sdk_token":"sbst_test","organization_id":"org-1","expires_at":"2026-12-06T12:05:00Z"}"#.utf8))
+        XCTAssertEqual(ok.sdkToken, "sbst_test")
+        XCTAssertEqual(ok.organizationId, "org-1")
+        func error(_ status: Int, _ body: String = #"{"error":"x","message":"Said by the site."}"#) -> SDKTokenError? {
+            do { _ = try SDKTokenService.parse(status: status, data: Data(body.utf8)); return nil } catch { return error as? SDKTokenError }
+        }
+        XCTAssertEqual(error(401), .wrongCode("Said by the site."))
+        XCTAssertEqual(error(429), .slowDown("Said by the site."))
+        XCTAssertEqual(error(503), .notSetUp("Said by the site."))
+        XCTAssertTrue(error(503)?.errorDescription?.hasPrefix("Pairing is not switched on on the server yet.") ?? false)
+        let refused = error(502, #"{"error":"sdk_upstream_failed","message":"Sensor Bio refused to issue a pairing pass (status 403).","upstream_status":403}"#)
+        XCTAssertEqual(refused, .upstream("Sensor Bio refused to issue a pairing pass (status 403).", status: 403))
+        XCTAssertTrue(refused?.errorDescription?.contains("Sensor Bio status: 403") ?? false)
+        XCTAssertEqual(error(502, #"{"error":"sdk_upstream_failed","message":"Sensor Bio could not be reached.","upstream_status":null}"#),
+                       .upstream("Sensor Bio could not be reached.", status: nil))
+        XCTAssertEqual(error(404, "<html>"), .notSetUp(nil))
+        XCTAssertEqual(error(200, #"{"sdk_token":"","organization_id":"org"}"#), .badReply(nil))
+        // No expiry sent: five minutes from now.
+        let t0 = Date(timeIntervalSince1970: 1_000_000)
+        XCTAssertEqual(try SDKTokenService.parse(status: 200, data: Data(#"{"sdk_token":"sbst_x","organization_id":"o","expires_at":null}"#.utf8), now: t0).expiresAt,
+                       t0.addingTimeInterval(300))
+        let req = SDKTokenService.request(url: SDKTokenService().url, code: "c0de")
+        XCTAssertEqual(req.url?.absoluteString, "https://fatigue-map-gamma.vercel.app/api/sdk/token")
+        XCTAssertEqual(req.httpMethod, "POST")
+        XCTAssertEqual(req.value(forHTTPHeaderField: "x-pairing-code"), "c0de")
+        XCTAssertEqual(req.cachePolicy, .reloadIgnoringLocalCacheData)
+    }
+
+    func testBandEpochsAreMillisecondsOrSeconds() {
+        XCTAssertEqual(BandMapping.date(epoch: 1_796_500_000_000), Date(timeIntervalSince1970: 1_796_500_000))
+        XCTAssertEqual(BandMapping.date(epoch: 1_796_500_000), Date(timeIntervalSince1970: 1_796_500_000))
+    }
+
+    func testBandReadingsBecomeHourlyRecords() {
+        let now = at(6, 15.5)
+        var h = BandHistory()
+        h.hr = [BandSample(time: at(6, 13.1), value: 60), BandSample(time: at(6, 13.9), value: 70), BandSample(time: at(6, 14.5), value: 0)]
+        h.hrv = [BandSample(time: at(6, 13.5), value: 48)]
+        h.steps = [BandSample(time: at(6, 13.2), value: 300), BandSample(time: at(6, 13.7), value: 900)]
+        h.sleeps = [SleepEpisode(start: at(5, 23), end: at(6, 7))]
+        let recs = BandMapping.records(h, now: now, hours: 24)
+        XCTAssertEqual(recs.count, 24)
+        XCTAssertEqual(recs.last?.start, at(6, 15))
+        let one = recs.first { $0.start == at(6, 13) }
+        XCTAssertEqual(one, HourlyRecord(start: at(6, 13), hr: 65, rmssd: 48, steps: 1200, asleep: false))
+        let two = recs.first { $0.start == at(6, 14) }
+        XCTAssertEqual(two, HourlyRecord(start: at(6, 14), hr: nil, rmssd: nil, steps: 0, asleep: false))   // a 0 bpm reading is not a heart rate
+        XCTAssertEqual(recs.filter(\.asleep).count, 8)
+        h.steps = nil
+        XCTAssertNil(BandMapping.records(h, now: now, hours: 3).last?.steps)   // a failed read is not "no steps"
+    }
+
+    func testBandSnapshotSaysWhatIsMissing() throws {
+        let now = at(6, 15.5)
+        XCTAssertThrowsError(try BandMapping.snapshot(BandHistory(), liveHR: nil, liveHRV: nil, now: now, age: 25, sleepNeed: 8.16, groupModerateHR: nil, timeZone: tz))
+        // Heart rate only, from the live stream: no HRV, steps or sleep.
+        let snap = try BandMapping.snapshot(BandHistory(), liveHR: BandSample(time: now.addingTimeInterval(-60), value: 72), liveHRV: nil,
+                                            now: now, age: 25, sleepNeed: 8.16, groupModerateHR: nil, timeZone: tz)
+        XCTAssertEqual(snap.reading?.hr, 72)
+        XCTAssertNil(snap.reading?.rmssd)
+        XCTAssertTrue(snap.isLive)
+        XCTAssertEqual(snap.state, .unknown)   // no sleep, steps or HRV: nothing can honestly be said
+        XCTAssertTrue(snap.notes.contains { $0.contains("no HRV") })
+        XCTAssertTrue(snap.notes.contains { $0.contains("Steps could not be read") })
+        XCTAssertTrue(snap.notes.contains { $0.contains("No sleep") })
+        // 1,000 steps in the hour is Active by the steps rule, with no HRV needed.
+        var h = BandHistory()
+        h.steps = [BandSample(time: at(6, 15.2), value: 1400)]
+        h.hr = [BandSample(time: at(6, 15.3), value: 101)]
+        let active = try BandMapping.snapshot(h, liveHR: nil, liveHRV: nil, now: now, age: 25, sleepNeed: 8.16, groupModerateHR: nil, timeZone: tz)
+        XCTAssertEqual(active.state, .active)
+        XCTAssertEqual(active.reading?.time, at(6, 15.3))
+    }
+
+    func testBandIsNeverStartedInTheSimulator() async {
+        let band = await BandController()
+        let supported = await BandController.isSupported
+        XCTAssertFalse(supported)
+        await band.start(base: "https://example.invalid")
+        let started = await band.started
+        XCTAssertFalse(started)
+        do {
+            _ = try await band.snapshot(base: "https://example.invalid", now: Date(), age: 25, sleepNeed: 8.16, groupModerateHR: nil)
+            XCTFail("expected a clear error")
+        } catch {
+            XCTAssertTrue((error as? SourceError)?.errorDescription?.contains("Simulator") ?? false)
+        }
+    }
 }

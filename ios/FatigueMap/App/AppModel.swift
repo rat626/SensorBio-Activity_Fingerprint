@@ -16,7 +16,7 @@ enum DataSourceKind: String, CaseIterable, Identifiable {
         switch self {
         case .feed: return "The band reading the Fatigue Map website shows, checked once a minute. No sign-in."
         case .sensorBio: return "Your own readings from Sensor Bio, with your sign-in or a key you paste. States are worked out on this phone."
-        case .band: return "Straight from the band. Needs the Sensor Bio SDK, which this build does not include."
+        case .band: return "Straight from the band over Bluetooth, through the Sensor Bio SDK. Needs a pairing code and a real iPhone. Not yet proven against a band."
         case .sample: return "Invented numbers so you can try the app with no band and no network."
         }
     }
@@ -81,7 +81,7 @@ final class AppModel: ObservableObject {
     private let fixedNow: Date?
     private var pollTask: Task<Void, Never>?
     private let sensorBio = SensorBioSource()
-    let band: BandSource = SensorBioBand()
+    let band = BandController()
     /// States seen from the live feed while the app has been running, by hour.
     private var seenLive: [Date: BodyState] = [:]
 
@@ -130,7 +130,6 @@ final class AppModel: ObservableObject {
 
     private func recomputeAfterSettings() {
         // Age and sleep need feed the rules, so states worked out on the phone are redone.
-        guard source != .band else { return }
         Task { await refresh() }
     }
 
@@ -159,9 +158,7 @@ final class AppModel: ObservableObject {
             case .band:
                 await loadTeamIfNeeded()
                 guard bandEnabled else { throw SourceError.notConfigured("Direct band is switched off. Turn it on in Settings.") }
-                try await band.connect()
-                let reading = try await band.latestReading()
-                snap = MySnapshot(personLabel: "You", state: .unknown, stateBasis: .rules, reading: reading, isLive: true, asOf: now)
+                snap = try await band.snapshot(base: feedBase, now: now, age: age, sleepNeed: sleepNeed, groupModerateHR: groupModerateHR)
             }
             snapshot = source == .feed ? applyAge(to: snap) : snap
             loadState = .loaded

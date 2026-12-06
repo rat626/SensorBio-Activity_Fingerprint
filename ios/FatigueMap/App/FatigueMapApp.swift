@@ -21,6 +21,7 @@ struct FatigueMapApp: App {
 struct RootView: View {
     @EnvironmentObject private var model: AppModel
     @State private var showAgePrompt = false
+    @State private var showBand = false
 
     var body: some View {
         TabView(selection: $model.tab) {
@@ -30,7 +31,12 @@ struct RootView: View {
             CalendarView().tabItem { Label("Calendar", systemImage: "calendar") }.tag(AppTab.calendar)
             SettingsView().tabItem { Label("Settings", systemImage: "gearshape") }.tag(AppTab.settings)
         }
-        .onAppear { showAgePrompt = !UserDefaults.standard.bool(forKey: "agePromptSeen") }
+        .onAppear {
+            showAgePrompt = !UserDefaults.standard.bool(forKey: "agePromptSeen")
+            // Launch argument `-openBand YES` shows the Direct band screen (used for the README screenshot).
+            showBand = UserDefaults.standard.bool(forKey: "openBand")
+        }
+        .sheet(isPresented: $showBand) { NavigationStack { BandView(band: model.band) }.environmentObject(model) }
         .sheet(isPresented: $showAgePrompt) {
             AgePromptView { UserDefaults.standard.set(true, forKey: "agePromptSeen"); showAgePrompt = false }
                 .presentationDetents([.large])

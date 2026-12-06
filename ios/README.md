@@ -12,7 +12,7 @@ More screenshots are in [docs/screenshots](docs/screenshots). They show sample d
 
 ## Put it on your iPhone
 
-You need a Mac with Xcode 16 or later, an Apple ID (a free one works) and a cable.
+You need a Mac with Xcode 16.3 or later, an Apple ID (a free one works), a cable, and an iPhone on **iOS 18 or later**. Build from the folder you cloned, on branch `main`.
 
 1. Open `ios/FatigueMap.xcodeproj` in Xcode.
 2. Click the blue **FatigueMap** project at the top of the left bar, pick the **FatigueMap** target, then **Signing & Capabilities**.
@@ -28,7 +28,28 @@ Things to know about a free Apple ID:
 - The app stops opening after **7 days**. Plug in and press Run again to renew it.
 - No paid developer account is needed for anything the app does today.
 
-The app needs iOS 17 or later. The first launch asks your age, then opens on the Now tab.
+The app needs iOS 18 or later (the Sensor Bio SDK requires it; before the Bluetooth work it was iOS 17). The first build downloads the Sensor Bio SDK package from GitHub, so the Mac needs a connection. The first launch asks your age, then opens on the Now tab.
+
+### Keep your signing settings (do this once)
+
+Steps 3 and 4 above are saved inside the project file, and an update to the project can undo them. To set them once and keep them:
+
+1. In `ios/`, copy `Local.example.xcconfig` to `Local.xcconfig`.
+2. Put your Team ID and your own bundle identifier in it.
+
+`Local.xcconfig` is ignored by git, so your Team ID is never committed and `git pull` cannot touch it. With that file in place you can leave Team and Bundle Identifier alone in Xcode.
+
+### Updating
+
+```bash
+git pull
+```
+
+Then in Xcode: if it says the project changed on disk, choose **Use Version on Disk**, then Product > Clean Build Folder and Run. If `git pull` reports a conflict in `ios/FatigueMap.xcodeproj/project.pbxproj` (because Team or Bundle Identifier was changed in Xcode), run the line below to drop your local project edit and pull again. With `Local.xcconfig` set up you lose nothing.
+
+```bash
+git checkout -- ios/FatigueMap.xcodeproj/project.pbxproj
+```
 
 ## Choosing where the data comes from
 
@@ -38,7 +59,7 @@ Settings > **Data source** has four choices.
 | --- | --- | --- |
 | **Fatigue Map live feed** (default) | The band wearer the website is following, read from `https://fatigue-map-gamma.vercel.app/api/now` once a minute. You can also pick a stored participant, shown under an alias. | Nothing. This is the one to use for the live demo. |
 | **My Sensor Bio account** | Your own readings straight from the Sensor Bio API. The phone works out the states itself from the last 72 hours. | An API key, or an OAuth application. See below. |
-| **Direct band (Bluetooth)** | Not working yet. The switch and the code path are there, the connection is a stub. | The Sensor Bio SDK and an SDK key. See below. |
+| **Direct band (Bluetooth)** | The band read straight over Bluetooth by the Sensor Bio SDK. Built, but **never run against a band**. | A real iPhone, the pairing code, and reading the warning below. |
 | **Sample data** | Invented numbers, labelled as such on every screen. | Nothing. Works with no network. |
 
 ### My Sensor Bio account
@@ -61,16 +82,35 @@ No key, secret or token is in this repository or built into the app.
 
 ### Direct band (Bluetooth)
 
-This path is not finished. What the Sensor Bio iOS SDK docs say it needs:
+Built against Sensor Bio's iOS SDK (`SensorBioSDK` 7.0.0, a binary Swift package from `github.com/GetSensr-io/mobile_sensorbio_sdk_ios_binary`). **Nothing here has been run against a band.** It cannot run in the simulator. The first real test is on your iPhone.
 
-1. An organization **SDK Key** (starts `sbsk_`), created under Developer Settings on platform.sensorbio.com. It must stay on a server.
-2. A server route that calls `POST https://api.sensorbio.com/sdk/v1/token` with `Authorization: SDKKey …` and hands the phone the single-use `sdk_token` and the `organization_id`.
-3. The SDK itself: Swift package `https://github.com/GetSensr-io/mobile_sensorbio_sdk_ios_binary`, product `SensorBioSDK`. It needs **iOS 18** and Xcode 16.3, so the app's minimum iOS would rise from 17 to 18.
-4. In the app: fill in `SensorBioBand` in `FatigueMap/Services/BandSource.swift`. The Bluetooth permission text is already in Info.plist; the `bluetooth-central` background mode still has to be added.
+**Read this before pairing.** The SDK cannot sign in to the account you made in the official Sensor Bio app. Its docs say `registerUser` is "a register-or-login entry point" for users with "no Sensor Bio email/password": the first call for an id creates a separate user in your organization, and later calls sign that same user in. Pairing then does a "server registration" of the band to that user. The docs do not say whether the band leaves your current account. If it does, **the Fatigue Map live feed and the official app stop getting new readings from the band** until you pair it again in the official app. So do not try this shortly before a demo that depends on the live feed.
 
-Pairing steps, from the SDK docs: the app calls `registerUser`, then `beginPairing()`; the band appears in a list; you pick it; the band blinks and you press its button; the state becomes paired.
+What is safe: everything up to pressing the button on the band. The docs: "Nothing is persisted, registered, or reported to the server until the user confirms on the band."
 
-Not known: whether the band must first be removed from the official Sensor Bio app, and whether pairing it to an SDK user stops data reaching the account the website's live feed reads. Ask developers@sensorbio.com before trying this on a demo day.
+How it gets a token: the organization's SDK Key stays on the website's server. The phone sends a pairing code to `POST /api/sdk/token` and gets back a single-use token that lasts about five minutes. The app asks for one only when you tap Register, never in a loop, and never stores it. The pairing code is kept in the Keychain.
+
+#### Test steps on the phone
+
+1. Install the app on the iPhone (steps above). Close the official Sensor Bio app (swipe it away): a band talks to one app at a time.
+2. Settings > turn on **Direct band (Bluetooth)** > **Pair and status**. Allow Bluetooth when asked.
+3. **1. Pairing code**: type the code set on the server (`SDK_PAIRING_CODE`) and tap **Save code**. If the screen says "Pairing is not switched on on the server yet", the server has no code or key set.
+4. **2. Register**: tap **Register this phone**. You should see "This phone is registered with Sensor Bio." This creates a user with a random id starting `fatiguemap-`, visible in the Sensor Bio dashboard. It does not touch the band. If it fails, the message says why; for "Sensor Bio status: …", report that number.
+5. **3. Pair**: tap **Pair a band…**, read the question, tap **Scan for bands**. Pick your band from the list. The band blinks: press its button. You should see "… is paired". To back out, tap Cancel before pressing the button.
+6. Keep the app open for a few minutes while the first sync runs. The status line shows "syncing" with a percentage, and the "Now" section of that screen shows heart rate from the band once it streams.
+7. Tap **Use Direct band as the data source**, then open the Now tab.
+
+What you should see on the Now tab: "Direct band (Bluetooth) · You", a heart rate, and a state. Early on the state is limited, and the "Good to know" card says why: Rested, Recovering and Fatigued need HRV and 24 usable waking hours of your own history; with less, only Active and the sleep-timing states can show, and with no sleep from the band yet it says "No clear state".
+
+Go back to the live feed at any time: Settings > Data source > **Fatigue Map live feed**, or the **Go back to the live feed** button on the Direct band screen. The source is only a display choice; switching it does not change the pairing.
+
+Undo the pairing: Direct band screen > **Sign out and unlink the band** (the SDK docs: sign-out "unlinks the paired device from the account server-side"). Then open the official Sensor Bio app and pair the band there again, and wait for it to sync. The live feed follows once the official app has synced. **Forget the band on this phone** only removes it from this app.
+
+Things that may go wrong, and what they mean:
+
+- "Sensor Bio refused to link this band…" or "no active device subscription": the new SDK user has no subscription for this band. Sensor Bio would have to enable it, or supply an activation code. Go back to the live feed.
+- "No band was found": the band is still connected to the official app or another phone, or is out of range.
+- Heart rate shows but HRV never does: the SDK documents an HRV stream and stored rMSSD points, but how often the band produces them outside sleep is not known.
 
 ## Calendar
 
@@ -94,7 +134,7 @@ The model and the rules are a port of the Python in `engine/`. Every constant is
 
 `FatigueMapTests/python_reference.json` holds outputs from the Python engine (`engine.alertness` and `engine.labels`) for made-up inputs: the model's building blocks at many inputs, a 54-hour run with two sleeps through `add_alertness`, and the state rules on a grid of inputs. It contains no participant data. `ScienceTests.swift` asserts the Swift code gives the same numbers. If the engine changes, produce the file again from the engine and re-run the tests.
 
-`AppLogicTests.swift` covers decoding the website's files, the Sensor Bio parsers, the OAuth helpers, the sleep plan, the calendar advice, the age line and the chat request.
+`AppLogicTests.swift` covers decoding the website's files, the Sensor Bio parsers, the OAuth helpers, the sleep plan, the calendar advice, the age line, the chat request, the SDK token replies, and the mapping from band readings to the app's hourly table.
 
 Run everything:
 
@@ -108,7 +148,7 @@ One difference from the engine, also stated in the app: the engine gives a state
 
 | Thing | Status |
 | --- | --- |
-| Build and 31 unit tests | Pass (Xcode 27.2) |
+| Build and 36 unit tests | Pass (Xcode 27.2), from a fresh clone too |
 | All five tabs, age prompt, light and dark mode | Seen running on an iPhone 16 simulator (iOS 26.5) and an iPhone 17 Pro Max simulator (iOS 26.5) |
 | Live feed | Seen showing a real, recent reading for the live band wearer, and the stored participants under aliases |
 | Sample data | Seen on every tab |
@@ -116,15 +156,17 @@ One difference from the engine, also stated in the app: the engine gives a state
 | Ask about my day | One question asked and answered in the simulator with sample data |
 | My Sensor Bio account with an API key | **Not run against the real API.** Request building and response parsing are unit-tested against the documented shapes only |
 | OAuth sign-in | **Not run.** No client id or secret was available |
-| Direct band (Bluetooth) | **Not built past a stub.** Cannot run in a simulator |
+| Direct band (Bluetooth): registering, pairing, syncing, reading | **Not run.** Compiles against the SDK for iPhone and simulator. Needs a real iPhone and band. In the simulator it is switched off and says so |
+| The website's SDK token route from the phone | **Not run.** Reply parsing is unit-tested against the documented shapes |
+| Whether pairing takes the band off the current account | **Unknown.** Not stated in Sensor Bio's docs |
 | A real iPhone | **Not run.** Only simulators were available. An unsigned build for the iPhone architecture compiles |
-| iOS 17 and 18 | **Not run.** The target is iOS 17, but only an iOS 26.5 simulator was installed |
+| iOS 18 | **Not run.** The minimum is iOS 18, but only an iOS 26.5 simulator was installed |
 | Notification before a flagged event | **Not checked.** The code schedules it; delivery was not observed |
 | Background refresh | Not built. The app refreshes once a minute while open |
 
 ## For developers
 
-The project file is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen). After adding or removing a file, run `xcodegen generate` inside `ios/`.
+The project file is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen). After adding or removing a file, run `xcodegen generate` inside `ios/`. Team and bundle identifier come from `Signing.xcconfig`, which includes the optional `Local.xcconfig`, so regenerating does not lose them.
 
 Launch arguments, used for the screenshots:
 
@@ -136,4 +178,5 @@ Launch arguments, used for the screenshots:
 | `-fixedNow 2026-12-06T19:40:00-06:00` | Freeze the clock (sample data) |
 | `-agePromptSeen YES` | Skip the first-launch age question |
 | `-ask "question"` | Open the assistant and ask |
+| `-openBand YES` | Show the Direct band screen |
 | `-seedCalendar YES` | Simulator debug builds only: add "Test:" events to the simulator's calendar |

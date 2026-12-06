@@ -10,12 +10,17 @@
 		08A9DD7FD7929E952FAE0099 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 96DFFBC235B734B66E5BC5D9 /* Assets.xcassets */; };
 		0D71C1DBED84BCDCACBDAF4F /* ThreeProcessModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D881F46C42101DF0C63510A /* ThreeProcessModel.swift */; };
 		12B2D5E333849C3C8515C48C /* python_reference.json in Resources */ = {isa = PBXBuildFile; fileRef = 41198BFAD68293DDB46DD689 /* python_reference.json */; };
+		231753968BA54B94C78B72C2 /* BandMapping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98009E15BB8BC6FFE8BD7833 /* BandMapping.swift */; };
 		2A73C44F55B88A38EB5BC88C /* AskView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEAB12C0851FAAC10B7E313F /* AskView.swift */; };
 		363FC5A7FD62C073E269ABF9 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4069BEFB1F7C8D730C8831FB /* AppModel.swift */; };
 		48C70A97DC9A46F507BFEA27 /* Pipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBC17C0892DEAD3FFA24DA08 /* Pipeline.swift */; };
+		4B4177BE3439AB8B116D2D28 /* BandController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9272B7D12889182401FC9E5 /* BandController.swift */; };
+		4D2934120DFBB964ADE8AD33 /* SDKTokenService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DAEF0F195A07E88A513AEA6 /* SDKTokenService.swift */; };
+		4D6CEC358BBFADB7CC835F43 /* SensorBioSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 2223C3EAAEDF48753E840E6A /* SensorBioSDK */; };
 		5115A9D02EB452FDD97C8E4F /* EventNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FB07BF16919D795E6B9DC84 /* EventNotifier.swift */; };
 		53C6D0CCDA38FF2384350A9F /* SleepPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A3C6B7C5F97C085E8926FA2 /* SleepPlan.swift */; };
 		54EA675563CD1710363CC01A /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EEC12A2310004424A268F7B /* Keychain.swift */; };
+		5D08B4BF2DBAF4C8F6D87FAA /* BandView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB91CC1A97D8148BF9D02220 /* BandView.swift */; };
 		62BD707601E1353F41C60ADF /* ScienceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00F7FA051B75D64D935A1980 /* ScienceTests.swift */; };
 		6491E52FBE0C7BC0208E4E45 /* SampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03A8547BDD28064EF75A05D2 /* SampleData.swift */; };
 		6629AE64E33D3A9DB4DC5671 /* AgeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AB8C35FBEE06ED8531ABD77 /* AgeViews.swift */; };
@@ -29,7 +34,6 @@
 		A645CB5AD32B77FB31717B34 /* FeedModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 154BC27FF63F3EEA01D7EC35 /* FeedModels.swift */; };
 		ADAA4261BF055F73280832CE /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA6ADFB8E24C900E5EC34EEA /* SettingsView.swift */; };
 		B825C7074102B0325F2706AD /* CalendarAdvisor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6616788AE4338BCA31BD87BF /* CalendarAdvisor.swift */; };
-		C08A7E08E179B110ACD43A0D /* BandSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AFE6A6C028BADA4C0D6774E /* BandSource.swift */; };
 		C53D673F98B905C5EBB0170F /* SourcesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E99B49AF2135F8C92F88C31 /* SourcesView.swift */; };
 		CA0111F83727C11BC9F1D29C /* FatigueMapApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F688DD0821B92CC7803F3944 /* FatigueMapApp.swift */; };
 		CBA8D0F793EA9B4CE95CC584 /* CalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00BB6A82D7AB77C9110D97B /* CalendarView.swift */; };
@@ -63,7 +67,6 @@
 		4069BEFB1F7C8D730C8831FB /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		41198BFAD68293DDB46DD689 /* python_reference.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = python_reference.json; sourceTree = "<group>"; };
 		47828D6ECE10322792F4F0E7 /* AppLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogicTests.swift; sourceTree = "<group>"; };
-		4AFE6A6C028BADA4C0D6774E /* BandSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BandSource.swift; sourceTree = "<group>"; };
 		4E99B49AF2135F8C92F88C31 /* SourcesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourcesView.swift; sourceTree = "<group>"; };
 		60D5DC604320416E66664318 /* FatigueMapTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FatigueMapTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		6616788AE4338BCA31BD87BF /* CalendarAdvisor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarAdvisor.swift; sourceTree = "<group>"; };
@@ -74,13 +77,16 @@
 		881F6C068C11E8F7A735C469 /* OAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OAuth.swift; sourceTree = "<group>"; };
 		8B9D204B2C6DF36C5D4B1E7B /* ChatService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatService.swift; sourceTree = "<group>"; };
 		96DFFBC235B734B66E5BC5D9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		98009E15BB8BC6FFE8BD7833 /* BandMapping.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BandMapping.swift; sourceTree = "<group>"; };
 		980D1436351F37FF57F8AEE2 /* Outlook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Outlook.swift; sourceTree = "<group>"; };
+		9DAEF0F195A07E88A513AEA6 /* SDKTokenService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SDKTokenService.swift; sourceTree = "<group>"; };
 		9EEC12A2310004424A268F7B /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
 		9FB07BF16919D795E6B9DC84 /* EventNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventNotifier.swift; sourceTree = "<group>"; };
 		A00BB6A82D7AB77C9110D97B /* CalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarView.swift; sourceTree = "<group>"; };
 		A400CC91E360525ACBB14318 /* DayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayView.swift; sourceTree = "<group>"; };
 		A8745C4AB317261DE1D7861B /* SensorBioClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorBioClient.swift; sourceTree = "<group>"; };
 		AA8CDC3D443BBCE1A3C09034 /* FeedClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedClient.swift; sourceTree = "<group>"; };
+		AB91CC1A97D8148BF9D02220 /* BandView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BandView.swift; sourceTree = "<group>"; };
 		B84F74F64557634FE1E84244 /* CalendarStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarStore.swift; sourceTree = "<group>"; };
 		D3ED9565579929384E654C02 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		DA48A3F6E78B178EE5CE035E /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
@@ -88,8 +94,21 @@
 		EA4F210FB196AA2A5E2D2444 /* TeamBoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamBoardView.swift; sourceTree = "<group>"; };
 		EA6ADFB8E24C900E5EC34EEA /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		F688DD0821B92CC7803F3944 /* FatigueMapApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FatigueMapApp.swift; sourceTree = "<group>"; };
+		F9272B7D12889182401FC9E5 /* BandController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BandController.swift; sourceTree = "<group>"; };
 		FEAB12C0851FAAC10B7E313F /* AskView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskView.swift; sourceTree = "<group>"; };
+		"TEMP_9F368865-6343-4270-8CA5-F82C16A9E2E3" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		6B3088024A0FFB3A2B8AB8DA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4D6CEC358BBFADB7CC835F43 /* SensorBioSDK in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		0502DEF8BBD3886E9869368F /* App */ = {
@@ -162,6 +181,7 @@
 			children = (
 				6AB8C35FBEE06ED8531ABD77 /* AgeViews.swift */,
 				FEAB12C0851FAAC10B7E313F /* AskView.swift */,
+				AB91CC1A97D8148BF9D02220 /* BandView.swift */,
 				A00BB6A82D7AB77C9110D97B /* CalendarView.swift */,
 				DA48A3F6E78B178EE5CE035E /* Components.swift */,
 				A400CC91E360525ACBB14318 /* DayView.swift */,
@@ -185,7 +205,8 @@
 		DE55F6F751BC20BAFDBAA068 /* Services */ = {
 			isa = PBXGroup;
 			children = (
-				4AFE6A6C028BADA4C0D6774E /* BandSource.swift */,
+				F9272B7D12889182401FC9E5 /* BandController.swift */,
+				98009E15BB8BC6FFE8BD7833 /* BandMapping.swift */,
 				8B9D204B2C6DF36C5D4B1E7B /* ChatService.swift */,
 				AA8CDC3D443BBCE1A3C09034 /* FeedClient.swift */,
 				154BC27FF63F3EEA01D7EC35 /* FeedModels.swift */,
@@ -193,6 +214,7 @@
 				D3ED9565579929384E654C02 /* Models.swift */,
 				881F6C068C11E8F7A735C469 /* OAuth.swift */,
 				03A8547BDD28064EF75A05D2 /* SampleData.swift */,
+				9DAEF0F195A07E88A513AEA6 /* SDKTokenService.swift */,
 				A8745C4AB317261DE1D7861B /* SensorBioClient.swift */,
 			);
 			path = Services;
@@ -206,6 +228,14 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
+		"TEMP_44A12EF4-1B5F-46FE-90B2-24D023F37002" /* ios */ = {
+			isa = PBXGroup;
+			children = (
+				"TEMP_9F368865-6343-4270-8CA5-F82C16A9E2E3" /* Signing.xcconfig */,
+			);
+			path = ios;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -215,6 +245,7 @@
 			buildPhases = (
 				7651CA2AEE6CB4C37C6A2F4D /* Sources */,
 				EF13BB69BEDB5EBDF38E7699 /* Resources */,
+				6B3088024A0FFB3A2B8AB8DA /* Frameworks */,
 			);
 			buildRules = (
 			);
@@ -222,6 +253,7 @@
 			);
 			name = FatigueMap;
 			packageProductDependencies = (
+				2223C3EAAEDF48753E840E6A /* SensorBioSDK */,
 			);
 			productName = FatigueMap;
 			productReference = 83F85C42E1715B6D2A3A596F /* FatigueMap.app */;
@@ -256,11 +288,11 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					9A47DF2CE928C5194F83548E = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = "$(FM_DEVELOPMENT_TEAM)";
 						ProvisioningStyle = Automatic;
 					};
 					CF961B1A9A08B1B858F0B859 = {
-						DevelopmentTeam = "";
+						DevelopmentTeam = "$(FM_DEVELOPMENT_TEAM)";
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -274,6 +306,9 @@
 			);
 			mainGroup = 9D4EBE49A1045FD9CAB3C829;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				0BF7CBFB837F6228AFF2C4E9 /* XCRemoteSwiftPackageReference "mobile_sensorbio_sdk_ios_binary" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 526C8B1223F9987B0F1B5F25 /* Products */;
 			projectDirPath = "";
@@ -321,7 +356,9 @@
 				6629AE64E33D3A9DB4DC5671 /* AgeViews.swift in Sources */,
 				363FC5A7FD62C073E269ABF9 /* AppModel.swift in Sources */,
 				2A73C44F55B88A38EB5BC88C /* AskView.swift in Sources */,
-				C08A7E08E179B110ACD43A0D /* BandSource.swift in Sources */,
+				4B4177BE3439AB8B116D2D28 /* BandController.swift in Sources */,
+				231753968BA54B94C78B72C2 /* BandMapping.swift in Sources */,
+				5D08B4BF2DBAF4C8F6D87FAA /* BandView.swift in Sources */,
 				B825C7074102B0325F2706AD /* CalendarAdvisor.swift in Sources */,
 				A4E0CB32EAE833D172B56FB8 /* CalendarStore.swift in Sources */,
 				CBA8D0F793EA9B4CE95CC584 /* CalendarView.swift in Sources */,
@@ -339,6 +376,7 @@
 				96B509AC09FE06A34658AAF6 /* OAuth.swift in Sources */,
 				F0731A406A7FC0A6F0384CD6 /* Outlook.swift in Sources */,
 				48C70A97DC9A46F507BFEA27 /* Pipeline.swift in Sources */,
+				4D2934120DFBB964ADE8AD33 /* SDKTokenService.swift in Sources */,
 				6491E52FBE0C7BC0208E4E45 /* SampleData.swift in Sources */,
 				936FD0576629B68A03A616E0 /* SensorBioClient.swift in Sources */,
 				ADAA4261BF055F73280832CE /* SettingsView.swift in Sources */,
@@ -363,6 +401,7 @@
 /* Begin XCBuildConfiguration section */
 		43A75EFF7565AB1CD831FD7C /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = "TEMP_9F368865-6343-4270-8CA5-F82C16A9E2E3" /* Signing.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
@@ -371,7 +410,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.fatiguemap.app.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(FM_BUNDLE_ID).tests";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FatigueMap.app/FatigueMap";
@@ -415,7 +454,6 @@
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = "";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -426,7 +464,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
@@ -440,6 +478,7 @@
 		};
 		934AB2BEEF378DE79E6A8C76 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = "TEMP_9F368865-6343-4270-8CA5-F82C16A9E2E3" /* Signing.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -451,7 +490,6 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.fatiguemap.app;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -459,6 +497,7 @@
 		};
 		938BCDF222EDF84ED5B1B790 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = "TEMP_9F368865-6343-4270-8CA5-F82C16A9E2E3" /* Signing.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -470,7 +509,6 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.fatiguemap.app;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -478,6 +516,7 @@
 		};
 		A5B1EC023811759E6291B704 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = "TEMP_9F368865-6343-4270-8CA5-F82C16A9E2E3" /* Signing.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
@@ -486,7 +525,7 @@
 					"@executable_path/Frameworks",
 					"@loader_path/Frameworks",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.fatiguemap.app.tests;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(FM_BUNDLE_ID).tests";
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/FatigueMap.app/FatigueMap";
@@ -530,7 +569,6 @@
 				COPY_PHASE_STRIP = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = "";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
@@ -547,7 +585,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
 				MARKETING_VERSION = 1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
@@ -591,6 +629,25 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		0BF7CBFB837F6228AFF2C4E9 /* XCRemoteSwiftPackageReference "mobile_sensorbio_sdk_ios_binary" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/GetSensr-io/mobile_sensorbio_sdk_ios_binary.git";
+			requirement = {
+				kind = exactVersion;
+				version = 7.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		2223C3EAAEDF48753E840E6A /* SensorBioSDK */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0BF7CBFB837F6228AFF2C4E9 /* XCRemoteSwiftPackageReference "mobile_sensorbio_sdk_ios_binary" */;
+			productName = SensorBioSDK;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 986D10D9C7A12E235C12B0D2 /* Project object */;
 }

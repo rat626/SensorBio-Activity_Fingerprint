@@ -254,6 +254,10 @@ enum Pipeline {
                 if let state = StateRules.ruleState(inputs) {
                     row.state = state
                     row.basis = (baseline == nil && state != .active) ? .sleepOnly : .rules
+                } else if baseline == nil, hoursAwake[i] == nil {
+                    // No sleep has been seen yet, so even the sleep-timing baseline has nothing to go on.
+                    row.state = .unknown
+                    row.basis = .sleepOnly
                 } else if baseline == nil {
                     row.state = StateRules.sleepOnlyState(asleep: false, hoursAwake: hoursAwake[i], sleepHours: lastSleepHours[i], sleepNeed: sleepNeed)
                     row.basis = .sleepOnly
