@@ -875,7 +875,7 @@ final class SignalsTests: XCTestCase {
         XCTAssertEqual(VoiceInput.problem(speech: .allowed, microphone: .denied, recognizerAvailable: true), .microphoneDenied)
         XCTAssertEqual(VoiceInput.problem(speech: .restricted, microphone: .notAsked, recognizerAvailable: true), .restricted)
         XCTAssertEqual(VoiceInput.problem(speech: .allowed, microphone: .allowed, recognizerAvailable: false), .recognizerUnavailable)
-        for p in [VoiceInput.Problem.speechDenied, .microphoneDenied, .restricted, .recognizerUnavailable, .noMicrophone, .couldNotStart] {
+        for p in [VoiceInput.Problem.speechDenied, .microphoneDenied, .restricted, .recognizerUnavailable, .noMicrophone, .couldNotStart, .heardNothing] {
             XCTAssertTrue(VoiceInput.message(p).contains("You can still type"), "\(p)")
         }
         XCTAssertTrue(VoiceInput.message(.speechDenied).contains("Speech Recognition"))

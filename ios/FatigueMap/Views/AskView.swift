@@ -232,7 +232,7 @@ struct AskView: View {
 @MainActor
 final class VoiceInput: ObservableObject {
     enum Permission: Equatable { case allowed, denied, restricted, notAsked }
-    enum Problem: Equatable { case speechDenied, microphoneDenied, restricted, recognizerUnavailable, noMicrophone, couldNotStart }
+    enum Problem: Equatable { case speechDenied, microphoneDenied, restricted, recognizerUnavailable, noMicrophone, couldNotStart, heardNothing }
 
     @Published private(set) var listening = false
     @Published private(set) var transcript = ""
@@ -264,6 +264,7 @@ final class VoiceInput: ObservableObject {
         case .restricted: return "Voice to text is not allowed on this iPhone. You can still type your question."
         case .recognizerUnavailable: return "Voice to text is not available right now. You can still type your question."
         case .noMicrophone: return "No microphone was found. You can still type your question."
+        case .heardNothing: return "Voice to text stopped before any words were heard. Tap Speak to try again. You can still type your question."
         case .couldNotStart: return "Voice to text could not start. You can still type your question."
         }
     }
@@ -320,11 +321,15 @@ final class VoiceInput: ObservableObject {
             tapped = true
             engine.prepare()
             try engine.start()
-            task = Self.recognise(recognizer, request) { [weak self] words, finished in
+            task = Self.recognise(recognizer, request) { [weak self] words, finished, failed in
                 Task { @MainActor in
                     guard let self, self.listening else { return }
                     if let words { self.transcript = words }
-                    if finished { self.stop() }
+                    guard finished else { return }
+                    let silent = self.transcript.isEmpty
+                    self.stop()
+                    // Never end without a word: say so when nothing was heard.
+                    if failed && silent { self.problem = Self.message(.heardNothing) }
                 }
             }
             listening = true
@@ -338,9 +343,9 @@ final class VoiceInput: ObservableObject {
         input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in request.append(buffer) }
     }
 
-    nonisolated private static func recognise(_ recognizer: SFSpeechRecognizer, _ request: SFSpeechAudioBufferRecognitionRequest, _ report: @escaping @Sendable (String?, Bool) -> Void) -> SFSpeechRecognitionTask {
+    nonisolated private static func recognise(_ recognizer: SFSpeechRecognizer, _ request: SFSpeechAudioBufferRecognitionRequest, _ report: @escaping @Sendable (String?, Bool, Bool) -> Void) -> SFSpeechRecognitionTask {
         recognizer.recognitionTask(with: request) { result, error in
-            report(result?.bestTranscription.formattedString, error != nil || (result?.isFinal ?? false))
+            report(result?.bestTranscription.formattedString, error != nil || (result?.isFinal ?? false), error != nil)
         }
     }
 
