@@ -57,6 +57,23 @@ The Room screen asks a live route once a minute and moves the dot marked Live.
 - `lib/place.ts` has `placeReading(map, reading)`, which the route can use to put a raw reading on the nearest circle.
 - `NEXT_PUBLIC_LIVE=off` hides the Live dot. `NEXT_PUBLIC_LIVE_POLL_MS` changes how often it asks.
 
+## One screen per page
+
+The person asked for less text and less scrolling, so each main page answers its question on the first screen.
+
+- **Personal pages** (`/me`, `/person/<alias>`): the state and one verdict, "what is likely next" with what to do, then a
+  row of summary cards (`components/SectionCards.tsx`). Each card says its answer in one line (for example
+  "1 worth checking") and opens its detail in place; only the open card is drawn. Cards: Calendar, Ask, Body signals,
+  How sleepy?, My patterns, Day by day, Usual pattern, Body clock, State map, Age. `/me#calendar`, `#signals`,
+  `#patterns`, `#ask`, `#rating`, `#days`, `#usual`, `#clock`, `#fingerprint` and `#age` open the matching card, so
+  old links still work. The health card lines are counts read from `signals.json` (`components/healthCards.tsx`);
+  nothing there words or decides a signal, and the safety wording inside Body signals is unchanged.
+- The numbers behind a sentence (counts, the model, sources) sit under "Why" in the outlook panel.
+- **Team overview**: tiles, then one board sorted by who needs attention first; the legend, day picker and
+  "hardest day" button share one row.
+- **Home page**: one headline about the outcome, one cited line, six one-line features, the rules.
+- **Phone**: a Menu button opens the full menu as a list (the old sideways-scrolling row cut items off).
+
 ## What is likely next
 
 My map and each Person page open with one sentence on what is likely next and what to do about it (`components/OutlookPanel.tsx`, logic in `lib/outlook.ts`). It rests on two things, both shown with their numbers:
@@ -154,6 +171,16 @@ One-tap dismissal and the exercise check (engine PR 48):
   counted or left out as likely exercise, and the engine's own reason. The site does not decide this; it prints
   `hours_checked[]` from `signals.json`.
 
+## How sleepy do you feel? (self-rating)
+
+`components/SelfRating.tsx` shows the engine's `self_rating` block from `signals.json` on `/me`: the question, the nine
+Karolinska Sleepiness Scale answers, and the engine's own caveat and source, word for word. One tap keeps the answer
+next to the predicted sleepiness for the same hour. After `min_pairs` ratings the page shows the average difference and
+how many were within `close_points`; `lib/rating.ts` is a port of `compare_ratings` in `engine/signals.py`
+(`tests/rating.test.ts`). It is a first check, not a validation or an accuracy figure. Ratings are kept in the browser
+(`fm_ratings`) when signed out and in the account's private record when signed in (`PUT`/`DELETE /api/me/ratings`,
+at most 30), never in git, logs or analytics.
+
 ## Age
 
 A person can give their age on My map or Account (`components/AgeField.tsx`, rule in `lib/age.ts`). It changes one thing: the heart rate at which an hour counts as Active without steps.
@@ -236,6 +263,20 @@ Teams:
 - Nobody is added without accepting, because joining shares their states with the team.
 - Teammates see each other's state for each hour, not heart rate or HRV numbers (`/api/teams/<key>/board`).
 - A member can leave at any time; the owner can remove the team.
+- **Add members** sits at the top of `/teams/<key>` for the owner (and opens by itself while the team is only its owner):
+  the invite link on the left, sample participants on the right.
+- **Sample participants** (for a demo): the owner can put any of the sample people on a team
+  (`PATCH /api/teams/<key>` with `{ "samples": ["A", "B"] }`; `GET` returns `samples` to every member). They are not
+  accounts and share nothing new: their rows are the public sample files, drawn by the same board as `/team`, marked
+  "Sample", with the snapshot time shown. Real invited members keep the states-only rule.
+- **Your own names for members**: the owner can name each sample or real member (`PUT /api/me/nicknames` with
+  `{ id, name }`, `name: null` removes; ids come from `nicknameId` in `lib/nicknames.ts`: `s:<alias>@<team id>` or
+  `u:<user id>@<team id>`, where the team id is the last 12 characters of the key). Names live in the owner's private
+  account record (`fm_nicknames`), come back only to them in `/api/account` as `nicknames`, and are never written to
+  the team, the data files, logs or git. Public pages keep "Participant A"; a person page shows the owner's name only
+  when opened from their team (`/person/A?team=<key>`). The page suggests invented names, because the sample people
+  are real hackathon wearers shown under aliases.
+- In Personal mode the Team menu is hidden, so the Account group shows "Start or join a team".
 
 Routes: `/api/account`, `/api/me/timeline`, `/api/sensorbio/{connect,callback,link}`, `/api/teams`,
 `/api/teams/<key>` and its `invite`, `join`, `leave` and `board`. Server code is in `lib/server/`.

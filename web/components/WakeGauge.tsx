@@ -8,7 +8,7 @@ const h1 = (x: number) => (Math.round(x * 10) / 10).toLocaleString("en-US");
  * Time awake plus last night's missed sleep, on a bar with the 15.84 hour mark from
  * Van Dongen et al. 2003. This is the same sum the Fatigued rule uses.
  */
-export default function WakeGauge({ clock, me, at }: { clock: WakeClock | null; me: boolean; at?: string | null }) {
+export default function WakeGauge({ clock, at }: { clock: WakeClock | null; at?: string | null }) {
   const title = at ? `Time awake at ${at}` : "Time awake";
   if (!clock) {
     return (
@@ -49,14 +49,10 @@ export default function WakeGauge({ clock, me, at }: { clock: WakeClock | null; 
       <p className="gauge-note">
         {clock.asleep
           ? `Asleep at the newest reading. The last full sleep was ${clock.sleptHours} h.`
-          : `Slept ${clock.sleptHours} h last night${
-              clock.shortfall > 0 ? `, ${h1(clock.shortfall)} h short of the ${SLEEP_NEED_HOURS} h need (hatched)` : ""
-            }. ${
-              past
-                ? `${at ? (me ? "You were" : "They were") : me ? "You are" : "They are"} past the 16 h mark where lab studies saw attention lapses begin.`
-                : `About ${h1(left)} h before the 16 h mark where lab studies saw attention lapses begin.`
-            }`}{" "}
-        <a className="link" href={SOURCES_URL} target="_blank" rel="noreferrer">
+          : `Slept ${clock.sleptHours} h${clock.shortfall > 0 ? `, ${h1(clock.shortfall)} h short (hatched)` : ""}. ${
+              past ? `Past the 16 h mark${at ? " then" : ""}` : `About ${h1(left)} h before the 16 h mark`
+            }, where attention lapses begin.`}{" "}
+        <a className="link" href={SOURCES_URL} target="_blank" rel="noreferrer" title={`${CRITICAL_WAKE_HOURS} hours awake, counting sleep missed against a ${SLEEP_NEED_HOURS} h need. From lab studies of sustained wakefulness.`}>
           Van Dongen 2003
         </a>
       </p>

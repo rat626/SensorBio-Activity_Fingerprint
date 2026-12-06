@@ -24,27 +24,35 @@ export default function OutlookPanel({ me, name, outlook, calendar, worst, hasRi
           <strong>What to do:</strong> {outlook.advice}
         </p>
       )}
-      <ul className="outlook-points">
-        {outlook.evidence.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-        {calendar && (
-          <li className={calendar.flagged ? "is-flagged" : undefined}>
-            <strong>Calendar:</strong> {calendar.text}{" "}
-            <a className="link" href="#calendar">
-              {calendar.flagged ? "See the events" : "Go to calendar"}
-            </a>
-          </li>
-        )}
-        {worst && (
-          <li>
-            <strong>Hardest hours:</strong> {worst}
-          </li>
-        )}
-      </ul>
-      {outlook.verdict !== "asleep" && outlook.verdict !== "stale" && (
-        <details className="howto fineprint">
-          <summary>How this is worked out</summary>
+      {calendar?.flagged && (
+        <p className="outlook-cal">
+          <strong>Calendar:</strong> {calendar.text}{" "}
+          <a className="link" href="#calendar">
+            See the events
+          </a>
+        </p>
+      )}
+      <details className="howto fineprint">
+        <summary>Why</summary>
+        <ul className="outlook-points">
+          {outlook.evidence.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+          {calendar && !calendar.flagged && (
+            <li>
+              <strong>Calendar:</strong> {calendar.text}{" "}
+              <a className="link" href="#calendar">
+                Go to calendar
+              </a>
+            </li>
+          )}
+          {worst && (
+            <li>
+              <strong>Hardest hours:</strong> {worst}
+            </li>
+          )}
+        </ul>
+        {outlook.verdict !== "asleep" && outlook.verdict !== "stale" && (
           <p>
           A pattern in past hours{hasRisk ? " and a published sleepiness model carried forward" : ""}. It is not a promise of what will happen and not medical advice. &quot;Past hours&quot; are hours in
           the same state, counted only when the next {HORIZON_HOURS} hours were recorded. A tired hour is one labelled Fatigued
@@ -56,8 +64,8 @@ export default function OutlookPanel({ me, name, outlook, calendar, worst, hasRi
           {hasRisk ? ", or when the model reaches 7" : ""}. The {HORIZON_HOURS} hour look-ahead, the {Math.round(LIKELY_SHARE * 100)}% line and the split of the day into
           morning, afternoon, evening and night are our own settings, not published numbers.
           </p>
-        </details>
-      )}
+        )}
+      </details>
     </section>
   );
 }
