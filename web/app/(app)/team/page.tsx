@@ -168,7 +168,6 @@ export default function TeamPage() {
             <div className="panel-head">
               <div>
                 <h2>Where everyone is on the state map</h2>
-                <p className="sub">Snapshot as of {snapshotTime}.</p>
                 {status}
               </div>
               <ColorBy map={map} mode={colorBy} onChange={setColorBy} />

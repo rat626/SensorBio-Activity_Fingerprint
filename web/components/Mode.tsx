@@ -59,17 +59,20 @@ export function ModeAsk() {
   const { pick, busy, problem } = usePick();
   if (!ask) return null;
   return (
-    <section className="mode-ask" aria-labelledby="mode-ask-title">
-      <div className="mode-ask-head">
-        <div>
-          <h2 id="mode-ask-title">{MODE_QUESTION}</h2>
-          <p className="sub">The site shows only what fits your choice. {MODE_HINT}</p>
-        </div>
+    <section className="mode-ask mode-ask-slim" aria-labelledby="mode-ask-title">
+      <p id="mode-ask-title" className="mode-ask-q">
+        <strong>{MODE_QUESTION}</strong> <span>{MODE_HINT}</span>
+      </p>
+      <div className="mode-ask-picks" role="group" aria-label={MODE_QUESTION}>
+        {MODES.map((m) => (
+          <button key={m.mode} type="button" className="btn btn-small" title={m.text} disabled={busy} onClick={() => void pick(m.mode)}>
+            {m.label}
+          </button>
+        ))}
         <button type="button" className="btn btn-ghost btn-small" onClick={decideLater}>
           Decide later
         </button>
       </div>
-      <ModeCards current={null} busy={busy} onPick={(m) => void pick(m)} />
       {problem && <p className="form-error">{problem}</p>}
     </section>
   );
