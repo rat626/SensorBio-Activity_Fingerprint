@@ -82,7 +82,7 @@ const userCache = new Map<string, { id: string; at: number }>();
 export async function resolveParticipant(key: string, participant: string): Promise<string> {
   const want = norm(participant);
   const hit = userCache.get(want);
-  if (hit && Date.now() - hit.at < (want === "auto" ? 5 : 60) * 60_000) return hit.id;
+  if (hit && Date.now() - hit.at < (want === "auto" ? 30 : 60) * 60_000) return hit.id;
 
   const users = await listUsers(key);
   if (!users.length) throw new LiveError("no_users", "The organization returned no members");
