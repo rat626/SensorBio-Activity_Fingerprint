@@ -45,6 +45,7 @@ export default function PersonPage() {
       eyebrow={`${name} · Sample team`}
       rows={rows}
       usual={usual}
+      circadian={person?.circadian}
       group={Object.values(data.timeline)}
       current={current}
       asOfDay={dayOf(data.now.as_of)}

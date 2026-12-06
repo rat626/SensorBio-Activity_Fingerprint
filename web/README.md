@@ -67,6 +67,16 @@ It is worked out in the browser from that person's rows in `timeline.json`; the 
 - These are counts of past hours, shown as a pattern and labelled as such on the page. They are not a forecast model.
 - Two floors are our own engineering choices, not published numbers: under 24 waking hours (`MIN_OWN_WAKING_HOURS`, the same floor the engine uses before scaling a person against their own averages), or fewer than 5 past hours in the current state (`MIN_OWN_SAMPLES`), the group's pattern is shown instead and the page says so.
 
+## Body clock views
+
+These show the circadian fit from the state engine. Each one appears only when the engine has written its fields, so older data files still render.
+
+- **Body clock card** (`components/CircadianCard.tsx`) on My map and Person pages: the fitted daily heart-rate curve `baseline - amp * cos(2π(t - phi) / 24)` from `people.json` `circadian`, the day's measured heart rate as dots, the heart-rate low, and a "now" line. Nothing is fitted in the browser.
+- **Fatigue risk line** (`components/RiskLine.tsx`) under the day strip: `fatigue_risk` per hour from `timeline.json`, with a dashed line at 1.0. The tooltip splits it into sleep pressure and the body-clock term (`0.5 * clock_cos`). The 0.5 weight and the 1.0 line are the engine's own uncalibrated settings, and the page says so.
+- **Calendar check**: with `fatigue_risk` present, an event is flagged where the risk is above 1.0 (that day's hours on a recorded day, the usual risk at that clock hour on a later day). Without it, the older check against usually Fatigued hours is used.
+- **Colour by body clock** on the Team map and Replay (`components/ColorBy.tsx`): circles take a cyclic colour from each node's `body_clock`, and the ring is labelled from the heart-rate low. The default stays State.
+- **How states are decided** (`components/StateRules.tsx`): the engine's rules in plain words, with sources.
+
 ## Calendar import
 
 On My map or a Person page, drop an `.ics` file (or choose one) exported from Apple, Google or Outlook calendar.

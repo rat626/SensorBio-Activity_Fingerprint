@@ -24,9 +24,11 @@ interface Props {
   events?: StripEvent[];
   /** Usual state per hour. Drawn instead of readings on a day that has none yet. */
   forecast?: (StateKey | null)[] | null;
+  /** What a flagged event means, when it is not "usually Fatigued". */
+  flagNote?: string;
 }
 
-export default function DayStrip({ map, rows, selected, onSelect, events = [], forecast = null }: Props) {
+export default function DayStrip({ map, rows, selected, onSelect, events = [], forecast = null, flagNote }: Props) {
   const hours = Array.from({ length: 24 }, (_, h) => h);
   const hasBaseline = rows.some((r) => r?.sleep_only_state != null);
   const cellTitle = (h: number, state: StateKey | null | undefined) => `${hourLabel(h)}: ${stateDef(map, state).label}`;
@@ -55,7 +57,7 @@ export default function DayStrip({ map, rows, selected, onSelect, events = [], f
                 <span
                   key={e.occ.id}
                   className={`event-bar${e.flaggedHours.length ? " is-flagged" : ""}`}
-                  title={`${e.occ.summary}, ${minutesLabel(e.occ.startMin)} to ${minutesLabel(e.occ.endMin)}${e.flaggedHours.length ? ". Usually Fatigued then." : ""}`}
+                  title={`${e.occ.summary}, ${minutesLabel(e.occ.startMin)} to ${minutesLabel(e.occ.endMin)}${e.flaggedHours.length ? `. ${flagNote ?? "Usually Fatigued then."}` : ""}`}
                   style={{
                     left: `${(e.occ.startMin / 1440) * 100}%`,
                     width: `${Math.max(((e.occ.endMin - e.occ.startMin) / 1440) * 100, 1.2)}%`,
@@ -140,7 +142,7 @@ export default function DayStrip({ map, rows, selected, onSelect, events = [], f
         )}
         {events.length > 0 && (
           <li>
-            <span className="event-flag">!</span> Event in hours this person is usually Fatigued
+            <span className="event-flag">!</span> {flagNote ? "Event in hours with fatigue risk above 1.0" : "Event in hours this person is usually Fatigued"}
           </li>
         )}
         {hasBaseline && (

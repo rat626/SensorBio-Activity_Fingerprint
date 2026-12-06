@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { layoutMap, MAP_H as H, MAP_W as W } from "@/lib/layout";
+import { twilight } from "@/lib/circadian";
 import type { MapData, MapNode, Placement } from "@/lib/types";
 import { dotText, stateDef } from "@/lib/states";
 
@@ -24,9 +25,11 @@ interface Props {
   visits?: Record<string, number>;
   /** Hide the Asleep shelf under the map. */
   noShelf?: boolean;
+  /** "clock" colours each circle by its body-clock hour and labels the ring from the heart-rate low. */
+  colorBy?: "state" | "clock";
 }
 
-export default function StateMap({ map, placements, order, onSelect, focus, trail, animate = true, visits, noShelf = false }: Props) {
+export default function StateMap({ map, placements, order, onSelect, focus, trail, animate = true, visits, noShelf = false, colorBy = "state" }: Props) {
   const [hover, setHover] = useState<string | null>(null);
   // The drawing is scaled down on a phone, so the dots are drawn larger there to stay readable.
   const [narrow, setNarrow] = useState(false);
@@ -136,6 +139,23 @@ export default function StateMap({ map, placements, order, onSelect, focus, trai
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [map, spots, dense]);
 
+  // Body-clock labels just outside the ring. The engine starts the layout with the heart-rate
+  // low at the top and later hours clockwise, then lets the circles settle, so these are rough.
+  const clockLabels = useMemo(() => {
+    if (colorBy !== "clock" || map.nodes.length === 0) return [];
+    const xs = map.nodes.map((n) => nodeXY(n)[0]);
+    const ys = map.nodes.map((n) => nodeXY(n)[1]);
+    const midX = (Math.min(...xs) + Math.max(...xs)) / 2;
+    const midY = (Math.min(...ys) + Math.max(...ys)) / 2;
+    return [
+      { text: "HR low", x: midX, y: Math.max(14, Math.min(...ys) - 30), anchor: "middle" as const },
+      { text: "+6 h", x: Math.min(W - 6, Math.max(...xs) + 34), y: midY, anchor: "end" as const },
+      { text: "+12 h", x: midX, y: Math.min(H - 4, Math.max(...ys) + 40), anchor: "middle" as const },
+      { text: "+18 h", x: Math.max(6, Math.min(...xs) - 34), y: midY, anchor: "start" as const },
+    ];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, spots, colorBy]);
+
   const trailPoints = (trail ?? [])
     .map((id) => nodesById.get(id))
     .filter((n): n is MapNode => !!n)
@@ -169,7 +189,9 @@ export default function StateMap({ map, placements, order, onSelect, focus, trai
                 cx={x}
                 cy={y}
                 r={nodeR(n)}
-                fill={s.color}
+                fill={colorBy === "clock" && n.body_clock != null ? twilight(n.body_clock) : s.color}
+                stroke={colorBy === "clock" ? "#8f95a3" : undefined}
+                strokeWidth={colorBy === "clock" ? 1 : undefined}
                 className={`map-node${hover === n.id ? " is-hover" : ""}${visits && !visits[n.id] ? " is-faded" : ""}`}
                 onMouseEnter={() => setHover(n.id)}
                 onMouseLeave={() => setHover((h) => (h === n.id ? null : h))}
@@ -180,7 +202,12 @@ export default function StateMap({ map, placements, order, onSelect, focus, trai
         </g>
         <g>
           {/* On a dense map the states interleave, so names beside the ring mislead. The legend and hover carry them. */}
-          {(dense ? [] : labels).map((l) => (
+          {clockLabels.map((l) => (
+            <text key={l.text} x={l.x} y={l.y} className="map-clock-label" textAnchor={l.anchor} dy="0.35em">
+              {l.text}
+            </text>
+          ))}
+          {(dense || colorBy === "clock" ? [] : labels).map((l) => (
             <text key={l.key} x={l.x} y={l.y} className="map-label" textAnchor={l.anchor ?? "middle"} dy={dense ? "0.35em" : undefined}>
               {l.text}
             </text>
@@ -243,6 +270,7 @@ export default function StateMap({ map, placements, order, onSelect, focus, trai
               {hovered.means.rmssd != null && (<><dt>HRV</dt><dd>{Math.round(hovered.means.rmssd)} ms</dd></>)}
               {hovered.means.steps != null && (<><dt>Steps per hour</dt><dd>{Math.round(hovered.means.steps).toLocaleString("en-US")}</dd></>)}
               {hovered.means.hours_awake != null && (<><dt>Hours awake</dt><dd>{Math.round(hovered.means.hours_awake)}</dd></>)}
+              {hovered.body_clock != null && (<><dt>Hours since HR low</dt><dd>{Math.round(hovered.body_clock)}</dd></>)}
             </dl>
           )}
           <div className="tip-foot">

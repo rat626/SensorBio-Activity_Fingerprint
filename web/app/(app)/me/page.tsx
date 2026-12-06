@@ -126,6 +126,7 @@ export default function MePage() {
       eyebrow="My map · sample"
       rows={sampleRows}
       usual={sampleUsual}
+      circadian={person.circadian}
       group={Object.values(data.timeline)}
       current={current}
       asOfDay={dayOf(data.now.as_of)}

@@ -1551,3 +1551,212 @@ div.live-line p {
     grid-template-columns: 1fr;
   }
 }
+
+/* Body clock card, fatigue risk line, state rules */
+
+.circ-svg {
+  width: 100%;
+  height: auto;
+  max-width: 900px;
+  display: block;
+  margin-top: 6px;
+}
+
+.circ-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.circ-tick {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.circ-curve {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.circ-dot {
+  fill: var(--ink);
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+.circ-dot.is-asleep {
+  fill: #aab1bd;
+}
+
+.circ-low {
+  fill: #fff;
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.circ-low-text {
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--accent);
+}
+
+.circ-now {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.circ-now-text {
+  font-size: 11.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.circ-legend {
+  margin-top: 8px;
+}
+
+.circ-key {
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+.circ-key-line {
+  width: 22px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.circ-key-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.circ-key-dot.is-asleep {
+  background: #aab1bd;
+}
+
+.risk {
+  margin-top: 12px;
+}
+
+.risk-plot {
+  position: relative;
+  height: 64px;
+  margin-top: 4px;
+  border-radius: 6px;
+  background: var(--soft);
+}
+
+.risk-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.risk-path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.risk-limit {
+  stroke: #c0504d;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.risk-cells {
+  position: absolute;
+  inset: 0;
+}
+
+.risk-cell {
+  position: relative;
+  border-radius: 3px;
+}
+
+.risk-cell.is-over {
+  background: rgba(192, 80, 77, 0.16);
+}
+
+.risk-dot {
+  position: absolute;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.risk-cell.is-over .risk-dot {
+  background: #c0504d;
+}
+
+.risk-limit-text {
+  position: absolute;
+  right: 4px;
+  transform: translateY(-115%);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  color: #a33c39;
+}
+
+.chip-risk {
+  border-color: #e3b5b3;
+  background: #fbefee;
+  color: #8a2f2c;
+}
+
+.rules ul {
+  margin: 8px 0 6px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.rules {
+  margin-top: 12px;
+}
+
+/* Map coloured by body clock */
+
+.color-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.clock-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.clock-legend-bar {
+  width: 180px;
+  height: 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}
+
+.map-clock-label {
+  font-size: 16px;
+  font-weight: 700;
+  fill: var(--muted);
+}

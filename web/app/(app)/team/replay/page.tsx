@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Legend from "@/components/Legend";
+import ColorBy, { ClockNote, type ColorMode } from "@/components/ColorBy";
 import { Loading } from "@/components/Shell";
 import StateMap from "@/components/StateMap";
 import { useData } from "@/lib/data";
@@ -34,6 +34,7 @@ export default function ReplayPage() {
   const [idx, setIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [colorBy, setColorBy] = useState<ColorMode>("state");
 
   const days = useMemo(() => {
     if (!data) return [];
@@ -133,8 +134,9 @@ export default function ReplayPage() {
           <h1>Replay a day</h1>
           <p className="sub">One recorded day, hour by hour. Press play and watch the dots move across the map.</p>
         </div>
-        <Legend map={map} />
+        <ColorBy map={map} mode={colorBy} onChange={setColorBy} />
       </header>
+      {colorBy === "clock" && <ClockNote />}
     <section className="panel replay">
 
       <div className="replay-stage">
@@ -142,7 +144,7 @@ export default function ReplayPage() {
           <span className="clock-time">{hourLabel(hour)}</span>
           <span className="clock-day">{dayLabel(activeDay)}</span>
         </div>
-        <StateMap map={map} placements={placements} order={order} focus={activeFocus} trail={trail} />
+        <StateMap map={map} placements={placements} order={order} focus={activeFocus} trail={trail} colorBy={colorBy} />
       </div>
 
       <p className="replay-caption" aria-live="polite">
