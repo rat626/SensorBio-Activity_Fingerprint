@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import ClockRing, { type RingDot, type RingEvent, type RingPhase } from "./ClockRing";
 import type { StripEvent } from "./DayStrip";
 import Legend from "./Legend";
+import type { CheckedPlan } from "./PlanBox";
 import { clockTime, hasFit, riskyHours, usualRisk } from "@/lib/circadian";
 import { useData } from "@/lib/data";
 import { partsIn, SITE_TZ } from "@/lib/ics";
@@ -24,6 +25,8 @@ interface Props {
   sleep: { bedHour: number | null; wakeHour: number | null } | null;
   /** The shown day's calendar events, already checked for this person. */
   events: StripEvent[];
+  /** A typed or spoken plan, already checked; drawn on the edge like events. */
+  plan?: CheckedPlan[];
   dayName: string;
   /** What a flagged event means here. */
   flagNote: string;
@@ -39,7 +42,7 @@ const sleepArc = (s: { bedHour: number | null; wakeHour: number | null } | null)
   s && s.bedHour != null && s.wakeHour != null ? { from: s.bedHour, to: s.wakeHour } : null;
 
 /** "Around the clock": the person's usual day on a 24-hour ring, and the same ring for a second person. */
-export default function RingCard({ map, me, name, alias, usual, circadian, sleep, events, dayName, flagNote }: Props) {
+export default function RingCard({ map, me, name, alias, usual, circadian, sleep, events, plan = [], dayName, flagNote }: Props) {
   const { data } = useData();
   const [friend, setFriend] = useState("");
   const [nowHour, setNowHour] = useState<number | null>(null);
@@ -64,6 +67,14 @@ export default function RingCard({ map, me, name, alias, usual, circadian, sleep
     flagged: e.flaggedHours.length > 0,
     note: e.flaggedHours.length > 0 ? flagNote : "no tired hour",
   }));
+  const planMarks: RingEvent[] = plan.map((p) => ({
+    label: p.label,
+    start: (p.startMin % 1440) / 60,
+    dur: (p.endMin - p.startMin) / 60,
+    flagged: p.verdict === "rough",
+    note: p.sleep ? "bedtime" : p.verdict === "rough" ? "rough time" : p.verdict === "asleep" ? "usually asleep" : "good time",
+  }));
+  const allMarks = [...ringEvents, ...planMarks];
   const dots: RingDot[] = [
     ...others.map((p) => ({ id: p.label, low: p.circadian!.phi })),
     ...(phi != null ? [{ id: me ? "You" : name, low: phi, self: true }] : []),
@@ -102,7 +113,7 @@ export default function RingCard({ map, me, name, alias, usual, circadian, sleep
           <h2>{me ? "Your day, around the clock" : `${name}'s day, around the clock`}</h2>
           <p className="lead">
             A 24-hour clock with midnight at the top. The band is {your} usual state at each hour, the dark inner line is {your} usual sleep
-            {timed.length > 0 ? `, and the marks on the outer edge are ${dayName}'s calendar events` : ""}. Each dot is the hour one person&apos;s heart rate is lowest: the
+            {timed.length > 0 ? `, the marks on the outer edge are ${dayName}'s calendar events` : ""}{plan.length > 0 ? `${timed.length > 0 ? " and" : ", and the marks on the outer edge are"} your typed plan (red = rough time)` : ""}. Each dot is the hour one person&apos;s heart rate is lowest: the
             dark dot is {me ? "you" : name}, the grey dots are the sample participants. The hand is the time now.
           </p>
         </div>
@@ -111,7 +122,7 @@ export default function RingCard({ map, me, name, alias, usual, circadian, sleep
       <div className={other ? "ring-pair is-two" : "ring-pair"}>
         <figure className="ring-fig">
           {other && <figcaption>{me ? "You" : name}</figcaption>}
-          <ClockRing title={`${poss} usual day on a 24-hour clock`} phases={phasesOf(map, usual)} sleep={sleepArc(sleep)} events={ringEvents} dots={dots} center={center(phi, rank)} now={now} />
+          <ClockRing title={`${poss} usual day on a 24-hour clock`} phases={phasesOf(map, usual)} sleep={sleepArc(sleep)} events={allMarks} dots={dots} center={center(phi, rank)} now={now} />
         </figure>
         {other && (
           <figure className="ring-fig">

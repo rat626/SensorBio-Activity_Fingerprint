@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import AskBox, { useAskEnabled } from "@/components/AskBox";
 import RingCard from "./RingCard";
+import PlanBox, { type CheckedPlan } from "./PlanBox";
 import SectionCards, { type SectionCard } from "@/components/SectionCards";
 import CalendarImport from "@/components/CalendarImport";
 import CircadianCard from "@/components/CircadianCard";
@@ -83,6 +84,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
   const askOn = useAskEnabled();
   const [day, setDay] = useState<string | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
+  const [plan, setPlan] = useState<CheckedPlan[]>([]);
 
   const days = useMemo(() => [...new Set(allRows.map((r) => dayOf(r.t)))].sort(), [allRows]);
   const linkedCalendar = useCalendar();
@@ -114,6 +116,16 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
   const flagHours = useMemo(
     () => (o: Occurrence) => (o.allDay ? [] : hasRisk ? riskyHours(o.startMin, o.endMin, riskOn(o.day)) : fatiguedHours(o, usual)),
     [hasRisk, riskOn, usual],
+  );
+  // A typed or spoken plan is checked with the same rule as a calendar event on a later day: the usual value at that clock hour.
+  const checkPlan = useMemo(
+    () => (startMin: number, endMin: number): CheckedPlan["verdict"] => {
+      const span = { id: "plan", summary: "", day: "", startMin, endMin, allDay: false };
+      if ((hasRisk ? riskyHours(startMin, endMin, riskUsual) : fatiguedHours(span, usual)).length > 0) return "rough";
+      for (let h = Math.floor(startMin / 60); h * 60 < endMin && h < 24; h++) if (usual[h] === "asleep") return "asleep";
+      return "good";
+    },
+    [hasRisk, riskUsual, usual],
   );
   const stripEvents: StripEvent[] = useMemo(() => {
     const todays = occurrences.filter((o) => o.day === activeDay);
@@ -355,6 +367,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
             )}
           </>
         )}
+        <PlanBox me={me} check={checkPlan} roughNote={hasRisk ? "usual predicted sleepiness of 7 or more at that hour" : "usually Fatigued at that hour"} onChange={setPlan} />
         <details className="howto fineprint">
           <summary>How events are checked</summary>
           <p>
@@ -662,18 +675,6 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
 
   const dayCount = `${days.length} ${days.length === 1 ? "day" : "days"}`;
   const sectionCards: SectionCard[] = [
-    ...(withCalendar
-      ? [
-          {
-            id: "calendar",
-            title: "Calendar",
-            summary: cal ? (flaggedTotal > 0 ? `${flaggedTotal} ${flaggedTotal === 1 ? "event" : "events"} in a tired hour` : `${upcoming.length} coming up, none in a tired hour`) : "Link it to check meetings",
-            tone: cal && flaggedTotal > 0 ? ("warn" as const) : undefined,
-            content: calendarContent,
-          },
-        ]
-      : []),
-    ...(askOn && chatContext ? [{ id: "ask", title: "Ask", summary: me ? "Ask about my day in plain words" : `Ask about ${name}'s day`, content: <AskBox context={chatContext} me={me} name={name} /> }] : []),
     {
       id: "ring",
       title: "Around the clock",
@@ -688,11 +689,24 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
           circadian={circadian}
           sleep={sleep}
           events={stripEvents}
+          plan={plan}
           dayName={activeDay ? dayLabel(activeDay) : "the day shown"}
           flagNote={hasRisk ? "predicted sleepiness 7 of 9 or more" : "a usually Fatigued hour"}
         />
       ),
     },
+    ...(withCalendar
+      ? [
+          {
+            id: "calendar",
+            title: "Calendar",
+            summary: cal ? (flaggedTotal > 0 ? `${flaggedTotal} ${flaggedTotal === 1 ? "event" : "events"} in a tired hour` : `${upcoming.length} coming up, none in a tired hour`) : "Link it to check meetings",
+            tone: cal && flaggedTotal > 0 ? ("warn" as const) : undefined,
+            content: calendarContent,
+          },
+        ]
+      : []),
+    ...(askOn && chatContext ? [{ id: "ask", title: "Ask", summary: me ? "Ask about my day in plain words" : `Ask about ${name}'s day`, content: <AskBox context={chatContext} me={me} name={name} /> }] : []),
     ...pageCards,
     { id: "days", title: "Day by day", summary: `${dayCount}, hour by hour`, content: daysContent },
     {
@@ -794,7 +808,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
       </section>
 
       {outlook && !maybeAsleep && <OutlookPanel me={me} name={name} outlook={outlook} calendar={calendarLine} worst={worstLine} hasRisk={hasRisk} checkAlias={checkAlias} />}
-      <SectionCards cards={sectionCards} label={me ? "More about my day" : `More about ${name}`} />
+      <SectionCards cards={sectionCards} initial="ring" label={me ? "More about my day" : `More about ${name}`} />
     </div>
   );
 }
