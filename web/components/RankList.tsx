@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { STATE_LOAD } from "@/components/TeamBoard";
 import type { MapData, NowPerson, Person } from "@/lib/types";
-import { dotText, personLabel, stateDef } from "@/lib/states";
+import { dotText, nowLabel, personLabel, stateDef } from "@/lib/states";
 
 interface Props {
   map: MapData;
@@ -30,7 +30,7 @@ export default function RankList({ map, people, now }: Props) {
                 </span>
                 <span className="rank-state">
                   <span className="swatch" style={{ background: s.color }} />
-                  {s.label}
+                  {nowLabel(map, p)}
                   {!p.live && (p.reading_age_minutes ?? 0) >= 90 ? `, last reading ${Math.round((p.reading_age_minutes ?? 0) / 60)} h earlier` : " now"}
                 </span>
                 <span className="rank-bar" aria-hidden="true">

@@ -1,3 +1,4 @@
+import FirstCheck from "@/components/FirstCheck";
 import Link from "next/link";
 import type { Metadata } from "next";
 import Logo from "@/components/Logo";
@@ -20,8 +21,8 @@ const PREVIEW = [
 const STATES = [
   { key: "r", label: "Rested", text: "HRV at or above your own average, heart rate at or below it." },
   { key: "a", label: "Active", text: "1,000 or more steps in the hour, or a heart rate at moderate exercise level with no steps." },
-  { key: "c", label: "Recovering", text: "Strained: HRV down and heart rate up against your own averages." },
-  { key: "f", label: "Fatigued", text: "Strained, past about 16 hours awake counting missed sleep, and predicted sleepiness of 7 of 9 or more." },
+  { key: "c", label: "Recovering", text: "HRV down and heart rate up against your own averages." },
+  { key: "f", label: "Fatigued", text: "The same low HRV and raised heart rate, past about 16 hours awake counting missed sleep, with predicted sleepiness of 7 of 9 or more." },
 ];
 
 // What the product does, one line each.
@@ -71,7 +72,7 @@ export default function Landing() {
             <p className="pill">Built on Sensor Bio band data</p>
             <h1>See a tired stretch coming.</h1>
             <p className="hero-sub">
-              Vigil reads a Sensor Bio band and says who is strained now, who is heading for severe sleepiness in the next hours, and what to move. For
+              Vigil reads a Sensor Bio band and says who is Recovering or Fatigued now, who is heading for severe sleepiness in the next hours, and what to move. For
               the people you are responsible for, or just for you.
             </p>
             <p className="hero-cite">
@@ -169,6 +170,7 @@ export default function Landing() {
               Read the sources
             </a>
             <p className="science-note">Vigil is not a medical device, and the states are not a validated fatigue measure.</p>
+            <FirstCheck />
           </div>
           <ul className="state-cards">
             {STATES.map((s) => (

@@ -1,3 +1,4 @@
+import FirstCheck from "@/components/FirstCheck";
 import { SOURCES_URL } from "@/lib/config";
 
 /**
@@ -14,9 +15,11 @@ interface Props {
   ageNote?: string;
   /** Whose number that is, for example "you" or "this group". */
   hrWhose?: string;
+  /** Sample person whose own count is added to the first check of the sleepiness model. */
+  checkAlias?: string;
 }
 
-export default function StateRules({ withClock = false, open = false, hrModerate, hrWhose = "this group", ageNote }: Props) {
+export default function StateRules({ withClock = false, open = false, hrModerate, hrWhose = "this group", ageNote, checkAlias }: Props) {
   return (
     <details className="howto rules" open={open}>
       <summary>How states are decided</summary>
@@ -70,6 +73,7 @@ export default function StateRules({ withClock = false, open = false, hrModerate
         </a>
         .
       </p>
+      {withClock && <FirstCheck alias={checkAlias} who={checkAlias ? hrWhose : undefined} />}
     </details>
   );
 }

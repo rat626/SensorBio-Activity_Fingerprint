@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { Loading } from "@/components/Shell";
 import { useData } from "@/lib/data";
+import { aboutHour, isStaleAge } from "@/lib/outlook";
 import { dotText, stateDef } from "@/lib/states";
+import { hourOf } from "@/lib/time";
 
 export default function PeoplePage() {
   const { data, error } = useData();
@@ -15,7 +17,7 @@ export default function PeoplePage() {
         <div>
           <p className="eyebrow">Sample team · {people.length} people</p>
           <h1>People</h1>
-          <p className="sub">Pick someone to see their day, their usual pattern and their fingerprint on the map. Everyone is shown under an alias.</p>
+          <p className="sub">Pick someone. Everyone is shown under an alias.</p>
         </div>
       </header>
     <section className="panel">
@@ -31,7 +33,7 @@ export default function PeoplePage() {
                   <span className="rank-name">{p.label}</span>
                   <span className="rank-state">
                     <span className="swatch" style={{ background: s.color }} />
-                    {s.label}
+                    {n && n.t && isStaleAge(n.reading_age_minutes, n.live) ? `Last seen ${aboutHour(hourOf(n.t))}, ${s.label} then` : s.label}
                   </span>
                 </span>
               </Link>

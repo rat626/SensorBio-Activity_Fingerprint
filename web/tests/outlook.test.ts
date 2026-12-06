@@ -3,7 +3,7 @@
 
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ageWords, describeOutlook, effectiveNote, sleepyOutlook, dayPart, heroVerdict, isStaleAge, STALE_MINUTES, expectTired, firstRisky, headsUp, headsUpText, isTired, riskAhead, riskForDay, tiredWithin, windowDays } from "@/lib/outlook";
+import { aboutHour, attentionRank, BEDTIME_WINDOW_HOURS, ageWords, describeOutlook, effectiveNote, sleepyOutlook, dayPart, heroVerdict, isStaleAge, STALE_MINUTES, expectTired, firstRisky, headsUp, headsUpText, isTired, riskAhead, riskForDay, tiredWithin, windowDays } from "@/lib/outlook";
 import type { TimelineRow } from "@/lib/types";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -216,23 +216,45 @@ describe("the lead sentence", () => {
     expect(v({ kss: null }).text).toMatch(/No predicted sleepiness/);
   });
 
-  it("gives the team board a coarse bucket in words, with no numbers", () => {
+  it("tells the team board when severe sleepiness is expected, only when that is before the usual bedtime", () => {
     const now = sleepyOutlook([...history, awake(4, 5, "rested", 4)], "rested", 10)!;
     expect(now).toMatchObject({ rank: 0, words: "Severe sleepiness now", tone: "alert" });
     const soon = sleepyOutlook([...history, awake(4, 20, "rested", 6.3)], "rested", 10)!;
-    expect(soon).toMatchObject({ words: "Tired stretch within 3 h", tone: "warn" });
+    expect(soon.words).toMatch(/^Tired from about (9|10|11) PM$/);
+    expect(soon.tone).toBe("warn");
+    // With no known bedtime the time is still given.
     const later = sleepyOutlook([...history, awake(4, 12, "rested", 12)], "rested", 10)!;
-    expect(["Tired stretch this evening", "Tired stretch tonight", "Tired stretch by morning", "Tired stretch this afternoon"]).toContain(later.words);
+    expect(later.words).toMatch(/^Tired from about \d+ (AM|PM)$/);
     expect(later.rank).toBeGreaterThan(soon.rank);
     expect(soon.rank).toBeGreaterThan(now.rank);
+    // The same crossing at or after the usual bedtime says nothing, and sorts below the people it does speak of.
+    const crossHour = (12 + later.rank) % 24;
+    const at = (bed: number) => sleepyOutlook([...history, awake(4, 12, "rested", 12)], "rested", 10, false, bed % 24)!;
+    expect(at(crossHour).words).toBe("");
+    expect(at(crossHour).rank).toBeGreaterThan(later.rank);
+    // Within 2 hours before the usual bedtime it is ordinary bedtime sleepiness, so nothing is said either.
+    expect(BEDTIME_WINDOW_HOURS).toBe(2);
+    expect(at(crossHour + 1).words).toBe("");
+    expect(at(crossHour + 2).words).toBe("");
+    // More than 2 hours before the usual bedtime, the time is given.
+    expect(at(crossHour + 3).words).toBe(later.words);
     // An old reading is never carried forward.
     const old = sleepyOutlook([...history, awake(4, 5, "rested", 4)], "rested", 420)!;
-    expect(old.words).toBe("Last seen 5a, severe sleepiness then");
-    expect(sleepyOutlook([...history, awake(4, 8, "rested", 12)], "rested", 240)!.words).toBe("Last seen 8a");
+    expect(old).toMatchObject({ words: "Last seen 5 AM, likely tired", likelyTired: true });
+    expect(sleepyOutlook([...history, awake(4, 8, "rested", 12)], "rested", 240)!.words).toBe("Last seen 8 AM");
     expect(sleepyOutlook([row(4, 3, "asleep")], "asleep", 10)!.words).toBe("Asleep");
     expect(sleepyOutlook([row(4, 9, "rested")], "rested", 10)!.words).toBe("No forecast yet");
     expect(sleepyOutlook([], "rested", 10)).toBeNull();
     for (const o of [now, soon, later]) expect(o.words).not.toMatch(/\d\.\d/);
+    // Board order: tired now or soon first, then Recovering (load 1) before Rested (load 3), old readings last.
+    const order = [attentionRank(old, 3), attentionRank(now, 3), attentionRank(soon, 3), attentionRank(at(crossHour), 1), attentionRank(later, 3), attentionRank(null, 3)];
+    expect(order[1]).toBeLessThan(order[0]); // severe now before "last seen, likely tired"
+    expect(order[0]).toBeLessThan(order[2]);
+    expect(order[2]).toBeLessThan(order[3]);
+    expect(order[3]).toBeLessThan(order[4]); // Recovering with nothing said before Rested with a distant time
+    expect(order[4]).toBeLessThan(order[5]);
+    expect(aboutHour(0)).toBe("12 AM");
+    expect(aboutHour(21)).toBe("9 PM");
   });
 
   it("explains a Fatigued reading whose own hours are under the line", () => {

@@ -111,6 +111,15 @@ export interface NowPerson {
   reading_age_minutes?: number;
   /** Display name, sent by the live route for a wearer who is not in people.json. */
   label?: string;
+  /** A live reading only: "auto" when the row follows whichever band synced most recently, "pinned" for one named wearer. */
+  follow?: "auto" | "pinned";
+  /**
+   * Set on the site for a live reading that meets the engine's "possibly asleep" rule
+   * (lib/asleepCheck.ts): the label and note to show in place of the waking state.
+   * measured_state keeps the state the numbers were placed in.
+   */
+  possibly_asleep?: { label: string; note: string };
+  measured_state?: StateKey;
   /** Time of this person's newest reading. */
   t?: string;
   /** Sent by the live route: the numbers the reading was placed by. */
@@ -149,4 +158,5 @@ export interface Placement {
   node: string | null;
   state: StateKey;
   live?: boolean;
+  possibly_asleep?: { label: string; note: string };
 }

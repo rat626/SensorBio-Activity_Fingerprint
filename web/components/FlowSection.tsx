@@ -50,7 +50,7 @@ export default function FlowSection({ map, me, name, rows, group, groupName, usu
   const summary = [
     topState && topState.h > 0 && flow.waking > 0 ? `${Who} spent ${pct(topState.h / flow.waking)} of recorded waking hours ${label(topState.k)}.` : null,
     topMove ? `After ${/^[AEIOU]/.test(label(topMove.from)) ? "an" : "a"} ${label(topMove.from)} hour, the next hour was ${label(topMove.to)} ${pct(topMove.share)} of the time.` : null,
-    strained ? `${Who} ${me ? "are" : "is"} most often under strain from ${windowLabel(strained)}.` : null,
+    strained ? `${Who} ${me ? "are" : "is"} most often Recovering or Fatigued from ${windowLabel(strained)}.` : null,
   ]
     .filter(Boolean)
     .join(" ");

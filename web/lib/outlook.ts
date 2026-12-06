@@ -205,32 +205,62 @@ export function headsUp(rows: TimelineRow[], current: string, horizon = HORIZON_
 export interface SleepyOutlook {
   /** Lower sorts first: now, then the soonest expected, then unknown, old readings and asleep. */
   rank: number;
-  /** Words only, no numbers: when severe sleepiness is expected if the person stays awake. */
+  /** When severe sleepiness is expected if the person stays awake. Empty when there is nothing worth saying. */
   words: string;
   tone: "alert" | "warn" | "calm" | "muted";
+  /** An old reading whose predicted sleepiness was already 7 of 9 or more. */
+  likelyTired?: boolean;
 }
 
 /**
- * For the team board: when the alertness model reaches severe sleepiness (7 of 9) if this
- * person stays awake, as a coarse bucket in words. An old reading is never carried forward.
+ * Order of "who needs attention first" on the team board: severe sleepiness now or within the
+ * look-ahead, then by how loaded the current state is (load 0 is the heaviest, so Recovering
+ * comes before Rested), then by the soonest expected crossing. Rows with no forecast, old
+ * readings and people asleep come last. The order is our own choice.
  */
-export function sleepyOutlook(rows: TimelineRow[], current: string, ageMinutes?: number | null, live = false): SleepyOutlook | null {
+export function attentionRank(outlook: SleepyOutlook | null | undefined, load: number): number {
+  const r = outlook?.rank ?? 85;
+  if (r <= HORIZON_HOURS) return r;
+  if (r >= 80) return 1000 + r;
+  return 100 + load * 100 + r;
+}
+
+/**
+ * How close to the usual bedtime a predicted crossing counts as ordinary bedtime sleepiness.
+ * Our own setting: the same 2 hours the engine's first check counts as "close" (onset_check.window_hours).
+ */
+export const BEDTIME_WINDOW_HOURS = 2;
+
+/** "9 PM": a clock hour said the way people say it. */
+export const aboutHour = (hour: number): string => `${hour % 12 || 12} ${hour % 24 < 12 ? "AM" : "PM"}`;
+
+/**
+ * For the team board: when the alertness model reaches severe sleepiness (7 of 9) if this
+ * person stays awake, in words. An old reading is never carried forward.
+ *
+ * A crossing that falls within BEDTIME_WINDOW_HOURS of the person's usual bedtime, or after
+ * it, says nothing on the board: the model assumes they stay awake, and feeling sleepy around
+ * one's own bedtime is ordinary, so naming it would mark nearly every row. Comparing with the
+ * usual bedtime (bedHour, from the person's own recorded nights) and the size of the window
+ * are our own settings, not published rules. Without a known bedtime the time is still given.
+ */
+export function sleepyOutlook(rows: TimelineRow[], current: string, ageMinutes?: number | null, live = false, bedHour: number | null = null): SleepyOutlook | null {
   const latest = rows[rows.length - 1];
   if (!latest) return null;
   if (isStaleAge(ageMinutes, live)) {
     const severe = current !== "asleep" && latest.state === current && isTired(latest);
-    return { rank: severe ? 0.5 : 90, words: `Last seen ${hourLabel(hourOf(latest.t), true)}${severe ? ", severe sleepiness then" : ""}`, tone: severe ? "warn" : "muted" };
+    return { rank: severe ? 0.5 : 90, words: `Last seen ${aboutHour(hourOf(latest.t))}${severe ? ", likely tired" : ""}`, tone: severe ? "warn" : "muted", likelyTired: severe };
   }
   if (current === "asleep") return { rank: 95, words: "Asleep", tone: "muted" };
   if (current === "fatigued" || (latest.state === current && isTired(latest))) return { rank: 0, words: "Severe sleepiness now", tone: "alert" };
   const steps = latest.state === current ? riskAhead(latest, AHEAD_HOURS) : null;
   if (!steps) return { rank: 80, words: "No forecast yet", tone: "muted" };
   const cross = firstRisky(steps);
-  if (!cross) return { rank: 70, words: `No tired stretch in the next ${steps.length} h`, tone: "calm" };
-  if (cross.lag <= HORIZON_HOURS) return { rank: cross.lag, words: `Tired stretch within ${HORIZON_HOURS} h`, tone: "warn" };
-  const part = dayPart(cross.hour);
-  const when = part === "evening" ? "this evening" : part === "night" ? "tonight" : part === "afternoon" ? "this afternoon" : "by morning";
-  return { rank: cross.lag, words: `Tired stretch ${when}`, tone: "calm" };
+  if (!cross) return { rank: 70, words: "", tone: "calm" };
+  // Hours from the newest reading to the usual bedtime. A bedtime at this very hour counts as now.
+  const toBed = bedHour == null ? null : (Math.round(bedHour) - hourOf(latest.t) + 24) % 24;
+  if (toBed != null && cross.lag >= toBed - BEDTIME_WINDOW_HOURS) return { rank: 60 + cross.lag / 100, words: "", tone: "calm" };
+  return { rank: cross.lag, words: `Tired from about ${aboutHour(cross.hour)}`, tone: cross.lag <= HORIZON_HOURS ? "warn" : "calm" };
 }
 
 /**
@@ -284,7 +314,7 @@ export function heroVerdict(o: { state: string; label: string; kss: number | nul
   const then = o.stale ? " at the last reading" : "";
   if (o.state === "asleep") return { text: `Asleep${then}.`, tone: o.stale ? "muted" : "calm" };
   if (o.state === "fatigued") {
-    return { text: `Fatigued${then}: strained heart readings, a long time awake${kss ? ` and predicted sleepiness of ${kss} of 9` : ""}.`, tone: o.stale ? "muted" : "alert" };
+    return { text: `Fatigued${then}: low HRV with a raised heart rate, a long time awake${kss ? ` and predicted sleepiness of ${kss} of 9` : ""}.`, tone: o.stale ? "muted" : "alert" };
   }
   if (o.severe && kss) {
     return {

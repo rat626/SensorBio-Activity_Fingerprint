@@ -21,7 +21,7 @@ import { SOURCES_URL } from "@/lib/config";
 import { assignLanes, expandEvents, fatiguedHours, type Occurrence } from "@/lib/ics";
 import { bestWindow, hourProfile, sleepSummary, wakeClock, windowLabel } from "@/lib/insights";
 import { ageLabel } from "@/lib/live";
-import { ageWords, describeOutlook, effectiveNote, heroVerdict, isStaleAge, riskForDay, windowDays } from "@/lib/outlook";
+import { aboutHour, ageWords, describeOutlook, effectiveNote, heroVerdict, isStaleAge, riskForDay, windowDays } from "@/lib/outlook";
 import { fingerprintSentence, stateDef } from "@/lib/states";
 import { addDays, dayLabel, dayOf, hourLabel, hourOf, minutesLabel } from "@/lib/time";
 import type { Circadian, MapData, StateKey, TimelineRow } from "@/lib/types";
@@ -50,7 +50,7 @@ export interface PersonViewProps {
   hrModerate?: number | null;
   /** Said in the rules panel in place of "age 25 is assumed", when a real age set the line. */
   ageNote?: string;
-  current?: { state: StateKey; live?: boolean; reading_age_minutes?: number | null };
+  current?: { state: StateKey; live?: boolean; reading_age_minutes?: number | null; possibly_asleep?: { label: string; note: string }; hr?: number | null; rmssd?: number | null };
   /** The day the data ends on, used to name "today". */
   asOfDay: string;
   /** "group" when the readings are compared with the team's averages. */
@@ -67,12 +67,14 @@ export interface PersonViewProps {
   settingsCards?: SectionCard[];
   /** False leaves out the calendar section and every calendar sentence (Team mode). */
   calendar?: boolean;
+  /** Sample person's alias: adds their own count to the first check of the sleepiness model. */
+  checkAlias?: string;
 }
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const hours1 = (x: number) => (Math.round(x * 10) / 10).toLocaleString("en-US");
 
-export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRows, usual, group, groupName, circadian, hrModerate, ageNote, current, asOfDay, scaledBy, sample = true, banner, action, cards: pageCards = [], settingsCards = [], calendar: withCalendar = true }: PersonViewProps) {
+export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRows, usual, group, groupName, circadian, hrModerate, ageNote, current, asOfDay, scaledBy, sample = true, banner, action, cards: pageCards = [], settingsCards = [], calendar: withCalendar = true, checkAlias }: PersonViewProps) {
   const me = mode === "me";
   const subject = me ? "You" : name;
   const your = me ? "your" : "their";
@@ -161,8 +163,9 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
     }
     return null;
   };
-  const latestHr = latestWith((r) => r.hr);
-  const latestHrv = latestWith((r) => r.rmssd);
+  // A live reading carries its own newest heart numbers, which are newer than any stored hour.
+  const latestHr = (current?.live ? current.hr : null) ?? latestWith((r) => r.hr);
+  const latestHrv = (current?.live ? current.rmssd : null) ?? latestWith((r) => r.rmssd);
 
   const lastHour = rows.reduce((acc, r, h) => (r ? h : acc), -1);
   const selected = picked != null && rows[picked] ? picked : lastHour >= 0 ? lastHour : null;
@@ -200,7 +203,12 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
   );
   // An old reading is shown as "last seen", and nothing on the page speaks about now.
   const stale = isStaleAge(current?.reading_age_minutes, current?.live);
+  // A live reading that looks like sleep (the engine's rule): hours awake and predicted sleepiness are not reliable for it.
+  const maybeAsleep = current?.live ? current.possibly_asleep : undefined;
   const lastSeen = latestRow ? hourLabel(hourOf(latestRow.t)) : null;
+  const lastSeenHour = latestRow ? hourOf(latestRow.t) : null;
+  // Predicted sleepiness was already 7 of 9 or more at the newest reading.
+  const likelyTired = !!latestRow && (current?.state ?? latestRow.state) === latestRow.state && latestRow.state !== "asleep" && !!sleepiness(latestRow)?.severe;
   const verdict = useMemo(() => {
     if (!latestRow) return null;
     const state = current?.state ?? latestRow.state;
@@ -247,7 +255,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
     if (!strainedWindow) return null;
     const d = windowDays(allRows, strainedWindow, (r) => r.state === "recovering" || r.state === "fatigued");
     const reliably = d.days >= 2 && d.days / d.of >= 0.5;
-    return `${reliably ? "Reliably" : "So far, most often"} ${windowLabel(strainedWindow)}. ${me ? "You were" : `${name} was`} under strain in ${strainedWindow.matches} of ${
+    return `${reliably ? "Reliably" : "So far, most often"} ${windowLabel(strainedWindow)}. ${me ? "You were" : `${name} was`} Recovering or Fatigued in ${strainedWindow.matches} of ${
       strainedWindow.total
     } recorded hours there, on ${d.days} of ${d.of} ${d.of === 1 ? "day" : "days"}.`;
   }, [strainedWindow, allRows, me, name]);
@@ -388,12 +396,12 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
             <h2>When {me ? "you are" : `${name} is`} usually most tired</h2>
             <p className="lead">
               {strainedWindow
-                ? `${Your} body is most often under strain from ${windowLabel(strainedWindow)}: ${strainedWindow.matches} of ${strainedWindow.total} recorded hours there (${pct(strainedWindow.share)}).`
-                : `No strained hours have been recorded for ${me ? "you" : name} yet.`}
+                ? `${me ? "You are" : `${name} is`} most often Recovering or Fatigued from ${windowLabel(strainedWindow)}: ${strainedWindow.matches} of ${strainedWindow.total} recorded hours there (${pct(strainedWindow.share)}).`
+                : `No Recovering or Fatigued hours have been recorded for ${me ? "you" : name} yet.`}
             </p>
             <p className="sub">
               Each column is an hour of the day, split by how often {me ? "you were" : "they were"} in each state across {days.length} recorded{" "}
-              {days.length === 1 ? "day" : "days"}. Strained hours (Recovering and Fatigued) sit at the bottom so they are easy to compare.
+              {days.length === 1 ? "day" : "days"}. Recovering and Fatigued hours sit at the bottom so they are easy to compare.
             </p>
           </div>
           <Legend map={map} withAsleep />
@@ -401,10 +409,10 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
         <HourProfileChart map={map} profile={profile} highlight={strainedWindow} />
         <div className="insights">
           <div className="insight">
-            <span className="insight-label">Most strained</span>
+            <span className="insight-label">Hardest hours</span>
             <span className="insight-value">{strainedWindow ? windowLabel(strainedWindow) : "Not seen yet"}</span>
             <span className="insight-note">
-              {awakeTotal > 0 ? `${pct(strainedTotal / awakeTotal)} of all waking hours were strained` : "No waking hours recorded"}
+              {awakeTotal > 0 ? `${pct(strainedTotal / awakeTotal)} of all waking hours were Recovering or Fatigued` : "No waking hours recorded"}
             </span>
           </div>
           <div className="insight">
@@ -432,7 +440,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
             <span className="insight-note">
               {fatiguedRows.length
                 ? `Seen at ${[...new Set(fatiguedRows.map((r) => hourOf(r.t)))].sort((a, b) => ((a + 12) % 24) - ((b + 12) % 24)).map((h) => hourLabel(h, true)).join(", ")}`
-                : "Strained, awake past the 16 h mark, and predicted sleepiness of 7 or more"}
+                : "Low HRV with a raised heart rate, awake past the 16 h mark, and predicted sleepiness of 7 or more"}
             </span>
           </div>
         </div>
@@ -444,7 +452,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
           </a>
           . With {days.length} {days.length === 1 ? "day" : "days"} of data this is an early pattern, not a diagnosis.
         </p>
-        <StateRules withClock={hasRisk} hrModerate={hrModerate} hrWhose={me ? "you" : name} ageNote={ageNote} />
+        <StateRules withClock={hasRisk} hrModerate={hrModerate} hrWhose={me ? "you" : name} ageNote={ageNote} checkAlias={checkAlias} />
       </section>
     </>
   );
@@ -668,7 +676,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
     {
       id: "usual",
       title: "Usual pattern",
-      summary: strainedWindow ? `Most strained ${windowLabel(strainedWindow)}` : "No strained hours yet",
+      summary: strainedWindow ? `Hardest hours ${windowLabel(strainedWindow)}` : "No Recovering or Fatigued hours yet",
       content: usualContent,
     },
     ...(clockContent ? [{ id: "clock", title: "Body clock", summary: `Daily rhythm in ${your} heart rate`, content: clockContent }] : []),
@@ -684,20 +692,34 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
           <span className="avatar avatar-lg">{dot}</span>
           <div className="person-title">
             <p className="eyebrow">{eyebrow}</p>
-            <h1 className="state-word">
-              <span className="swatch swatch-lg" style={{ background: currentState.color }} />
-              {currentState.label}
-              {stale && <span className="badge badge-stale">Last seen {lastSeen}</span>}
-              {current?.live && <span className="badge badge-live">Live</span>}
-            </h1>
-            {verdict && <p className={`hero-verdict is-${verdict.tone}`}>{verdict.text}</p>}
+            {stale && lastSeenHour != null ? (
+              // An old reading leads with when it was taken. The body state then comes second.
+              <>
+                <h1 className="state-word state-word-old">
+                  <span className="swatch swatch-lg swatch-old" />
+                  Last seen {aboutHour(lastSeenHour)}
+                  {likelyTired ? ", likely tired" : ""}
+                </h1>
+                <p className="hero-then">
+                  <span className="swatch" style={{ background: currentState.color }} />
+                  {currentState.label} by heart readings then
+                </p>
+              </>
+            ) : (
+              <h1 className="state-word">
+                <span className="swatch swatch-lg" style={{ background: currentState.color }} />
+                {maybeAsleep ? maybeAsleep.label : currentState.label}
+                {current?.live && <span className="badge badge-live">Live</span>}
+              </h1>
+            )}
+            {maybeAsleep ? <p className="hero-verdict is-muted">{maybeAsleep.note}</p> : verdict && <p className={`hero-verdict is-${verdict.tone}`}>{verdict.text}</p>}
             {/* An old reading is spelled out in the panel below, so it is not said twice. */}
             {!(stale && outlook) && <p className="sub">{stateLine}</p>}
           </div>
           {action}
         </div>
         <div className="hero-grid">
-          <WakeGauge clock={clock} at={stale ? lastSeen : null} />
+          <WakeGauge clock={clock} at={stale ? lastSeen : null} unsure={maybeAsleep?.note} />
           <dl className="hero-stats">
             <div>
               <dt>Heart rate</dt>
@@ -728,7 +750,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
         </div>
       </section>
 
-      {outlook && <OutlookPanel me={me} name={name} outlook={outlook} calendar={calendarLine} worst={worstLine} hasRisk={hasRisk} />}
+      {outlook && !maybeAsleep && <OutlookPanel me={me} name={name} outlook={outlook} calendar={calendarLine} worst={worstLine} hasRisk={hasRisk} checkAlias={checkAlias} />}
       <SectionCards cards={sectionCards} label={me ? "More about my day" : `More about ${name}`} />
     </div>
   );

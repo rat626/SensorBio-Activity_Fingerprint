@@ -11,6 +11,11 @@ export function stateDef(map: MapData, key: StateKey | null | undefined): StateD
   return map.states.find((s) => s.key === key) ?? { key, label: key.charAt(0).toUpperCase() + key.slice(1), color: "#8a8f98" };
 }
 
+/** The state to name for someone right now: the engine's "Possibly asleep" when a live reading meets its rule. */
+export function nowLabel(map: MapData, p: { state: StateKey; possibly_asleep?: { label: string } }): string {
+  return p.possibly_asleep?.label ?? stateDef(map, p.state).label;
+}
+
 /** Usual state for each hour of the day: from people.json when present, otherwise the most common state in the timeline. */
 export function usualStates(person: Person | undefined, rows: TimelineRow[]): (StateKey | null)[] {
   if (person?.usual_states && person.usual_states.length === 24) return person.usual_states;
