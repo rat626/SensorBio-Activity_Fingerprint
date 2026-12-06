@@ -18,7 +18,7 @@ export const MAIN_CARDS = 5;
 /** Up to this many cards are all shown: a "More" row for one card would only add a tap. */
 const SHOW_ALL_UP_TO = 6;
 /** Which cards come first when there are too many, most used first. Ids not listed keep their place after these. */
-const MAIN_ORDER = ["calendar", "ask", "ring", "signals", "patterns", "days", "usual", "clock", "fingerprint", "rating", "age"];
+const MAIN_ORDER = ["ring", "calendar", "ask", "signals", "patterns", "days", "usual", "clock", "fingerprint", "rating", "age"];
 
 /** Splits the cards into the main row and the "More" row. Both keep the order they were given in. Pure, so it can be tested. */
 export function splitCards<T extends { id: string }>(cards: T[], main = MAIN_CARDS): { main: T[]; more: T[] } {
@@ -38,8 +38,8 @@ export function splitCards<T extends { id: string }>(cards: T[], main = MAIN_CAR
  * A row of small summary cards. The page stays one screen long: each card says its answer in
  * a line, and opens its detail in place when picked. Only the open card's detail is drawn.
  */
-export default function SectionCards({ cards, label }: { cards: SectionCard[]; label: string }) {
-  const [open, setOpen] = useState<string | null>(null);
+export default function SectionCards({ cards, label, initial = null }: { cards: SectionCard[]; label: string; /** Card open on arrival when the address names none. */ initial?: string | null }) {
+  const [open, setOpen] = useState<string | null>(initial && cards.some((c) => c.id === initial) ? initial : null);
   const [showMore, setShowMore] = useState(false);
   const ids = cards.map((c) => c.id).join(",");
   const { main, more } = splitCards(cards);

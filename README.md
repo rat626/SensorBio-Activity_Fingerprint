@@ -85,6 +85,7 @@ labelled by rule. [`engine/README.md`](engine/README.md) explains what was tried
 | Person and personal pages | State now, what is likely next and what to do, then cards for the detail |
 | Calendar | Link a calendar address or drop an `.ics` file; events in an hour with predicted sleepiness of 7 or more are flagged |
 | Around the clock | The person's usual day on a 24-hour ring (usual states, usual sleep, calendar events, everyone's heart-rate low points, the time now), and the same ring for a second person to compare. Adapted from Tarun's [Circadian Fingerprint](https://github.com/rat626/Circadian-Fingerprint) |
+| Say or type a plan | Type or speak a plan in plain words; each item is marked good time, rough time or usually asleep by the same rule as calendar events. A language model only reads the times |
 | Body signals | Short sleep, a raised night heart rate, a high resting heart rate, shown as worth checking with the source and a one-tap dismissal for exercise. Never a diagnosis |
 | My patterns | The person's own normal heart rate and HRV range in each state, shown once a state has enough hours |
 | How sleepy? | A one-tap self-rating kept next to the model's prediction for the same hour |

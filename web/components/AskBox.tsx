@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { micLabel, useSpeech } from "@/lib/speech";
 import { CHAT_LIMITS, type ChatAnswer, type ChatContext, type ChatTurn } from "@/lib/chat";
 
 interface Props {
@@ -48,6 +49,7 @@ export default function AskBox({ context, me, name }: Props) {
   const [busy, setBusy] = useState(false);
   const [log, setLog] = useState<Exchange[]>([]);
   const [model, setModel] = useState<string | null>(null);
+  const speech = useSpeech((said) => setText((t) => (t ? `${t} ${said}` : said).slice(0, CHAT_LIMITS.question)));
   useEffect(() => {
     let alive = true;
     isEnabled().then((on) => alive && setEnabled(on));
@@ -138,6 +140,11 @@ export default function AskBox({ context, me, name }: Props) {
           onChange={(e) => setText(e.target.value)}
           disabled={busy}
         />
+        {speech.supported && (
+          <button type="button" className={speech.listening ? "btn mic-btn is-on" : "btn mic-btn"} onClick={speech.toggle} disabled={busy} aria-label={speech.listening ? "Stop listening" : "Speak your question"}>
+            {micLabel(speech.listening)}
+          </button>
+        )}
         <button type="submit" className="btn btn-primary" disabled={busy || !text.trim()}>
           {busy ? "Asking…" : "Ask"}
         </button>

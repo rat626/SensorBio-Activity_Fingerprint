@@ -3487,3 +3487,47 @@ h3 {
     width: 100%;
   }
 }
+
+/* Say or type a plan, and the voice button (also in Ask). */
+.plan-box {
+  margin-top: 18px;
+}
+.plan-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.plan-form input {
+  flex: 1 1 240px;
+  min-width: 0;
+  font: inherit;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.mic-btn.is-on {
+  background: #c4472d;
+  border-color: #c4472d;
+  color: #fff;
+}
+.plan-list .plan-rough {
+  color: #b23a22;
+  font-weight: 600;
+}
+.plan-list .plan-asleep {
+  color: var(--muted);
+}
+.plan-list .plan-good {
+  color: #2f7a57;
+}
+.link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}

@@ -188,6 +188,15 @@ a React SVG. It uses only data the site already has; no new data file, and no ru
 - `components/RingCard.tsx`: the card, with **Compare with a friend**: pick a sample participant and the same clock is drawn for them beside it, with counted sentences (the two low points and the gap, in how many hours the usual state differs, up to three example hours) and, with a calendar linked, the events that land differently. The second person's events are checked against their usual predicted sleepiness at that clock hour.
 - Left out on purpose from that project: its `fatigue_risk` formula with the 0.5 weight (Vigil uses the published three-process model instead) and the Gemini voice input.
 - The ring is a clock. The state map is a separate picture and is not one; keep the wording apart.
+- The ring card is first and opens on arrival on personal pages (`SectionCards` `initial="ring"`); a `#card` address still opens that card instead. saatvik found Tarun's ring easier to read than the other pictures (Dec 6).
+
+## Say or type a plan, and voice to text
+
+- **Plan box** in the Calendar card (`components/PlanBox.tsx`), after the plan view in Tarun's project. The person types or says a plan in plain words ("gym at 6, study 9 to 11, sleep by 1").
+- **`/api/plan`** (`app/api/plan/route.ts`): `GET` -> `{enabled: true, model}`; `POST {"text"}` (300 characters at most) -> `{"events": [{"label", "start_min", "end_min", "sleep"?}], "source": "model" | "parser"}`, minutes from midnight, past 1440 = after midnight. Groq (the same `GROQ_API_KEY` as Ask) only reads times and names out of the words; the answer is checked and trimmed by `validatePlanEvents` in `lib/plan.ts`. When Groq is off or fails, `parsePlanText` reads the plan instead. Rate limited like `/api/chat`; the text is never stored or logged; open to signed-out visitors.
+- Each item is then checked on the page with the calendar rule for a later day: the usual predicted sleepiness at that clock hour (7 or more = "Rough time"), "Usually asleep" when the usual state is Asleep, otherwise "Good time". Sleep items are shown as "Bedtime", not judged. Items also appear on the ring's edge. Nothing is saved.
+- **Voice to text** (`lib/speech.ts`): a Speak button on the plan box and on Ask, using the browser's own speech recognition; hidden where the browser has none. Only the text reaches Vigil; in Chrome the audio goes through Google's speech service, and the page says so.
+- Not ported: Gemini (its free tier trains on prompts).
 
 ## Modes: Personal, Team or Both
 
