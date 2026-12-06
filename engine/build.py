@@ -7,6 +7,8 @@ import argparse
 import json
 from collections import Counter
 
+import pandas as pd
+
 from . import config as C
 from . import export
 from .chart import hrv_by_state
@@ -25,14 +27,16 @@ def build(table):
     nodes, edges = build_map(prepared)
     per_person_stats, group_stats = scaling_stats(prepared, sorted(set(table["person"])))
 
-    map_data = export.map_json(nodes, edges, group_stats, group_usual=[None] * 24)
+    hr_rest = table.groupby("person")["hr_rest"].first().to_dict()
+    group_moderate = round(export.moderate_hr(float(pd.Series(hr_rest).median())), 1)
+    map_data = export.map_json(nodes, edges, group_stats, [None] * 24, group_moderate)
     timeline = export.timeline_rows(table, map_data, per_person_stats)
     usual, group_usual = export.usual_states(timeline)
     map_data["group_usual_states"] = group_usual
 
     files = {
         "map.json": map_data,
-        "people.json": export.people_json(timeline, usual, group_usual, set(thin_people), fits),
+        "people.json": export.people_json(timeline, usual, group_usual, set(thin_people), fits, hr_rest),
         "timeline.json": timeline,
         "now.json": export.now_json(timeline),
     }

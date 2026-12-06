@@ -68,7 +68,7 @@ exists.
 
 | State | Rule on the circle's averages |
 | --- | --- |
-| Active | 1,000 or more steps per hour (10 minutes at the 100 steps/min moderate cadence) |
+| Active | 1,000 or more steps per hour (10 minutes at the 100 steps/min moderate cadence), or heart rate at or above 40% of heart rate reserve (ACSM moderate intensity), so exercise without steps counts |
 | Fatigued | strained, effective hours awake at or past the 15.84 h critical wake period, and within 6 h of the person's heart-rate low (`clock_cos` > 0) |
 | Recovering | strained, but not past the critical wake period or not near the heart-rate low |
 | Rested | HRV at or above, and heart rate at or below, the person's own average |
@@ -104,6 +104,11 @@ As in "The shared data contract" in the build plan, plus:
 - `people.json`: `circadian` = `{phi, baseline, amp, d, source}` from the
   circadian fit (`source` is `own` or `group`). Expected heart rate at clock
   hour t with no steps is `baseline - amp * cos(2π(t - phi)/24)`.
+- `people.json`: `hr_rest` (median heart rate over asleep hours) and
+  `hr_moderate` (the heart rate at 40% of heart rate reserve; an hour at or
+  above it is Active). `map.json` has a group `hr_moderate` for someone with no
+  history. A reading at or above the line should be placed with
+  `place(reading, map, states=["active"])`.
 - `people.json`: `usual_states` (24 entries, index = hour of day in Central
   time, most common state in that hour, `null` if never seen) and `scaled_by`
   (`own` or `group`).

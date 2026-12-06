@@ -5,7 +5,7 @@ import io
 import numpy as np
 import pandas as pd
 
-from .config import FEATURES, MIN_OWN_HOURS, RECOVERY_WINDOW_HOURS, SLEEP_NEED_HOURS, TIMEZONE
+from .config import HRMAX, MIN_ASLEEP_HOURS_FOR_REST, MODERATE_HRR, FEATURES, MIN_OWN_HOURS, RECOVERY_WINDOW_HOURS, SLEEP_NEED_HOURS, TIMEZONE
 from .reuse import circadian, mapper
 
 REQUIRED = ["alias", "timestamp", "hr", "rmssd", "steps", "temp", "asleep", "workout"]
@@ -58,9 +58,26 @@ def normalise(df):
     df["effective_awake"] = df["hours_awake"] + debt
     df["ln_rmssd"] = np.log(df["rmssd"].where(df["rmssd"] > 0))
     df["post_workout"] = _post_workout(df)
+    df["hr_rest"] = df["person"].map(resting_hr(df))
+    df["hr_reserve"] = (df["hr"] - df["hr_rest"]) / (HRMAX - df["hr_rest"])
+    df["active_by_hr"] = (df["hr_reserve"] >= MODERATE_HRR) & ~df["asleep"]
     if "n_pairs" not in df.columns:
         df["n_pairs"] = 20  # feed/ has already applied the beat-quality filter
     return df
+
+
+def resting_hr(df):
+    """Resting heart rate per person: median over hours asleep. People with too
+    few asleep hours get the median of the others."""
+    asleep = df[df["asleep"] & df["hr"].notna()].groupby("person")["hr"]
+    rest = asleep.median()[asleep.size() >= MIN_ASLEEP_HOURS_FOR_REST]
+    fallback = rest.median() if len(rest) else 60.0
+    return {person: float(rest.get(person, fallback)) for person in df["person"].unique()}
+
+
+def moderate_hr(hr_rest):
+    """Heart rate at the lower edge of moderate intensity (40% of reserve)."""
+    return hr_rest + MODERATE_HRR * (HRMAX - hr_rest)
 
 
 def _hours_awake(df):

@@ -81,6 +81,16 @@
       ]
      }
     }
+   },
+   "hr_rest": {
+    "type": "number",
+    "minimum": 30,
+    "maximum": 120
+   },
+   "hr_moderate": {
+    "type": "number",
+    "minimum": 60,
+    "maximum": 200
    }
   }
  }

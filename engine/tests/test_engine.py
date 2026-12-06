@@ -16,7 +16,7 @@ from .conftest import make_table
 def node(**overrides):
     base = {
         "z": {"hr": 0.0, "rmssd": 0.0, "steps": 0.0, "temp": 0.0, "hours_awake": 0.0},
-        "steps": 200.0, "hrv_z": -0.2, "hr_z": 0.2, "hr_excess_z": 0.0,
+        "steps": 200.0, "hr_reserve": 0.1, "hrv_z": -0.2, "hr_z": 0.2, "hr_excess_z": 0.0,
         "effective_awake": 6.0, "post_workout_share": 0.0, "clock_cos": 0.5,
     }
     base["z"].update(overrides.pop("z", {}))
@@ -91,6 +91,40 @@ def test_timeline_and_people_carry_the_circadian_fields(built):
         assert person["circadian"]["source"] == "own"
 
 
+def test_heart_rate_alone_can_make_a_circle_active():
+    # Cycling or weights: few steps, heart rate at moderate intensity.
+    assert rule_state(node(steps=150, hr_reserve=0.45)) == "active"
+    # Strain and late-night fatigue sit far below 40% of reserve and are untouched.
+    assert rule_state(node(**STRAINED, hr_reserve=0.2)) == "recovering"
+    assert rule_state(node(**STRAINED, hr_reserve=0.15, effective_awake=17)) == "fatigued"
+    assert C.MODERATE_HRR == 0.40 and C.HRMAX == 208 - 0.7 * C.ASSUMED_AGE
+
+
+def test_resting_hr_and_moderate_threshold():
+    from engine.table import moderate_hr
+
+    table = normalise(make_table(people=("A",), days=2))
+    rest = table["hr_rest"].iloc[0]
+    assert rest == pytest.approx(table.loc[table["asleep"], "hr"].median())
+    assert moderate_hr(60) == pytest.approx(60 + 0.4 * (C.HRMAX - 60))
+    assert not table.loc[table["asleep"], "active_by_hr"].any()
+
+
+def test_hour_at_moderate_heart_rate_without_steps_is_placed_active():
+    from engine.build import build
+
+    raw = make_table()
+    target = (raw["alias"] == "B") & raw["timestamp"].str.startswith("2026-12-02T13")
+    raw.loc[target, ["hr", "steps", "rmssd"]] = [135.0, 20, 18.0]
+    files, _ = build(normalise(raw))
+    row = next(r for r in files["timeline.json"]["B"] if r["t"].startswith("2026-12-02T13"))
+    assert row["state"] == "active" and row["steps"] == 20
+    assert check(files) == []
+    person = next(p for p in files["people.json"] if p["alias"] == "B")
+    assert person["hr_rest"] < person["hr_moderate"] < 135
+    assert files["map.json"]["hr_moderate"] > 0
+
+
 def test_unmatched_circle_takes_nearest_labelled_state():
     nodes = [
         node(hrv_z=1.0, hr_z=-1.0, z={"rmssd": 1.0, "hr": -1.0}),
@@ -143,6 +177,8 @@ def test_place_works_with_missing_features_and_needs_heart_rate():
     assert live["node"] == "n2"
     assert place({"rmssd": 21, "steps": 10}, MAP)["node"] is None
     assert place({"hr": float("nan"), "rmssd": 21}, MAP)["node"] is None
+    quiet = {"hr": 70, "rmssd": 55, "steps": 100, "temp": 31, "hours_awake": 3}
+    assert place(quiet, MAP, states=["active"])["node"] == "n1"
 
 
 def test_place_uses_own_stats_when_given():
