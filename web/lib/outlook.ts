@@ -3,15 +3,19 @@
 // Two kinds of evidence, both shown with their numbers:
 //   pattern  a count over the person's own recorded hours: of the past hours like this one,
 //            how many were followed by a tired hour within the next few hours.
-//   formula  the state engine's fatigue risk carried forward hour by hour, assuming the
-//            person stays awake. Same formula, nothing fitted here.
+//   model    the three-process model of alertness (Åkerstedt, Folkard & Portin 2004; default
+//            settings from Ingre et al. 2014), which the state engine runs on the person's
+//            real sleep and wake hours, carried forward hour by hour as if the person
+//            stays awake. Same published model, nothing fitted here.
 //
-// Neither is a validated prediction. The settings below are our own engineering choices,
-// not published numbers, and the page says so where they are used.
+// The model is a group average, not a measurement of one person. The look-ahead, the
+// "likely" line and the split of the day below are our own engineering choices, not
+// published numbers, and the page says so where they are used.
 
-import { FATIGUE_RISK_THRESHOLD, CIRCADIAN_WEIGHT } from "./circadian";
+import { KSS_SEVERE, kssAhead } from "./alertness";
+import { isSevere, kssText } from "./circadian";
 import { MIN_OWN_SAMPLES, MIN_OWN_WAKING_HOURS } from "./flow";
-import { CRITICAL_WAKE_HOURS, type HourWindow } from "./insights";
+import type { HourWindow } from "./insights";
 import { dayOf, hourLabel, hourOf } from "./time";
 import type { TimelineRow } from "./types";
 
@@ -28,11 +32,11 @@ export type DayPart = "morning" | "afternoon" | "evening" | "night";
 export const dayPart = (hour: number): DayPart => (hour >= 5 && hour < 12 ? "morning" : hour >= 12 && hour < 17 ? "afternoon" : hour >= 17 && hour < 22 ? "evening" : "night");
 
 /**
- * A tired hour: labelled Fatigued, or with the engine's fatigue risk above its 1.0 line.
- * People without a fatigue risk (a newly linked band) are judged on the label alone.
+ * A tired hour: labelled Fatigued, or with predicted sleepiness of 7 or more on the
+ * Karolinska scale (fatigue_risk of 1.0 or more). People without a predicted sleepiness
+ * (a newly linked band) are judged on the label alone.
  */
-export const isTired = (r: Pick<TimelineRow, "state" | "fatigue_risk">): boolean =>
-  r.state === "fatigued" || (r.fatigue_risk != null && Number.isFinite(r.fatigue_risk) && r.fatigue_risk > FATIGUE_RISK_THRESHOLD);
+export const isTired = (r: Pick<TimelineRow, "state" | "fatigue_risk">): boolean => r.state === "fatigued" || isSevere(r.fatigue_risk);
 
 export interface Tally {
   /** Past hours counted that were followed by a tired hour within the horizon. */
@@ -117,31 +121,34 @@ export interface RiskStep {
   lag: number;
   /** Clock hour, 0 to 23. */
   hour: number;
+  /** Predicted Karolinska Sleepiness Scale, 1 to 9. */
+  kss: number;
+  /** The same as a share of the severe line: kss / 7. */
   risk: number;
 }
 
 /**
- * The engine's fatigue risk carried forward from one waking hour, assuming the person stays
- * awake: sleep pressure grows by one hour of the 15.84 h critical wake period per hour, and
- * the body-clock term follows the fitted body clock. Null when the hour has no risk or no
- * body clock. `stop` ends the projection early, for example at the usual bedtime.
+ * Predicted sleepiness carried forward from one waking hour, assuming the person stays
+ * awake: the alertness model's sleep pressure keeps falling and its two daily rhythms
+ * follow the clock. Null when the hour has no model value. `stop` ends the projection
+ * early, for example at the usual bedtime.
  */
 export function riskAhead(row: TimelineRow | undefined, maxLag: number, stop?: (hour: number) => boolean): RiskStep[] | null {
   if (!row || row.state === "asleep") return null;
-  const { fatigue_risk: risk, clock_cos: cos, body_clock: clock } = row;
-  if (risk == null || cos == null || clock == null || ![risk, cos, clock].every(Number.isFinite)) return null;
-  const pressure = risk - CIRCADIAN_WEIGHT * cos;
+  const alertness = row.alertness;
+  if (alertness == null || !Number.isFinite(alertness)) return null;
   const out: RiskStep[] = [];
   for (let lag = 1; lag <= maxLag; lag++) {
     const hour = (hourOf(row.t) + lag) % 24;
     if (stop?.(hour)) break;
-    out.push({ lag, hour, risk: pressure + lag / CRITICAL_WAKE_HOURS + CIRCADIAN_WEIGHT * Math.cos((2 * Math.PI * (clock + lag)) / 24) });
+    const kss = kssAhead(alertness, hourOf(row.t), lag);
+    out.push({ lag, hour, kss, risk: kss / KSS_SEVERE });
   }
   return out;
 }
 
-/** The first projected hour above the 1.0 line, or null. */
-export const firstRisky = (steps: RiskStep[] | null): RiskStep | null => steps?.find((s) => s.risk > FATIGUE_RISK_THRESHOLD) ?? null;
+/** The first projected hour at or past the severe line, or null. */
+export const firstRisky = (steps: RiskStep[] | null): RiskStep | null => steps?.find((s) => isSevere(s.risk)) ?? null;
 
 export interface WindowDays {
   /** Recorded days with at least one matching hour inside the window. */
@@ -172,10 +179,10 @@ const prevDay = (day: string) => {
 };
 
 export type HeadsUp =
-  /** Fatigue risk is above the line now, though the hour is not labelled Fatigued. */
+  /** Predicted sleepiness is at or past the severe line now, though the hour is not labelled Fatigued. */
   | { kind: "now" }
-  /** The formula passes the line within the horizon if the person stays awake. */
-  | { kind: "formula"; lag: number; hour: number }
+  /** The model reaches the severe line within the horizon if the person stays awake. */
+  | { kind: "model"; lag: number; hour: number }
   /** In the person's own past hours like this one, at this time of day, a tired hour followed at least half the time. */
   | { kind: "pattern"; hits: number; n: number; part: DayPart };
 
@@ -189,7 +196,7 @@ export function headsUp(rows: TimelineRow[], current: string, horizon = HORIZON_
   if (!latest || current === "asleep" || current === "fatigued") return null;
   if (latest.state === current && isTired(latest)) return { kind: "now" };
   const risky = latest.state === current ? firstRisky(riskAhead(latest, horizon)) : null;
-  if (risky) return { kind: "formula", lag: risky.lag, hour: risky.hour };
+  if (risky) return { kind: "model", lag: risky.lag, hour: risky.hour };
   const e = expectTired(rows, [], current, hourOf(latest.t), horizon);
   if (e.basis === "own" && e.likely) return { kind: "pattern", hits: e.hits, n: e.n, part: e.part };
   return null;
@@ -199,16 +206,16 @@ export function headsUp(rows: TimelineRow[], current: string, horizon = HORIZON_
 export function headsUpText(h: HeadsUp, horizon = HORIZON_HOURS, stale = false): { flag: string; why: string } {
   if (h.kind === "now") {
     return stale
-      ? { flag: "High fatigue risk at last reading", why: "Fatigue risk was above the 1.0 line at the newest reading, which is more than 90 minutes old." }
-      : { flag: "High fatigue risk now", why: "Fatigue risk is above the 1.0 line now, though this hour is not labelled Fatigued." };
+      ? { flag: "High predicted sleepiness at last reading", why: "Predicted sleepiness was 7 of 9 or more at the newest reading, which is more than 90 minutes old." }
+      : { flag: "High predicted sleepiness now", why: "Predicted sleepiness is 7 of 9 or more now, though this hour is not labelled Fatigued." };
   }
-  if (h.kind === "formula") {
-    return { flag: `Tired stretch likely by ${hourLabel(h.hour, true)}`, why: `If they stay awake, the fatigue-risk formula passes 1.0 at about ${hourLabel(h.hour)}.` };
+  if (h.kind === "model") {
+    return { flag: `Tired stretch likely by ${hourLabel(h.hour, true)}`, why: `If they stay awake, predicted sleepiness reaches 7 of 9 at about ${hourLabel(h.hour)}.` };
   }
   return { flag: "Tired stretch likely", why: `In ${h.hits} of their ${h.n} past ${h.part} hours in this state, a tired hour followed within ${horizon} hours.` };
 }
 
-/** How far the formula is carried forward for the page and the calendar: about one waking day. An engineering choice. */
+/** How far the model is carried forward for the page and the calendar: about one waking day. An engineering choice. */
 export const AHEAD_HOURS = 16;
 
 export interface OutlookInput {
@@ -228,7 +235,7 @@ export interface OutlookText {
   verdict: "asleep" | "now" | "soon" | "likely" | "clear";
   /** The lead sentence. */
   headline: string;
-  /** What the past hours and the formula say, with their numbers. */
+  /** What the past hours and the model say, with their numbers. */
   evidence: string[];
   /** What to do about it. Null when there is nothing to suggest. */
   advice: string | null;
@@ -237,7 +244,6 @@ export interface OutlookText {
   expectation: Expectation | null;
 }
 
-const two = (x: number) => x.toFixed(2);
 
 /** The lead sentence for a person's page, the numbers behind it, and a suggestion. */
 export function describeOutlook({ me, name, rows, group, groupName, current, label, usual }: OutlookInput): OutlookText | null {
@@ -271,11 +277,12 @@ export function describeOutlook({ me, name, rows, group, groupName, current, lab
   const steps = fresh ? riskAhead(latest, AHEAD_HOURS) : null;
   const cross = firstRisky(steps);
   const lateNote = cross && usual?.[cross.hour] === "asleep" ? `, after ${me ? "your" : "their"} usual bedtime` : "";
+  const nowKss = kssText(latest.kss ?? (latest.fatigue_risk ?? 0) * KSS_SEVERE);
   const formula = !steps
     ? null
     : cross
-      ? `If ${stay} awake, the fatigue-risk formula passes 1.0 around ${hourLabel(cross.hour)}${lateNote} (${two(cross.risk)} then, ${two(latest.fatigue_risk ?? 0)} now).`
-      : `If ${stay} awake, the fatigue-risk formula stays under 1.0 for the next ${steps.length} hours (${two(latest.fatigue_risk ?? 0)} now).`;
+      ? `If ${stay} awake, predicted sleepiness reaches 7 of 9 (severe) around ${hourLabel(cross.hour)}${lateNote} (${kssText(cross.kss)} then, ${nowKss} now).`
+      : `If ${stay} awake, predicted sleepiness stays under 7 of 9 for the next ${steps.length} hours (${nowKss} now).`;
   const evidence = [pattern, formula].filter((x): x is string => !!x);
   const base = { evidence, expectation: e };
 
@@ -287,7 +294,7 @@ export function describeOutlook({ me, name, rows, group, groupName, current, lab
       headline:
         current === "fatigued"
           ? `${Who} ${are} Fatigued now.`
-          : `${Who} ${are} ${State} now, but fatigue risk is already above the 1.0 line${risk != null ? ` (${two(risk)})` : ""}.`,
+          : `${Who} ${are} ${State} now, but predicted sleepiness is already ${risk != null ? `${nowKss} of 9` : "high"} (7 or more is severe).`,
       evidence: [pattern],
       advice: `If ${me ? "you" : "they"} can, take a break now and move anything that needs full attention to after sleep.`,
       fromHour: hour,
@@ -327,9 +334,10 @@ export function describeOutlook({ me, name, rows, group, groupName, current, lab
 }
 
 /**
- * The fatigue risk to check a calendar event against, for each hour of a day: the recorded
- * value where there is one; after the newest reading, the formula carried forward (an event
- * then means being awake) and past its reach the usual risk at that clock hour.
+ * The predicted sleepiness (as fatigue_risk, a share of the severe line) to check a calendar
+ * event against, for each hour of a day: the recorded value where there is one; after the
+ * newest reading, the model carried forward (an event then means being awake) and past its
+ * reach the usual value at that clock hour.
  */
 export function riskForDay(day: string, rows: TimelineRow[], usualRisk: (number | null)[], ahead = AHEAD_HOURS): (number | null)[] {
   const out: (number | null)[] = Array(24).fill(null);

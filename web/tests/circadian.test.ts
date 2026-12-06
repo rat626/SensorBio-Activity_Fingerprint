@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clockTime, curveAt, hasFit, hoursIntoBodyDay, riskParts, riskSentence, riskyHours, twilight, usualRisk } from "@/lib/circadian";
+import { clockTime, curveAt, hasFit, hoursIntoBodyDay, riskyHours, sleepiness, sleepinessSentence, sleepinessShort, kssText, twilight, usualRisk } from "@/lib/circadian";
 import type { TimelineRow } from "@/lib/types";
 
 const fit = { phi: 4.98, baseline: 67.5, amp: 6.8, d: 0.004, source: "own" as const };
@@ -28,22 +28,26 @@ describe("the fitted curve", () => {
   });
 });
 
-describe("fatigue risk", () => {
-  it("splits the risk into sleep pressure and the body-clock term", () => {
-    const p = riskParts(row("2026-12-01T22:00:00-06:00", { fatigue_risk: 1.2, clock_cos: 0.5 }))!;
-    expect(p).toMatchObject({ risk: 1.2, clock: 0.25 });
-    expect(p.pressure).toBeCloseTo(0.95);
-    expect(riskSentence(p)).toBe("Sleep pressure 0.95 + body clock 0.25 = risk 1.20");
+describe("predicted sleepiness", () => {
+  it("reads the engine's value and says it in plain words", () => {
+    const p = sleepiness(row("2026-12-01T22:00:00-06:00", { fatigue_risk: 1.057, kss: 7.4 }))!;
+    expect(p).toEqual({ kss: 7.4, risk: 1.057, severe: true });
+    expect(sleepinessShort(p)).toBe("Predicted sleepiness 7.4 of 9");
+    expect(sleepinessSentence(p)).toBe("Predicted sleepiness 7.4 of 9 (Karolinska Sleepiness Scale). 7 or more is severe sleepiness.");
   });
-  it("writes a negative body-clock term as a subtraction", () => {
-    const p = riskParts(row("2026-12-01T14:00:00-06:00", { fatigue_risk: 0.6, clock_cos: -0.71 }))!;
-    expect(riskSentence(p)).toBe("Sleep pressure 0.95 - body clock 0.35 = risk 0.60");
+  it("falls back to the rescaled value, and never shows 7.0 for an hour that is not flagged", () => {
+    const p = sleepiness(row("2026-12-01T14:00:00-06:00", { fatigue_risk: 0.5 }))!;
+    expect(p).toMatchObject({ kss: 3.5, severe: false });
+    expect(kssText(6.97)).toBe("6.9");
+    expect(kssText(7)).toBe("7.0");
+    expect(sleepiness(row("2026-12-01T14:00:00-06:00", { fatigue_risk: 1, kss: 7 }))!.severe).toBe(true);
   });
-  it("gives nothing when the engine wrote no risk", () => {
-    expect(riskParts(row("2026-12-01T03:00:00-06:00", { state: "asleep", fatigue_risk: null }))).toBeNull();
-    expect(riskParts(undefined)).toBeNull();
+  it("gives nothing when the engine wrote no value", () => {
+    expect(sleepiness(row("2026-12-01T03:00:00-06:00", { state: "asleep", fatigue_risk: null }))).toBeNull();
+    expect(sleepiness(row("2026-12-01T09:00:00-06:00", { fatigue_risk: null, kss: null }))).toBeNull();
+    expect(sleepiness(undefined)).toBeNull();
   });
-  it("averages the risk by clock hour and flags event hours above the line", () => {
+  it("averages the value by clock hour and flags event hours at or past the line", () => {
     const usual = usualRisk([
       row("2026-12-01T22:00:00-06:00", { fatigue_risk: 1.3 }),
       row("2026-12-02T22:00:00-06:00", { fatigue_risk: 0.9 }),
@@ -53,8 +57,9 @@ describe("fatigue risk", () => {
     expect(usual[22]).toBeCloseTo(1.1);
     expect(usual[23]).toBe(1);
     expect(usual[3]).toBeNull();
-    // 9:30 PM to 11:30 PM covers hours 21, 22 and 23; only 22 is above 1.0 (23 is exactly on it).
-    expect(riskyHours(21 * 60 + 30, 23 * 60 + 30, usual)).toEqual([22]);
+    // 9:30 PM to 11:30 PM covers hours 21, 22 and 23; 22 is past the line and 23 is exactly on it.
+    expect(riskyHours(21 * 60 + 30, 23 * 60 + 30, usual)).toEqual([22, 23]);
+    expect(riskyHours(21 * 60, 22 * 60, usual)).toEqual([]);
   });
 });
 

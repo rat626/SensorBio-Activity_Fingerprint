@@ -19,7 +19,7 @@ const STATES = [
   { key: "r", label: "Rested", text: "HRV at or above your own average and heart rate at or below it." },
   { key: "a", label: "Active", text: "A thousand or more steps in the hour: you are moving." },
   { key: "c", label: "Recovering", text: "HRV is down and heart rate is up against your own averages. Your body is under load." },
-  { key: "f", label: "Fatigued", text: "Under load, and time awake plus missed sleep has passed 15.84 hours." },
+  { key: "f", label: "Fatigued", text: "Under load, time awake plus missed sleep has passed 15.84 hours, and a published sleepiness model predicts severe sleepiness." },
 ];
 
 export default function Landing() {

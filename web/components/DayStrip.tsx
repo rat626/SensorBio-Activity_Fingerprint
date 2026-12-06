@@ -142,7 +142,7 @@ export default function DayStrip({ map, rows, selected, onSelect, events = [], f
         )}
         {events.length > 0 && (
           <li>
-            <span className="event-flag">!</span> {flagNote ? "Event in hours with fatigue risk above 1.0" : "Event in hours this person is usually Fatigued"}
+            <span className="event-flag">!</span> {flagNote ? "Event in hours with predicted sleepiness of 7 or more" : "Event in hours this person is usually Fatigued"}
           </li>
         )}
         {hasBaseline && (

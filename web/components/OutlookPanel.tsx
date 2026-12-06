@@ -44,11 +44,15 @@ export default function OutlookPanel({ me, name, outlook, calendar, worst, hasRi
       </ul>
       {outlook.verdict !== "asleep" && (
         <p className="footnote">
-          A pattern in past hours{hasRisk ? " and a formula carried forward" : ""}, not a prediction and not medical advice. &quot;Past hours&quot; are hours in the same state,
-          counted only when the next {HORIZON_HOURS} hours were recorded. A tired hour is one labelled Fatigued{hasRisk ? " or with fatigue risk above 1.0" : ""}. A tired
-          stretch is called likely when it followed in at least {Math.round(LIKELY_SHARE * 100)}% of past hours at this time of day
-          {hasRisk ? ", or when the formula passes 1.0" : ""}. The {HORIZON_HOURS} hour look-ahead, the {Math.round(LIKELY_SHARE * 100)}% line{hasRisk ? ", the 1.0 risk line" : ""} and
-          the split of the day into morning, afternoon, evening and night are our own settings, not published numbers.
+          A pattern in past hours{hasRisk ? " and a published sleepiness model carried forward" : ""}. It is not a promise of what will happen and not medical advice. &quot;Past hours&quot; are hours in
+          the same state, counted only when the next {HORIZON_HOURS} hours were recorded. A tired hour is one labelled Fatigued
+          {hasRisk ? " or with predicted sleepiness of 7 or more on the 9-point Karolinska Sleepiness Scale (severe sleepiness)" : ""}.
+          {hasRisk
+            ? " Predicted sleepiness comes from the three-process model of alertness (Åkerstedt, Folkard and Portin 2004; Ingre and others 2014) with its published default settings and this person's real sleep and wake times. It is a group-average model, not a measurement."
+            : ""}{" "}
+          A tired stretch is called likely when it followed in at least {Math.round(LIKELY_SHARE * 100)}% of past hours at this time of day
+          {hasRisk ? ", or when the model reaches 7" : ""}. The {HORIZON_HOURS} hour look-ahead, the {Math.round(LIKELY_SHARE * 100)}% line and the split of the day into
+          morning, afternoon, evening and night are our own settings, not published numbers.
         </p>
       )}
     </section>
