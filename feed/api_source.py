@@ -91,6 +91,20 @@ def parse_step_details(body, tz: str) -> pd.DataFrame:
     return pd.DataFrame(records, columns=["ts", "steps"])
 
 
+def fill_missing_hours(steps: pd.DataFrame, date: str, tz: str) -> pd.DataFrame:
+    """Give every hour of a returned day a bucket; an hour the API left out is 0 steps.
+
+    The current hour's bucket is often absent until the first steps of the
+    hour sync. A day with no response at all stays empty (unknown, not zero).
+    """
+    if steps is None or steps.empty:
+        return steps
+    day = pd.Timestamp(date).tz_localize(tz)
+    hours = pd.date_range(day, day + pd.Timedelta(days=1), freq="h", inclusive="left").tz_convert("UTC")
+    totals = steps.groupby("ts")["steps"].sum().reindex(hours, fill_value=0.0)
+    return pd.DataFrame({"ts": totals.index, "steps": totals.to_numpy()})
+
+
 def parse_sleep(sessions) -> pd.DataFrame:
     """Sleep sessions -> sleeps[onset, wake, night_hrv]."""
     records = []
@@ -155,7 +169,7 @@ def fetch_person(client: SensorBioClient, user_id: str, start, end, tz: str) -> 
     samples = parse_biometrics(client.biometrics(user_id, since_ms, until_ms))
     steps, sleeps = [], []
     for date in local_dates(start, end, tz):
-        steps.append(parse_step_details(client.step_details(user_id, date), tz))
+        steps.append(fill_missing_hours(parse_step_details(client.step_details(user_id, date), tz), date, tz))
         sleeps.append(parse_sleep(client.sleep(user_id, date)))
     try:
         workouts = parse_activities(client.activities(user_id, since_ms, until_ms))
