@@ -185,7 +185,8 @@ FACTS about how the site works:
 - Predicted sleepiness is on the Karolinska Sleepiness Scale, 1 (very alert) to 9 (very sleepy). 7 or more is severe sleepiness. It comes from the three-process model of alertness, using the person's real sleep and wake times with published default settings. It is a group-average model, not a measurement of this person.
 - A calendar event is flagged when it runs into an hour with predicted sleepiness of 7 or more.
 - "headline", "advice", "evidence", "calendar_line" and "hardest_hours" are sentences the page itself shows. They are patterns in past hours and a model carried forward, not promises.
-- A person's age, if given, changes only the heart rate at which an hour counts as Active.`;
+- A person's age, if given, changes only the heart rate at which an hour counts as Active.
+- Heart rate, HRV and step numbers are not given to you. The page shows them for one hour at a time when that hour is picked on the day strip. Do not describe any other part of the page, and do not name sections that are not mentioned here.`;
 
 /** The messages sent to the model: the rules, earlier turns, then the page's data with the question. */
 export function buildMessages(req: ChatRequest): { role: "system" | "user" | "assistant"; content: string }[] {
