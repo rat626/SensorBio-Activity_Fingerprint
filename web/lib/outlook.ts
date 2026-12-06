@@ -1,0 +1,357 @@
+// "What is likely next, and what to do about it", for one person.
+//
+// Two kinds of evidence, both shown with their numbers:
+//   pattern  a count over the person's own recorded hours: of the past hours like this one,
+//            how many were followed by a tired hour within the next few hours.
+//   formula  the state engine's fatigue risk carried forward hour by hour, assuming the
+//            person stays awake. Same formula, nothing fitted here.
+//
+// Neither is a validated prediction. The settings below are our own engineering choices,
+// not published numbers, and the page says so where they are used.
+
+import { FATIGUE_RISK_THRESHOLD, CIRCADIAN_WEIGHT } from "./circadian";
+import { MIN_OWN_SAMPLES, MIN_OWN_WAKING_HOURS } from "./flow";
+import { CRITICAL_WAKE_HOURS, type HourWindow } from "./insights";
+import { dayOf, hourLabel, hourOf } from "./time";
+import type { TimelineRow } from "./types";
+
+/** How far ahead "next" looks. An engineering choice. */
+export const HORIZON_HOURS = 3;
+/** "Likely" means it followed in at least this share of the past hours counted. An engineering choice. */
+export const LIKELY_SHARE = 0.5;
+
+const HOUR_MS = 3_600_000;
+const epochHour = (t: string) => Math.round(Date.parse(t) / HOUR_MS);
+
+export type DayPart = "morning" | "afternoon" | "evening" | "night";
+/** Morning 5 AM to noon, afternoon to 5 PM, evening to 10 PM, night after that. A plain split, not a published one. */
+export const dayPart = (hour: number): DayPart => (hour >= 5 && hour < 12 ? "morning" : hour >= 12 && hour < 17 ? "afternoon" : hour >= 17 && hour < 22 ? "evening" : "night");
+
+/**
+ * A tired hour: labelled Fatigued, or with the engine's fatigue risk above its 1.0 line.
+ * People without a fatigue risk (a newly linked band) are judged on the label alone.
+ */
+export const isTired = (r: Pick<TimelineRow, "state" | "fatigue_risk">): boolean =>
+  r.state === "fatigued" || (r.fatigue_risk != null && Number.isFinite(r.fatigue_risk) && r.fatigue_risk > FATIGUE_RISK_THRESHOLD);
+
+export interface Tally {
+  /** Past hours counted that were followed by a tired hour within the horizon. */
+  hits: number;
+  /** Past hours counted: in the same state, with every hour of the horizon recorded. */
+  n: number;
+}
+
+/**
+ * Of the hours this person spent in `from` (and, when `part` is given, in that part of the
+ * day), how many were followed by a tired hour within `horizon` hours. An hour is counted
+ * only when all of the following `horizon` hours were recorded, so gaps cannot hide one.
+ */
+export function tiredWithin(rows: TimelineRow[], from: string, horizon = HORIZON_HOURS, part?: DayPart): Tally {
+  const byHour = new Map<number, TimelineRow>();
+  for (const r of rows) byHour.set(epochHour(r.t), r);
+  const out: Tally = { hits: 0, n: 0 };
+  for (const r of rows) {
+    if (r.state !== from || (part && dayPart(hourOf(r.t)) !== part)) continue;
+    const h = epochHour(r.t);
+    const next: TimelineRow[] = [];
+    for (let k = 1; k <= horizon; k++) {
+      const later = byHour.get(h + k);
+      if (later) next.push(later);
+    }
+    if (next.length < horizon) continue;
+    out.n += 1;
+    if (next.some(isTired)) out.hits += 1;
+  }
+  return out;
+}
+
+const add = (parts: Tally[]): Tally => parts.reduce((s, p) => ({ hits: s.hits + p.hits, n: s.n + p.n }), { hits: 0, n: 0 });
+
+export interface Expectation extends Tally {
+  from: string;
+  part: DayPart;
+  /** "own": this person's hours. "group": everyone's, because theirs are too few. */
+  basis: "own" | "group";
+  /** True when only hours in the same part of the day were counted. */
+  samePart: boolean;
+  /** Null when there was nothing to count. */
+  share: number | null;
+  /**
+   * At least MIN_OWN_SAMPLES hours counted at this time of day, and a tired hour followed in
+   * LIKELY_SHARE of them or more. A count over all times of day is shown but never called likely.
+   */
+  likely: boolean;
+}
+
+/**
+ * The most specific count that has enough hours behind it: the person's own hours in this
+ * state at this time of day, then their own hours in this state at any time, then the same
+ * two for the group. The group is also used when the person has under a day of waking data.
+ */
+export function expectTired(rows: TimelineRow[], group: TimelineRow[][], from: string, hour: number, horizon = HORIZON_HOURS): Expectation {
+  const part = dayPart(hour);
+  const waking = rows.filter((r) => r.state !== "asleep").length;
+  const tries: { basis: "own" | "group"; samePart: boolean; tally: () => Tally }[] = [];
+  if (waking >= MIN_OWN_WAKING_HOURS) {
+    tries.push({ basis: "own", samePart: true, tally: () => tiredWithin(rows, from, horizon, part) });
+    tries.push({ basis: "own", samePart: false, tally: () => tiredWithin(rows, from, horizon) });
+  }
+  if (group.length > 0) {
+    tries.push({ basis: "group", samePart: true, tally: () => add(group.map((g) => tiredWithin(g, from, horizon, part))) });
+    tries.push({ basis: "group", samePart: false, tally: () => add(group.map((g) => tiredWithin(g, from, horizon))) });
+  }
+  let last: Expectation | null = null;
+  for (const t of tries) {
+    const tally = t.tally();
+    const share = tally.n > 0 ? tally.hits / tally.n : null;
+    last = { ...tally, from, part, basis: t.basis, samePart: t.samePart, share, likely: t.samePart && tally.n >= MIN_OWN_SAMPLES && (share ?? 0) >= LIKELY_SHARE };
+    if (tally.n >= MIN_OWN_SAMPLES) return last;
+  }
+  // Nothing reached the floor: report the person's own broadest count, small as it is.
+  const own = tiredWithin(rows, from, horizon);
+  return last && last.basis === "own" ? last : { ...own, from, part, basis: "own", samePart: false, share: own.n > 0 ? own.hits / own.n : null, likely: false };
+}
+
+export interface RiskStep {
+  /** Hours after the newest reading. */
+  lag: number;
+  /** Clock hour, 0 to 23. */
+  hour: number;
+  risk: number;
+}
+
+/**
+ * The engine's fatigue risk carried forward from one waking hour, assuming the person stays
+ * awake: sleep pressure grows by one hour of the 15.84 h critical wake period per hour, and
+ * the body-clock term follows the fitted body clock. Null when the hour has no risk or no
+ * body clock. `stop` ends the projection early, for example at the usual bedtime.
+ */
+export function riskAhead(row: TimelineRow | undefined, maxLag: number, stop?: (hour: number) => boolean): RiskStep[] | null {
+  if (!row || row.state === "asleep") return null;
+  const { fatigue_risk: risk, clock_cos: cos, body_clock: clock } = row;
+  if (risk == null || cos == null || clock == null || ![risk, cos, clock].every(Number.isFinite)) return null;
+  const pressure = risk - CIRCADIAN_WEIGHT * cos;
+  const out: RiskStep[] = [];
+  for (let lag = 1; lag <= maxLag; lag++) {
+    const hour = (hourOf(row.t) + lag) % 24;
+    if (stop?.(hour)) break;
+    out.push({ lag, hour, risk: pressure + lag / CRITICAL_WAKE_HOURS + CIRCADIAN_WEIGHT * Math.cos((2 * Math.PI * (clock + lag)) / 24) });
+  }
+  return out;
+}
+
+/** The first projected hour above the 1.0 line, or null. */
+export const firstRisky = (steps: RiskStep[] | null): RiskStep | null => steps?.find((s) => s.risk > FATIGUE_RISK_THRESHOLD) ?? null;
+
+export interface WindowDays {
+  /** Recorded days with at least one matching hour inside the window. */
+  days: number;
+  /** Recorded days with any reading inside the window. */
+  of: number;
+}
+
+/** On how many recorded days a window of the day held a matching hour. */
+export function windowDays(rows: TimelineRow[], w: Pick<HourWindow, "start" | "end">, pick: (r: TimelineRow) => boolean): WindowDays {
+  const inside = (h: number) => (w.start < w.end ? h >= w.start && h < w.end : h >= w.start || h < w.end);
+  const seen = new Set<string>();
+  const hit = new Set<string>();
+  for (const r of rows) {
+    const h = hourOf(r.t);
+    if (!inside(h)) continue;
+    // A window that runs past midnight belongs to the day it started on.
+    const day = w.start > w.end && h < w.end ? prevDay(dayOf(r.t)) : dayOf(r.t);
+    seen.add(day);
+    if (pick(r)) hit.add(day);
+  }
+  return { days: hit.size, of: seen.size };
+}
+
+const prevDay = (day: string) => {
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
+};
+
+export type HeadsUp =
+  /** Fatigue risk is above the line now, though the hour is not labelled Fatigued. */
+  | { kind: "now" }
+  /** The formula passes the line within the horizon if the person stays awake. */
+  | { kind: "formula"; lag: number; hour: number }
+  /** In the person's own past hours like this one, at this time of day, a tired hour followed at least half the time. */
+  | { kind: "pattern"; hits: number; n: number; part: DayPart };
+
+/**
+ * Whether a person looks to be heading for a tired stretch in the next few hours, for the
+ * team board. Uses only that person's own hours; the group's pattern never flags anyone.
+ * Returns nothing for someone asleep or already labelled Fatigued, since the board shows that.
+ */
+export function headsUp(rows: TimelineRow[], current: string, horizon = HORIZON_HOURS): HeadsUp | null {
+  const latest = rows[rows.length - 1];
+  if (!latest || current === "asleep" || current === "fatigued") return null;
+  if (latest.state === current && isTired(latest)) return { kind: "now" };
+  const risky = latest.state === current ? firstRisky(riskAhead(latest, horizon)) : null;
+  if (risky) return { kind: "formula", lag: risky.lag, hour: risky.hour };
+  const e = expectTired(rows, [], current, hourOf(latest.t), horizon);
+  if (e.basis === "own" && e.likely) return { kind: "pattern", hits: e.hits, n: e.n, part: e.part };
+  return null;
+}
+
+/** Words for the team board: a short flag, and one sentence saying why. States and counts only, no heart numbers. */
+export function headsUpText(h: HeadsUp, horizon = HORIZON_HOURS, stale = false): { flag: string; why: string } {
+  if (h.kind === "now") {
+    return stale
+      ? { flag: "High fatigue risk at last reading", why: "Fatigue risk was above the 1.0 line at the newest reading, which is more than 90 minutes old." }
+      : { flag: "High fatigue risk now", why: "Fatigue risk is above the 1.0 line now, though this hour is not labelled Fatigued." };
+  }
+  if (h.kind === "formula") {
+    return { flag: `Tired stretch likely by ${hourLabel(h.hour, true)}`, why: `If they stay awake, the fatigue-risk formula passes 1.0 at about ${hourLabel(h.hour)}.` };
+  }
+  return { flag: "Tired stretch likely", why: `In ${h.hits} of their ${h.n} past ${h.part} hours in this state, a tired hour followed within ${horizon} hours.` };
+}
+
+/** How far the formula is carried forward for the page and the calendar: about one waking day. An engineering choice. */
+export const AHEAD_HOURS = 16;
+
+export interface OutlookInput {
+  me: boolean;
+  name: string;
+  rows: TimelineRow[];
+  group: TimelineRow[][];
+  groupName: string;
+  /** The state shown as "now" (a live reading can be newer than the rows). */
+  current: string;
+  label: (state: string) => string;
+  /** Usual state at each hour of the day, to say when a time falls after the usual bedtime. */
+  usual?: (string | null)[];
+}
+
+export interface OutlookText {
+  verdict: "asleep" | "now" | "soon" | "likely" | "clear";
+  /** The lead sentence. */
+  headline: string;
+  /** What the past hours and the formula say, with their numbers. */
+  evidence: string[];
+  /** What to do about it. Null when there is nothing to suggest. */
+  advice: string | null;
+  /** The clock hour the tired stretch is expected from, when one is. */
+  fromHour: number | null;
+  expectation: Expectation | null;
+}
+
+const two = (x: number) => x.toFixed(2);
+
+/** The lead sentence for a person's page, the numbers behind it, and a suggestion. */
+export function describeOutlook({ me, name, rows, group, groupName, current, label, usual }: OutlookInput): OutlookText | null {
+  const latest = rows[rows.length - 1];
+  if (!latest) return null;
+  const Who = me ? "You" : name;
+  const are = me ? "are" : "is";
+  const your = me ? "your" : `${name}'s`;
+  const stay = me ? "you stay" : `${name} stays`;
+  const State = label(current);
+  const hour = hourOf(latest.t);
+
+  if (current === "asleep") {
+    return { verdict: "asleep", headline: `${Who} ${are} asleep now.`, evidence: [], advice: null, fromHour: null, expectation: null };
+  }
+
+  const fresh = latest.state === current;
+  const e = expectTired(rows, group, current, hour);
+  const whose = e.basis === "own" ? `${your} ` : "";
+  const where = e.basis === "group" ? ` across ${groupName}` : "";
+  const kind = e.samePart ? `${e.part} ` : "";
+  /** "6 of your 9 past Active evening hours", or "None of ..." */
+  const counted = `${e.hits === 0 ? "None" : e.hits} of ${whose}${e.n} past ${State} ${kind}hours${where}`;
+  const pattern =
+    e.n === 0
+      ? `There are no past ${State} hours with the next ${HORIZON_HOURS} hours recorded to count yet.`
+      : `${counted} were followed by a tired hour within ${HORIZON_HOURS} hours${
+          e.basis === "group" ? ` (${me ? "your" : "their"} own history is still too short to count)` : ""
+        }${e.samePart ? "" : `, counting every time of day because there are too few ${e.part} hours`}.`;
+
+  const steps = fresh ? riskAhead(latest, AHEAD_HOURS) : null;
+  const cross = firstRisky(steps);
+  const lateNote = cross && usual?.[cross.hour] === "asleep" ? `, after ${me ? "your" : "their"} usual bedtime` : "";
+  const formula = !steps
+    ? null
+    : cross
+      ? `If ${stay} awake, the fatigue-risk formula passes 1.0 around ${hourLabel(cross.hour)}${lateNote} (${two(cross.risk)} then, ${two(latest.fatigue_risk ?? 0)} now).`
+      : `If ${stay} awake, the fatigue-risk formula stays under 1.0 for the next ${steps.length} hours (${two(latest.fatigue_risk ?? 0)} now).`;
+  const evidence = [pattern, formula].filter((x): x is string => !!x);
+  const base = { evidence, expectation: e };
+
+  if (current === "fatigued" || (fresh && isTired(latest))) {
+    const risk = latest.fatigue_risk;
+    return {
+      ...base,
+      verdict: "now",
+      headline:
+        current === "fatigued"
+          ? `${Who} ${are} Fatigued now.`
+          : `${Who} ${are} ${State} now, but fatigue risk is already above the 1.0 line${risk != null ? ` (${two(risk)})` : ""}.`,
+      evidence: [pattern],
+      advice: `If ${me ? "you" : "they"} can, take a break now and move anything that needs full attention to after sleep.`,
+      fromHour: hour,
+    };
+  }
+  if (cross && cross.lag <= HORIZON_HOURS) {
+    return {
+      ...base,
+      verdict: "soon",
+      headline: `${Who} ${are} ${State} now. If ${stay} awake, a tired stretch is likely from about ${hourLabel(cross.hour)}, ${cross.lag === 1 ? "an hour" : `${cross.lag} hours`} from now.`,
+      advice: `Do what needs full attention before ${hourLabel(cross.hour)}, or take a break first.`,
+      fromHour: cross.hour,
+    };
+  }
+  if (e.likely) {
+    return {
+      ...base,
+      verdict: "likely",
+      headline: `${Who} ${are} ${State} now. ${counted} were followed by a tired hour within ${HORIZON_HOURS} hours.`,
+      evidence: [formula].filter((x): x is string => !!x),
+      advice: `Do what needs full attention in the next hour, or take a break first.`,
+      fromHour: (hour + 1) % 24,
+    };
+  }
+  const start = `${Who} ${are} ${State} now.`;
+  const headline =
+    e.n === 0 && !steps
+      ? `${start} There is not enough history yet to say what usually comes next.`
+      : `${start} No tired stretch is flagged for the next ${HORIZON_HOURS} hours.`;
+  return {
+    ...base,
+    verdict: "clear",
+    headline,
+    advice: cross ? `Plan to finish what needs full attention before about ${hourLabel(cross.hour)}.` : null,
+    fromHour: cross ? cross.hour : null,
+  };
+}
+
+/**
+ * The fatigue risk to check a calendar event against, for each hour of a day: the recorded
+ * value where there is one; after the newest reading, the formula carried forward (an event
+ * then means being awake) and past its reach the usual risk at that clock hour.
+ */
+export function riskForDay(day: string, rows: TimelineRow[], usualRisk: (number | null)[], ahead = AHEAD_HOURS): (number | null)[] {
+  const out: (number | null)[] = Array(24).fill(null);
+  const latest = rows[rows.length - 1];
+  for (const r of rows) if (dayOf(r.t) === day) out[hourOf(r.t)] = r.fatigue_risk ?? null;
+  if (!latest) return usualRisk.slice();
+  const nowDay = dayOf(latest.t);
+  const nowHour = hourOf(latest.t);
+  if (day < nowDay) return out;
+  const projected = new Map<number, number>();
+  for (const s of riskAhead(latest, ahead) ?? []) {
+    const stepDay = nowHour + s.lag >= 24 ? nextDay(nowDay) : nowDay;
+    if (stepDay === day) projected.set(s.hour, s.risk);
+  }
+  for (let h = 0; h < 24; h++) {
+    if (day === nowDay && h <= nowHour) continue;
+    out[h] = projected.get(h) ?? usualRisk[h] ?? null;
+  }
+  return out;
+}
+
+const nextDay = (day: string) => {
+  const [y, m, d] = day.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + 1)).toISOString().slice(0, 10);
+};

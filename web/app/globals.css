@@ -1386,6 +1386,79 @@ select {
   white-space: nowrap;
 }
 
+.board-flag {
+  display: block;
+  color: #9a5b00 !important;
+  font-weight: 650;
+  white-space: normal !important;
+  line-height: 1.2;
+}
+
+.board-headsup {
+  margin-top: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f4f4f7;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.board-headsup.has-flags {
+  background: #fff4dc;
+  color: #6b4200;
+}
+
+.board-row.is-headsup .board-state .swatch {
+  box-shadow: 0 0 0 3px #f2b84b;
+}
+
+.outlook {
+  border-left: 6px solid #2f9e6f;
+}
+
+.outlook-warn {
+  border-left-color: #e0a12b;
+}
+
+.outlook-alert {
+  border-left-color: #c2413b;
+}
+
+.outlook-lead {
+  font-size: 1.3rem;
+  font-weight: 650;
+  line-height: 1.35;
+  margin: 4px 0 8px;
+  max-width: 62ch;
+}
+
+.outlook-do {
+  font-size: 1.02rem;
+  margin-bottom: 10px;
+}
+
+.outlook-points {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  display: grid;
+  gap: 5px;
+  font-size: 0.95rem;
+}
+
+.outlook-points strong {
+  color: var(--ink);
+}
+
+.outlook-points .is-flagged {
+  color: #6b4200;
+}
+
+.howto.flow-detail {
+  margin-top: 16px;
+  max-width: none;
+}
+
 .board-hours,
 .board-hours-head {
   text-align: right;

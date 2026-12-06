@@ -10,6 +10,7 @@ import { useData } from "@/lib/data";
 import { ageLabel } from "@/lib/live";
 import { stateDef } from "@/lib/states";
 import { dayLabel, dayOf, hourLabel, hourOf } from "@/lib/time";
+import { headsUp, headsUpText } from "@/lib/outlook";
 import type { TimelineRow } from "@/lib/types";
 
 interface Member {
@@ -195,6 +196,8 @@ export default function TeamPage() {
               const by = rowsToday(m);
               const last = latest(m);
               const s = stateDef(map, last?.state);
+              const heads = last ? headsUp(m.rows, last.state) : null;
+              const flag = heads ? headsUpText(heads) : null;
               return (
                 <div key={m.id} className="board-row" role="row">
                   <span className="board-name" role="cell">
@@ -221,7 +224,14 @@ export default function TeamPage() {
                     {m.linked && last ? (
                       <>
                         <span className="swatch" style={{ background: s.color }} />
-                        <strong>{s.label}</strong>
+                        <span>
+                          <strong>{s.label}</strong>
+                          {flag && (
+                            <small className="board-flag" title={flag.why}>
+                              {flag.flag}
+                            </small>
+                          )}
+                        </span>
                       </>
                     ) : (
                       <span className="status-pill">{m.linked ? (m.error ?? "No readings today") : "Band not linked"}</span>

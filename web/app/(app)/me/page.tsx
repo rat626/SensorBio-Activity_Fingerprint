@@ -127,6 +127,7 @@ export default function MePage() {
       rows={sampleRows}
       usual={sampleUsual}
       circadian={person.circadian}
+      hrModerate={person.hr_moderate}
       group={Object.values(data.timeline)}
       current={current}
       asOfDay={dayOf(data.now.as_of)}
