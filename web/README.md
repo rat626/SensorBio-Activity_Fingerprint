@@ -55,9 +55,22 @@ The Room screen asks a live route once a minute and moves the dot marked Live.
 - `lib/place.ts` has `placeReading(map, reading)`, which the route can use to put a raw reading on the nearest circle.
 - `NEXT_PUBLIC_LIVE=off` hides the Live dot. `NEXT_PUBLIC_LIVE_POLL_MS` changes how often it asks.
 
+## What is likely next
+
+My map and each Person page open with one sentence on what is likely next and what to do about it (`components/OutlookPanel.tsx`, logic in `lib/outlook.ts`). It rests on two things, both shown with their numbers:
+
+- **Pattern**: of the person's past hours in the same state at the same time of day, how many were followed by a tired hour within 3 hours. An hour is counted only when all 3 following hours were recorded. A tired hour is one labelled Fatigued or with fatigue risk above 1.0. With fewer than 5 such hours, every time of day is counted instead (shown, but never called likely); with under 24 waking hours, the group's hours are used and labelled.
+- **Formula**: the engine's fatigue risk carried forward hour by hour as if the person stays awake (sleep pressure grows by 1/15.84 per hour, the body-clock term follows the fitted body clock). Nothing is fitted in the site. On the sample data it matches the engine's next-hour value to within 0.01 for 9 in 10 consecutive waking hours.
+
+A tired stretch is flagged when the risk is already above 1.0, when the formula passes 1.0 within 3 hours, or when a tired hour followed in at least half of the past hours at this time of day. The panel also names the next calendar event (within two days) that runs into a flagged hour, and the person's hardest 3 hours of the day with the number of days it held on.
+
+- The calendar check uses recorded risk for past hours, the formula for up to 16 hours after the newest reading, and the usual risk at that clock hour beyond that.
+- **Team board**: "Heading for a tired stretch" lists people the same rules flag, from their own hours only (the group's pattern never flags anyone). Teammates see the flag and its reason in words and counts, never heart rate or HRV numbers. On a real team's board only today's states are loaded, so the pattern flag rarely has enough hours yet.
+- Our own settings, not published numbers: the 3 hour look-ahead, the 50% line, the split into morning (5 AM to noon), afternoon (to 5 PM), evening (to 10 PM) and night, the 16 hour reach of the formula, and the engine's 0.5 body-clock weight and 1.0 line. The page says this is a pattern and a formula carried forward, not a prediction and not medical advice.
+
 ## Personal state flow
 
-My map and each Person page open with that person's state flow (`components/FlowSection.tsx`, counts in `lib/flow.ts`).
+Below that is the person's pattern in detail (`components/FlowSection.tsx`, counts in `lib/flow.ts`). The five-state diagram sits under "See the detail".
 It is worked out in the browser from that person's rows in `timeline.json`; the state engine is not involved.
 
 - **What usually comes next.** For the state the person is in now, the state they were most often in 1, 2 and 3 hours later in their own history, with the count behind each percentage. Each card also shows the usual state at that hour of the day.
@@ -73,7 +86,7 @@ These show the circadian fit from the state engine. Each one appears only when t
 
 - **Body clock card** (`components/CircadianCard.tsx`) on My map and Person pages: the fitted daily heart-rate curve `baseline - amp * cos(2π(t - phi) / 24)` from `people.json` `circadian`, the day's measured heart rate as dots, the heart-rate low, and a "now" line. Nothing is fitted in the browser.
 - **Fatigue risk line** (`components/RiskLine.tsx`) under the day strip: `fatigue_risk` per hour from `timeline.json`, with a dashed line at 1.0. The tooltip splits it into sleep pressure and the body-clock term (`0.5 * clock_cos`). The 0.5 weight and the 1.0 line are the engine's own uncalibrated settings, and the page says so.
-- **Calendar check**: with `fatigue_risk` present, an event is flagged where the risk is above 1.0 (that day's hours on a recorded day, the usual risk at that clock hour on a later day). Without it, the older check against usually Fatigued hours is used.
+- **Calendar check**: with `fatigue_risk` present, an event is flagged where the risk is above 1.0 (recorded hours from their own value, the hours ahead from the formula carried forward, later hours from the usual risk at that clock hour; see "What is likely next"). Without it, the older check against usually Fatigued hours is used.
 - **Colour by body clock** on the Team map and Replay (`components/ColorBy.tsx`): circles take a cyclic colour from each node's `body_clock`, and the ring is labelled from the heart-rate low. The default stays State.
 - **How states are decided** (`components/StateRules.tsx`): the engine's rules in plain words, with sources.
 

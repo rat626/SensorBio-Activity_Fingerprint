@@ -37,6 +37,8 @@ export interface MapData {
   scaling?: Scaling;
   /** "rules" when the states were assigned by rules on each circle's averages. */
   labelling?: string;
+  /** Group heart rate (bpm) at or above which an hour counts as Active without steps. */
+  hr_moderate?: number | null;
 }
 
 export interface Person {
@@ -49,6 +51,9 @@ export interface Person {
   scaled_by?: string;
   /** The circadian fit of this person's heart rate. Written by the state engine when it has one. */
   circadian?: Circadian | null;
+  /** Resting heart rate (bpm, taken from sleep) and the heart rate at or above which an hour counts as Active. */
+  hr_rest?: number | null;
+  hr_moderate?: number | null;
 }
 
 /**

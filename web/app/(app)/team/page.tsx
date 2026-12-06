@@ -56,7 +56,7 @@ export default function TeamPage() {
     </>
   );
   const withClock = Object.values(timeline).some((rows) => rows.some((r) => r.fatigue_risk != null));
-  const rules = map.labelling === "rules" && <StateRules withClock={withClock} />;
+  const rules = map.labelling === "rules" && <StateRules withClock={withClock} hrModerate={map.hr_moderate} hrWhose="this group" />;
 
   return (
     <div className="room-wrap">

@@ -7,6 +7,7 @@ import DayStrip, { disagrees, type StripEvent } from "@/components/DayStrip";
 import FlowSection from "@/components/FlowSection";
 import HourProfileChart from "@/components/HourProfileChart";
 import Legend from "@/components/Legend";
+import OutlookPanel from "@/components/OutlookPanel";
 import RiskLine from "@/components/RiskLine";
 import StateMap from "@/components/StateMap";
 import StateRules from "@/components/StateRules";
@@ -17,6 +18,7 @@ import { SOURCES_URL } from "@/lib/config";
 import { assignLanes, expandEvents, fatiguedHours, type Occurrence } from "@/lib/ics";
 import { bestWindow, hourProfile, sleepSummary, wakeClock, windowLabel } from "@/lib/insights";
 import { ageLabel } from "@/lib/live";
+import { describeOutlook, riskForDay, windowDays } from "@/lib/outlook";
 import { fingerprintSentence, stateDef } from "@/lib/states";
 import { addDays, dayLabel, dayOf, hourLabel, hourOf, minutesLabel } from "@/lib/time";
 import type { Circadian, MapData, StateKey, TimelineRow } from "@/lib/types";
@@ -41,6 +43,8 @@ export interface PersonViewProps {
   groupName?: string;
   /** The engine's circadian fit of this person's heart rate, when there is one. */
   circadian?: Circadian | null;
+  /** Heart rate (bpm) at or above which an hour counts as Active for this person, when the engine gives one. */
+  hrModerate?: number | null;
   current?: { state: StateKey; live?: boolean; reading_age_minutes?: number | null };
   /** The day the data ends on, used to name "today". */
   asOfDay: string;
@@ -55,7 +59,7 @@ export interface PersonViewProps {
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const hours1 = (x: number) => (Math.round(x * 10) / 10).toLocaleString("en-US");
 
-export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRows, usual, group, groupName, circadian, current, asOfDay, scaledBy, banner, action }: PersonViewProps) {
+export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRows, usual, group, groupName, circadian, hrModerate, current, asOfDay, scaledBy, banner, action }: PersonViewProps) {
   const me = mode === "me";
   const subject = me ? "You" : name;
   const your = me ? "your" : "their";
@@ -83,14 +87,15 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
   // clock hour. Without it, the older check against usually Fatigued hours is used.
   const riskUsual = useMemo(() => usualRisk(allRows), [allRows]);
   const hasRisk = riskUsual.some((r) => r != null);
+  // Risk per hour of a day: recorded hours as they were; hours after the newest reading from the
+  // formula carried forward (an event then means being awake), then the usual risk at that hour.
   const riskOn = useMemo(() => {
-    const out: Record<string, (number | null)[]> = {};
-    for (const r of allRows) (out[dayOf(r.t)] ??= Array(24).fill(null))[hourOf(r.t)] = r.fatigue_risk ?? null;
-    return out;
-  }, [allRows]);
+    const cache: Record<string, (number | null)[]> = {};
+    return (d: string) => (cache[d] ??= riskForDay(d, allRows, riskUsual));
+  }, [allRows, riskUsual]);
   const flagHours = useMemo(
-    () => (o: Occurrence) => (o.allDay ? [] : hasRisk ? riskyHours(o.startMin, o.endMin, riskOn[o.day] ?? riskUsual) : fatiguedHours(o, usual)),
-    [hasRisk, riskOn, riskUsual, usual],
+    () => (o: Occurrence) => (o.allDay ? [] : hasRisk ? riskyHours(o.startMin, o.endMin, riskOn(o.day)) : fatiguedHours(o, usual)),
+    [hasRisk, riskOn, usual],
   );
   const stripEvents: StripEvent[] = useMemo(() => {
     const todays = occurrences.filter((o) => o.day === activeDay);
@@ -158,6 +163,56 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
   const isToday = activeDay === asOfDay;
   const hoursAxis = Array.from({ length: 24 }, (_, h) => h);
 
+  // The lead: what is likely next, the upcoming calendar event it touches, and the hardest hours.
+  const outlook = useMemo(
+    () =>
+      describeOutlook({
+        me,
+        name,
+        rows: allRows,
+        group: group ?? [],
+        groupName: groupName ?? "the sample team",
+        current: current?.state ?? latestRow?.state ?? "rested",
+        label: (k) => stateDef(map, k).label,
+        usual,
+      }),
+    [me, name, allRows, group, groupName, current?.state, latestRow?.state, map, usual],
+  );
+  const calendarLine = useMemo(() => {
+    if (!latestRow) return null;
+    if (!cal) return { text: "No calendar is linked yet. Link one to check upcoming events against this.", flagged: false };
+    const nowDay = dayOf(latestRow.t);
+    const nowHour = hourOf(latestRow.t);
+    const upcoming = occurrences
+      .filter((o) => !o.allDay && o.day <= addDays(nowDay, 2) && (o.day > nowDay || o.endMin > (nowHour + 1) * 60))
+      .sort((a, b) => a.day.localeCompare(b.day) || a.startMin - b.startMin);
+    const hit = upcoming
+      .map((o) => ({ o, hours: flagHours(o).filter((h) => o.day > nowDay || h > nowHour) }))
+      .filter((x) => x.hours.length > 0);
+    if (upcoming.length === 0) return { text: "Nothing is on the calendar for the next two days.", flagged: false };
+    const what = hasRisk ? "fatigue risk is above 1.0" : `${me ? "you are" : `${name} is`} usually Fatigued`;
+    if (hit.length === 0) {
+      return { text: `None of the ${upcoming.length} ${upcoming.length === 1 ? "event" : "events"} in the next two days falls in an hour where ${what}.`, flagged: false };
+    }
+    const { o, hours } = hit[0];
+    const when = `${o.day === nowDay ? "today" : dayLabel(o.day)}, ${minutesLabel(o.startMin)} to ${minutesLabel(o.endMin)}`;
+    const more = hit.length - 1;
+    return {
+      text: `"${o.summary}" (${when}) runs into hours where ${what}, from ${hourLabel(hours[0])}. Consider moving it earlier, shortening it or taking a break first.${
+        more > 0 ? ` ${more} more upcoming ${more === 1 ? "event is" : "events are"} flagged.` : ""
+      }`,
+      flagged: true,
+    };
+  }, [latestRow, cal, occurrences, flagHours, hasRisk, me, name]);
+  const worstLine = useMemo(() => {
+    if (!strainedWindow) return null;
+    const d = windowDays(allRows, strainedWindow, (r) => r.state === "recovering" || r.state === "fatigued");
+    const reliably = d.days >= 2 && d.days / d.of >= 0.5;
+    return `${reliably ? "Reliably" : "So far, most often"} ${windowLabel(strainedWindow)}. ${me ? "You were" : `${name} was`} under strain in ${strainedWindow.matches} of ${
+      strainedWindow.total
+    } recorded hours there, on ${d.days} of ${d.of} ${d.of === 1 ? "day" : "days"}.`;
+  }, [strainedWindow, allRows, me, name]);
+
   const stateLine = current?.live
     ? `Live from ${your} band, reading ${ageLabel(current.reading_age_minutes ?? undefined)}.`
     : latestRow
@@ -212,6 +267,8 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
           </dl>
         </div>
       </section>
+
+      {outlook && <OutlookPanel me={me} name={name} outlook={outlook} calendar={calendarLine} worst={worstLine} hasRisk={hasRisk} />}
 
       {hasFit(circadian) && (
         <CircadianCard
@@ -302,7 +359,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
           </a>
           . With {days.length} {days.length === 1 ? "day" : "days"} of data this is an early pattern, not a diagnosis.
         </p>
-        <StateRules withClock={hasRisk} />
+        <StateRules withClock={hasRisk} hrModerate={hrModerate} hrWhose={me ? "you" : name} />
       </section>
 
       <section className="panel">
@@ -488,11 +545,11 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
         </section>
       )}
 
-      <section className="panel">
+      <section className="panel" id="calendar">
         <h2>Calendar</h2>
         <p className="sub">
           {hasRisk
-            ? `Events are checked against fatigue risk, which is sleep pressure plus ${me ? "your" : "this person's"} body clock. An event is flagged where the risk is above 1.0: on a recorded day from that day's hours, on a later day from the usual risk at that hour. The weight of the body clock and the 1.0 line are our own settings and have not been validated.`
+            ? `Events are checked against fatigue risk, which is sleep pressure plus ${me ? "your" : "this person's"} body clock. An event is flagged where the risk is above 1.0: for recorded hours from that hour's value, for the hours ahead from the same formula carried forward as if ${me ? "you" : "they"} stay awake, and further out from the usual risk at that hour. The weight of the body clock and the 1.0 line are our own settings and have not been validated.`
             : `Events are checked against the hours ${me ? "you are" : "this person is"} usually Fatigued. This is a rough forecast from a few days of data, not a prediction.`}
         </p>
         <CalendarImport

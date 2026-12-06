@@ -59,7 +59,7 @@ export default function FlowSection({ map, me, name, rows, group, groupName, usu
     <section className="panel flow-panel">
       <div className="panel-head">
         <div>
-          <h2>{me ? "Your" : `${name}'s`} state flow</h2>
+          <h2>{me ? "Your" : `${name}'s`} pattern in detail</h2>
           <p className="lead">{summary || `Not enough recorded hours yet to show a pattern for ${who}.`}</p>
         </div>
       </div>
@@ -104,7 +104,8 @@ export default function FlowSection({ map, me, name, rows, group, groupName, usu
         {basisLine} This is a pattern in past hours, not a prediction of what will happen.
       </p>
 
-      <h3 className="flow-h">How the states feed each other</h3>
+      <details className="howto flow-detail">
+        <summary>See the detail: how the states feed each other</summary>
       <p className="sub">
         A circle is a state, sized by the share of recorded hours {who} spent there. An arrow shows how often the next hour was the other state: thicker means more
         often, and the percentage is the share of hours in the first state that went that way. Gaps where the band was off are not counted.
@@ -163,6 +164,7 @@ export default function FlowSection({ map, me, name, rows, group, groupName, usu
           </ul>
         </div>
       </div>
+      </details>
 
       <h3 className="flow-h">{me ? "Your" : `${name}'s`} usual day</h3>
       <p className="sub">The state {were} most often in at each hour of the day. Empty hours have no readings yet.</p>

@@ -46,6 +46,7 @@ export default function PersonPage() {
       rows={rows}
       usual={usual}
       circadian={person?.circadian}
+      hrModerate={person?.hr_moderate}
       group={Object.values(data.timeline)}
       current={current}
       asOfDay={dayOf(data.now.as_of)}
