@@ -92,11 +92,15 @@ enum OutlookBuilder {
             samePart = false
         }
         let whose = second ? "your " : ""
-        let counted = "\(tally.hits == 0 ? "None" : String(tally.hits)) of \(whose)\(tally.n) past \(state.label) \(samePart ? part.rawValue + " " : "")hours"
+        // "No clear state" reads badly as an adjective, so it gets its own wording.
+        let named = state == .unknown ? "unlabelled" : state.label
+        let has = second ? "have" : "has"
+        let isNow = state == .unknown ? "\(who) \(has) no clear state now" : "\(who) \(are) \(state.label) now"
+        let counted = "\(tally.hits == 0 ? "None" : String(tally.hits)) of \(whose)\(tally.n) past \(named) \(samePart ? part.rawValue + " " : "")hours"
         let pattern: String? = waking < Science.minOwnHours
             ? nil
             : tally.n == 0
-                ? "Pattern: there are no past \(state.label) hours with the next \(Science.horizonHours) hours recorded to count yet."
+                ? "Pattern: there are no past \(named) hours with the next \(Science.horizonHours) hours recorded to count yet."
                 : "Pattern: \(counted.prefix(1).lowercased() + counted.dropFirst()) were followed by a tired hour within \(Science.horizonHours) hours\(samePart ? "" : ", counting every time of day")."
         let likely = samePart && tally.n >= minSamples && Double(tally.hits) / Double(max(1, tally.n)) >= likelyShare && waking >= Science.minOwnHours
 
@@ -110,7 +114,7 @@ enum OutlookBuilder {
         if state == .fatigued || ThreeProcess.isSevere(kss: kssNow) {
             let headline = state == .fatigued
                 ? "\(who) \(are) Fatigued now."
-                : "\(who) \(are) \(state.label) now, but predicted sleepiness is already \(kssNow.map(Fmt.kss) ?? "high") of 9 (7 or more is severe)."
+                : "\(isNow), but predicted sleepiness is already \(kssNow.map(Fmt.kss) ?? "high") of 9 (7 or more is severe)."
             return Outlook(verdict: .now, headline: headline, evidence: [pattern].compactMap { $0 },
                            advice: "If \(second ? "you" : "they") can, take a break now and move anything that needs full attention to after sleep.",
                            crossAt: now)
@@ -118,16 +122,16 @@ enum OutlookBuilder {
         if let cross, cross.lag <= Science.horizonHours {
             let at = Fmt.hour(cross.date.hourStart)
             return Outlook(verdict: .soon,
-                           headline: "\(who) \(are) \(state.label) now. If \(stay) awake, a tired stretch is likely from about \(at), \(cross.lag == 1 ? "an hour" : "\(cross.lag) hours") from now.",
+                           headline: "\(isNow). If \(stay) awake, a tired stretch is likely from about \(at), \(cross.lag == 1 ? "an hour" : "\(cross.lag) hours") from now.",
                            evidence: evidence, advice: "Do what needs full attention before \(at), or take a break first.", crossAt: cross.date)
         }
         if likely {
             return Outlook(verdict: .likely,
-                           headline: "\(who) \(are) \(state.label) now. \(counted) were followed by a tired hour within \(Science.horizonHours) hours.",
+                           headline: "\(isNow). \(counted) were followed by a tired hour within \(Science.horizonHours) hours.",
                            evidence: [model].compactMap { $0 },
                            advice: "Do what needs full attention in the next hour, or take a break first.", crossAt: nil)
         }
-        let start = "\(who) \(are) \(state.label) now."
+        let start = "\(isNow)."
         let headline = evidence.isEmpty
             ? "\(start) There is not enough history yet to say what usually comes next."
             : "\(start) No tired stretch is flagged for the next \(Science.horizonHours) hours."

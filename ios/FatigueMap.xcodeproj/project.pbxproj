@@ -11,9 +11,11 @@
 		0D71C1DBED84BCDCACBDAF4F /* ThreeProcessModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D881F46C42101DF0C63510A /* ThreeProcessModel.swift */; };
 		12B2D5E333849C3C8515C48C /* python_reference.json in Resources */ = {isa = PBXBuildFile; fileRef = 41198BFAD68293DDB46DD689 /* python_reference.json */; };
 		263FDF1A3D1C71FE781A8D54 /* BandSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC87CF795AA105EB448CEA35 /* BandSource.swift */; };
+		2A73C44F55B88A38EB5BC88C /* AskView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEAB12C0851FAAC10B7E313F /* AskView.swift */; };
 		363FC5A7FD62C073E269ABF9 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4069BEFB1F7C8D730C8831FB /* AppModel.swift */; };
 		48C70A97DC9A46F507BFEA27 /* Pipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBC17C0892DEAD3FFA24DA08 /* Pipeline.swift */; };
 		4A8497A7D2E9907FE0DAD20F /* FeedClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA1086D0FC42D6BE614D3518 /* FeedClient.swift */; };
+		4C6A07C724AD8684F3F8ED0F /* ChatService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B411F7BC4799B89EB27E5DE6 /* ChatService.swift */; };
 		5115A9D02EB452FDD97C8E4F /* EventNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FB07BF16919D795E6B9DC84 /* EventNotifier.swift */; };
 		53C6D0CCDA38FF2384350A9F /* SleepPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A3C6B7C5F97C085E8926FA2 /* SleepPlan.swift */; };
 		62BD707601E1353F41C60ADF /* ScienceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00F7FA051B75D64D935A1980 /* ScienceTests.swift */; };
@@ -74,6 +76,7 @@
 		9FB07BF16919D795E6B9DC84 /* EventNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventNotifier.swift; sourceTree = "<group>"; };
 		A00BB6A82D7AB77C9110D97B /* CalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarView.swift; sourceTree = "<group>"; };
 		A400CC91E360525ACBB14318 /* DayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayView.swift; sourceTree = "<group>"; };
+		B411F7BC4799B89EB27E5DE6 /* ChatService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatService.swift; sourceTree = "<group>"; };
 		B6C343897F1AF7D084A6798E /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
 		B84F74F64557634FE1E84244 /* CalendarStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarStore.swift; sourceTree = "<group>"; };
 		BCAA8C665CCFE693DD81489A /* FeedModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedModels.swift; sourceTree = "<group>"; };
@@ -85,6 +88,7 @@
 		EA6ADFB8E24C900E5EC34EEA /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		EC87CF795AA105EB448CEA35 /* BandSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BandSource.swift; sourceTree = "<group>"; };
 		F688DD0821B92CC7803F3944 /* FatigueMapApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FatigueMapApp.swift; sourceTree = "<group>"; };
+		FEAB12C0851FAAC10B7E313F /* AskView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -124,6 +128,7 @@
 			isa = PBXGroup;
 			children = (
 				EC87CF795AA105EB448CEA35 /* BandSource.swift */,
+				B411F7BC4799B89EB27E5DE6 /* ChatService.swift */,
 				CA1086D0FC42D6BE614D3518 /* FeedClient.swift */,
 				BCAA8C665CCFE693DD81489A /* FeedModels.swift */,
 				B6C343897F1AF7D084A6798E /* Keychain.swift */,
@@ -172,6 +177,7 @@
 			isa = PBXGroup;
 			children = (
 				6AB8C35FBEE06ED8531ABD77 /* AgeViews.swift */,
+				FEAB12C0851FAAC10B7E313F /* AskView.swift */,
 				A00BB6A82D7AB77C9110D97B /* CalendarView.swift */,
 				DA48A3F6E78B178EE5CE035E /* Components.swift */,
 				A400CC91E360525ACBB14318 /* DayView.swift */,
@@ -314,10 +320,12 @@
 			files = (
 				6629AE64E33D3A9DB4DC5671 /* AgeViews.swift in Sources */,
 				363FC5A7FD62C073E269ABF9 /* AppModel.swift in Sources */,
+				2A73C44F55B88A38EB5BC88C /* AskView.swift in Sources */,
 				263FDF1A3D1C71FE781A8D54 /* BandSource.swift in Sources */,
 				B825C7074102B0325F2706AD /* CalendarAdvisor.swift in Sources */,
 				A4E0CB32EAE833D172B56FB8 /* CalendarStore.swift in Sources */,
 				CBA8D0F793EA9B4CE95CC584 /* CalendarView.swift in Sources */,
+				4C6A07C724AD8684F3F8ED0F /* ChatService.swift in Sources */,
 				9E548CAC481435ECE5F67839 /* Components.swift in Sources */,
 				97C59D5F11394C426CA4B547 /* Constants.swift in Sources */,
 				DAE426E31F636DDC274F3217 /* DayView.swift in Sources */,

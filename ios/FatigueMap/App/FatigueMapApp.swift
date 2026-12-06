@@ -4,13 +4,16 @@ import SwiftUI
 struct FatigueMapApp: App {
     @StateObject private var model = AppModel()
     @StateObject private var calendar = CalendarStore()
+    @StateObject private var chat = ChatAvailability()
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(model)
                 .environmentObject(calendar)
+                .environmentObject(chat)
                 .onAppear { model.start() }
+                .task { await chat.check(base: model.feedBase) }
         }
     }
 }

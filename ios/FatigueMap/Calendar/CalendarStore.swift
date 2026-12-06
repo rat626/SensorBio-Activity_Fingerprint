@@ -62,7 +62,7 @@ final class CalendarStore: ObservableObject {
         let d0 = Calendar.current.startOfDay(for: day)
         let existing = store.events(matching: store.predicateForEvents(withStart: d0, end: d0.addingTimeInterval(48 * 3600), calendars: nil))
         guard !existing.contains(where: { ($0.title ?? "").hasPrefix("Test: ") }) else { return }
-        for (offset, minutes, title) in [(10.0, 60.0, "Test: Project meeting"), (15.0, 60.0, "Test: Lab"), (21.5, 90.0, "Test: Study block"), (30.5, 60.0, "Test: Early class"), (46.0, 60.0, "Test: Exam review")] {
+        for (offset, minutes, title) in [(10.0, 60.0, "Test: Project meeting"), (15.0, 60.0, "Test: Lab"), (22.0, 90.0, "Test: Study block"), (30.5, 60.0, "Test: Early class"), (46.0, 60.0, "Test: Exam review")] {
             let ev = EKEvent(eventStore: store)
             ev.title = title
             ev.startDate = d0.addingTimeInterval(offset * 3600)

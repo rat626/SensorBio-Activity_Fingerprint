@@ -46,6 +46,7 @@ struct NowView: View {
             Text("A pattern is a count of past hours, not a prediction. The model is a published group average, not a measurement of one person.")
                 .font(.caption2).foregroundStyle(.tertiary).fixedSize(horizontal: false, vertical: true)
         }
+        AskEntry()
         Card("Predicted sleepiness") {
             if snap.state == .asleep {
                 Text("Not scored while asleep.").font(.subheadline).foregroundStyle(.secondary)
@@ -91,7 +92,7 @@ struct NowView: View {
                 Spacer(minLength: 0)
             }
             Text(snap.state.meaning).font(.subheadline).fixedSize(horizontal: false, vertical: true)
-            Text(basisText(snap.stateBasis)).font(.caption).opacity(0.9).fixedSize(horizontal: false, vertical: true)
+            Text(basisText(snap.stateBasis, own: snap.personLabel == "You")).font(.caption).opacity(0.9).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 6) {
                 Image(systemName: stale ? "exclamationmark.triangle.fill" : "clock")
                 Text(snap.isLive ? "Reading \(Fmt.age(minutes: age))" + (stale ? ". The band may not have synced." : "")
@@ -106,11 +107,11 @@ struct NowView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func basisText(_ b: StateBasis) -> String {
+    private func basisText(_ b: StateBasis, own: Bool) -> String {
         switch b {
         case .engine: return "Worked out by the Fatigue Map state engine."
-        case .rules: return "Worked out on this phone from the published rules, against your own averages."
-        case .sleepOnly: return "From movement and sleep timing only: there is not enough history yet for your own averages."
+        case .rules: return "Worked out on this phone from the published rules, against \(own ? "your" : "the wearer's") own averages."
+        case .sleepOnly: return "From movement and sleep timing only: there is not enough history yet for \(own ? "your" : "the wearer's") own averages."
         case .asleep: return "The band recorded sleep."
         }
     }

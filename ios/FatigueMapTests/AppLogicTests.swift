@@ -238,4 +238,46 @@ final class AppLogicTests: XCTestCase {
         XCTAssertEqual(t.n, 1)
         XCTAssertEqual(t.hits, 1)
     }
+
+    // MARK: Ask about my day
+
+    func testChatContextMatchesTheWebsiteShape() throws {
+        let now = at(6, 15)
+        let rows = [HourRow(start: at(6, 13), state: .rested, hr: 60, kss: 3.44), HourRow(start: at(6, 14), state: .unknown, kss: 4),
+                    HourRow(start: at(5, 14), state: .active, kss: 3)]
+        let event = CalEvent(id: "1", title: String(repeating: "x", count: 200), start: at(6, 21), end: at(6, 22), calendarName: nil)
+        let advice = [EventAdvice(event: event, status: .highRisk, peakKSS: 7.2, suggestion: nil, text: "t")]
+        let ctx = try XCTUnwrap(ChatContextBuilder.build(
+            subject: "You", sample: false, state: .recovering, sleepiness: 5.26, readingAgeMinutes: 2.04, asOf: now, outlook: nil, rows: rows,
+            habits: SleepHabits(bedHour: 23, wakeHour: 7, basis: .settings), recordedSleeps: [SleepEpisode(start: at(5, 23), end: at(6, 7))],
+            events: advice, calendarLine: nil, timeZone: tz))
+        XCTAssertEqual(ctx.now, .init(state: "recovering", sleepiness: 5.3, reading_age_minutes: 2.0))
+        XCTAssertEqual(ctx.day?.hours, [.init(h: 13, state: "rested", sleepiness: 3.4)])   // other day and unclear hour left out
+        XCTAssertEqual(ctx.sleep, .init(usual_bed_hour: 23, usual_wake_hour: 7, average_hours: 8, nights: 1))
+        XCTAssertEqual(ctx.events?.first?.title.count, 80)
+        XCTAssertEqual(ctx.events?.first?.flagged, true)
+        // Heart rate and HRV are never part of the request.
+        let body = String(data: try JSONEncoder().encode(ChatRequest(question: "q", context: ctx, history: [])), encoding: .utf8)!
+        XCTAssertFalse(body.contains("hr"))
+        XCTAssertFalse(body.contains("rmssd"))
+        let keys = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(body.utf8)) as? [String: Any])
+        XCTAssertEqual(Set(keys.keys), ["question", "context", "history"])
+        // "No clear state" is not a state the route accepts.
+        XCTAssertNil(ChatContextBuilder.build(subject: "You", sample: false, state: .unknown, sleepiness: nil, readingAgeMinutes: nil, asOf: now,
+                                              outlook: nil, rows: [], habits: SleepHabits(bedHour: 23, wakeHour: 7, basis: .settings),
+                                              recordedSleeps: [], events: [], calendarLine: nil, timeZone: tz))
+    }
+
+    func testChatReplies() throws {
+        XCTAssertEqual(try FatigueMapChat.parse(status: 200, data: Data(#"{"answer":"Hi","model":"m"}"#.utf8)), ChatAnswer(answer: "Hi", model: "m"))
+        XCTAssertThrowsError(try FatigueMapChat.parse(status: 429, data: Data(#"{"error":"chat_busy","message":"x"}"#.utf8))) {
+            XCTAssertEqual($0 as? ChatError, .slowDown)
+            XCTAssertTrue(($0 as? ChatError)?.errorDescription?.contains("Try again in a minute") ?? false)
+        }
+        XCTAssertThrowsError(try FatigueMapChat.parse(status: 503, data: Data(#"{"error":"chat_not_configured","message":"Not set up."}"#.utf8))) {
+            XCTAssertEqual($0 as? ChatError, .message("Not set up."))
+        }
+        XCTAssertEqual(FatigueMapChat().url.absoluteString, "https://fatigue-map-gamma.vercel.app/api/chat")
+        XCTAssertEqual(ChatContextBuilder.history([("a", "b"), ("c", nil)]), [ChatTurn(role: "user", content: "a"), ChatTurn(role: "assistant", content: "b")])
+    }
 }
