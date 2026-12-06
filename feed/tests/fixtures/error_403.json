@@ -1,0 +1,5 @@
+{
+ "status": 403,
+ "title": "Forbidden",
+ "detail": "user is not a member of this organization"
+}

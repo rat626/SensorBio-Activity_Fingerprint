@@ -1,0 +1,20 @@
+{
+ "data": [
+  {
+   "name": "Run",
+   "timestamp": 1796482800000,
+   "activities": [
+    {
+     "likely_name": "Run",
+     "start_time": 1796482800000,
+     "end_time": 1796484720000,
+     "duration": 1920,
+     "active_time": 1800,
+     "calories": 310,
+     "distance": 5000
+    }
+   ]
+  }
+ ],
+ "links": {}
+}

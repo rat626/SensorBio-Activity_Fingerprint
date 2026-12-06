@@ -1,0 +1,227 @@
+{
+ "data": [
+  {
+   "timestamp": 1796471700000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 62,
+   "hrv": 0,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796472300000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 63,
+   "hrv": 54,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796472900000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 64,
+   "hrv": 53,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796473500000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 65,
+   "hrv": 0,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796474100000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 66,
+   "hrv": 51,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796474700000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 62,
+   "hrv": 50,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796475300000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 63,
+   "hrv": 0,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796475900000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 64,
+   "hrv": 55,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796476500000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 65,
+   "hrv": 54,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796477100000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 66,
+   "hrv": 0,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796477700000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 62,
+   "hrv": 52,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796478300000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 63,
+   "hrv": 51,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796478900000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 64,
+   "hrv": 0,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796479500000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 65,
+   "hrv": 49,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796480100000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 66,
+   "hrv": 55,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796480700000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 62,
+   "hrv": 0,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796481300000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 63,
+   "hrv": 53,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796481900000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 64,
+   "hrv": 52,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796482500000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 150,
+   "hrv": 0,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796483100000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 151,
+   "hrv": 50,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  }
+ ],
+ "links": {
+  "next": "/v1/biometrics?last-timestamp=1796483100000&limit=20"
+ }
+}

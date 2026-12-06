@@ -1,0 +1,192 @@
+{
+ "data": [
+  {
+   "timestamp": 1796483700000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 148,
+   "hrv": 49,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796484300000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 149,
+   "hrv": 0,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796484900000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 150,
+   "hrv": 54,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796485500000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 151,
+   "hrv": 53,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796486100000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 66,
+   "hrv": 0,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796486700000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 62,
+   "hrv": 51,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796487300000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 63,
+   "hrv": 50,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796487900000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 64,
+   "hrv": 0,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796488500000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 65,
+   "hrv": 55,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796489100000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 66,
+   "hrv": 54,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796489700000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 62,
+   "hrv": 0,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796490300000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 63,
+   "hrv": 52,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796490900000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 64,
+   "hrv": 51,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796491500000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 65,
+   "hrv": 0,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796492100000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 66,
+   "hrv": 49,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796492700000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 62,
+   "hrv": 55,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  },
+  {
+   "timestamp": 1796493300000,
+   "tz_offset_mins": -360,
+   "state": "resting",
+   "bpm": 63,
+   "hrv": 0,
+   "brpm": 14.5,
+   "spo2": 0,
+   "resting_bpm": 0,
+   "resting_hrv": 0
+  }
+ ],
+ "links": {}
+}
