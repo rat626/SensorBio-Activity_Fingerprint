@@ -45,6 +45,8 @@ export interface PersonViewProps {
   circadian?: Circadian | null;
   /** Heart rate (bpm) at or above which an hour counts as Active for this person, when the engine gives one. */
   hrModerate?: number | null;
+  /** Said in the rules panel in place of "age 25 is assumed", when a real age set the line. */
+  ageNote?: string;
   current?: { state: StateKey; live?: boolean; reading_age_minutes?: number | null };
   /** The day the data ends on, used to name "today". */
   asOfDay: string;
@@ -59,7 +61,7 @@ export interface PersonViewProps {
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const hours1 = (x: number) => (Math.round(x * 10) / 10).toLocaleString("en-US");
 
-export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRows, usual, group, groupName, circadian, hrModerate, current, asOfDay, scaledBy, banner, action }: PersonViewProps) {
+export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRows, usual, group, groupName, circadian, hrModerate, ageNote, current, asOfDay, scaledBy, banner, action }: PersonViewProps) {
   const me = mode === "me";
   const subject = me ? "You" : name;
   const your = me ? "your" : "their";
@@ -361,7 +363,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
           </a>
           . With {days.length} {days.length === 1 ? "day" : "days"} of data this is an early pattern, not a diagnosis.
         </p>
-        <StateRules withClock={hasRisk} hrModerate={hrModerate} hrWhose={me ? "you" : name} />
+        <StateRules withClock={hasRisk} hrModerate={hrModerate} hrWhose={me ? "you" : name} ageNote={ageNote} />
       </section>
 
       <section className="panel">

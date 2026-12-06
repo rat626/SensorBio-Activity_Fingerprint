@@ -10,11 +10,13 @@ interface Props {
   open?: boolean;
   /** Heart rate (bpm) that counts as Active without steps: one person's, or the group's. Leave out when the data has none. */
   hrModerate?: number | null;
+  /** Replaces the sentence on the assumed age, when a real age was used. */
+  ageNote?: string;
   /** Whose number that is, for example "you" or "this group". */
   hrWhose?: string;
 }
 
-export default function StateRules({ withClock = false, open = false, hrModerate, hrWhose = "this group" }: Props) {
+export default function StateRules({ withClock = false, open = false, hrModerate, hrWhose = "this group", ageNote }: Props) {
   return (
     <details className="howto rules" open={open}>
       <summary>How states are decided</summary>
@@ -30,8 +32,8 @@ export default function StateRules({ withClock = false, open = false, hrModerate
           {hrModerate != null ? (
             <>
               , or heart rate at or above moderate intensity (40% of heart rate reserve), so exercise without steps counts. For {hrWhose}, that is about{" "}
-              {Math.round(hrModerate)} bpm or more. Source: ACSM position stand (Garber 2011), with maximum heart rate from 208 − 0.7 × age (Tanaka 2001). Assumed,
-              not measured: age 25 for everyone, and resting heart rate taken from sleep.
+              {Math.round(hrModerate)} bpm or more. Source: ACSM position stand (Garber 2011), with maximum heart rate from 208 − 0.7 × age (Tanaka 2001).{" "}
+              {ageNote ?? "Assumed, not measured: age 25 for everyone, and resting heart rate taken from sleep."}
             </>
           ) : (
             "."

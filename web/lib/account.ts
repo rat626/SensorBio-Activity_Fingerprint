@@ -17,6 +17,8 @@ export interface Account {
   signedIn: boolean;
   name?: string;
   link?: { method: "oauth" | "email"; linked_at: string } | null;
+  /** The age this person saved to their account, or null. */
+  age?: number | null;
   can: { oauth: boolean; email: boolean };
   teams?: TeamSummary[];
   invites?: TeamSummary[];

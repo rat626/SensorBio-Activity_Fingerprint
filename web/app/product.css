@@ -1764,3 +1764,53 @@ div.live-line p {
 .hour-note {
   margin: 10px 0 0;
 }
+
+/* Age: one compact bar on My map and Account. */
+.age-bar {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 18px;
+  font-size: 0.92rem;
+}
+
+.age-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.age-form label {
+  font-weight: 600;
+}
+
+.age-input {
+  width: 84px;
+}
+
+.age-text {
+  flex: 1 1 380px;
+  max-width: 80ch;
+}
+
+.age-text p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.age-text p + p {
+  margin-top: 6px;
+}
+
+.age-caution {
+  font-size: 0.86rem;
+}
+
+.howto.age-detail {
+  margin-top: 8px;
+}
