@@ -208,3 +208,29 @@ def test_self_rating_scale_and_comparison():
     done = S.compare_ratings([{"felt": 7, "predicted": 6.0}] * 3 + [{"felt": 8, "predicted": 5.0}] * 2)
     assert done["ready"] and done["mean_difference"] == pytest.approx(1.8) and done["close"] == 3
     assert done["direction"] == "sleepier" and "not a validation" in S.SELF_RATING["caveat"]
+
+
+def test_onset_check_counts_sleep_near_the_first_predicted_seven():
+    # Two days: asleep 00:00-07:59, awake 08:00-23:59. The model first predicts 7 late in the evening.
+    table = hourly([70] * 72, [50] * 72, asleep=([True] * 8 + [False] * 16) * 3, start="2026-12-01T00:00:00-06:00")
+    result = S.onset_check(table)
+    assert result["nights"]["periods"] == 2 and result["all"]["periods"] == 2
+    assert 0 <= result["nights"]["close"] <= 2 and "recorded nights" in result["sentence"]
+    assert "not a validation" in result["caveat"]
+    # A nap at 14:00 is a period but not a night.
+    nap = ([True] * 8 + [False] * 6 + [True] * 2 + [False] * 8) * 2
+    result = S.onset_check(hourly([70] * 48, [50] * 48, asleep=nap, start="2026-12-01T00:00:00-06:00"))
+    assert result["all"]["periods"] > result["nights"]["periods"]
+
+
+def test_possibly_asleep_needs_all_three_conditions():
+    rows = [{"t": f"2026-12-0{1 + i // 8}T0{i % 8}:00:00-06:00", "state": "asleep", "hr": 55 + i % 5, "steps": 0}
+            for i in range(32)]
+    usual = ["asleep"] * 8 + ["rested"] * 16
+    check = S.asleep_range(rows, usual)
+    assert check["usual_hours"] == list(range(8)) and 55 <= check["hr_high"] <= 59
+    assert S.possibly_asleep({"hr": 56, "steps": 0, "hour": 5}, check)
+    assert not S.possibly_asleep({"hr": 56, "steps": 12, "hour": 5}, check)
+    assert not S.possibly_asleep({"hr": 75, "steps": 0, "hour": 5}, check)
+    assert not S.possibly_asleep({"hr": 56, "steps": 0, "hour": 15}, check)
+    assert S.asleep_range(rows[:10], usual) is None and not S.possibly_asleep({"hr": 56, "steps": 0, "hour": 5}, None)

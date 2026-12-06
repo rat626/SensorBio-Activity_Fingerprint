@@ -158,3 +158,8 @@ PATTERN_HOLDOUT_MIN_HOURS = 3     # ours: a held-out day needs this many hours i
 # reached that line; how often it must reach it is ours.
 EXERCISE_MIN_MINUTES = 2          # ours: recorded minutes at or above the moderate line
 MINUTE_MIN_BEATS = 10             # ours: a minute needs this many beats before its median counts
+
+# Sleep-onset check and "possibly asleep" (engine/signals.py).
+ONSET_WINDOW_HOURS = 2            # ours: "close" = sleep recorded within this many hours of the prediction
+ONSET_NIGHT_HOURS = (20, 8)       # ours: a sleep that starts 20:00-07:59 counts as a night, others as naps
+ASLEEP_MIN_HOURS = 24             # ours: asleep hours needed before a person's own sleeping range is used
