@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from . import alertness as model
 from . import config as C
 
 PRODUCT = "Vigil"
@@ -619,9 +620,124 @@ def patterns(timeline_rows):
     return out
 
 
+# ---- first check of the sleepiness prediction --------------------------------
+
+def onset_check(table):
+    """For every stretch awake that ends in recorded sleep: when did the model first
+    predict KSS 7 had the person stayed awake, and when did the band record sleep?
+    The prediction uses the wake-up time and earlier sleep only, never that sleep onset."""
+    periods = []
+    for alias, rows in table.groupby("alias", sort=True):
+        ts, asleep = rows["ts"].tolist(), rows["asleep"].tolist()
+        s = wake = s_wake = None
+        for i, (is_asleep, when) in enumerate(zip(asleep, ts)):
+            if s is None and is_asleep:
+                s = C.TPM_S_AT_SLEEP_ONSET
+            if s is None:
+                continue
+            if i and asleep[i - 1] and not is_asleep:
+                wake, s_wake = i, s
+            if i and is_asleep and not asleep[i - 1] and wake is not None:
+                unbroken = all(ts[k + 1] - ts[k] == pd.Timedelta(hours=1) for k in range(wake, i))
+                predicted = next((h for h in range(48) if model.kss(model.alertness(
+                    model.s_awake(s_wake, h + 0.5), (ts[wake].hour + h) % 24 + 0.5)) >= C.KSS_SEVERE), None)
+                if unbroken and predicted is not None:
+                    awake_hours = (when - ts[wake]).total_seconds() / 3600
+                    start, end = C.ONSET_NIGHT_HOURS
+                    periods.append({"alias": alias, "night": when.hour >= start or when.hour < end,
+                                    "awake_hours": awake_hours, "gap": awake_hours - predicted})
+                wake = None
+            s = (model.s_asleep if is_asleep else model.s_awake)(s, 1.0)
+    def count(items):
+        close = sum(abs(p["gap"]) <= C.ONSET_WINDOW_HOURS for p in items)
+        plain = sum(abs(p["awake_hours"] - C.CRITICAL_WAKE_HOURS) <= C.ONSET_WINDOW_HOURS for p in items)
+        return {"periods": len(items), "close": close, "close_plain_rule": plain,
+                "median_gap_hours": _r(float(np.median([p["gap"] for p in items]))) if items else None}
+    nights_only = [p for p in periods if p["night"]]
+    result = {"all": count(periods), "nights": count(nights_only),
+              "by_person": {a: count([p for p in nights_only if p["alias"] == a])
+                            for a in sorted({p["alias"] for p in periods})},
+              "window_hours": C.ONSET_WINDOW_HOURS}
+    n = result["nights"]
+    if n["periods"]:
+        result["sentence"] = (
+            f"On {n['close']} of {n['periods']} recorded nights, the band recorded sleep within "
+            f"{C.ONSET_WINDOW_HOURS} hours of when the model first predicted severe sleepiness."
+        )
+        result["comparison"] = (
+            f"A plain rule of {C.CRITICAL_WAKE_HOURS:g} hours after waking manages {n['close_plain_rule']} of {n['periods']}. "
+            f"Counting naps too, the model is close on {result['all']['close']} of {result['all']['periods']}."
+        )
+    result["method"] = (
+        "For each stretch awake that ends in recorded sleep, the three-process model is run forward from the "
+        "wake-up time as if the person stayed awake, and the first hour it predicts sleepiness of 7 or more is "
+        "compared with the hour the band recorded sleep. That sleep onset is not an input to the prediction."
+    )
+    result["caveat"] = (
+        "A first check, not a validation. When someone falls asleep is partly a choice, people sleep at night "
+        "anyway and the model's body-clock term also points at night, so some agreement is expected. Times are "
+        "whole hours. Nobody's sleepiness was measured."
+    )
+    return result
+
+
+# ---- possibly asleep ---------------------------------------------------------
+
+POSSIBLY_ASLEEP = {
+    "label": "Possibly asleep",
+    "rule": (
+        "A reading with 0 steps in the hour, a heart rate at or below the top of the person's own sleeping "
+        "range, at a clock hour when they are usually asleep, is shown as possibly asleep instead of a waking state."
+    ),
+    "note": (
+        "The band reports a sleep only after it ends, so a live reading can still count as awake while "
+        "the person sleeps. Hours awake and predicted sleepiness are not reliable for this reading."
+    ),
+    "our_choices": [
+        "All three conditions are ours. No published sleeping heart rate range is used: the range is the person's own asleep hours (5th to 95th percentile), or the sample group's when they have under 24 asleep hours.",
+        "Usual asleep hours come from the person's own record, or the sample group's.",
+    ],
+}
+
+
+def asleep_range(timeline_rows, usual_states=None):
+    values = [r["hr"] for r in timeline_rows if r.get("state") == "asleep" and r.get("hr") is not None]
+    if len(values) < C.ASLEEP_MIN_HOURS or not usual_states:
+        return None
+    return {"hr_high": _r(float(np.percentile(values, C.PATTERN_HIGH))),
+            "usual_hours": [h for h, state in enumerate(usual_states) if state == "asleep"]}
+
+
+def possibly_asleep(reading, check):
+    """reading: {hr, steps, hour (0-23 local)}. check: asleep_range() output."""
+    return bool(check and reading.get("hr") is not None and reading.get("steps") == 0
+                and reading["hr"] <= check["hr_high"] and reading["hour"] in check["usual_hours"])
+
+
+def possibly_asleep_block(timeline, usual_by_alias, group_usual):
+    block = dict(POSSIBLY_ASLEEP)
+    everyone = [r for rows in timeline.values() for r in rows]
+    block["group"] = asleep_range(everyone, group_usual)
+    block["people"] = {a: asleep_range(rows, usual_by_alias.get(a)) for a, rows in sorted(timeline.items())}
+    awake = asleep = awake_hit = asleep_hit = 0
+    for alias, rows in timeline.items():
+        check = block["people"].get(alias)
+        for r in rows:
+            if r.get("hr") is None or not check:
+                continue
+            hit = possibly_asleep({"hr": r["hr"], "steps": r["steps"], "hour": int(r["t"][11:13])}, check)
+            if r["state"] == "asleep":
+                asleep, asleep_hit = asleep + 1, asleep_hit + hit
+            else:
+                awake, awake_hit = awake + 1, awake_hit + hit
+    block["on_snapshot"] = {"awake_hours": awake, "awake_called_possibly_asleep": awake_hit,
+                            "asleep_hours": asleep, "asleep_meeting_rule": asleep_hit}
+    return block
+
+
 # ---- assembly --------------------------------------------------------------
 
-def build_signals(table, timeline, beats_by_alias=None, hr_moderate=None):
+def build_signals(table, timeline, beats_by_alias=None, hr_moderate=None, usual_by_alias=None, group_usual=None):
     """table: load_table() frame. timeline: timeline.json dict. beats_by_alias: {alias: frame} or None.
     hr_moderate: {alias: bpm at 40% of heart rate reserve} from people.json, or None."""
     hr_moderate = hr_moderate or {}
@@ -679,6 +795,8 @@ def build_signals(table, timeline, beats_by_alias=None, hr_moderate=None):
         },
         "rules": RULES,
         "self_rating": SELF_RATING,
+        "onset_check": onset_check(table),
+        "possibly_asleep": possibly_asleep_block(timeline, usual_by_alias or {}, group_usual),
         "not_available": NOT_AVAILABLE,
         "pattern_method": {
             "labels": "States are the engine's fixed rules (see engine/SOURCES.md), not clusters found by a model.",
@@ -727,10 +845,15 @@ def main(argv=None):
     timeline = json.loads(Path(args.timeline).read_text(encoding="utf-8"))
     beats = load_beats(args.export_dir, args.aliases) if args.export_dir else None
     people_path = Path(args.timeline).with_name("people.json")
-    moderate = {}
+    moderate, usual, group_usual = {}, {}, None
     if people_path.exists():
-        moderate = {p["alias"]: p.get("hr_moderate") for p in json.loads(people_path.read_text(encoding="utf-8"))}
-    payload = build_signals(table, timeline, beats, moderate)
+        people_meta = json.loads(people_path.read_text(encoding="utf-8"))
+        moderate = {p["alias"]: p.get("hr_moderate") for p in people_meta}
+        usual = {p["alias"]: p.get("usual_states") for p in people_meta}
+    map_path = Path(args.timeline).with_name("map.json")
+    if map_path.exists():
+        group_usual = json.loads(map_path.read_text(encoding="utf-8")).get("group_usual_states")
+    payload = build_signals(table, timeline, beats, moderate, usual, group_usual)
 
     from .validate import check_signals
     problems = check_signals(payload)

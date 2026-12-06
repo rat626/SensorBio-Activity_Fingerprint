@@ -93,7 +93,7 @@ def check_signals(payload):
     """signals.json: schema, no identities, and no wording that reads as a diagnosis."""
     problems = _schema_errors("signals.json", payload)[:20]
     # Only the per-person part comes from data; the rest is fixed text from engine/signals.py.
-    text = json.dumps(payload.get("people"))
+    text = json.dumps([payload.get("people"), payload.get("onset_check"), (payload.get("possibly_asleep") or {}).get("people")])
     for pattern in LEAKS:
         found = pattern.search(text)
         if found:
