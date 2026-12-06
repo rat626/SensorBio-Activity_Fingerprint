@@ -95,6 +95,7 @@ export default function MePage() {
         eyebrow={`${m.name} · from your own band`}
         rows={m.rows}
         usual={myUsual}
+        group={Object.values(data.timeline)}
         current={{ state: last.state, live: fresh, reading_age_minutes: m.reading_age_minutes }}
         asOfDay={dayOf(m.as_of)}
         scaledBy="group"
@@ -125,6 +126,7 @@ export default function MePage() {
       eyebrow="My map · sample"
       rows={sampleRows}
       usual={sampleUsual}
+      group={Object.values(data.timeline)}
       current={current}
       asOfDay={dayOf(data.now.as_of)}
       scaledBy={person.scaled_by}

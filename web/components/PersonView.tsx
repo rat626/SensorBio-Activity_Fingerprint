@@ -3,6 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import CalendarImport from "@/components/CalendarImport";
 import DayStrip, { disagrees, type StripEvent } from "@/components/DayStrip";
+import FlowSection from "@/components/FlowSection";
 import HourProfileChart from "@/components/HourProfileChart";
 import Legend from "@/components/Legend";
 import StateMap from "@/components/StateMap";
@@ -30,6 +31,10 @@ export interface PersonViewProps {
   rows: TimelineRow[];
   /** Usual state for each hour of the day. */
   usual: (StateKey | null)[];
+  /** Everyone's rows, one list per person: the fallback pattern when this person has too little data. */
+  group?: TimelineRow[][];
+  /** What that fallback is called in sentences. */
+  groupName?: string;
   current?: { state: StateKey; live?: boolean; reading_age_minutes?: number | null };
   /** The day the data ends on, used to name "today". */
   asOfDay: string;
@@ -44,7 +49,7 @@ export interface PersonViewProps {
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const hours1 = (x: number) => (Math.round(x * 10) / 10).toLocaleString("en-US");
 
-export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRows, usual, current, asOfDay, scaledBy, banner, action }: PersonViewProps) {
+export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRows, usual, group, groupName, current, asOfDay, scaledBy, banner, action }: PersonViewProps) {
   const me = mode === "me";
   const subject = me ? "You" : name;
   const your = me ? "your" : "their";
@@ -186,6 +191,22 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
           </dl>
         </div>
       </section>
+
+      {latestRow && (
+        <FlowSection
+          map={map}
+          me={me}
+          name={name}
+          rows={allRows}
+          group={group ?? []}
+          groupName={groupName ?? "the sample team"}
+          usual={usual}
+          current={current?.state ?? latestRow.state}
+          hour={hourOf(latestRow.t)}
+          days={days.length}
+          strained={strainedWindow}
+        />
+      )}
 
       <section className="panel">
         <div className="panel-head">
