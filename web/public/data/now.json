@@ -7,7 +7,11 @@
    "state": "rested",
    "hours_fatigued_today": 0,
    "t": "2026-12-05T11:00:00-06:00",
-   "reading_age_minutes": 60
+   "reading_age_minutes": 60,
+   "hours_awake": 0.0,
+   "sleep_hours": 8.3,
+   "effective_awake": 0.0,
+   "kss": 2.61
   },
   {
    "alias": "B",
@@ -15,7 +19,11 @@
    "state": "rested",
    "hours_fatigued_today": 0,
    "t": "2026-12-05T12:00:00-06:00",
-   "reading_age_minutes": 0
+   "reading_age_minutes": 0,
+   "hours_awake": 2.8,
+   "sleep_hours": 6.7,
+   "effective_awake": 4.3,
+   "kss": 3.44
   },
   {
    "alias": "C",
@@ -23,7 +31,11 @@
    "state": "rested",
    "hours_fatigued_today": 0,
    "t": "2026-12-05T08:00:00-06:00",
-   "reading_age_minutes": 240
+   "reading_age_minutes": 240,
+   "hours_awake": 0.0,
+   "sleep_hours": 6.1,
+   "effective_awake": 2.1,
+   "kss": 3.81
   },
   {
    "alias": "D",
@@ -31,7 +43,11 @@
    "state": "rested",
    "hours_fatigued_today": 0,
    "t": "2026-12-05T11:00:00-06:00",
-   "reading_age_minutes": 60
+   "reading_age_minutes": 60,
+   "hours_awake": 1.2,
+   "sleep_hours": 8.5,
+   "effective_awake": 1.2,
+   "kss": 3.37
   },
   {
    "alias": "E",
@@ -39,7 +55,11 @@
    "state": "recovering",
    "hours_fatigued_today": 0,
    "t": "2026-12-05T11:00:00-06:00",
-   "reading_age_minutes": 60
+   "reading_age_minutes": 60,
+   "hours_awake": 4.0,
+   "sleep_hours": 3.0,
+   "effective_awake": 9.1,
+   "kss": 4.66
   },
   {
    "alias": "F",
@@ -47,7 +67,11 @@
    "state": "rested",
    "hours_fatigued_today": 0,
    "t": "2026-12-05T05:00:00-06:00",
-   "reading_age_minutes": 420
+   "reading_age_minutes": 420,
+   "hours_awake": 18.9,
+   "sleep_hours": 5.1,
+   "effective_awake": 22.0,
+   "kss": 7.68
   },
   {
    "alias": "G",
@@ -55,7 +79,11 @@
    "state": "rested",
    "hours_fatigued_today": 0,
    "t": "2026-12-05T11:00:00-06:00",
-   "reading_age_minutes": 60
+   "reading_age_minutes": 60,
+   "hours_awake": 0.3,
+   "sleep_hours": 6.4,
+   "effective_awake": 2.1,
+   "kss": 2.88
   },
   {
    "alias": "H",
@@ -63,7 +91,11 @@
    "state": "rested",
    "hours_fatigued_today": 0,
    "t": "2026-12-05T11:00:00-06:00",
-   "reading_age_minutes": 60
+   "reading_age_minutes": 60,
+   "hours_awake": 2.1,
+   "sleep_hours": 6.2,
+   "effective_awake": 4.1,
+   "kss": 4.37
   }
  ]
 }
