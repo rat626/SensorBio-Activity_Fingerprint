@@ -66,7 +66,7 @@ This path is not finished. What the Sensor Bio iOS SDK docs say it needs:
 1. An organization **SDK Key** (starts `sbsk_`), created under Developer Settings on platform.sensorbio.com. It must stay on a server.
 2. A server route that calls `POST https://api.sensorbio.com/sdk/v1/token` with `Authorization: SDKKey …` and hands the phone the single-use `sdk_token` and the `organization_id`.
 3. The SDK itself: Swift package `https://github.com/GetSensr-io/mobile_sensorbio_sdk_ios_binary`, product `SensorBioSDK`. It needs **iOS 18** and Xcode 16.3, so the app's minimum iOS would rise from 17 to 18.
-4. In the app: fill in `SensorBioBand` in `FatigueMap/Data/BandSource.swift`. The Bluetooth permission text is already in Info.plist; the `bluetooth-central` background mode still has to be added.
+4. In the app: fill in `SensorBioBand` in `FatigueMap/Services/BandSource.swift`. The Bluetooth permission text is already in Info.plist; the `bluetooth-central` background mode still has to be added.
 
 Pairing steps, from the SDK docs: the app calls `registerUser`, then `beginPairing()`; the band appears in a list; you pick it; the band blinks and you press its button; the state becomes paired.
 
