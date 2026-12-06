@@ -4,20 +4,34 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import PersonView from "@/components/PersonView";
 import { Loading } from "@/components/Shell";
+import { api, useAccount } from "@/lib/account";
 import { AUTH_ENABLED, REPLAY_FOLLOW } from "@/lib/config";
 import { useData } from "@/lib/data";
 import { dotText, usualStates } from "@/lib/states";
 import { dayOf } from "@/lib/time";
+import type { TimelineRow } from "@/lib/types";
 
 const KEY = "fatigue-map.sample-person";
 
+interface Mine {
+  name: string;
+  as_of: string;
+  rows: TimelineRow[];
+  reading_age_minutes: number | null;
+}
+
 /**
- * The personal map: one person's states, with no team around it. Until a band is linked
- * it shows one of the sample participants so the page can be explored.
+ * The personal map: one person's states, with no team around it. A signed-in person with
+ * a linked band sees their own readings. Everyone else sees one of the sample participants,
+ * so the page can be explored.
  */
 export default function MePage() {
   const { data, error } = useData();
+  const { account } = useAccount();
   const [choice, setChoice] = useState<string | null>(null);
+  const [mine, setMine] = useState<{ status: "idle" | "loading" | "ready" | "error"; data?: Mine; message?: string }>({ status: "idle" });
+  const [showSample, setShowSample] = useState(false);
+
   useEffect(() => {
     try {
       setChoice(window.localStorage.getItem(KEY));
@@ -34,18 +48,72 @@ export default function MePage() {
     }
   };
 
+  const linked = !!account?.signedIn && !!account.link;
+  useEffect(() => {
+    if (!linked) return;
+    let alive = true;
+    const load = () =>
+      api<Mine>("/api/me/timeline").then(
+        (d) => alive && setMine({ status: "ready", data: d }),
+        (e: Error) => alive && setMine((m) => (m.status === "ready" ? m : { status: "error", message: e.message })),
+      );
+    setMine((m) => (m.status === "ready" ? m : { status: "loading" }));
+    load();
+    const id = setInterval(load, 180_000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [linked]);
+
   const alias = useMemo(() => {
     if (!data) return null;
     const known = (a: string | null) => !!a && data.people.some((p) => p.alias === a);
     return known(choice) ? choice : known(REPLAY_FOLLOW) ? REPLAY_FOLLOW : (data.people[0]?.alias ?? null);
   }, [data, choice]);
-  const rows = useMemo(() => (data && alias ? (data.timeline[alias] ?? []) : []), [data, alias]);
+  const sampleRows = useMemo(() => (data && alias ? (data.timeline[alias] ?? []) : []), [data, alias]);
   const person = data?.people.find((p) => p.alias === alias);
-  const usual = useMemo(() => usualStates(person, rows), [person, rows]);
+  const sampleUsual = useMemo(() => usualStates(person, sampleRows), [person, sampleRows]);
+  const myRows = mine.data?.rows;
+  const myUsual = useMemo(() => usualStates(undefined, myRows ?? []), [myRows]);
 
-  if (!data) return <Loading error={error} />;
+  if (!data || !account) return <Loading error={error} />;
+  if (linked && mine.status === "loading") return <div className="notice">Reading your band…</div>;
+
+  // Your own map, from your own band.
+  if (linked && mine.status === "ready" && mine.data && mine.data.rows.length > 0 && !showSample) {
+    const m = mine.data;
+    const last = m.rows[m.rows.length - 1];
+    const fresh = m.reading_age_minutes != null && m.reading_age_minutes <= 20;
+    return (
+      <PersonView
+        key="mine"
+        map={data.map}
+        mode="me"
+        name="You"
+        dot={m.name.charAt(0).toUpperCase() || "Y"}
+        eyebrow={`${m.name} · from your own band`}
+        rows={m.rows}
+        usual={myUsual}
+        current={{ state: last.state, live: fresh, reading_age_minutes: m.reading_age_minutes }}
+        asOfDay={dayOf(m.as_of)}
+        scaledBy="group"
+        action={
+          <button type="button" className="btn" onClick={() => setShowSample(true)}>
+            See the sample instead
+          </button>
+        }
+      />
+    );
+  }
+
   if (!alias || !person) return <div className="notice">There is no sample data to show yet.</div>;
   const current = data.now.people.find((p) => p.alias === alias);
+
+  let lead: string;
+  if (linked && mine.status === "error") lead = `Your band could not be read just now (${mine.message}).`;
+  else if (linked && mine.status === "ready" && !showSample) lead = "Your band is linked, but it has no readings from the last few days. Open the Sensor Bio app on your phone so it syncs.";
+  else lead = "You are looking at a sample.";
 
   return (
     <PersonView
@@ -54,17 +122,17 @@ export default function MePage() {
       mode="me"
       name="You"
       dot={dotText(alias)}
-      eyebrow="My map · right now"
-      rows={rows}
-      usual={usual}
+      eyebrow="My map · sample"
+      rows={sampleRows}
+      usual={sampleUsual}
       current={current}
       asOfDay={dayOf(data.now.as_of)}
       scaledBy={person.scaled_by}
       banner={
         <div className="sample-banner" role="note">
           <div>
-            <strong>You are looking at a sample.</strong> This is {person.label}&apos;s real week from the sample team, shown the way your own map
-            would look. No team, no leaderboard: just one body through the day.
+            <strong>{lead}</strong> This is {person.label}&apos;s real week from the sample team, shown the way your own map would look. No team, no
+            leaderboard: just one body through the day.
           </div>
           <div className="sample-actions">
             <label>
@@ -77,11 +145,15 @@ export default function MePage() {
                 ))}
               </select>
             </label>
-            {AUTH_ENABLED && (
-              <Link href="/account" className="btn btn-primary btn-small">
-                Link my Sensor Bio band
+            {linked && showSample ? (
+              <button type="button" className="btn btn-primary btn-small" onClick={() => setShowSample(false)}>
+                Back to my own map
+              </button>
+            ) : AUTH_ENABLED && !linked ? (
+              <Link href={account.signedIn ? "/account" : "/sign-up?redirect_url=%2Faccount"} className="btn btn-primary btn-small">
+                {account.signedIn ? "Link my Sensor Bio band" : "Create an account to see your own"}
               </Link>
-            )}
+            ) : null}
           </div>
         </div>
       }

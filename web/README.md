@@ -1,9 +1,18 @@
 # Fatigue Map website
 
-Next.js and TypeScript app with three screens: Room (`/`), Replay (`/replay`) and Person (`/person/<alias>`).
-Room opens on the team board (one row per person, one column per hour); `/?view=map` opens it on the state map.
-The Person screen also shows that person's fingerprint: the shared map with only their circles lit, sized by their hours.
-It reads the four contract files (`map.json`, `people.json`, `timeline.json`, `now.json`) as static JSON.
+Next.js and TypeScript app. It has a public home page and two sections behind a sidebar.
+
+| Section | Pages |
+| --- | --- |
+| Home | `/` |
+| Team | Overview `/team` (team board, `/team?view=map` for the state map), Replay `/team/replay`, People `/person` and `/person/<alias>`, My teams `/teams` and `/teams/<key>`, invite links `/join/<key>` |
+| Personal | My map `/me`, Sensor Bio link `/account` |
+
+Old addresses still work: `/?view=map`, `/replay` and `/room` redirect to the new ones.
+
+Without any sign-in keys the site runs as a public sample: Team shows the sample team from the four contract files
+(`map.json`, `people.json`, `timeline.json`, `now.json`), and My map shows one sample person. With sign-in keys set,
+people can create an account, link their own band, and create or join teams.
 
 ## Run
 
@@ -46,7 +55,7 @@ The Room screen asks a live route once a minute and moves the dot marked Live.
 
 ## Calendar import
 
-On the Person screen, drop an `.ics` file (or choose one) exported from Apple, Google or Outlook calendar.
+On My map or a Person page, drop an `.ics` file (or choose one) exported from Apple, Google or Outlook calendar.
 
 - The file is parsed in the browser by `lib/ics.ts` and kept only in the tab's memory. Nothing is uploaded or stored.
 - Events are drawn above the day strip. Events in hours where the person is usually Fatigued get a "!" flag.
@@ -54,3 +63,36 @@ On the Person screen, drop an `.ics` file (or choose one) exported from Apple, G
 - The usual states come from `usual_states` in `people.json`, or from the timeline when that is missing.
 - `public/sample-calendar.ics` is an invented calendar behind the "Try a sample calendar" button.
 - Supported: timed and all-day events, time zones (IANA names and common Outlook names), events crossing midnight, daily, weekly, monthly and yearly repeats with `INTERVAL`, `COUNT`, `UNTIL`, `BYDAY` (weekly) and `EXDATE`. Not supported: edited single instances of a repeating event, and `BYDAY` rules on monthly repeats.
+
+## Accounts, teams and linking a band
+
+All of this is off until the sign-in keys are set, and the public sample keeps working either way.
+`proxy.ts` only runs sign-in on the account, team and linking routes, so the sample pages never depend on it.
+
+| Setting | What it does |
+| --- | --- |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Switch on accounts (Clerk). Both are needed. |
+| `SENSORBIO_CLIENT_ID`, `SENSORBIO_CLIENT_SECRET` | Switch on "Sign in with Sensor Bio" on `/account`. Create the application on the Sensor Bio platform under Developers. |
+| `SENSORBIO_REDIRECT_URI` | Optional. Defaults to `<site>/api/sensorbio/callback`. Sensor Bio allows one exact redirect address per application. |
+| `SENSORBIO_API_KEY` | Organization key. Used by the Live dot, and as the fallback way to link a band (see below). |
+
+Linking a band, in order of preference:
+
+1. Sign in with Sensor Bio. The site keeps that person's own token and can read only that person's data.
+2. Match by email, when only the organization key is set. The site looks for an organization member whose email is one
+   of the account's **verified** emails. Typing an email is never enough, so nobody can read another person's data.
+
+Where things are kept: there is no database. Links, teams, memberships and invitations live in each account's private
+Clerk metadata (`fm_sensorbio`, `fm_teams`, `fm_member_of`, `fm_invites`), which the browser cannot read.
+
+Teams:
+
+- The owner gets an invite link (`/join/<key>?k=<secret>`) and can make a new one, which turns the old one off.
+- The owner can also invite by email. The invitation appears in the app for an account that has verified that email.
+- Nobody is added without accepting, because joining shares their states with the team.
+- Teammates see each other's state for each hour, not heart rate or HRV numbers (`/api/teams/<key>/board`).
+- A member can leave at any time; the owner can remove the team.
+
+Routes: `/api/account`, `/api/me/timeline`, `/api/sensorbio/{connect,callback,link}`, `/api/teams`,
+`/api/teams/<key>` and its `invite`, `join`, `leave` and `board`. Server code is in `lib/server/`.
+`tests/teams.test.ts` and `tests/timeline.test.ts` run these against stand-ins for Clerk and Sensor Bio.

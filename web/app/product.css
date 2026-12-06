@@ -1315,3 +1315,12 @@ a.team-card:hover {
     margin-left: 0;
   }
 }
+
+.team-card .status-pill,
+.team-card .btn {
+  align-self: flex-start;
+}
+
+.team-card .btn {
+  margin-top: 6px;
+}
