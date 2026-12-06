@@ -4,11 +4,25 @@ A native SwiftUI app that shows the wearer's fatigue state from a Sensor Bio ban
 
 The states are not a validated fatigue measure and nothing in the app is medical advice.
 
-| Now | My day | Team board | Calendar |
+| Now | My day | Team | Calendar |
 | --- | --- | --- | --- |
-| ![Now](docs/screenshots/01-now-sample.png) | ![My day](docs/screenshots/03-my-day-sample.png) | ![Team board](docs/screenshots/04-team-board-feed.png) | ![Calendar](docs/screenshots/05-calendar-sample.png) |
+| ![Now](docs/screenshots/after/personal-now-light.png) | ![My day](docs/screenshots/after/personal-day-light.png) | ![Team](docs/screenshots/after/team-team-light.png) | ![Calendar](docs/screenshots/after/personal-calendar-dark.png) |
 
-More screenshots are in [docs/screenshots](docs/screenshots). They show sample data, or the website's public feed under aliases.
+More screenshots are in [docs/screenshots](docs/screenshots): `after/` is the app as it is now, in each mode, light and dark; `before/` is the earlier look, kept for comparison. They show sample data, or the website's public snapshot under aliases.
+
+## Three ways to use it
+
+On first launch the app asks "How do you want to use Fatigue Map?". The choice is kept on the phone only and can be changed in Settings at any time. If nothing was chosen, the app uses Both.
+
+| Mode | What you get |
+| --- | --- |
+| **Personal** | Just me. My states, my calendar and my questions. No team pages. Tabs: Now, My day, Calendar, Settings. |
+| **Team** | The people I look after. The team board and who is heading for a tired stretch. Tabs: Team, Board, Settings. The age question is skipped. |
+| **Both** | Everything. My own map and my teams. Tabs: Now, My day, Team, Calendar, Settings. |
+
+**Heading for a tired stretch** lists the people, by alias, whose predicted sleepiness is 7 of 9 already or reaches 7 within the next 3 hours. It asks the same question the Now screen asks for the wearer: a published sleepiness model carried forward as if the person stays awake. For each person it starts at their newest stored hour, so it is not live. It is a group-average pattern, not a measurement of anyone and not a medical prediction. People asleep at their newest hour are left out.
+
+The colours follow the website: the same state colours and state names, and the website's page, card, text and violet colours. The website has no dark theme, so the dark colours are this app's own.
 
 ## Put it on your iPhone
 
@@ -134,7 +148,7 @@ The model and the rules are a port of the Python in `engine/`. Every constant is
 
 `FatigueMapTests/python_reference.json` holds outputs from the Python engine (`engine.alertness` and `engine.labels`) for made-up inputs: the model's building blocks at many inputs, a 54-hour run with two sleeps through `add_alertness`, and the state rules on a grid of inputs. It contains no participant data. `ScienceTests.swift` asserts the Swift code gives the same numbers. If the engine changes, produce the file again from the engine and re-run the tests.
 
-`AppLogicTests.swift` covers decoding the website's files, the Sensor Bio parsers, the OAuth helpers, the sleep plan, the calendar advice, the age line, the chat request, the SDK token replies, and the mapping from band readings to the app's hourly table.
+`AppLogicTests.swift` covers decoding the website's files, the Sensor Bio parsers, the OAuth helpers, the sleep plan, the calendar advice, the age line, the chat request, the SDK token replies, and the mapping from band readings to the app's hourly table. `ModeTests.swift` covers which tabs each mode shows and the team's "heading for a tired stretch" list.
 
 Run everything:
 
@@ -148,8 +162,9 @@ One difference from the engine, also stated in the app: the engine gives a state
 
 | Thing | Status |
 | --- | --- |
-| Build and 36 unit tests | Pass (Xcode 27.2), from a fresh clone too |
-| All five tabs, age prompt, light and dark mode | Seen running on an iPhone 16 simulator (iOS 26.5) and an iPhone 17 Pro Max simulator (iOS 26.5) |
+| Build and 45 unit tests | Pass (Xcode 27.2), from a fresh clone too |
+| Every tab in each of the three modes, the first-launch chooser, light and dark mode | Seen running on an iPhone 16 simulator (iOS 26.5) |
+| Large text | Now, My day, Calendar, Team, Board and the chooser seen at the "accessibility large" size on the iPhone 16 simulator. The other accessibility sizes and the Settings forms were **not checked** |
 | Live feed | Seen showing a real, recent reading for the live band wearer, and the stored participants under aliases |
 | Sample data | Seen on every tab |
 | Apple Calendar reading and suggestions | Seen in the simulator against test events, after granting access |
@@ -173,10 +188,11 @@ Launch arguments, used for the screenshots:
 | Argument | Effect |
 | --- | --- |
 | `-source sample` (or `feed`, `sensorBio`, `band`) | Data source |
-| `-tab now` (or `day`, `team`, `calendar`, `settings`) | Opening tab |
+| `-fm_mode both` (or `personal`, `team`) | How the app is used |
+| `-tab now` (or `day`, `team`, `board`, `calendar`, `settings`) | Opening tab. A tab the mode does not have opens the mode's first tab |
 | `-feedPerson A` | A stored participant, by alias letter, instead of the live wearer |
 | `-fixedNow 2026-12-06T19:40:00-06:00` | Freeze the clock (sample data) |
-| `-agePromptSeen YES` | Skip the first-launch age question |
+| `-agePromptSeen YES` | Skip the first-launch questions (`NO` shows them) |
 | `-ask "question"` | Open the assistant and ask |
 | `-openBand YES` | Show the Direct band screen |
 | `-seedCalendar YES` | Simulator debug builds only: add "Test:" events to the simulator's calendar |

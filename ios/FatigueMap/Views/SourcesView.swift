@@ -55,6 +55,7 @@ struct SourcesView: View {
 
     var body: some View {
         List {
+        Group {
             Section {
                 Text("Every cut-off in the app comes from a published source, or is marked here as our own choice. The states are not a validated fatigue measure and nothing was checked against a performance test.")
                     .font(.footnote)
@@ -68,6 +69,8 @@ struct SourcesView: View {
             Section {
                 Link("Full references (engine/SOURCES.md)", destination: URL(string: "https://github.com/rat626/SensorBio-Activity_Fingerprint/blob/main/engine/SOURCES.md")!)
             }
+        }
+        .listRowBackground(Theme.surface)
         }
         .themedForm()
         .navigationTitle("Sources")

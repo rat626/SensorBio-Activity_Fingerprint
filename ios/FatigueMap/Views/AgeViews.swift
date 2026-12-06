@@ -83,20 +83,24 @@ struct ModeRow: View {
     var mode: AppMode
     var selected: Bool
     var action: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Button(action: action) {
             HStack(alignment: .top, spacing: 12) {
+                // At the largest text sizes the picture is dropped so the words get the width.
+                if !typeSize.isAccessibilitySize {
                 Image(systemName: mode.symbol).font(.body.weight(.semibold))
                     .foregroundStyle(selected ? Color.white : Theme.accent)
                     .frame(width: 36, height: 36)
                     .background(selected ? Theme.accent : Theme.accentSoft, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(mode.title).font(.headline).foregroundStyle(Theme.ink)
                     Text(mode.detail).font(.subheadline).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
                         .multilineTextAlignment(.leading)
                 }
-                Spacer(minLength: 4)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .font(.title3).foregroundStyle(selected ? Theme.accent : Theme.line)
             }

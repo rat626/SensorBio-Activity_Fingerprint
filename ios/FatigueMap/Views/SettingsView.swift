@@ -6,6 +6,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+            Group {
                 Section {
                     ForEach(AppMode.allCases) { mode in
                         ModeRow(mode: mode, selected: model.mode == mode) { model.mode = mode }
@@ -109,6 +110,8 @@ struct SettingsView: View {
                     Text("Fatigue Map is a hackathon project. The states are not a validated fatigue measure and nothing here is medical advice.")
                 }
             }
+            .listRowBackground(Theme.surface)
+            }
             .themedForm()
             .navigationTitle("Settings")
         }
@@ -146,6 +149,7 @@ struct SensorBioAccountView: View {
 
     var body: some View {
         Form {
+        Group {
             Section {
                 LabeledContent("Status", value: status)
                 if model.source != .sensorBio {
@@ -232,6 +236,8 @@ struct SensorBioAccountView: View {
             if let message {
                 Section { Text(message).font(.footnote) }
             }
+        }
+        .listRowBackground(Theme.surface)
         }
         .themedForm()
         .navigationTitle("Sensor Bio account")

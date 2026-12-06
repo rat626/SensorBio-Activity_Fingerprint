@@ -193,7 +193,7 @@ private struct TiredRow: View {
             RoundedRectangle(cornerRadius: 3).fill(person.state.color).frame(width: 12, height: 12)
             VStack(alignment: .leading, spacing: 1) {
                 Text(person.label).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
-                Text("\(person.state.label) at \(Fmt.dayTime(person.asOf))" + (person.kssNow.map { ", \(Fmt.kss($0)) of 9 then" } ?? ""))
+                Text("\(person.state.label) in the hour to \(Fmt.dayTime(person.asOf))" + (person.kssNow.map { ", \(Fmt.kss($0)) of 9 then" } ?? ""))
                     .font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             }
         }

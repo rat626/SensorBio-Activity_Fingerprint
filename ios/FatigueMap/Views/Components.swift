@@ -168,6 +168,7 @@ struct MessageCard<Actions: View>: View {
                     Text(title).font(.headline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
                     Text(message).font(.subheadline).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             actions
         }

@@ -13,6 +13,7 @@ struct BandView: View {
 
     var body: some View {
         Form {
+        Group {
             if !BandController.isSupported {
                 Section {
                     Label("The iOS Simulator has no Bluetooth, so Direct band cannot run here. Install the app on an iPhone to use it.", systemImage: "antenna.radiowaves.left.and.right.slash")
@@ -108,6 +109,8 @@ struct BandView: View {
             } header: { Text("Undo") } footer: {
                 Text("To put things back as they were: sign out and unlink here, then open the official Sensor Bio app and pair the band there again. The live feed picks up once the official app has synced.")
             }
+        }
+        .listRowBackground(Theme.surface)
         }
         .themedForm()
         .navigationTitle("Direct band")

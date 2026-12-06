@@ -127,6 +127,7 @@ struct DayView: View {
                     Text("Time of day").font(.caption).foregroundStyle(Theme.muted)
                 }
                 .frame(height: 250)
+                .padding(.top, 18)   // room for the "now" label above the plot
                 .accessibilityLabel("Predicted sleepiness through the day on the Karolinska scale, 1 to 9")
 
                 FlowLayout(spacing: 12, lineSpacing: 6) {
