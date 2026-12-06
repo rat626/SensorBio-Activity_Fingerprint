@@ -21,7 +21,11 @@
     "A hard minimum of 7 nights (the paper reports the baseline settles after seven nights for over 80% of people, but sets no minimum).",
     "Night value = the mean of the hourly heart rates of asleep hours; the paper uses zero-step minutes from midnight to 7 AM.",
     "Asleep hours from 12:00 to 18:00 are treated as naps and left out."
-   ]
+   ],
+   "dismiss": {
+    "label": "I know the reason",
+    "done": "Dismissed by you. The nights are kept in your history."
+   }
   },
   {
    "id": "sleep_short",
@@ -37,13 +41,14 @@
    "our_choices": [
     "'Regular' is counted as more than half of the last 7 recorded days, with at least 3 days; the consensus gives no count.",
     "Sleep per day = time from falling asleep to waking, summed over the sessions that ended that day (naps included). This counts brief awakenings as sleep, so it errs towards not raising the card."
-   ]
+   ],
+   "dismiss": null
   },
   {
    "id": "rest_hr_high",
    "title": "Heart rate above 100 with very little movement",
    "basis": "population",
-   "rule": "Heart rate above 100 bpm for a whole night's average, or for 2 waking hours in a row with fewer than 100 steps each. Hours the engine labels Active or a workout, and the hour after one, are left out.",
+   "rule": "Heart rate above 100 bpm for a whole night's average, or for 2 waking hours in a row with fewer than 100 steps each. Each such hour is first checked for exercise without steps: hours labelled Active or a workout, the hour after one, and hours where heart rate reached your moderate-exercise level are left out.",
    "needs": "One night, or two waking hours in a row, with heart rate recorded.",
    "source": "American Heart Association, Tachycardia: Fast Heart Rate (reviewed Sep 24, 2024); Mayo Clinic, Heart rate: What's normal?",
    "source_url": "https://www.heart.org/en/health-topics/arrhythmia/about-arrhythmia/tachycardia--fast-heart-rate",
@@ -53,10 +58,15 @@
    "our_choices": [
     "'At rest' while awake = fewer than 100 steps in the hour; the sources give no step count. The band has no other movement signal in the hourly data, so exercise without steps can still be counted as rest.",
     "Hours the engine labels Active (1,000+ steps or heart rate at 40% of reserve) or a workout, and the hour after one, are left out. Leaving out the hour after is ours.",
+    "Exercise without steps: 40% of heart rate reserve is the published line for moderate exercise (Garber et al. 2011). Calling an hour exercise when at least 2 recorded minutes reach it is ours. Minute values exist only where raw beats do (the export), and the band records a few minutes of beats per hour, so sets with rests between them can be missed. The data has no movement signal other than steps.",
     "2 hours in a row, so that one odd hour is not called regular.",
     "The card is raised when this happened within the last 24 hours of the person's data; older times are listed as history.",
     "Hourly averages: a short burst is missed, and an hour with few beats recorded can read high."
-   ]
+   ],
+   "dismiss": {
+    "label": "This was exercise",
+    "done": "Dismissed by you as exercise. The reading is kept in your history."
+   }
   },
   {
    "id": "rhythm_uneven",
@@ -73,7 +83,11 @@
     "Only one of the paper's three tests is run (the other two could not be confirmed in enough detail), so this is a coarser screen than the published method.",
     "At least 5 runs in a day and more than half above the line; the Apple study only says that requiring several irregular readings improves accuracy.",
     "The band stores beats in short bursts, so long unbroken runs are rare and may be the calmest moments. No card does not mean an even rhythm."
-   ]
+   ],
+   "dismiss": {
+    "label": "I was moving or the band was loose",
+    "done": "Dismissed by you. The readings are kept in your history."
+   }
   }
  ],
  "not_available": [
@@ -171,9 +185,64 @@
      "have": 72,
      "need": 2,
      "threshold": 100.0,
-     "events": [],
-     "status": "clear",
-     "headline": "No recent stretch above 100 bpm with very little movement."
+     "events": [
+      {
+       "kind": "awake",
+       "date": "2026-12-06",
+       "hours": 2,
+       "value": 105.2,
+       "reason": "Almost no steps and a steady high heart rate: 102 to 111 bpm over 8 recorded minutes, below your moderate-exercise level (124.6 bpm).",
+       "key": "rest_hr_high:2026-12-06:awake"
+      }
+     ],
+     "hours_checked": [
+      {
+       "t": "2026-12-05T18:00:00-06:00",
+       "hr": 128.4,
+       "steps": 40,
+       "exercise_likely": true,
+       "basis": "minute_heart_rate",
+       "minutes": 11,
+       "exercise_minutes": 7,
+       "reason": "Looks like exercise without steps: heart rate reached your moderate-exercise level (124.6 bpm) in 7 of 11 recorded minutes. Not flagged."
+      },
+      {
+       "t": "2026-12-05T19:00:00-06:00",
+       "hr": 103.1,
+       "steps": 22,
+       "exercise_likely": true,
+       "basis": "after_exercise",
+       "minutes": 10,
+       "exercise_minutes": 0,
+       "reason": "The hour after exercise, when heart rate can still be raised. Not flagged."
+      },
+      {
+       "t": "2026-12-06T14:00:00-06:00",
+       "hr": 104.6,
+       "steps": 12,
+       "exercise_likely": false,
+       "basis": "minute_heart_rate",
+       "minutes": 9,
+       "exercise_minutes": 0,
+       "reason": "Almost no steps and a steady high heart rate: 101 to 109 bpm over 9 recorded minutes, below your moderate-exercise level (124.6 bpm)."
+      },
+      {
+       "t": "2026-12-06T15:00:00-06:00",
+       "hr": 105.8,
+       "steps": 31,
+       "exercise_likely": false,
+       "basis": "minute_heart_rate",
+       "minutes": 8,
+       "exercise_minutes": 0,
+       "reason": "Almost no steps and a steady high heart rate: 102 to 111 bpm over 8 recorded minutes, below your moderate-exercise level (124.6 bpm)."
+      }
+     ],
+     "context": "2 high heart rate hours with few steps looked like exercise and were not counted.",
+     "status": "flag",
+     "value": 105.2,
+     "flag_key": "rest_hr_high:2026-12-06:awake",
+     "detail": "Almost no steps and a steady high heart rate: 102 to 111 bpm over 8 recorded minutes, below your moderate-exercise level (124.6 bpm).",
+     "headline": "Heart rate averaged 105.2 bpm for 2 hours in a row with almost no steps (2026-12-06)."
     },
     {
      "rule": "rhythm_uneven",

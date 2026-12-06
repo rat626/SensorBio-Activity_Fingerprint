@@ -166,8 +166,8 @@ final class SignalsTests: XCTestCase {
         let file = try sample()
         let person = try XCTUnwrap(file.people[SampleSignals.alias])
         let cards = SignalCard.cards(for: person, in: file)
-        XCTAssertEqual(cards.map(\.status), [.collecting, .flag, .clear, .unavailable])
-        XCTAssertEqual(cards.map(\.status.label), ["Still collecting", "Worth checking", "Nothing to flag", "Not available"])
+        XCTAssertEqual(cards.map(\.status), [.collecting, .flag, .flag, .unavailable])
+        XCTAssertEqual(cards.map(\.status.label), ["Still collecting", "Worth checking", "Worth checking", "Not available"])
 
         // Collecting: the engine's headline, plus have/need progress.
         XCTAssertEqual(cards[0].headline, "Still learning your baseline: 4 of 7 nights.")
@@ -182,13 +182,108 @@ final class SignalsTests: XCTestCase {
         XCTAssertEqual(cards[1].whatToDo, rule.whatToDo)
         XCTAssertNil(cards[1].progress)
 
-        // Clear and unavailable: no "may mean", no "what to do", no progress.
-        for card in cards[2...] {
+        // Unavailable: no "may mean", no "what to do", no progress.
+        for card in cards[3...] {
             XCTAssertNil(card.mayMean)
             XCTAssertNil(card.whatToDo)
             XCTAssertNil(card.progress)
         }
-        XCTAssertEqual(SignalCard.summary(cards), "1 worth checking · 1 nothing to flag · 1 still collecting · 1 not available")
+        XCTAssertEqual(SignalCard.summary(cards), "2 worth checking · 1 still collecting · 1 not available")
+    }
+
+    // MARK: One-tap dismissal and "Hours we checked"
+
+    func testAFlagIsDismissedByAliasAndKeyAndCanBeUndone() throws {
+        let file = try XCTUnwrap(SampleSignals.load(bundle: Bundle(for: AppModel.self)))
+        let person = try XCTUnwrap(file.people[SampleSignals.alias])
+        let key = "rest_hr_high:2026-12-06:awake"
+        var dismissals = SignalDismissals()
+
+        var card = try XCTUnwrap(SignalCard.cards(for: person, in: file, alias: "Sample", dismissals: dismissals).first { $0.id == "rest_hr_high" })
+        let rule = try XCTUnwrap(file.rule("rest_hr_high"))
+        XCTAssertEqual(card.flagKey, key)
+        XCTAssertEqual(card.dismissLabel, rule.dismiss?.label)       // the engine's words on the button
+        XCTAssertFalse(card.dismissed)
+        XCTAssertTrue(card.isOpenFlag)
+        XCTAssertNotNil(card.mayMean)
+
+        dismissals.dismiss(alias: "Sample", flagKey: key)
+        let cards = SignalCard.cards(for: person, in: file, alias: "Sample", dismissals: dismissals)
+        card = try XCTUnwrap(cards.first { $0.id == "rest_hr_high" })
+        XCTAssertTrue(card.dismissed)
+        XCTAssertFalse(card.isOpenFlag)
+        XCTAssertEqual(card.dismissedText, rule.dismiss?.done)
+        XCTAssertEqual(card.headline, "Heart rate averaged 105.2 bpm for 2 hours in a row with almost no steps (2026-12-06).")   // the reading stays
+        XCTAssertNil(card.mayMean)
+        // Not counted among signals worth checking, on the Now card either.
+        XCTAssertEqual(SignalCard.summary(cards), "1 worth checking · 1 still collecting · 1 not available · 1 dismissed by you")
+
+        // Another person with the same key is not dismissed.
+        XCTAssertFalse(try XCTUnwrap(SignalCard.cards(for: person, in: file, alias: "B", dismissals: dismissals).first { $0.id == "rest_hr_high" }).dismissed)
+
+        dismissals.undo(alias: "Sample", flagKey: key)
+        XCTAssertFalse(try XCTUnwrap(SignalCard.cards(for: person, in: file, alias: "Sample", dismissals: dismissals).first { $0.id == "rest_hr_high" }).dismissed)
+    }
+
+    func testANewEventFlagsAgainAndDismissalsSurviveARestart() throws {
+        func file(key: String) throws -> SignalsFile {
+            try XCTUnwrap(SignalsFile.decode(Data(#"""
+            {"rules": [{"id": "rest_hr_high", "title": "T", "dismiss": {"label": "This was exercise", "done": "Dismissed by you as exercise."}}],
+             "people": {"A": {"signals": [{"rule": "rest_hr_high", "status": "flag", "flag_key": "\#(key)", "headline": "H"}]}}}
+            """#.utf8)))
+        }
+        var dismissals = SignalDismissals()
+        dismissals.dismiss(alias: "A", flagKey: "rest_hr_high:2026-12-04:awake")
+
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "dismissal-test"))
+        defaults.removePersistentDomain(forName: "dismissal-test")
+        dismissals.save(defaults)
+        let loaded = SignalDismissals.load(defaults)
+        XCTAssertEqual(loaded, dismissals)
+        defaults.removePersistentDomain(forName: "dismissal-test")
+
+        let old = try file(key: "rest_hr_high:2026-12-04:awake"), new = try file(key: "rest_hr_high:2026-12-06:awake")
+        XCTAssertTrue(SignalCard.cards(for: old.people["A"]!, in: old, alias: "A", dismissals: loaded)[0].dismissed)
+        XCTAssertFalse(SignalCard.cards(for: new.people["A"]!, in: new, alias: "A", dismissals: loaded)[0].dismissed)
+    }
+
+    func testARuleWithNoDismissalShowsNoButton() throws {
+        let file = try XCTUnwrap(SignalsFile.decode(Data(#"""
+        {"rules": [{"id": "sleep_short", "title": "T", "dismiss": null}, {"id": "odd", "dismiss": {"done": "no label"}}, {"id": "old"}],
+         "people": {"A": {"signals": [{"rule": "sleep_short", "status": "flag", "flag_key": "sleep_short:2026-12-06"},
+                                      {"rule": "odd", "status": "flag", "flag_key": "odd:1"},
+                                      {"rule": "old", "status": "flag"},
+                                      {"rule": "rest", "status": "clear", "flag_key": "x"}]}}}
+        """#.utf8)))
+        var dismissals = SignalDismissals()
+        dismissals.dismiss(alias: "A", flagKey: "sleep_short:2026-12-06")
+        for card in SignalCard.cards(for: file.people["A"]!, in: file, alias: "A", dismissals: dismissals) {
+            XCTAssertNil(card.dismissLabel, card.id)
+            XCTAssertFalse(card.dismissed, card.id)      // a stored key cannot hide a card that has no button
+        }
+        // The bundled sample: the sleep card is a flag with no button.
+        let sample = try XCTUnwrap(SampleSignals.load(bundle: Bundle(for: AppModel.self)))
+        XCTAssertNil(try XCTUnwrap(sample.rule("sleep_short")).dismiss)
+        XCTAssertNil(SignalCard.cards(for: sample.people[SampleSignals.alias]!, in: sample).first { $0.id == "sleep_short" }?.dismissLabel)
+    }
+
+    func testHoursCheckedKeepTheEnginesReasonWordForWord() throws {
+        let file = try XCTUnwrap(SampleSignals.load(bundle: Bundle(for: AppModel.self)))
+        let card = try XCTUnwrap(SignalCard.cards(for: file.people[SampleSignals.alias]!, in: file).first { $0.id == "rest_hr_high" })
+        XCTAssertEqual(card.hoursChecked.count, 4)
+        XCTAssertEqual(card.hoursChecked[1].reason, "The hour after exercise, when heart rate can still be raised. Not flagged.")
+        XCTAssertEqual(card.hoursChecked[1].exerciseLikely, true)
+        XCTAssertEqual(card.context, "2 high heart rate hours with few steps looked like exercise and were not counted.")
+        XCTAssertTrue(SignalFmt.hourChecked(card.hoursChecked[2]).hasSuffix("104.6 bpm · 12 steps"))
+
+        // Missing or odd fields never stop the card.
+        let odd = try XCTUnwrap(SignalsFile.decode(Data(#"""
+        {"people": {"A": {"signals": [{"rule": "rest_hr_high", "status": "clear", "hours_checked": [{"reason": "R"}, 5, {"t": "bad", "hr": "101"}]}]}}}
+        """#.utf8)))
+        let hours = odd.people["A"]!.signals[0].hoursChecked
+        XCTAssertEqual(hours.count, 2)
+        XCTAssertEqual(hours[0].reason, "R")
+        XCTAssertEqual(hours[1].hr, 101)
     }
 
     func testAnUnknownStatusIsNeverAFlagOrAnAllClear() {

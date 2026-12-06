@@ -77,6 +77,14 @@ final class AppModel: ObservableObject {
     @Published private(set) var signalsFile: SignalsFile?
     @Published private(set) var signalsLoaded = false
     private var signalsFetchedAt: Date?
+    /// Flags dismissed with one tap. Kept on this phone only.
+    @Published private(set) var dismissals = SignalDismissals.load()
+
+    func setDismissed(_ dismissed: Bool, alias: String, flagKey: String) {
+        if dismissed { dismissals.dismiss(alias: alias, flagKey: flagKey) } else { dismissals.undo(alias: alias, flagKey: flagKey) }
+        dismissals.save()
+    }
+
     /// The alias the personal screens are following, when the source has one.
     @Published private(set) var followedAlias: String?
     /// True while the personal screens show the signed-in person's own account data.

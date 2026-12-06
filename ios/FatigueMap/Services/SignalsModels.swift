@@ -50,9 +50,27 @@ struct SignalRule: Decodable, Equatable, Identifiable {
     var id: String
     var title, basis, rule, needs, source, sourceURL, evidence, mayMean, whatToDo: String?
     var ourChoices: [String]
+    /// The one-tap dismissal the engine offers for this rule, or nil for no button.
+    var dismiss: Dismiss?
+
+    struct Dismiss: Decodable, Equatable {
+        /// The button's words, for example "This was exercise".
+        var label: String
+        /// The sentence shown once dismissed.
+        var done: String?
+        enum Keys: String, CodingKey { case label, done }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: Keys.self)
+            guard let label = c.lenientString(.label), !label.isEmpty else {
+                throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "no label"))
+            }
+            self.label = label
+            done = c.lenientString(.done)
+        }
+    }
 
     enum Keys: String, CodingKey {
-        case id, title, basis, rule, needs, source, evidence
+        case id, title, basis, rule, needs, source, evidence, dismiss
         case sourceURL = "source_url", mayMean = "may_mean", whatToDo = "what_to_do", ourChoices = "our_choices"
     }
 
@@ -69,6 +87,29 @@ struct SignalRule: Decodable, Equatable, Identifiable {
         mayMean = c.lenientString(.mayMean)
         whatToDo = c.lenientString(.whatToDo)
         ourChoices = c.lenientStrings(.ourChoices)
+        dismiss = c.lenient(.dismiss)
+    }
+}
+
+/// One waking hour the engine looked at for the "heart rate above 100" card, with its own
+/// verdict on whether it was probably exercise. Nothing here is worked out on the phone.
+struct HourChecked: Decodable, Equatable, Identifiable {
+    var t: Date?
+    var hr, steps: Double?
+    var exerciseLikely: Bool?
+    /// The engine's sentence, shown exactly as written.
+    var reason: String?
+    var id: String { "\(t?.timeIntervalSince1970 ?? 0)|\(reason ?? "")" }
+
+    enum Keys: String, CodingKey { case t, hr, steps, reason, exerciseLikely = "exercise_likely" }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        t = FeedDate.parse(c.lenientString(.t))
+        hr = c.lenientDouble(.hr)
+        steps = c.lenientDouble(.steps)
+        exerciseLikely = c.lenientBool(.exerciseLikely)
+        reason = c.lenientString(.reason)
     }
 }
 
@@ -78,8 +119,12 @@ struct SignalEntry: Decodable, Equatable {
     var status: SignalStatus
     var headline, detail, context: String?
     var have, need: Double?
+    /// The engine's id for the event behind a flag, for example "rest_hr_high:2026-12-04:awake".
+    /// A new event has a new key.
+    var flagKey: String?
+    var hoursChecked: [HourChecked]
 
-    enum Keys: String, CodingKey { case rule, status, headline, detail, context, have, need }
+    enum Keys: String, CodingKey { case rule, status, headline, detail, context, have, need, flagKey = "flag_key", hoursChecked = "hours_checked" }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
@@ -90,7 +135,31 @@ struct SignalEntry: Decodable, Equatable {
         context = c.lenientString(.context)
         have = c.lenientDouble(.have)
         need = c.lenientDouble(.need)
+        flagKey = c.lenientString(.flagKey).flatMap { $0.isEmpty ? nil : $0 }
+        hoursChecked = c.lenientArray(.hoursChecked)
     }
+}
+
+/// Flags the person has dismissed with one tap, remembered on this phone only (UserDefaults)
+/// and never sent anywhere. Keyed by alias and the engine's flag_key, so a new event, which
+/// has a new key, is flagged again.
+struct SignalDismissals: Equatable {
+    static let defaultsKey = "dismissedSignals"
+    private(set) var keys: Set<String>
+
+    init(_ keys: [String] = []) { self.keys = Set(keys) }
+
+    static func id(alias: String, flagKey: String) -> String { "\(alias)|\(flagKey)" }
+
+    func contains(alias: String, flagKey: String?) -> Bool {
+        guard let flagKey else { return false }
+        return keys.contains(Self.id(alias: alias, flagKey: flagKey))
+    }
+    mutating func dismiss(alias: String, flagKey: String) { keys.insert(Self.id(alias: alias, flagKey: flagKey)) }
+    mutating func undo(alias: String, flagKey: String) { keys.remove(Self.id(alias: alias, flagKey: flagKey)) }
+
+    static func load(_ defaults: UserDefaults = .standard) -> SignalDismissals { SignalDismissals(defaults.stringArray(forKey: defaultsKey) ?? []) }
+    func save(_ defaults: UserDefaults = .standard) { defaults.set(keys.sorted(), forKey: Self.defaultsKey) }
 }
 
 struct SignalRange: Decodable, Equatable {
@@ -232,8 +301,29 @@ struct SignalCard: Equatable, Identifiable {
     var mayMean: String?
     var whatToDo: String?
     var rule: SignalRule?
+    /// Set when this is a flag the engine lets the person dismiss: its key and the button's words.
+    var flagKey: String?
+    var dismissLabel: String?
+    /// True when the person dismissed this flag on this phone. The reading stays on the card.
+    var dismissed = false
+    var dismissedText: String?
+    /// "Hours we checked", for the heart-rate card.
+    var hoursChecked: [HourChecked] = []
 
-    init(_ entry: SignalEntry, rule: SignalRule?) {
+    /// Counted as worth checking: a flag the person has not dismissed.
+    var isOpenFlag: Bool { status == .flag && !dismissed }
+
+    init(_ entry: SignalEntry, rule: SignalRule?, dismissed wasDismissed: Bool = false) {
+        hoursChecked = entry.hoursChecked
+        // Only a flag with a key, under a rule that offers a dismissal, can be dismissed.
+        var isDismissed = false
+        if entry.status == .flag, let key = entry.flagKey, let dismiss = rule?.dismiss {
+            flagKey = key
+            dismissLabel = dismiss.label
+            dismissedText = dismiss.done
+            isDismissed = wasDismissed
+        }
+        dismissed = isDismissed
         id = entry.rule
         title = rule?.title ?? "Signal"
         status = entry.status
@@ -244,21 +334,28 @@ struct SignalCard: Equatable, Identifiable {
             progress = "\(SignalFmt.number(have)) of \(SignalFmt.number(need))"
             progressShare = min(1, max(0, have / need))
         }
-        mayMean = entry.status == .flag ? rule?.mayMean : nil
-        whatToDo = entry.status == .flag ? rule?.whatToDo : nil
+        mayMean = entry.status == .flag && !isDismissed ? rule?.mayMean : nil
+        whatToDo = entry.status == .flag && !isDismissed ? rule?.whatToDo : nil
         self.rule = rule
     }
 
-    static func cards(for person: SignalsPerson, in file: SignalsFile) -> [SignalCard] {
-        person.signals.map { SignalCard($0, rule: file.rule($0.rule)) }
+    /// - Parameter alias: the person the cards are for; with `dismissals` it marks dismissed flags.
+    static func cards(for person: SignalsPerson, in file: SignalsFile, alias: String? = nil, dismissals: SignalDismissals = SignalDismissals()) -> [SignalCard] {
+        person.signals.map { entry in
+            SignalCard(entry, rule: file.rule(entry.rule), dismissed: alias.map { dismissals.contains(alias: $0, flagKey: entry.flagKey) } ?? false)
+        }
     }
 
-    /// "1 worth checking · 1 nothing to flag · 1 still collecting · 1 not available", for the Now screen.
+    /// "1 worth checking · 1 nothing to flag · 1 still collecting · 1 not available", for the Now
+    /// screen. A dismissed flag is counted as dismissed, not as worth checking.
     static func summary(_ cards: [SignalCard]) -> String {
-        [SignalStatus.flag, .clear, .collecting, .unavailable].compactMap { s in
-            let n = cards.filter { $0.status == s }.count
+        var parts = [SignalStatus.flag, .clear, .collecting, .unavailable].compactMap { s -> String? in
+            let n = cards.filter { $0.status == s && !$0.dismissed }.count
             return n == 0 ? nil : "\(n) \(s.label.lowercased())"
-        }.joined(separator: " · ")
+        }
+        let dismissed = cards.filter(\.dismissed).count
+        if dismissed > 0 { parts.append("\(dismissed) dismissed by you") }
+        return parts.joined(separator: " · ")
     }
 }
 
@@ -273,6 +370,15 @@ enum SignalFmt {
         guard let low = r?.low, let high = r?.high else { return nil }
         let mid = r?.median.map { ", median \(number($0))" } ?? ""
         return "\(number(low)) to \(number(high)) \(unit)\(mid)"
+    }
+
+    /// "Sat, Dec 6, 2 PM · 104.6 bpm · 12 steps": the hour, with the numbers the engine sent.
+    static func hourChecked(_ h: HourChecked) -> String {
+        var parts: [String] = []
+        if let t = h.t { parts.append("\(Fmt.day(t)), \(Fmt.hour(t))") }
+        if let hr = h.hr { parts.append("\(number(hr)) bpm") }
+        if let steps = h.steps { parts.append("\(number(steps)) \(steps == 1 ? "step" : "steps")") }
+        return parts.joined(separator: " · ")
     }
 
     /// The line under a state that has too few hours yet.
