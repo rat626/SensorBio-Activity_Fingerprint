@@ -64,7 +64,7 @@ struct AgeExplainer: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             item("Changes", "An hour is Active without steps when its average heart rate reaches 40% of the way from resting to maximum heart rate (ACSM position stand, Garber 2011). Maximum heart rate is taken as 208 − 0.7 × age (Tanaka 2001, healthy adults aged 18 to \(AgeRule.studyMaxAge)). So each ten years of age lowers that line by about \(Int((AgeRule.linePerYear * 10).rounded())) bpm. A few hours near the line can move between Active and another state; most hours do not change.")
-            item("Does not change", "Predicted sleepiness, the strain test on HRV and heart rate, time awake, missed sleep and the body clock. None of the published rules behind them takes age, and no age adjustment has been added without a source.")
+            item("Does not change", "Predicted sleepiness, the HRV and heart rate test behind Recovering and Fatigued, time awake, missed sleep and the body clock. None of the published rules behind them takes age, and no age adjustment has been added without a source.")
             item("Where it applies", "Your own hours from your Sensor Bio account, the live band reading, the person you view from the public snapshot, and Sample data.\(model.mode.hasTeam ? " The team board keeps the assumed age of \(Science.assumedAge)." : "")")
             item("Limits", "The formula gives the average maximum for an age. Its authors note it may not precisely predict one person's true maximum, so treat the line as an estimate.")
         }

@@ -223,7 +223,11 @@ final class AppModel: ObservableObject {
                 snap = try await band.snapshot(base: feedBase, now: now, age: age, sleepNeed: sleepNeed, groupModerateHR: groupModerateHR)
             }
             // The website already applies the account's own age to "My account's data".
-            snapshot = source == .feed && !followingAccount ? applyAge(to: snap) : snap
+            // A live reading that meets the engine's "Possibly asleep" rule is never counted as a waking state.
+            let shown = (source == .feed && !followingAccount ? applyAge(to: snap) : snap)
+                .markingPossiblyAsleep(signalsFile?.possiblyAsleep, alias: followedAlias)
+            if shown.possiblyAsleep, let hour = shown.reading?.time.hourStart, seenLive[hour] != nil { seenLive[hour] = .unknown }
+            snapshot = shown
             loadState = .loaded
             lastLoaded = now
         } catch {
@@ -301,6 +305,7 @@ final class AppModel: ObservableObject {
                 let rows = seenLive.keys.sorted().map { HourRow(start: $0, state: seenLive[$0] ?? .unknown, basis: .engine) }
                 var notes = ["This is the band the Vigil website follows. Its state is worked out on the website's server."]
                 if p.hoursAwake == nil { notes.append("The feed did not say how long the wearer has been awake, so predicted sleepiness uses the usual sleep times in Settings.") }
+                if p.follow == "auto" { notes.insert(Self.followsNewestNote, at: 0) }
                 if let accountNote { notes.insert(accountNote, at: 0) }
                 return MySnapshot(personLabel: "Live band", state: p.state, stateBasis: .engine, reading: reading, rows: rows,
                                   lastWake: p.hoursAwake.map { t.addingTimeInterval(-$0 * 3600) },
@@ -322,6 +327,9 @@ final class AppModel: ObservableObject {
         followedAlias = person.alias
         return participantSnapshot(person)
     }
+
+    /// Said when the website's live row is set to follow the newest band (`follow: "auto"`).
+    static let followsNewestNote = "This row follows whichever band synced most recently, so it can be a different wearer from one reading to the next."
 
     /// The signed-in person's own hours from the band linked to their account
     /// (GET /api/me/timeline). States are the website's; nothing is recomputed here.
@@ -351,10 +359,13 @@ final class AppModel: ObservableObject {
         let reading = LiveReading(time: last.start, hr: last.hr, rmssd: last.rmssd, rmssdTime: last.rmssd == nil ? nil : last.start, steps: last.steps,
                                   sleepHours: last.sleepHours, effectiveAwake: last.effectiveAwake)
         let feed = feedPeople.first { $0.alias == person.alias }
-        return MySnapshot(personLabel: person.label, state: last.state, stateBasis: last.state == .asleep ? .asleep : .engine,
+        let newest = team?.people.compactMap { $0.rows.last?.start }.max()
+        var snap = MySnapshot(personLabel: person.label, state: last.state, stateBasis: last.state == .asleep ? .asleep : .engine,
                           reading: reading, rows: rows, sleeps: Pipeline.sleeps(in: records), restingHR: feed?.hrRest,
                           isLive: false, asOf: last.start.addingTimeInterval(3600),
                           notes: ["A stored snapshot from the Vigil website, not a live reading. States and predicted sleepiness for past hours are the state engine's own."])
+        snap.behindMinutes = newest.map { max(0, $0.timeIntervalSince(last.start) / 60) }
+        return snap
     }
 
     private func loadSensorBio(now: Date) async throws -> MySnapshot {

@@ -17,7 +17,7 @@ On first launch the app asks "How do you want to use Vigil?". The choice is kept
 | Mode | What you get |
 | --- | --- |
 | **Personal** | Just me. My states, my calendar and my questions. No team pages. Tabs: Now, My day, Calendar, Settings. |
-| **Team** | The people I look after. The team board and who is heading for a tired stretch. Tabs: Team, Board, Settings. The age question is skipped. |
+| **Team** | The people I look after. The team list (who needs a check first) and the hour board. Tabs: Team, Board, Settings. The age question is skipped. |
 | **Both** | Everything. My own map and my teams. Tabs: Now, My day, Team, Calendar, Settings. |
 
 ## One answer per screen
@@ -266,6 +266,14 @@ Both come from the website's `signals.json` and use its sentences as written. If
 
 The sample file carries both blocks with the engine's wording and invented counts, labelled as invented.
 
+## The team list, worded as the website's
+
+The Team list mirrors `web/lib/outlook.ts`. A row shows the state only. It names a time ("Tired from about 9 PM", hour only) only when the predicted crossing of 7 of 9 is more than 2 hours before the person's usual bedtime, which is taken from their own recorded main sleeps (3 hours or longer). A reading more than 90 minutes older than the newest one leads with "Last seen 5 AM, likely tired" (predicted sleepiness 7 or more at that reading) or "Last seen 8 AM", then the body state: "Rested by heart readings then". The Now card leads the same way for a reading that old. Order: severe now or within 3 hours, then by state (Recovering before Rested), then the soonest crossing; old readings and people asleep last. The bedtime comparison, the 2 hours, the 90 minutes and the order are our own settings, listed as such under Sources.
+
+The phone works out the crossing with its own Swift port of the model from the recorded sleeps, so a row's time can differ from the website's, which carries the engine's stored numbers forward.
+
+When the website's live row follows the newest band (`follow: "auto"` from `/api/now`), the Why sheet says so. A live reading that meets the engine's "Possibly asleep" rule is shown as that and is never counted as Recovering or Fatigued.
+
 ## A Fatigued reading under the 15.84 hour line
 
 The website's data now carries each reading's own hours awake, sleep length and effective hours awake (hours awake plus any sleep short of 8.16 h). When the Now screen shows a Fatigued reading that the state engine decided, its **Why** sheet shows the effective hours awake, and when that is under 15.84 it says the reading is labelled Fatigued because its heart rate and HRV sit closest to the Fatigued group.
@@ -280,7 +288,7 @@ The model and the rules are a port of the Python in `engine/`. Every constant is
 
 `FatigueMapTests/python_reference.json` holds outputs from the Python engine (`engine.alertness` and `engine.labels`) for made-up inputs: the model's building blocks at many inputs, a 54-hour run with two sleeps through `add_alertness`, and the state rules on a grid of inputs. It contains no participant data. `ScienceTests.swift` asserts the Swift code gives the same numbers. If the engine changes, produce the file again from the engine and re-run the tests.
 
-`AppLogicTests.swift` covers decoding the website's files, the Sensor Bio parsers, the OAuth helpers, the sleep plan, the calendar advice, the age line, the chat request, the SDK token replies, and the mapping from band readings to the app's hourly table. `ModeTests.swift` covers which tabs each mode shows, the team's "heading for a tired stretch" list, reading `signals.json` and turning each status into its card, dismissing a card and undoing it, the hours checked, the self-rating arithmetic and wording, and the Fatigued note (using the invented sample only). `AccountTests.swift` covers the sync rule for mode and age, the requests to the website's account routes, reading their answers and errors, refusing anything that is not a well-formed publishable key, and turning account data into the screens' models (invented fixtures only).
+`AppLogicTests.swift` covers decoding the website's files, the Sensor Bio parsers, the OAuth helpers, the sleep plan, the calendar advice, the age line, the chat request, the SDK token replies, and the mapping from band readings to the app's hourly table. `ModeTests.swift` covers which tabs each mode shows, the team list (the website's order, the bedtime-window rule, the old-reading lead line), a possibly-asleep live reading never counting as a waking state, reading `signals.json` and turning each status into its card, dismissing a card and undoing it, the hours checked, the self-rating arithmetic and wording, and the Fatigued note (using the invented sample only). `AccountTests.swift` covers the sync rule for mode and age, the requests to the website's account routes, reading their answers and errors, refusing anything that is not a well-formed publishable key, and turning account data into the screens' models (invented fixtures only).
 
 Run everything:
 
@@ -294,7 +302,7 @@ One difference from the engine, also stated in the app: the engine gives a state
 
 | Thing | Status |
 | --- | --- |
-| Build and 85 unit tests | Pass (Xcode 27.2), from a fresh clone too |
+| Build and 89 unit tests | Pass (Xcode 27.2), from a fresh clone too |
 | One answer per screen | Now, My day, Calendar, Body, Team and Settings seen on the iPhone 16 simulator in light mode with the answer visible without scrolling (Body and Settings scroll for their later rows). Now also seen in dark mode. The Why sheet, a Body card's detail, "About these signals" and the Hour board were opened by launch argument; Why, the Body row and a Body card were also tapped. **Not tapped**: the Calendar and My day rows on Now, the ratings sheet, Your patterns, tapping an event open, the info lines, the Age and Sleep pages |
 | Possibly asleep, first check | Seen in the simulator with a **real live reading** (0 steps, heart rate 61, 5:50 AM) and the repo's newest `signals.json`, served through a local stand-in for the website because the deployed site was not yet serving the two new blocks. Also seen with sample data (`-possiblyAsleepDemo YES`). Against the deployed site it has **not** been seen. The rule and decoding are unit-tested |
 | Sign-in: signed out | Seen in the simulator: the app starts, reads the publishable key from the website, shows "Sign in or create account", and every other screen is unchanged |
