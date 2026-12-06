@@ -1,0 +1,40 @@
+{
+ "data": [
+  {
+   "start_timestamp": 1796454000000,
+   "end_timestamp": 1796478000000,
+   "sleep_onset": 1796454900000,
+   "wakeup_time": 1796477400000,
+   "tz_offset": -360,
+   "light_sleep_mins": 210,
+   "deep_sleep_mins": 80,
+   "rem_sleep_mins": 70,
+   "awake_time_mins": 15,
+   "arousal_count": 3,
+   "fall_asleep_mins": 15,
+   "avg_heart_rate": 54,
+   "score": {
+    "value": 78,
+    "message": ""
+   },
+   "biometrics": {
+    "bpm": 54,
+    "hrv": 61,
+    "brpm": 13.8,
+    "spo2": 0,
+    "resting_bpm": 51,
+    "resting_hrv": 66,
+    "timestamp": 1796477400000,
+    "tz_offset_mins": -360
+   },
+   "stages": [
+    1,
+    1,
+    2,
+    2,
+    3,
+    1
+   ]
+  }
+ ]
+}

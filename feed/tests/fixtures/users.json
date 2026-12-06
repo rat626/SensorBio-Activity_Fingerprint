@@ -1,0 +1,36 @@
+{
+ "pagination": {
+  "page": 1,
+  "availabe_pages": 1,
+  "items_per_page": 100,
+  "total_items": 3
+ },
+ "users": [
+  {
+   "id": "user-live-001",
+   "name": "Test Wearer",
+   "email": "wearer@example.com",
+   "gender": "undisclosed",
+   "height": 170.0,
+   "weight": 65.0,
+   "birthday": "2000-01-01",
+   "photo_url": "",
+   "goals": {
+    "steps": 8000,
+    "sleep": 28800,
+    "calories": 500,
+    "workout": 1800
+   }
+  },
+  {
+   "id": "user-idle-002",
+   "name": "Test Idle",
+   "email": "idle@example.com"
+  },
+  {
+   "id": "user-other-003",
+   "name": "Test Other",
+   "email": "other@example.com"
+  }
+ ]
+}
