@@ -6,6 +6,9 @@
 // `git pull` and `xcodegen generate`.
 FM_DEVELOPMENT_TEAM =
 FM_BUNDLE_ID = com.fatiguemap.app
+// Optional. The Clerk publishable key (pk_test_... or pk_live_...) for sign-in, used only when
+// the website's /api/app/config cannot be read. Set it in Local.xcconfig, never here.
+FM_CLERK_PUBLISHABLE_KEY =
 
 #include? "Local.xcconfig"
 

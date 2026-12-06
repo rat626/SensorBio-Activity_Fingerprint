@@ -7,11 +7,13 @@ struct SettingsView: View {
         NavigationStack {
             Form {
             Group {
+                AccountSection(account: model.account)
+
                 Section {
                     ForEach(AppMode.allCases) { mode in
                         ModeRow(mode: mode, selected: model.mode == mode) { model.mode = mode }
                     }
-                } header: { Text(AppMode.question) } footer: { Text("\(AppMode.changeNote) The choice stays on this phone.") }
+                } header: { Text(AppMode.question) } footer: { ModeFooter(account: model.account) }
 
                 if model.mode.hasPersonal {
                     Section {
@@ -35,6 +37,7 @@ struct SettingsView: View {
                                 ForEach(model.team?.isSample == false ? model.team?.people ?? [] : []) { p in
                                     Text(p.label).tag(p.alias)
                                 }
+                                AccountPersonOption(account: model.account)
                             }
                         } header: { Text("Vigil live feed") } footer: {
                             Text("The live band wearer is checked once a minute. The others are people from the website's stored public snapshot, shown under aliases.")

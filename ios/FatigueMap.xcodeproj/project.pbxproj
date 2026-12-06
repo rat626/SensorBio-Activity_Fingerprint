@@ -16,6 +16,7 @@
 		231753968BA54B94C78B72C2 /* BandMapping.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98009E15BB8BC6FFE8BD7833 /* BandMapping.swift */; };
 		28B4C886F4013BF360C23C7A /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F0DEE648A6D1DF143FE909E /* Theme.swift */; };
 		2A73C44F55B88A38EB5BC88C /* AskView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEAB12C0851FAAC10B7E313F /* AskView.swift */; };
+		34F949C96B9070EF7205C41B /* AccountViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3323DCEB2F90102BC6C8879 /* AccountViews.swift */; };
 		363FC5A7FD62C073E269ABF9 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4069BEFB1F7C8D730C8831FB /* AppModel.swift */; };
 		48C70A97DC9A46F507BFEA27 /* Pipeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBC17C0892DEAD3FFA24DA08 /* Pipeline.swift */; };
 		4B4177BE3439AB8B116D2D28 /* BandController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9272B7D12889182401FC9E5 /* BandController.swift */; };
@@ -24,12 +25,15 @@
 		5115A9D02EB452FDD97C8E4F /* EventNotifier.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FB07BF16919D795E6B9DC84 /* EventNotifier.swift */; };
 		53C6D0CCDA38FF2384350A9F /* SleepPlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A3C6B7C5F97C085E8926FA2 /* SleepPlan.swift */; };
 		54EA675563CD1710363CC01A /* Keychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EEC12A2310004424A268F7B /* Keychain.swift */; };
+		5AA867684AAE2577083E8DFD /* ClerkKit in Frameworks */ = {isa = PBXBuildFile; productRef = 16BBF3443177ADDB0343C507 /* ClerkKit */; };
 		5BEB4016893C0E7FD607AA45 /* TeamOutlook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 046F48F11D0CD4A1E261F15F /* TeamOutlook.swift */; };
 		5D08B4BF2DBAF4C8F6D87FAA /* BandView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB91CC1A97D8148BF9D02220 /* BandView.swift */; };
 		62BD707601E1353F41C60ADF /* ScienceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00F7FA051B75D64D935A1980 /* ScienceTests.swift */; };
 		6491E52FBE0C7BC0208E4E45 /* SampleData.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03A8547BDD28064EF75A05D2 /* SampleData.swift */; };
 		6629AE64E33D3A9DB4DC5671 /* AgeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AB8C35FBEE06ED8531ABD77 /* AgeViews.swift */; };
+		74E0CEFAF7B4C43DB8026D4B /* ClerkKitUI in Frameworks */ = {isa = PBXBuildFile; productRef = 29671FEE206C8030B7DACFD8 /* ClerkKitUI */; };
 		7E3E940D6E8C661AD02B9260 /* BodyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4F07456362F154C853796D1 /* BodyView.swift */; };
+		8FEFB2D46BA9AA04F036A39D /* ClerkBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 411B774EA499E56A79E5923E /* ClerkBridge.swift */; };
 		936FD0576629B68A03A616E0 /* SensorBioClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8745C4AB317261DE1D7861B /* SensorBioClient.swift */; };
 		96B509AC09FE06A34658AAF6 /* OAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 881F6C068C11E8F7A735C469 /* OAuth.swift */; };
 		97C59D5F11394C426CA4B547 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29C9A72179286A19144DD5FF /* Constants.swift */; };
@@ -38,6 +42,7 @@
 		A4E0CB32EAE833D172B56FB8 /* CalendarStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B84F74F64557634FE1E84244 /* CalendarStore.swift */; };
 		A5C4D15D551F5FC8B5010263 /* NowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AE1A30FD938A457D24BBD14 /* NowView.swift */; };
 		A645CB5AD32B77FB31717B34 /* FeedModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 154BC27FF63F3EEA01D7EC35 /* FeedModels.swift */; };
+		AAC483127471ADF529A29418 /* AccountAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62BE2890351AF542CCA82DC2 /* AccountAPI.swift */; };
 		ADAA4261BF055F73280832CE /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA6ADFB8E24C900E5EC34EEA /* SettingsView.swift */; };
 		B825C7074102B0325F2706AD /* CalendarAdvisor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6616788AE4338BCA31BD87BF /* CalendarAdvisor.swift */; };
 		C53D673F98B905C5EBB0170F /* SourcesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E99B49AF2135F8C92F88C31 /* SourcesView.swift */; };
@@ -48,7 +53,9 @@
 		DD4BC400F4988C8F03CA0B9A /* AppLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47828D6ECE10322792F4F0E7 /* AppLogicTests.swift */; };
 		E5F451B9D8289997CFAAC21A /* StateRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F2BE968FF40B6748476FC43 /* StateRules.swift */; };
 		E99CA37F6A66893A19E22BF4 /* ChatService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B9D204B2C6DF36C5D4B1E7B /* ChatService.swift */; };
+		EA7083444D3F45EB53124556 /* AccountStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5FD091C395C5E6A8FDA7592 /* AccountStore.swift */; };
 		F0731A406A7FC0A6F0384CD6 /* Outlook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 980D1436351F37FF57F8AEE2 /* Outlook.swift */; };
+		F8C28483D1EF92F23F26CC7E /* AccountTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 221663727EB96C7B44EC60C0 /* AccountTests.swift */; };
 		FB16786CB9AFB6907F9821E3 /* ModeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C838FB0E8B5AF258DD14B897 /* ModeTests.swift */; };
 		FE8D357E01E0C748F575597C /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3ED9565579929384E654C02 /* Models.swift */; };
 /* End PBXBuildFile section */
@@ -68,16 +75,19 @@
 		03A8547BDD28064EF75A05D2 /* SampleData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SampleData.swift; sourceTree = "<group>"; };
 		046F48F11D0CD4A1E261F15F /* TeamOutlook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamOutlook.swift; sourceTree = "<group>"; };
 		154BC27FF63F3EEA01D7EC35 /* FeedModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedModels.swift; sourceTree = "<group>"; };
+		221663727EB96C7B44EC60C0 /* AccountTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountTests.swift; sourceTree = "<group>"; };
 		29C9A72179286A19144DD5FF /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		3276BB0BE81A55EE5DE0AAFF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		3AE1A30FD938A457D24BBD14 /* NowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowView.swift; sourceTree = "<group>"; };
 		3D881F46C42101DF0C63510A /* ThreeProcessModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreeProcessModel.swift; sourceTree = "<group>"; };
 		4069BEFB1F7C8D730C8831FB /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		41198BFAD68293DDB46DD689 /* python_reference.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = python_reference.json; sourceTree = "<group>"; };
+		411B774EA499E56A79E5923E /* ClerkBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClerkBridge.swift; sourceTree = "<group>"; };
 		47828D6ECE10322792F4F0E7 /* AppLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogicTests.swift; sourceTree = "<group>"; };
 		4E99B49AF2135F8C92F88C31 /* SourcesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourcesView.swift; sourceTree = "<group>"; };
 		54FDF19C21BB294DE759504F /* AppMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppMode.swift; sourceTree = "<group>"; };
 		60D5DC604320416E66664318 /* FatigueMapTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FatigueMapTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		62BE2890351AF542CCA82DC2 /* AccountAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountAPI.swift; sourceTree = "<group>"; };
 		6616788AE4338BCA31BD87BF /* CalendarAdvisor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarAdvisor.swift; sourceTree = "<group>"; };
 		6AB8C35FBEE06ED8531ABD77 /* AgeViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgeViews.swift; sourceTree = "<group>"; };
 		6FF026E398C05AFB2FBCBB2D /* SignalsModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignalsModels.swift; sourceTree = "<group>"; };
@@ -95,6 +105,7 @@
 		9EEC12A2310004424A268F7B /* Keychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Keychain.swift; sourceTree = "<group>"; };
 		9FB07BF16919D795E6B9DC84 /* EventNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventNotifier.swift; sourceTree = "<group>"; };
 		A00BB6A82D7AB77C9110D97B /* CalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarView.swift; sourceTree = "<group>"; };
+		A3323DCEB2F90102BC6C8879 /* AccountViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountViews.swift; sourceTree = "<group>"; };
 		A400CC91E360525ACBB14318 /* DayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayView.swift; sourceTree = "<group>"; };
 		A8745C4AB317261DE1D7861B /* SensorBioClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorBioClient.swift; sourceTree = "<group>"; };
 		AA8CDC3D443BBCE1A3C09034 /* FeedClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedClient.swift; sourceTree = "<group>"; };
@@ -107,10 +118,11 @@
 		DBC17C0892DEAD3FFA24DA08 /* Pipeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Pipeline.swift; sourceTree = "<group>"; };
 		EA4F210FB196AA2A5E2D2444 /* TeamBoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamBoardView.swift; sourceTree = "<group>"; };
 		EA6ADFB8E24C900E5EC34EEA /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		F5FD091C395C5E6A8FDA7592 /* AccountStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountStore.swift; sourceTree = "<group>"; };
 		F688DD0821B92CC7803F3944 /* FatigueMapApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FatigueMapApp.swift; sourceTree = "<group>"; };
 		F9272B7D12889182401FC9E5 /* BandController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BandController.swift; sourceTree = "<group>"; };
 		FEAB12C0851FAAC10B7E313F /* AskView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskView.swift; sourceTree = "<group>"; };
-		"TEMP_4B4934BA-A1B6-423D-9880-1D6B5BDF32E3" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		"TEMP_1048916C-FABE-4C5E-8AF7-8EDABF631C59" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -119,6 +131,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				4D6CEC358BBFADB7CC835F43 /* SensorBioSDK in Frameworks */,
+				5AA867684AAE2577083E8DFD /* ClerkKit in Frameworks */,
+				74E0CEFAF7B4C43DB8026D4B /* ClerkKitUI in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -152,6 +166,7 @@
 		1E6EE39BE238B4BA4677FA47 /* FatigueMapTests */ = {
 			isa = PBXGroup;
 			children = (
+				221663727EB96C7B44EC60C0 /* AccountTests.swift */,
 				47828D6ECE10322792F4F0E7 /* AppLogicTests.swift */,
 				C838FB0E8B5AF258DD14B897 /* ModeTests.swift */,
 				41198BFAD68293DDB46DD689 /* python_reference.json */,
@@ -196,6 +211,7 @@
 		8135882822356F7088764E9E /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				A3323DCEB2F90102BC6C8879 /* AccountViews.swift */,
 				6AB8C35FBEE06ED8531ABD77 /* AgeViews.swift */,
 				FEAB12C0851FAAC10B7E313F /* AskView.swift */,
 				AB91CC1A97D8148BF9D02220 /* BandView.swift */,
@@ -224,9 +240,12 @@
 		DE55F6F751BC20BAFDBAA068 /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				62BE2890351AF542CCA82DC2 /* AccountAPI.swift */,
+				F5FD091C395C5E6A8FDA7592 /* AccountStore.swift */,
 				F9272B7D12889182401FC9E5 /* BandController.swift */,
 				98009E15BB8BC6FFE8BD7833 /* BandMapping.swift */,
 				8B9D204B2C6DF36C5D4B1E7B /* ChatService.swift */,
+				411B774EA499E56A79E5923E /* ClerkBridge.swift */,
 				AA8CDC3D443BBCE1A3C09034 /* FeedClient.swift */,
 				154BC27FF63F3EEA01D7EC35 /* FeedModels.swift */,
 				9EEC12A2310004424A268F7B /* Keychain.swift */,
@@ -249,10 +268,10 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
-		"TEMP_C7DC6E7F-B72E-457F-8677-B5AFB8157230" /* ios */ = {
+		"TEMP_2BF26666-F552-4993-BC83-5DCE16EE6A3B" /* ios */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_4B4934BA-A1B6-423D-9880-1D6B5BDF32E3" /* Signing.xcconfig */,
+				"TEMP_1048916C-FABE-4C5E-8AF7-8EDABF631C59" /* Signing.xcconfig */,
 			);
 			path = ios;
 			sourceTree = "<group>";
@@ -275,6 +294,8 @@
 			name = FatigueMap;
 			packageProductDependencies = (
 				2223C3EAAEDF48753E840E6A /* SensorBioSDK */,
+				16BBF3443177ADDB0343C507 /* ClerkKit */,
+				29671FEE206C8030B7DACFD8 /* ClerkKitUI */,
 			);
 			productName = FatigueMap;
 			productReference = 83F85C42E1715B6D2A3A596F /* FatigueMap.app */;
@@ -328,6 +349,7 @@
 			mainGroup = 9D4EBE49A1045FD9CAB3C829;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				5550F08CCECFFB0601108C21 /* XCRemoteSwiftPackageReference "clerk-ios" */,
 				0BF7CBFB837F6228AFF2C4E9 /* XCRemoteSwiftPackageReference "mobile_sensorbio_sdk_ios_binary" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -366,6 +388,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F8C28483D1EF92F23F26CC7E /* AccountTests.swift in Sources */,
 				DD4BC400F4988C8F03CA0B9A /* AppLogicTests.swift in Sources */,
 				FB16786CB9AFB6907F9821E3 /* ModeTests.swift in Sources */,
 				62BD707601E1353F41C60ADF /* ScienceTests.swift in Sources */,
@@ -376,6 +399,9 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AAC483127471ADF529A29418 /* AccountAPI.swift in Sources */,
+				EA7083444D3F45EB53124556 /* AccountStore.swift in Sources */,
+				34F949C96B9070EF7205C41B /* AccountViews.swift in Sources */,
 				6629AE64E33D3A9DB4DC5671 /* AgeViews.swift in Sources */,
 				12BA83CFED4A598B14F1A9B6 /* AppMode.swift in Sources */,
 				363FC5A7FD62C073E269ABF9 /* AppModel.swift in Sources */,
@@ -388,6 +414,7 @@
 				A4E0CB32EAE833D172B56FB8 /* CalendarStore.swift in Sources */,
 				CBA8D0F793EA9B4CE95CC584 /* CalendarView.swift in Sources */,
 				E99CA37F6A66893A19E22BF4 /* ChatService.swift in Sources */,
+				8FEFB2D46BA9AA04F036A39D /* ClerkBridge.swift in Sources */,
 				9E548CAC481435ECE5F67839 /* Components.swift in Sources */,
 				97C59D5F11394C426CA4B547 /* Constants.swift in Sources */,
 				DAE426E31F636DDC274F3217 /* DayView.swift in Sources */,
@@ -429,7 +456,7 @@
 /* Begin XCBuildConfiguration section */
 		43A75EFF7565AB1CD831FD7C /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_4B4934BA-A1B6-423D-9880-1D6B5BDF32E3" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_1048916C-FABE-4C5E-8AF7-8EDABF631C59" /* Signing.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
@@ -506,7 +533,7 @@
 		};
 		934AB2BEEF378DE79E6A8C76 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_4B4934BA-A1B6-423D-9880-1D6B5BDF32E3" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_1048916C-FABE-4C5E-8AF7-8EDABF631C59" /* Signing.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -525,7 +552,7 @@
 		};
 		938BCDF222EDF84ED5B1B790 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_4B4934BA-A1B6-423D-9880-1D6B5BDF32E3" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_1048916C-FABE-4C5E-8AF7-8EDABF631C59" /* Signing.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -544,7 +571,7 @@
 		};
 		A5B1EC023811759E6291B704 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_4B4934BA-A1B6-423D-9880-1D6B5BDF32E3" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_1048916C-FABE-4C5E-8AF7-8EDABF631C59" /* Signing.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
@@ -667,13 +694,31 @@
 				version = 7.0.0;
 			};
 		};
+		5550F08CCECFFB0601108C21 /* XCRemoteSwiftPackageReference "clerk-ios" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/clerk/clerk-ios";
+			requirement = {
+				kind = exactVersion;
+				version = 1.8.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		16BBF3443177ADDB0343C507 /* ClerkKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5550F08CCECFFB0601108C21 /* XCRemoteSwiftPackageReference "clerk-ios" */;
+			productName = ClerkKit;
+		};
 		2223C3EAAEDF48753E840E6A /* SensorBioSDK */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 0BF7CBFB837F6228AFF2C4E9 /* XCRemoteSwiftPackageReference "mobile_sensorbio_sdk_ios_binary" */;
 			productName = SensorBioSDK;
+		};
+		29671FEE206C8030B7DACFD8 /* ClerkKitUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5550F08CCECFFB0601108C21 /* XCRemoteSwiftPackageReference "clerk-ios" */;
+			productName = ClerkKitUI;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

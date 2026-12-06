@@ -6,3 +6,8 @@
 FM_DEVELOPMENT_TEAM = ABCDE12345
 // Any identifier only you use.
 FM_BUNDLE_ID = com.yourname.fatiguemap
+
+// Optional: the Clerk publishable key for sign-in (pk_test_... or pk_live_...). Leave this
+// line out normally: the app reads the key from the website when it starts. A publishable
+// key is public by design; a secret key (sk_...) must never be put here.
+// FM_CLERK_PUBLISHABLE_KEY = pk_test_...
