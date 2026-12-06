@@ -181,7 +181,7 @@ struct AskView: View {
     private var disclosure: String {
         let events = includeEvents && !advice.isEmpty ? ", and the titles and times of today's and tomorrow's calendar events" : ""
         let who = modelName.map { " (\($0))" } ?? ""
-        return "Sent to Groq, through the Fatigue Map server, when you ask: your question, the states and predicted sleepiness for the day shown, the summary sentences on the Now screen, usual sleep times\(events). Not sent: names, emails, age, heart rate or HRV numbers. Nothing is stored. The answer is written by an AI model\(who) and can be wrong: the numbers in the app are the record."
+        return "Sent to Groq, through the Vigil server, when you ask: your question, the states and predicted sleepiness for the day shown, the summary sentences on the Now screen, usual sleep times\(events). Not sent: names, emails, age, heart rate or HRV numbers. Nothing is stored. The answer is written by an AI model\(who) and can be wrong: the numbers in the app are the record."
     }
 
     private func ask(_ question: String) async {

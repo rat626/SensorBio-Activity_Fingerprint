@@ -25,7 +25,7 @@ struct BandView: View {
                 Label {
                     Text("Pairing here may take the band off your current Sensor Bio account.").font(.subheadline.weight(.semibold))
                 } icon: { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange) }
-                Text("The Sensor Bio SDK cannot sign in to the account you made in the official app. It registers a separate user for this phone inside your organization and links the band to that user on Sensor Bio's server. Sensor Bio's documents do not say whether the band then leaves your current account. If it does, the Fatigue Map live feed and the official app stop getting new readings from this band until you pair it again in the official app.")
+                Text("The Sensor Bio SDK cannot sign in to the account you made in the official app. It registers a separate user for this phone inside your organization and links the band to that user on Sensor Bio's server. Sensor Bio's documents do not say whether the band then leaves your current account. If it does, the Vigil live feed and the official app stop getting new readings from this band until you pair it again in the official app.")
                     .font(.footnote).foregroundStyle(.secondary)
                 Text("Scanning and cancelling is safe. The change happens when you press the button on the band.")
                     .font(.footnote).foregroundStyle(.secondary)
@@ -66,7 +66,7 @@ struct BandView: View {
                     }
                 }
             } header: { Text("1. Pairing code") } footer: {
-                Text("The code the Fatigue Map website asks for before it hands this phone a short-lived Sensor Bio token. It is kept in this phone's Keychain. The organization's SDK Key never reaches the phone.")
+                Text("The code the Vigil website asks for before it hands this phone a short-lived Sensor Bio token. It is kept in this phone's Keychain. The organization's SDK Key never reaches the phone.")
             }
 
             Section {
@@ -90,7 +90,7 @@ struct BandView: View {
                     Button("Pair a band…") { confirmPair = true }
                         .disabled(!band.signedIn || !band.bluetoothAvailable)
                     if band.started && !band.bluetoothAvailable {
-                        Text("Bluetooth is off or not allowed. Turn it on in Control Center, and allow it for Fatigue Map in the Settings app.")
+                        Text("Bluetooth is off or not allowed. Turn it on in Control Center, and allow it for Vigil in the Settings app.")
                             .font(.footnote).foregroundStyle(.orange)
                     }
                 }
@@ -120,7 +120,7 @@ struct BandView: View {
             Button("Cancel", role: .cancel) {}
             Button("Scan for bands") { showPairing = true; band.beginPairing() }
         } message: {
-            Text("If you go on and press the button on the band, it is linked to this phone's Sensor Bio user. It may stop sending readings to your current account, the official app and the Fatigue Map live feed until you pair it again in the official app.")
+            Text("If you go on and press the button on the band, it is linked to this phone's Sensor Bio user. It may stop sending readings to your current account, the official app and the Vigil live feed until you pair it again in the official app.")
         }
         .alert("Sign out and unlink?", isPresented: $confirmSignOut) {
             Button("Cancel", role: .cancel) {}

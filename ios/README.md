@@ -1,4 +1,4 @@
-# Fatigue Map for iPhone
+# Vigil for iPhone
 
 A native SwiftUI app that shows the wearer's fatigue state from a Sensor Bio band, the predicted sleepiness for the day, the team board, and which Apple Calendar events fall in a high-risk hour.
 
@@ -12,7 +12,7 @@ More screenshots are in [docs/screenshots](docs/screenshots): `after/` is the ap
 
 ## Three ways to use it
 
-On first launch the app asks "How do you want to use Fatigue Map?". The choice is kept on the phone only and can be changed in Settings at any time. If nothing was chosen, the app uses Both.
+On first launch the app asks "How do you want to use Vigil?". The choice is kept on the phone only and can be changed in Settings at any time. If nothing was chosen, the app uses Both.
 
 | Mode | What you get |
 | --- | --- |
@@ -71,7 +71,7 @@ Settings > **Data source** has four choices.
 
 | Source | What it shows | What you need |
 | --- | --- | --- |
-| **Fatigue Map live feed** (default) | The band wearer the website is following, read from `https://fatigue-map-gamma.vercel.app/api/now` once a minute. You can also pick a stored participant, shown under an alias. | Nothing. This is the one to use for the live demo. |
+| **Vigil live feed** (default) | The band wearer the website is following, read from `https://fatigue-map-gamma.vercel.app/api/now` once a minute. You can also pick a stored participant, shown under an alias. | Nothing. This is the one to use for the live demo. |
 | **My Sensor Bio account** | Your own readings straight from the Sensor Bio API. The phone works out the states itself from the last 72 hours. | An API key, or an OAuth application. See below. |
 | **Direct band (Bluetooth)** | The band read straight over Bluetooth by the Sensor Bio SDK. Built, but **never run against a band**. | A real iPhone, the pairing code, and reading the warning below. |
 | **Sample data** | Invented numbers, labelled as such on every screen. | Nothing. Works with no network. |
@@ -98,7 +98,7 @@ No key, secret or token is in this repository or built into the app.
 
 Built against Sensor Bio's iOS SDK (`SensorBioSDK` 7.0.0, a binary Swift package from `github.com/GetSensr-io/mobile_sensorbio_sdk_ios_binary`). **Nothing here has been run against a band.** It cannot run in the simulator. The first real test is on your iPhone.
 
-**Read this before pairing.** The SDK cannot sign in to the account you made in the official Sensor Bio app. Its docs say `registerUser` is "a register-or-login entry point" for users with "no Sensor Bio email/password": the first call for an id creates a separate user in your organization, and later calls sign that same user in. Pairing then does a "server registration" of the band to that user. The docs do not say whether the band leaves your current account. If it does, **the Fatigue Map live feed and the official app stop getting new readings from the band** until you pair it again in the official app. So do not try this shortly before a demo that depends on the live feed.
+**Read this before pairing.** The SDK cannot sign in to the account you made in the official Sensor Bio app. Its docs say `registerUser` is "a register-or-login entry point" for users with "no Sensor Bio email/password": the first call for an id creates a separate user in your organization, and later calls sign that same user in. Pairing then does a "server registration" of the band to that user. The docs do not say whether the band leaves your current account. If it does, **the Vigil live feed and the official app stop getting new readings from the band** until you pair it again in the official app. So do not try this shortly before a demo that depends on the live feed.
 
 What is safe: everything up to pressing the button on the band. The docs: "Nothing is persisted, registered, or reported to the server until the user confirms on the band."
 
@@ -116,7 +116,7 @@ How it gets a token: the organization's SDK Key stays on the website's server. T
 
 What you should see on the Now tab: "Direct band (Bluetooth) · You", a heart rate, and a state. Early on the state is limited, and the "Good to know" card says why: Rested, Recovering and Fatigued need HRV and 24 usable waking hours of your own history; with less, only Active and the sleep-timing states can show, and with no sleep from the band yet it says "No clear state".
 
-Go back to the live feed at any time: Settings > Data source > **Fatigue Map live feed**, or the **Go back to the live feed** button on the Direct band screen. The source is only a display choice; switching it does not change the pairing.
+Go back to the live feed at any time: Settings > Data source > **Vigil live feed**, or the **Go back to the live feed** button on the Direct band screen. The source is only a display choice; switching it does not change the pairing.
 
 Undo the pairing: Direct band screen > **Sign out and unlink the band** (the SDK docs: sign-out "unlinks the paired device from the account server-side"). Then open the official Sensor Bio app and pair the band there again, and wait for it to sync. The live feed follows once the official app has synced. **Forget the band on this phone** only removes it from this app.
 
@@ -136,7 +136,7 @@ For today and tomorrow, each event is checked against predicted sleepiness. An e
 
 A card on the Now tab opens an assistant that explains the numbers already on screen. It appears only when the website says the assistant is set up (`GET /api/chat`).
 
-When you ask, the phone sends to the Fatigue Map server, which passes it to Groq: your question, the states and predicted sleepiness for the day, the summary sentences on the Now tab, usual sleep times, and (unless you switch it off) the titles and times of today's and tomorrow's events. Not sent: names, emails, age, heart rate or HRV numbers. No key is in the app. The card is hidden while the current state is "No clear state", because the server needs one of the named states.
+When you ask, the phone sends to the Vigil server, which passes it to Groq: your question, the states and predicted sleepiness for the day, the summary sentences on the Now tab, usual sleep times, and (unless you switch it off) the titles and times of today's and tomorrow's events. Not sent: names, emails, age, heart rate or HRV numbers. No key is in the app. The card is hidden while the current state is "No clear state", because the server needs one of the named states.
 
 ## Age
 

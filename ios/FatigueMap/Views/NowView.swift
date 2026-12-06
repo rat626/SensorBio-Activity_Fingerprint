@@ -153,7 +153,7 @@ struct NowView: View {
 
     private func basisText(_ b: StateBasis, own: Bool) -> String {
         switch b {
-        case .engine: return "Worked out by the Fatigue Map state engine."
+        case .engine: return "Worked out by the Vigil state engine."
         case .rules: return "Worked out on this phone from the published rules, against \(own ? "your" : "the wearer's") own averages."
         case .sleepOnly: return "From movement and sleep timing only: there is not enough history yet for \(own ? "your" : "the wearer's") own averages."
         case .asleep: return "The band recorded sleep."

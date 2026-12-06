@@ -1,7 +1,7 @@
 import Foundation
 
 /// What the Sensor Bio SDK needs before `registerUser`: a single-use token (sbst_…, about
-/// five minutes) and the organization id. Both come from the Fatigue Map website, which is
+/// five minutes) and the organization id. Both come from the Vigil website, which is
 /// the only place the organization's SDK Key lives. Nothing here is ever stored or logged:
 /// a token is fetched right before it is used and then dropped.
 struct SDKToken: Equatable {
@@ -32,7 +32,7 @@ enum SDKTokenError: LocalizedError, Equatable {
         case .upstream(let m, let status):
             return (m ?? "Sensor Bio did not issue a pairing pass.") + " Sensor Bio status: \(status.map(String.init) ?? "none")."
         case .badReply(let m): return m ?? "The website's reply could not be read."
-        case .unreachable: return "The Fatigue Map website could not be reached. Check the connection."
+        case .unreachable: return "The Vigil website could not be reached. Check the connection."
         }
     }
 }

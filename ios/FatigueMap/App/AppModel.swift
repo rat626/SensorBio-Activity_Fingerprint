@@ -6,7 +6,7 @@ enum DataSourceKind: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .feed: return "Fatigue Map live feed"
+        case .feed: return "Vigil live feed"
         case .sensorBio: return "My Sensor Bio account"
         case .band: return "Direct band (Bluetooth)"
         case .sample: return "Sample data"
@@ -14,7 +14,7 @@ enum DataSourceKind: String, CaseIterable, Identifiable {
     }
     var detail: String {
         switch self {
-        case .feed: return "The band reading the Fatigue Map website shows, checked once a minute. No sign-in."
+        case .feed: return "The band reading the Vigil website shows, checked once a minute. No sign-in."
         case .sensorBio: return "Your own readings from Sensor Bio, with your sign-in or a key you paste. States are worked out on this phone."
         case .band: return "Straight from the band over Bluetooth, through the Sensor Bio SDK. Needs a pairing code and a real iPhone. Not yet proven against a band."
         case .sample: return "Invented numbers so you can try the app with no band and no network."
@@ -203,7 +203,7 @@ final class AppModel: ObservableObject {
                 seenLive[t.hourStart] = p.state
                 seenLive = seenLive.filter { now.timeIntervalSince($0.key) < 48 * 3600 }
                 let rows = seenLive.keys.sorted().map { HourRow(start: $0, state: seenLive[$0] ?? .unknown, basis: .engine) }
-                var notes = ["This is the band the Fatigue Map website follows. Its state is worked out on the website's server."]
+                var notes = ["This is the band the Vigil website follows. Its state is worked out on the website's server."]
                 if p.hoursAwake == nil { notes.append("The feed did not say how long the wearer has been awake, so predicted sleepiness uses the usual sleep times in Settings.") }
                 return MySnapshot(personLabel: "Live band", state: p.state, stateBasis: .engine, reading: reading, rows: rows,
                                   lastWake: p.hoursAwake.map { t.addingTimeInterval(-$0 * 3600) },
@@ -233,7 +233,7 @@ final class AppModel: ObservableObject {
         return MySnapshot(personLabel: person.label, state: last.state, stateBasis: last.state == .asleep ? .asleep : .engine,
                           reading: reading, rows: rows, sleeps: Pipeline.sleeps(in: records), restingHR: feed?.hrRest,
                           isLive: false, asOf: last.start.addingTimeInterval(3600),
-                          notes: ["A stored snapshot from the Fatigue Map website, not a live reading. States and predicted sleepiness for past hours are the state engine's own."])
+                          notes: ["A stored snapshot from the Vigil website, not a live reading. States and predicted sleepiness for past hours are the state engine's own."])
     }
 
     private func loadSensorBio(now: Date) async throws -> MySnapshot {

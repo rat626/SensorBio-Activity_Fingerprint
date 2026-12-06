@@ -23,7 +23,7 @@ struct TeamBoardView: View {
             if let team = model.team, !team.people.isEmpty {
                 BannerLine(color: team.isSample ? Theme.accent : BodyState.recovering.color,
                            text: team.isSample ? "Sample team. Invented numbers, not real people."
-                                               : "From the Fatigue Map website's public snapshot. Stored, not live. People are shown under aliases.")
+                                               : "From the Vigil website's public snapshot. Stored, not live. People are shown under aliases.")
                 if part != .board { tiredAhead(team) }
                 if part != .overview { board(team) }
                 if part != .board { newest(team) }

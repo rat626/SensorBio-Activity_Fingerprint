@@ -281,7 +281,7 @@ final class BandController: ObservableObject {
             throw SourceError.notConfigured("Direct band needs Bluetooth, which the iOS Simulator does not have. Run the app on an iPhone, or pick another data source.")
         }
         await start(base: base)
-        guard bluetoothAvailable else { throw SourceError.notConfigured("Bluetooth is off or not allowed. Turn it on, and allow it for Fatigue Map in the Settings app.") }
+        guard bluetoothAvailable else { throw SourceError.notConfigured("Bluetooth is off or not allowed. Turn it on, and allow it for Vigil in the Settings app.") }
         guard signedIn else {
             throw SourceError.notConfigured(hasCode ? (problem ?? "This phone is not registered with Sensor Bio yet. Open Settings > Direct band.")
                                                     : "Direct band needs the pairing code. Enter it in Settings > Direct band.")

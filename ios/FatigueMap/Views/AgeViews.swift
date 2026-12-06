@@ -145,7 +145,7 @@ struct WelcomeView: View {
                         Text("Your choice stays on this phone.").font(.footnote).foregroundStyle(Theme.muted)
                     } else {
                         Text("One question before you start").font(.title2.weight(.bold)).foregroundStyle(Theme.ink)
-                        Text("Fatigue Map uses your age for one thing: where your heart rate counts as exercise.")
+                        Text("Vigil uses your age for one thing: where your heart rate counts as exercise.")
                             .font(.body).fixedSize(horizontal: false, vertical: true)
                         Card { AgeControl() }
                         Card("What age changes, and what it does not") { AgeExplainer() }

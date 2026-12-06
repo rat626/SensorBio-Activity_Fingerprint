@@ -8,7 +8,7 @@ final class ModeTests: XCTestCase {
     func testModeNamesAndStoredValuesMatchTheWebsite() {
         XCTAssertEqual(AppMode.defaultsKey, "fm_mode")
         XCTAssertEqual(AppMode.allCases.map(\.rawValue), ["personal", "team", "both"])
-        XCTAssertEqual(AppMode.question, "How do you want to use Fatigue Map?")
+        XCTAssertEqual(AppMode.question, "How do you want to use Vigil?")
         XCTAssertEqual(AppMode.changeNote, "You can change this at any time.")
         XCTAssertEqual(AppMode.personal.detail, "Just me. My states, my calendar and my questions. No team pages.")
         XCTAssertEqual(AppMode.team.detail, "The people I look after. The team board and who is heading for a tired stretch.")

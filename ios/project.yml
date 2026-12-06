@@ -27,7 +27,7 @@ targets:
     info:
       path: FatigueMap/Info.plist
       properties:
-        CFBundleDisplayName: Fatigue Map
+        CFBundleDisplayName: Vigil
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
@@ -38,9 +38,9 @@ targets:
           - UIInterfaceOrientationPortraitUpsideDown
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
-        NSCalendarsFullAccessUsageDescription: Fatigue Map reads your events to show which ones fall in hours of high predicted sleepiness. It never changes your calendar.
-        NSBluetoothAlwaysUsageDescription: Fatigue Map uses Bluetooth to connect to your Sensor Bio band and read heart rate when Direct band is switched on.
-        NSBluetoothPeripheralUsageDescription: Fatigue Map uses Bluetooth to connect to your Sensor Bio band.
+        NSCalendarsFullAccessUsageDescription: Vigil reads your events to show which ones fall in hours of high predicted sleepiness. It never changes your calendar.
+        NSBluetoothAlwaysUsageDescription: Vigil uses Bluetooth to connect to your Sensor Bio band and read heart rate when Direct band is switched on.
+        NSBluetoothPeripheralUsageDescription: Vigil uses Bluetooth to connect to your Sensor Bio band.
         UIBackgroundModes:
           - bluetooth-central
         ITSAppUsesNonExemptEncryption: false
