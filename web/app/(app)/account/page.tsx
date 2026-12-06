@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import AgeField from "@/components/AgeField";
+import { ModeSettings } from "@/components/Mode";
 import { Loading } from "@/components/Shell";
 import { api, refreshAccount, useAccount } from "@/lib/account";
+import { useMode } from "@/lib/modeStore";
 import { dayLabel } from "@/lib/time";
 
 const RESULT: Record<string, { ok: boolean; text: string }> = {
@@ -17,6 +19,7 @@ const RESULT: Record<string, { ok: boolean; text: string }> = {
 
 export default function AccountPage() {
   const { account } = useAccount();
+  const { mode } = useMode();
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   useEffect(() => {
@@ -48,9 +51,13 @@ export default function AccountPage() {
     <div className="page page-narrow">
       <header className="page-head">
         <div>
-          <p className="eyebrow">Personal</p>
-          <h1>Link your Sensor Bio band</h1>
-          <p className="sub">Linking lets Fatigue Map draw your own map from your own band, instead of the sample.</p>
+          <p className="eyebrow">Account</p>
+          <h1>Band link and settings</h1>
+          <p className="sub">
+            {mode === "team"
+              ? "Link your own band so your teams can see your state for each hour, and choose how you use Fatigue Map."
+              : "Link your band so Fatigue Map draws your own map instead of the sample, and choose how you use Fatigue Map."}
+          </p>
         </div>
       </header>
 
@@ -59,7 +66,7 @@ export default function AccountPage() {
       {!account.auth ? (
         <section className="panel">
           <h2>Accounts are not switched on yet</h2>
-          <p className="sub">This deployment runs as the public sample. You can still explore the sample team and the sample personal map.</p>
+          <p className="sub">This deployment runs as the public sample, so there is no band to link here. You can still explore the sample data.</p>
         </section>
       ) : !account.signedIn ? (
         <section className="panel">
@@ -136,6 +143,8 @@ export default function AccountPage() {
         </section>
       )}
 
+      <ModeSettings />
+
       <AgeField />
 
       <section className="panel">
@@ -143,9 +152,12 @@ export default function AccountPage() {
         <ul className="steps-list">
           <li>Read from your band: heart rate, HRV, steps and sleep times. Nothing else, and nothing is written back.</li>
           <li>Your personal map is shown to you alone.</li>
-          <li>If you join a team, the people on that team see your state for each hour, not your heart rate or HRV numbers. You choose to join, and you can leave at any time.</li>
+          {mode !== "personal" && (
+            <li>If you join a team, the people on that team see your state for each hour, not your heart rate or HRV numbers. You choose to join, and you can leave at any time.</li>
+          )}
           <li>Unlinking stops all reading straight away.</li>
-          <li>Your age, if you give it, is kept with your account and used only to set your own heart-rate line for Active. Teammates never see it.</li>
+          <li>Your age, if you give it, is kept with your account and used only to set your own heart-rate line for Active. {mode === "personal" ? "Nobody else sees it." : "Teammates never see it."}</li>
+          <li>Your choice of Personal, Team or Both only changes which pages you see. It is kept with your account, or in this browser when you are signed out.</li>
         </ul>
       </section>
     </div>

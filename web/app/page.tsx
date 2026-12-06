@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import Logo from "@/components/Logo";
+import { ModeLanding } from "@/components/Mode";
 import { AUTH_ENABLED, DATA_SOURCE, SOURCES_URL } from "@/lib/config";
+import { MODE_HINT, MODE_QUESTION } from "@/lib/mode";
 
 export const metadata: Metadata = { title: "Fatigue Map: see fatigue before it shows" };
 
@@ -31,6 +33,7 @@ export default function Landing() {
           <span>Fatigue Map</span>
         </Link>
         <nav className="site-nav" aria-label="Page sections">
+          <a href="#choose">Choose your mode</a>
           <a href="#teams">For teams</a>
           <a href="#personal">For you</a>
           <a href="#how">How it works</a>
@@ -124,6 +127,12 @@ export default function Landing() {
               </div>
             </div>
           </div>
+        </section>
+
+        <section id="choose" className="choose">
+          <h2>{MODE_QUESTION}</h2>
+          <p className="choose-sub">Pick one and the whole site reshapes around it: the menu, the home page and what each page shows. {MODE_HINT}</p>
+          <ModeLanding />
         </section>
 
         <section className="split">

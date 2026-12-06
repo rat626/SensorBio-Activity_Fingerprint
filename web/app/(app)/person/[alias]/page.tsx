@@ -7,6 +7,7 @@ import PersonView from "@/components/PersonView";
 import { Loading } from "@/components/Shell";
 import { useData } from "@/lib/data";
 import { useLive } from "@/lib/live";
+import { useMode } from "@/lib/modeStore";
 import { dotText, personLabel, usualStates } from "@/lib/states";
 import { dayOf } from "@/lib/time";
 
@@ -15,6 +16,8 @@ export default function PersonPage() {
   const alias = decodeURIComponent(params.alias);
   const { data, error } = useData();
   const live = useLive(data?.now ?? null);
+  // Team mode is about the people you look after, so a member's page leaves the personal calendar out.
+  const { mode } = useMode();
   const rows = useMemo(() => data?.timeline[alias] ?? [], [data, alias]);
   const person = data?.people.find((p) => p.alias === alias);
   const usual = useMemo(() => usualStates(person, rows), [person, rows]);
@@ -51,6 +54,7 @@ export default function PersonPage() {
       current={current}
       asOfDay={dayOf(data.now.as_of)}
       scaledBy={person?.scaled_by}
+      calendar={mode !== "team"}
       action={
         <Link href="/team" className="btn">
           Back to team

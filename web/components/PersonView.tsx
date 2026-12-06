@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import AskBox from "@/components/AskBox";
 import CalendarImport from "@/components/CalendarImport";
 import CircadianCard from "@/components/CircadianCard";
@@ -60,12 +60,16 @@ export interface PersonViewProps {
   banner?: ReactNode;
   /** Button or link at the right of the header. */
   action?: ReactNode;
+  /** Shown after the "what is likely next" and Ask panels, for settings such as age. */
+  settings?: ReactNode;
+  /** False leaves out the calendar section and every calendar sentence (Team mode). */
+  calendar?: boolean;
 }
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const hours1 = (x: number) => (Math.round(x * 10) / 10).toLocaleString("en-US");
 
-export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRows, usual, group, groupName, circadian, hrModerate, ageNote, current, asOfDay, scaledBy, sample = true, banner, action }: PersonViewProps) {
+export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRows, usual, group, groupName, circadian, hrModerate, ageNote, current, asOfDay, scaledBy, sample = true, banner, action, settings, calendar: withCalendar = true }: PersonViewProps) {
   const me = mode === "me";
   const subject = me ? "You" : name;
   const your = me ? "your" : "their";
@@ -74,7 +78,8 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
   const [picked, setPicked] = useState<number | null>(null);
 
   const days = useMemo(() => [...new Set(allRows.map((r) => dayOf(r.t)))].sort(), [allRows]);
-  const cal = useCalendar();
+  const linkedCalendar = useCalendar();
+  const cal = withCalendar ? linkedCalendar : null;
   // Calendar events from the first recorded day to two weeks past the newest data.
   const occurrences = useMemo(() => {
     if (!cal) return [];
@@ -187,7 +192,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
     [me, name, allRows, group, groupName, current?.state, latestRow?.state, map, usual],
   );
   const calendarLine = useMemo(() => {
-    if (!latestRow) return null;
+    if (!latestRow || !withCalendar) return null;
     if (!cal) return { text: "No calendar is linked yet. Link one to check upcoming events against this.", flagged: false };
     const nowDay = dayOf(latestRow.t);
     const nowHour = hourOf(latestRow.t);
@@ -211,7 +216,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
       }`,
       flagged: true,
     };
-  }, [latestRow, cal, occurrences, flagHours, hasRisk, me, name]);
+  }, [latestRow, withCalendar, cal, occurrences, flagHours, hasRisk, me, name]);
   const worstLine = useMemo(() => {
     if (!strainedWindow) return null;
     const d = windowDays(allRows, strainedWindow, (r) => r.state === "recovering" || r.state === "fatigued");
@@ -265,6 +270,22 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
       events,
     };
   }, [latestRow, current?.state, current?.reading_age_minutes, cal, occurrences, flagHours, name, sample, outlook, calendarLine, worstLine, activeDay, rows, usual, sleep]);
+
+  // A link such as /me#calendar arrives before the data does, so the browser has nothing to
+  // scroll to yet. Go there once, when the sections exist.
+  const hasRows = allRows.length > 0;
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!hasRows || !/^[a-z-]+$/.test(id)) return;
+    // The Ask panel appears a moment later than the rest, so look a few times.
+    let tries = 0;
+    const timer = setInterval(() => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ block: "start" });
+      if (el || ++tries >= 10) clearInterval(timer);
+    }, 200);
+    return () => clearInterval(timer);
+  }, [hasRows]);
 
   const stateLine = current?.live
     ? `Live from ${your} band, reading ${ageLabel(current.reading_age_minutes ?? undefined)}.`
@@ -323,6 +344,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
 
       {outlook && <OutlookPanel me={me} name={name} outlook={outlook} calendar={calendarLine} worst={worstLine} hasRisk={hasRisk} />}
       <AskBox context={chatContext} me={me} name={name} />
+      {settings}
 
       {hasFit(circadian) && (
         <CircadianCard
@@ -605,6 +627,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
         </section>
       )}
 
+      {withCalendar && (
       <section className="panel" id="calendar">
         <h2>Calendar</h2>
         <p className="sub">
@@ -647,6 +670,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
           </>
         )}
       </section>
+      )}
     </div>
   );
 }

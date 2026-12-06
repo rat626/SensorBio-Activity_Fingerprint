@@ -87,7 +87,7 @@ export default function AskBox({ context, me, name }: Props) {
   };
 
   return (
-    <section className="panel ask" aria-label={`Ask about ${whose} day`}>
+    <section className="panel ask" id="ask" aria-label={`Ask about ${whose} day`}>
       <div className="panel-head">
         <div>
           <h2>Ask about {whose} day</h2>

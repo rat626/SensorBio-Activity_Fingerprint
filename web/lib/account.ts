@@ -19,6 +19,8 @@ export interface Account {
   link?: { method: "oauth" | "email"; linked_at: string } | null;
   /** The age this person saved to their account, or null. */
   age?: number | null;
+  /** How this person chose to use the site (lib/mode.ts), or null when they have not chosen. */
+  mode?: "personal" | "team" | "both" | null;
   can: { oauth: boolean; email: boolean };
   teams?: TeamSummary[];
   invites?: TeamSummary[];

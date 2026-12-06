@@ -90,6 +90,22 @@ These show the circadian fit from the state engine. Each one appears only when t
 - **Colour by body clock** on the Team map and Replay (`components/ColorBy.tsx`): circles take a cyclic colour from each node's `body_clock`, and the ring is labelled from the heart-rate low. The default stays State.
 - **How states are decided** (`components/StateRules.tsx`): the engine's rules in plain words, with sources.
 
+## Modes: Personal, Team or Both
+
+A person chooses how they use the site, and the choice reshapes it (`lib/mode.ts`, `lib/modeStore.ts`, `components/Mode.tsx`). It never changes a state, a score or a rule.
+
+| Mode | Menu | Home (the logo) | What changes on pages |
+| --- | --- | --- | --- |
+| **Personal** | My map, My calendar, Ask about my day, Band link and settings | `/me` | No team pages in the menu. My map speaks of "the sample data" and "the sample group", not a team. |
+| **Team** | Overview, Replay, People, My teams, Band link and settings | `/team` | No personal pages in the menu. A member's page (`/person/<alias>`) leaves out the calendar section and every calendar sentence. |
+| **Both** | Everything | `/` | As before. This is what a visitor gets until they choose. |
+
+- **Asking.** A first visit shows the question in a panel above the page (not a blocking screen), with "Decide later" to hide it for that browser tab. The landing page has the same three cards, and so does Band link and settings. A new account lands on Band link and settings, where the question is the first thing shown if it has not been answered.
+- **Changing.** The switch at the top of the sidebar (a menu on a phone), or Band link and settings. Switching away from the section being looked at moves to the first page of the new mode.
+- **Where it is kept.** Signed in: the account's private record (`fm_mode`), saved through `PUT /api/me/mode` with `{"mode": "personal" | "team" | "both" | null}` and returned by `GET /api/account` as `mode`. Signed out: this browser (`fm_mode` in local storage). A choice made before signing in moves to the account.
+- **Links never break.** Every page opens in every mode. A page from a section the mode leaves out shows a note with "Switch to Both", "Switch to Team" or "Switch to Personal", and works underneath.
+- The iPhone app uses the same three values and the same names and one-line descriptions (`MODES` in `lib/mode.ts`). The app keeps its own choice on the phone.
+
 ## Age
 
 A person can give their age on My map or Account (`components/AgeField.tsx`, rule in `lib/age.ts`). It changes one thing: the heart rate at which an hour counts as Active without steps.

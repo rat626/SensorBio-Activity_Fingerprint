@@ -4,63 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import AccountSlot from "@/components/AccountSlot";
+import { Icon, type IconName } from "@/components/Icon";
 import Logo from "@/components/Logo";
+import { ModeAsk, ModeGate, ModeSwitch } from "@/components/Mode";
 import { AUTH_ENABLED, DATA_SOURCE } from "@/lib/config";
+import { homeFor, shows, type Section } from "@/lib/mode";
+import { useMode } from "@/lib/modeStore";
 
-type IconName = "grid" | "play" | "users" | "user" | "team" | "link";
-
-const ICONS: Record<IconName, ReactNode> = {
-  grid: (
-    <>
-      <rect x="3" y="3" width="7" height="7" rx="1.5" />
-      <rect x="14" y="3" width="7" height="7" rx="1.5" />
-      <rect x="3" y="14" width="7" height="7" rx="1.5" />
-      <rect x="14" y="14" width="7" height="7" rx="1.5" />
-    </>
-  ),
-  play: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M10 8.5v7l6-3.5z" />
-    </>
-  ),
-  users: (
-    <>
-      <circle cx="9" cy="8" r="3.5" />
-      <path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5" />
-      <circle cx="17.5" cy="9" r="2.5" />
-      <path d="M17.5 14.5c2.2.2 3.7 1.7 4.2 4" />
-    </>
-  ),
-  user: (
-    <>
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 20.5c.8-4 4-6.5 8-6.5s7.2 2.5 8 6.5" />
-    </>
-  ),
-  team: (
-    <>
-      <circle cx="12" cy="5.5" r="2.5" />
-      <circle cx="5" cy="17" r="2.5" />
-      <circle cx="19" cy="17" r="2.5" />
-      <path d="M10.7 7.7 6.3 14.8M13.3 7.7l4.4 7.1M7.5 17h9" />
-    </>
-  ),
-  link: (
-    <>
-      <path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" />
-      <path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" />
-    </>
-  ),
-};
-
-export function Icon({ name }: { name: IconName }) {
-  return (
-    <svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {ICONS[name]}
-    </svg>
-  );
-}
+export { Icon };
 
 interface NavItem {
   href: string;
@@ -69,11 +20,14 @@ interface NavItem {
   exact?: boolean;
   /** Only shown when sign-in is set up on this deployment. */
   needsAuth?: boolean;
+  /** A link to a part of another item's page: never marked as the current page. */
+  anchor?: boolean;
 }
 
-const NAV: { group: string; items: NavItem[] }[] = [
+const NAV: { group: string; section: Section; items: NavItem[] }[] = [
   {
     group: "Team",
+    section: "team",
     items: [
       { href: "/team", label: "Overview", icon: "grid", exact: true },
       { href: "/team/replay", label: "Replay", icon: "play" },
@@ -83,25 +37,34 @@ const NAV: { group: string; items: NavItem[] }[] = [
   },
   {
     group: "Personal",
+    section: "personal",
     items: [
       { href: "/me", label: "My map", icon: "user" },
-      { href: "/account", label: "Sensor Bio link", icon: "link", needsAuth: true },
+      { href: "/me#calendar", label: "My calendar", icon: "calendar", anchor: true },
+      { href: "/me#ask", label: "Ask about my day", icon: "chat", anchor: true },
     ],
+  },
+  {
+    group: "Account",
+    section: "shared",
+    items: [{ href: "/account", label: "Band link and settings", icon: "link" }],
   },
 ];
 
 export default function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const active = (item: NavItem) => (item.exact ? path === item.href : path === item.href || path.startsWith(`${item.href}/`));
+  const { mode } = useMode();
+  const active = (item: NavItem) => !item.anchor && (item.exact ? path === item.href : path === item.href || path.startsWith(`${item.href}/`));
   return (
     <div className="app">
       <aside className="sidebar">
-        <Link href="/" className="brand" aria-label="Fatigue Map home">
+        <Link href={homeFor(mode)} className="brand" aria-label="Fatigue Map home">
           <Logo />
           <span>Fatigue Map</span>
         </Link>
+        <ModeSwitch />
         <nav className="nav" aria-label="Sections">
-          {NAV.map((g) => (
+          {NAV.filter((g) => shows(mode, g.section)).map((g) => (
             <div key={g.group} className="nav-group">
               <p className="nav-label">{g.group}</p>
               {g.items.filter((item) => AUTH_ENABLED || !item.needsAuth).map((item) => (
@@ -116,11 +79,15 @@ export default function Shell({ children }: { children: ReactNode }) {
         <div className="sidebar-foot">
           <AccountSlot />
           <p className="sidebar-note">
-            {DATA_SOURCE === "mock" ? "Invented sample data." : "Sample team: real Sensor Bio wearers, shown under aliases."}
+            {DATA_SOURCE === "mock" ? "Invented sample data." : `${mode === "personal" ? "Sample data" : "Sample team"}: real Sensor Bio wearers, shown under aliases.`}
           </p>
         </div>
       </aside>
-      <main className="main">{children}</main>
+      <main className="main">
+        <ModeGate />
+        <ModeAsk />
+        {children}
+      </main>
     </div>
   );
 }
