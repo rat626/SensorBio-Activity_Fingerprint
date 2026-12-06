@@ -234,6 +234,30 @@ final class ModeTests: XCTestCase {
         XCTAssertNil(TeamOutlook.usualBedHour(rows(from: hour(5, 8), to: hour(5, 12), sleep: []), calendar: cal))
     }
 
+    func testTeamRowCarriesTheNewestHoursStoredValueForwardAsTheWebsiteDoes() {
+        // Invented numbers. Sleeps 4 AM to 11 AM, so the usual bedtime is 4 AM; newest hour 1 PM.
+        func person(_ alertness: Double?) -> TeamPerson {
+            var r = rows(from: hour(3, 12), to: hour(5, 13), sleep: [hour(4, 4)...hour(4, 11), hour(5, 4)...hour(5, 11)])
+            r[r.count - 1].alertness = alertness
+            r[r.count - 1].kss = alertness.map { ThreeProcess.kss(alertness: $0) }
+            return TeamPerson(alias: "Q", label: "Participant Q", rows: r)
+        }
+        func firstSevere(_ alertness: Double) -> Int? {
+            (1...16).first { ThreeProcess.kssAhead(alertness: alertness, clockHour: 13.5, lag: Double($0)) >= 7 }
+        }
+        func words(_ alertness: Double?) -> String? { TeamOutlook.attention([person(alertness)], timeZone: zone).first?.outlook?.words }
+        // A low stored value (predicted sleepiness 6.4 now): the crossing comes from that value, not from the sleeps.
+        let low = try! XCTUnwrap(firstSevere(7.0))
+        XCTAssertLessThan(low, 13)                               // more than 2 hours before the 4 AM bedtime
+        XCTAssertEqual(words(7.0), "Tired from about \(TeamOutlook.aboutHour((13 + low) % 24))")
+        // A high stored value with the same sleeps: a later crossing, or none that is named.
+        let high = firstSevere(13.0)
+        XCTAssertNotEqual(high, low)
+        XCTAssertEqual(words(13.0), high.map { $0 < 13 ? "Tired from about \(TeamOutlook.aboutHour((13 + $0) % 24))" : "" } ?? "")
+        // No stored value: the phone's own run still answers.
+        XCTAssertNotNil(words(nil))
+    }
+
     func testPossiblyAsleepLiveReadingIsNeverCountedAsRecoveringOrFatigued() throws {
         let rule = try XCTUnwrap(SignalsFile.decode(Data(#"""
         {"rules": [], "people": {}, "possibly_asleep": {"label": "Possibly asleep", "note": "n", "rule": "r",

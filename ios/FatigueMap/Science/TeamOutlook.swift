@@ -196,8 +196,16 @@ extension TeamOutlook {
             var lag: Int?
             var seen = false
             if last.state != .asleep {
+                let clock = Double(cal.component(.hour, from: last.start)) + 0.5   // the middle of the hour, as the engine stores it
                 for k in 1...ahead {
-                    guard let v = forecast.curve.kss(at: last.start.addingTimeInterval(Double(k) * 3600)) else { break }
+                    // As the website does: carry the engine's stored value for the newest hour forward
+                    // when the row has one. Only without it, the phone's own run from the recorded sleeps.
+                    let v: Double
+                    if let a = last.alertness, a.isFinite {
+                        v = ThreeProcess.kssAhead(alertness: a, clockHour: clock, lag: Double(k))
+                    } else if let own = forecast.curve.kss(at: last.start.addingTimeInterval(Double(k) * 3600)) {
+                        v = own
+                    } else { break }
                     seen = true
                     if v >= Science.kssSevere { lag = k; break }
                 }
