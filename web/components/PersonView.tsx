@@ -1,0 +1,469 @@
+"use client";
+
+import { useMemo, useState, type ReactNode } from "react";
+import CalendarImport from "@/components/CalendarImport";
+import DayStrip, { disagrees, type StripEvent } from "@/components/DayStrip";
+import HourProfileChart from "@/components/HourProfileChart";
+import Legend from "@/components/Legend";
+import StateMap from "@/components/StateMap";
+import WakeGauge from "@/components/WakeGauge";
+import { useCalendar } from "@/lib/calendarStore";
+import { SOURCES_URL } from "@/lib/config";
+import { assignLanes, expandEvents, fatiguedHours } from "@/lib/ics";
+import { bestWindow, hourProfile, sleepSummary, wakeClock, windowLabel } from "@/lib/insights";
+import { ageLabel } from "@/lib/live";
+import { fingerprintSentence, stateDef } from "@/lib/states";
+import { addDays, dayLabel, dayOf, hourLabel, hourOf, minutesLabel } from "@/lib/time";
+import type { MapData, StateKey, TimelineRow } from "@/lib/types";
+
+export interface PersonViewProps {
+  map: MapData;
+  /** "me" speaks to the reader ("you"); "member" speaks about someone on a team. */
+  mode: "me" | "member";
+  /** Name used in sentences about a member, for example "Participant G". */
+  name: string;
+  /** One or two characters for the avatar. */
+  dot: string;
+  /** Small line above the state word. */
+  eyebrow: string;
+  /** Every recorded hour, oldest first. */
+  rows: TimelineRow[];
+  /** Usual state for each hour of the day. */
+  usual: (StateKey | null)[];
+  current?: { state: StateKey; live?: boolean; reading_age_minutes?: number | null };
+  /** The day the data ends on, used to name "today". */
+  asOfDay: string;
+  /** "group" when the readings are compared with the team's averages. */
+  scaledBy?: string;
+  /** Shown above everything, for example the sample-data notice. */
+  banner?: ReactNode;
+  /** Button or link at the right of the header. */
+  action?: ReactNode;
+}
+
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+const hours1 = (x: number) => (Math.round(x * 10) / 10).toLocaleString("en-US");
+
+export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRows, usual, current, asOfDay, scaledBy, banner, action }: PersonViewProps) {
+  const me = mode === "me";
+  const subject = me ? "You" : name;
+  const your = me ? "your" : "their";
+  const Your = me ? "Your" : `${name}'s`;
+  const [day, setDay] = useState<string | null>(null);
+  const [picked, setPicked] = useState<number | null>(null);
+
+  const days = useMemo(() => [...new Set(allRows.map((r) => dayOf(r.t)))].sort(), [allRows]);
+  const cal = useCalendar();
+  // Calendar events from the first recorded day to two weeks past the newest data.
+  const occurrences = useMemo(() => {
+    if (!cal) return [];
+    return expandEvents(cal.events, days[0] ?? addDays(asOfDay, -7), addDays(asOfDay, 14));
+  }, [cal, asOfDay, days]);
+  // Days that have events but no readings yet show the usual pattern as a forecast.
+  const forecastDays = useMemo(() => {
+    const lastData = days[days.length - 1] ?? "";
+    return [...new Set(occurrences.map((o) => o.day))].filter((d) => d > lastData).slice(0, 7);
+  }, [occurrences, days]);
+  const allDays = [...days, ...forecastDays];
+  const activeDay = day && allDays.includes(day) ? day : (days[days.length - 1] ?? forecastDays[0] ?? null);
+  const isForecast = !!activeDay && !days.includes(activeDay);
+  const stripEvents: StripEvent[] = useMemo(() => {
+    const todays = occurrences.filter((o) => o.day === activeDay);
+    const timed = todays.filter((o) => !o.allDay);
+    const lanes = assignLanes(timed);
+    return [
+      ...todays.filter((o) => o.allDay).map((occ) => ({ occ, lane: 0, flaggedHours: [] })),
+      ...timed.map((occ, i) => ({ occ, lane: lanes[i], flaggedHours: fatiguedHours(occ, usual) })),
+    ];
+  }, [occurrences, activeDay, usual]);
+  const flaggedTotal = useMemo(() => occurrences.filter((o) => fatiguedHours(o, usual).length > 0).length, [occurrences, usual]);
+
+  const byDay = useMemo(() => {
+    const out: Record<string, (TimelineRow | undefined)[]> = {};
+    for (const r of allRows) (out[dayOf(r.t)] ??= Array(24).fill(undefined))[hourOf(r.t)] = r;
+    return out;
+  }, [allRows]);
+  const rows = useMemo(() => (activeDay && byDay[activeDay]) || (Array(24).fill(undefined) as (TimelineRow | undefined)[]), [byDay, activeDay]);
+
+  // Fingerprint: hours spent on each circle over every recorded day, and the path through the day shown.
+  const visits = useMemo(() => {
+    const v: Record<string, number> = {};
+    for (const r of allRows) if (r.node) v[r.node] = (v[r.node] ?? 0) + 1;
+    return v;
+  }, [allRows]);
+  const dayPath = useMemo(() => {
+    const path: string[] = [];
+    for (const r of rows) if (r?.node && path[path.length - 1] !== r.node) path.push(r.node);
+    return path;
+  }, [rows]);
+
+  const profile = useMemo(() => hourProfile(allRows), [allRows]);
+  const strainedWindow = useMemo(() => bestWindow(profile, (p) => p.strained), [profile]);
+  const restedWindow = useMemo(() => bestWindow(profile, (p) => p.counts.rested ?? 0), [profile]);
+  const activeWindow = useMemo(() => bestWindow(profile, (p) => p.counts.active ?? 0), [profile]);
+  const sleep = useMemo(() => sleepSummary(allRows), [allRows]);
+  const clock = useMemo(() => wakeClock(allRows), [allRows]);
+  const fatiguedRows = useMemo(() => allRows.filter((r) => r.state === "fatigued"), [allRows]);
+  const strainedTotal = allRows.filter((r) => r.state === "fatigued" || r.state === "recovering").length;
+  const awakeTotal = allRows.filter((r) => r.state !== "asleep").length;
+
+  const latestRow = allRows[allRows.length - 1];
+  const currentState = stateDef(map, current?.state ?? latestRow?.state);
+  const latestWith = (pick: (r: TimelineRow) => number | null | undefined) => {
+    for (let i = allRows.length - 1; i >= 0 && i >= allRows.length - 6; i--) {
+      const v = pick(allRows[i]);
+      if (v != null) return v;
+    }
+    return null;
+  };
+  const latestHr = latestWith((r) => r.hr);
+  const latestHrv = latestWith((r) => r.rmssd);
+
+  const lastHour = rows.reduce((acc, r, h) => (r ? h : acc), -1);
+  const selected = picked != null && rows[picked] ? picked : lastHour >= 0 ? lastHour : null;
+  const sel = selected != null ? rows[selected] : undefined;
+
+  const present = rows.filter((r): r is TimelineRow => !!r);
+  const tally = [...map.states.map((s) => s.key), "asleep"].map((key) => ({
+    def: stateDef(map, key),
+    hours: present.filter((r) => r.state === key).length,
+  }));
+  const nDisagree = present.filter((r) => disagrees(r)).length;
+  const isToday = activeDay === asOfDay;
+  const hoursAxis = Array.from({ length: 24 }, (_, h) => h);
+
+  const stateLine = current?.live
+    ? `Live from ${your} band, reading ${ageLabel(current.reading_age_minutes ?? undefined)}.`
+    : latestRow
+      ? `From ${your} newest synced hour, ${hourLabel(hourOf(latestRow.t))} on ${dayLabel(dayOf(latestRow.t))}.`
+      : "No readings yet.";
+
+  return (
+    <div className="person">
+      {banner}
+      <section className="panel hero-panel">
+        <div className="hero-state">
+          <span className="avatar avatar-lg">{dot}</span>
+          <div className="person-title">
+            <p className="eyebrow">{eyebrow}</p>
+            <h1 className="state-word">
+              <span className="swatch swatch-lg" style={{ background: currentState.color }} />
+              {currentState.label}
+              {current?.live && <span className="badge badge-live">Live</span>}
+            </h1>
+            <p className="sub">{stateLine}</p>
+          </div>
+          {action}
+        </div>
+        <div className="hero-grid">
+          <WakeGauge clock={clock} me={me} />
+          <dl className="hero-stats">
+            <div>
+              <dt>Heart rate</dt>
+              <dd>
+                {latestHr != null ? Math.round(latestHr) : "–"}
+                <small> bpm</small>
+              </dd>
+            </div>
+            <div>
+              <dt>HRV</dt>
+              <dd>
+                {latestHrv != null ? Math.round(latestHrv) : "–"}
+                <small> ms</small>
+              </dd>
+            </div>
+            <div>
+              <dt>Sleep, last night</dt>
+              <dd>
+                {clock ? clock.sleptHours : "–"}
+                <small> h</small>
+              </dd>
+            </div>
+            <div>
+              <dt>Days recorded</dt>
+              <dd>{days.length}</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section className="panel">
+        <div className="panel-head">
+          <div>
+            <h2>When {me ? "you are" : `${name} is`} usually most tired</h2>
+            <p className="lead">
+              {strainedWindow
+                ? `${Your} body is most often under strain from ${windowLabel(strainedWindow)}: ${strainedWindow.matches} of ${strainedWindow.total} recorded hours there (${pct(strainedWindow.share)}).`
+                : `No strained hours have been recorded for ${me ? "you" : name} yet.`}
+            </p>
+            <p className="sub">
+              Each column is an hour of the day, split by how often {me ? "you were" : "they were"} in each state across {days.length} recorded{" "}
+              {days.length === 1 ? "day" : "days"}. Strained hours (Recovering and Fatigued) sit at the bottom so they are easy to compare.
+            </p>
+          </div>
+          <Legend map={map} withAsleep />
+        </div>
+        <HourProfileChart map={map} profile={profile} highlight={strainedWindow} />
+        <div className="insights">
+          <div className="insight">
+            <span className="insight-label">Most strained</span>
+            <span className="insight-value">{strainedWindow ? windowLabel(strainedWindow) : "Not seen yet"}</span>
+            <span className="insight-note">
+              {awakeTotal > 0 ? `${pct(strainedTotal / awakeTotal)} of all waking hours were strained` : "No waking hours recorded"}
+            </span>
+          </div>
+          <div className="insight">
+            <span className="insight-label">Most rested</span>
+            <span className="insight-value">{restedWindow ? windowLabel(restedWindow) : "Not seen yet"}</span>
+            <span className="insight-note">{restedWindow ? `Rested in ${pct(restedWindow.share)} of recorded hours there` : "No Rested hours recorded"}</span>
+          </div>
+          <div className="insight">
+            <span className="insight-label">Most active</span>
+            <span className="insight-value">{activeWindow ? windowLabel(activeWindow) : "Not seen yet"}</span>
+            <span className="insight-note">{activeWindow ? `Active in ${pct(activeWindow.share)} of recorded hours there` : "No Active hours recorded"}</span>
+          </div>
+          <div className="insight">
+            <span className="insight-label">Usual sleep</span>
+            <span className="insight-value">
+              {sleep && sleep.bedHour != null && sleep.wakeHour != null ? windowLabel({ start: sleep.bedHour, end: sleep.wakeHour }) : "Not seen yet"}
+            </span>
+            <span className="insight-note">
+              {sleep ? `${hours1(sleep.averageHours)} h a night over ${sleep.nights} ${sleep.nights === 1 ? "night" : "nights"}` : "No full night recorded"}
+            </span>
+          </div>
+          <div className="insight">
+            <span className="insight-label">Fatigued hours</span>
+            <span className="insight-value">{fatiguedRows.length}</span>
+            <span className="insight-note">
+              {fatiguedRows.length
+                ? `Seen at ${[...new Set(fatiguedRows.map((r) => hourOf(r.t)))].sort((a, b) => ((a + 12) % 24) - ((b + 12) % 24)).map((h) => hourLabel(h, true)).join(", ")}`
+                : "Strained and awake past the 15.84 h mark"}
+            </span>
+          </div>
+        </div>
+        <p className="footnote">
+          Strained means low HRV together with a raised heart rate, measured against {me ? "your" : "the person's"} own averages. It becomes Fatigued once time awake plus
+          missed sleep passes 15.84 hours. The thresholds come from published studies, listed in the{" "}
+          <a className="link" href={SOURCES_URL} target="_blank" rel="noreferrer">
+            sources
+          </a>
+          . With {days.length} {days.length === 1 ? "day" : "days"} of data this is an early pattern, not a diagnosis.
+        </p>
+      </section>
+
+      <section className="panel">
+        <div className="panel-head">
+          <div>
+            <h2>{isForecast ? "Upcoming day" : isToday ? "Today, midnight to now" : "Whole day"}</h2>
+            <div className="day-tabs" role="tablist" aria-label="Day">
+              {allDays.map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  role="tab"
+                  aria-selected={d === activeDay}
+                  className={d === activeDay ? "day-tab is-active" : "day-tab"}
+                  onClick={() => {
+                    setDay(d);
+                    setPicked(null);
+                  }}
+                >
+                  {dayLabel(d)}
+                  {!days.includes(d) ? " (forecast)" : ""}
+                </button>
+              ))}
+            </div>
+          </div>
+          <Legend map={map} withAsleep />
+        </div>
+
+        <DayStrip map={map} rows={rows} selected={selected} onSelect={setPicked} events={stripEvents} forecast={isForecast ? usual : null} />
+
+        <div className="hour-detail" aria-live="polite">
+          {sel && selected != null ? (
+            <>
+              <div className="hour-detail-main">
+                <span className="hour-time">{hourLabel(selected)}</span>
+                <span className="chip">
+                  <span className="swatch" style={{ background: stateDef(map, sel.state).color }} />
+                  {stateDef(map, sel.state).label}
+                </span>
+                {sel.workout && <span className="chip">Workout</span>}
+              </div>
+              <dl className="stats">
+                <div>
+                  <dt>Heart rate</dt>
+                  <dd>{sel.hr != null ? `${Math.round(sel.hr)} bpm` : "No reading"}</dd>
+                </div>
+                <div>
+                  <dt>HRV</dt>
+                  <dd>{sel.rmssd != null ? `${Math.round(sel.rmssd)} ms` : "No reading"}</dd>
+                </div>
+                <div>
+                  <dt>Steps</dt>
+                  <dd>{sel.steps != null ? Math.round(sel.steps).toLocaleString("en-US") : "No reading"}</dd>
+                </div>
+                <div>
+                  <dt>Sleep-only estimate</dt>
+                  <dd>
+                    {sel.sleep_only_state ? stateDef(map, sel.sleep_only_state).label : "None"}
+                    {disagrees(sel) ? " (disagrees)" : ""}
+                  </dd>
+                </div>
+              </dl>
+            </>
+          ) : (
+            <p className="sub">
+              {isForecast ? `No readings for this day yet. The strip shows ${your} usual state at each hour.` : "No readings for this day yet."}
+            </p>
+          )}
+        </div>
+
+        {!isForecast && (
+          <>
+            <div className="tiles">
+              {tally.map((t) => (
+                <div key={t.def.key} className="tile">
+                  <span className="tile-label">
+                    <span className="swatch" style={{ background: t.def.color }} />
+                    {t.def.label}
+                  </span>
+                  <span className="tile-value">
+                    {t.hours}
+                    <small> h</small>
+                  </span>
+                </div>
+              ))}
+            </div>
+            <p className="sub">
+              {nDisagree === 0
+                ? "The sleep-only estimate matched the measured state in every hour."
+                : `In ${nDisagree} of ${present.length} hours the measured state differs from what sleep and wake times alone would suggest.`}
+            </p>
+          </>
+        )}
+      </section>
+
+      {days.length > 1 && (
+        <section className="panel">
+          <h2>Every recorded day</h2>
+          <p className="sub">One row per day, one column per hour. Pick a row to open that day above.</p>
+          <div className="week" role="table" aria-label="State for each hour of each recorded day">
+            <div className="week-row week-head" role="row">
+              <span role="columnheader">Day</span>
+              <span className="board-cells board-axis" role="columnheader" aria-label="Hour of the day">
+                {hoursAxis.map((h) => (
+                  <span key={h}>{h % 3 === 0 ? hourLabel(h, true) : ""}</span>
+                ))}
+              </span>
+            </div>
+            {[...days].reverse().map((d) => (
+              <button
+                key={d}
+                type="button"
+                role="row"
+                className={`week-row week-day${d === activeDay ? " is-active" : ""}`}
+                onClick={() => {
+                  setDay(d);
+                  setPicked(null);
+                }}
+              >
+                <span role="cell" className="week-name">
+                  {dayLabel(d)}
+                </span>
+                <span className="board-cells" role="cell">
+                  {hoursAxis.map((h) => {
+                    const r = byDay[d]?.[h];
+                    return (
+                      <span
+                        key={h}
+                        className={`board-cell${r ? "" : " is-empty"}${r?.workout ? " is-workout" : ""}`}
+                        style={r ? { background: stateDef(map, r.state).color } : undefined}
+                        title={`${dayLabel(d)}, ${hourLabel(h)}: ${r ? stateDef(map, r.state).label : "no reading"}${r?.workout ? ", workout" : ""}`}
+                      />
+                    );
+                  })}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {Object.keys(visits).length > 0 && (
+        <section className="panel">
+          <div className="panel-head">
+            <div>
+              <h2>{Your} fingerprint</h2>
+              <p className="lead">{fingerprintSentence(subject, allRows, map, me)}</p>
+              <p className="sub">
+                This is the shared state map with only {me ? "your" : "this person's"} circles lit up. A bigger circle means more hours were spent there, over{" "}
+                {days.length} recorded {days.length === 1 ? "day" : "days"}. Faded circles are states other people reach but {me ? "you have" : "this person has"} not.
+                {dayPath.length > 1 && activeDay ? ` The dotted line is the path through ${dayLabel(activeDay)}, ending at the dot.` : ""}
+              </p>
+            </div>
+            <Legend map={map} />
+          </div>
+          <StateMap
+            map={map}
+            visits={visits}
+            trail={dayPath}
+            noShelf
+            order={[dot]}
+            placements={
+              dayPath.length
+                ? [{ alias: dot, label: subject, node: dayPath[dayPath.length - 1], state: map.nodes.find((n) => n.id === dayPath[dayPath.length - 1])?.state ?? "rested" }]
+                : []
+            }
+          />
+          <p className="footnote">
+            {scaledBy === "group"
+              ? `${me ? "You have" : "This person has"} under a day of data, so the readings are compared with the group's averages for now.`
+              : `Readings are compared with ${me ? "your" : "this person's"} own averages, so the same heart rate can land two people on different circles.`}
+          </p>
+        </section>
+      )}
+
+      <section className="panel">
+        <h2>Calendar</h2>
+        <p className="sub">
+          Events are checked against the hours {me ? "you are" : "this person is"} usually Fatigued. This is a rough forecast from a few days of data, not a prediction.
+        </p>
+        <CalendarImport
+          summary={cal ? `${occurrences.length} ${occurrences.length === 1 ? "event" : "events"} in range, ${flaggedTotal} in usually Fatigued hours` : null}
+        />
+        {cal && (
+          <>
+            <h3 className="cal-day">{activeDay ? dayLabel(activeDay) : ""}</h3>
+            {stripEvents.length === 0 ? (
+              <p className="sub">No events on this day. Pick another day above.</p>
+            ) : (
+              <ul className="event-list">
+                {stripEvents.map((e) => (
+                  <li key={e.occ.id} className={e.flaggedHours.length ? "is-flagged" : undefined}>
+                    <span className="event-time">{e.occ.allDay ? "All day" : `${minutesLabel(e.occ.startMin)} to ${minutesLabel(e.occ.endMin)}`}</span>
+                    <span className="event-name">{e.occ.summary}</span>
+                    <span className="event-verdict">
+                      {e.flaggedHours.length > 0 ? (
+                        <>
+                          <span className="event-flag" aria-hidden="true">
+                            !
+                          </span>
+                          Usually Fatigued at {e.flaggedHours.map((h) => hourLabel(h, true)).join(", ")}
+                        </>
+                      ) : e.occ.allDay ? (
+                        "Not checked"
+                      ) : (
+                        "No clash with usual Fatigued hours"
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+      </section>
+    </div>
+  );
+}

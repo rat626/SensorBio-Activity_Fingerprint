@@ -18,6 +18,14 @@ if (existsSync(rootEnv)) {
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Addresses from before the site had a home page keep working.
+  async redirects() {
+    return [
+      { source: "/", has: [{ type: "query", key: "view", value: "map" }], destination: "/team?view=map", permanent: false },
+      { source: "/replay", destination: "/team/replay", permanent: false },
+      { source: "/room", destination: "/team", permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

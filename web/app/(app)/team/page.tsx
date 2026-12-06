@@ -1,0 +1,188 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import Legend from "@/components/Legend";
+import RankList from "@/components/RankList";
+import { Loading } from "@/components/Shell";
+import StateMap from "@/components/StateMap";
+import TeamBoard from "@/components/TeamBoard";
+import { useData } from "@/lib/data";
+import { ageLabel, useLive } from "@/lib/live";
+import { personLabel } from "@/lib/states";
+import { clockLabel, dayLabel, dayOf, hourOf } from "@/lib/time";
+
+type View = "board" | "map";
+
+export default function TeamPage() {
+  const router = useRouter();
+  const { data, error } = useData();
+  const live = useLive(data?.now ?? null);
+  // The team board is the landing view. /?view=map opens straight on the state map.
+  const [view, setView] = useState<View>("board");
+  const [day, setDay] = useState<string | null>(null);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("view") === "map") setView("map");
+  }, []);
+  const pick = (v: View) => {
+    setView(v);
+    window.history.replaceState(null, "", v === "map" ? "/team?view=map" : "/team");
+  };
+  if (!data) return <Loading error={error} />;
+  const { map, people, now, timeline } = data;
+  const nowPeople = live.people;
+  const order = [...people.map((p) => p.alias), ...nowPeople.map((p) => p.alias).filter((a) => !people.some((p) => p.alias === a))];
+  const fatigued = nowPeople.filter((p) => p.state === "fatigued").length;
+  const strained = nowPeople.filter((p) => p.state === "fatigued" || p.state === "recovering").length;
+  const asleep = nowPeople.filter((p) => p.state === "asleep").length;
+  const fatiguedHours = nowPeople.reduce((sum, p) => sum + (p.hours_fatigued_today ?? 0), 0);
+  const snapshotTime = `${clockLabel(now.as_of)}, ${dayLabel(dayOf(now.as_of))}`;
+
+  const asOfDay = dayOf(now.as_of);
+  const days = [...new Set(Object.values(timeline).flatMap((rows) => rows.map((r) => dayOf(r.t))))].sort();
+  const boardDay = day && days.includes(day) ? day : asOfDay;
+
+  const status = (
+    <>
+      {live.status === "live" && (
+        <p className="live-line" role="status">
+          <span className="live-beacon" aria-hidden="true" />
+          {live.live.map((p) => `${personLabel(people, p.alias, p.label)} is live from the band, reading ${ageLabel(p.reading_age_minutes)}`).join(". ")}.
+        </p>
+      )}
+      {live.status === "fallback" && (
+        <p className="live-line is-fallback" role="status">
+          Live band reading unavailable. Showing the snapshot from {snapshotTime}.
+        </p>
+      )}
+    </>
+  );
+  const rules = map.labelling === "rules" && (
+    <p className="footnote">States are assigned by rules on each circle&apos;s average heart rate, HRV, steps and hours awake.</p>
+  );
+
+  return (
+    <div className="room-wrap">
+      <header className="page-head">
+        <div>
+          <p className="eyebrow">Sample team · {people.length} people</p>
+          <h1>Team overview</h1>
+          <p className="sub">Who is rested, who is under load and who needs a break, from each person&apos;s Sensor Bio band.</p>
+        </div>
+        <div className="view-toggle" role="tablist" aria-label="View">
+          <button type="button" role="tab" aria-selected={view === "board"} className={view === "board" ? "is-active" : undefined} onClick={() => pick("board")}>
+            Team board
+          </button>
+          <button type="button" role="tab" aria-selected={view === "map"} className={view === "map" ? "is-active" : undefined} onClick={() => pick("map")}>
+            State map
+          </button>
+        </div>
+      </header>
+
+      <div className="kpis">
+        <div className="kpi">
+          <span className="kpi-label">Under load now</span>
+          <span className="kpi-value">
+            {strained}
+            <small> of {nowPeople.length}</small>
+          </span>
+          <span className="kpi-note">Recovering or Fatigued</span>
+        </div>
+        <div className="kpi">
+          <span className="kpi-label">Fatigued now</span>
+          <span className="kpi-value">{fatigued}</span>
+          <span className="kpi-note">Strained and past 16 h effective time awake</span>
+        </div>
+        <div className="kpi">
+          <span className="kpi-label">Fatigued hours today</span>
+          <span className="kpi-value">
+            {fatiguedHours}
+            <small> h</small>
+          </span>
+          <span className="kpi-note">Across the whole team</span>
+        </div>
+        <div className="kpi">
+          <span className="kpi-label">Asleep now</span>
+          <span className="kpi-value">{asleep}</span>
+          <span className="kpi-note">As of {clockLabel(now.as_of)}</span>
+        </div>
+      </div>
+
+      {view === "board" ? (
+        <section className="panel">
+          <div className="panel-head">
+            <div>
+              <h2>Everyone, hour by hour</h2>
+              <p className="sub">
+                One row per person, one column per hour, coloured by the state their body was in. People under the most load right now are at the top.
+                Snapshot as of {snapshotTime}.
+              </p>
+              {status}
+            </div>
+            <div className="board-tools">
+              <Legend map={map} withAsleep />
+              <label className="board-day">
+                Day
+                <select value={boardDay} onChange={(e) => setDay(e.target.value)}>
+                  {days.map((d) => (
+                    <option key={d} value={d}>
+                      {dayLabel(d)}
+                      {d === asOfDay ? " (today)" : ""}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </div>
+          <TeamBoard map={map} people={people} timeline={timeline} now={nowPeople} day={boardDay} nowHour={boardDay === asOfDay ? hourOf(now.as_of) : null} />
+          <p className="footnote">Empty cells are hours with no reading, usually because the band was not worn or had not synced. Click a row to open that person.</p>
+          {rules}
+        </section>
+      ) : (
+        <div className="room">
+          <section className="panel map-panel">
+            <div className="panel-head">
+              <div>
+                <h2>Where everyone is on the state map</h2>
+                <p className="sub">Snapshot as of {snapshotTime}.</p>
+                {status}
+              </div>
+              <Legend map={map} />
+            </div>
+            <details className="howto" open>
+              <summary>How to read this map</summary>
+              <ol>
+                <li>
+                  <strong>A circle is a kind of hour.</strong> Every recorded hour from the whole team was grouped by how the body looked: heart rate, HRV,
+                  steps and hours awake. Hours that look alike share a circle. A bigger circle holds more hours.
+                </li>
+                <li>
+                  <strong>The colour is the state</strong> of those hours: Rested, Active, Recovering (the body is under load) or Fatigued.
+                </li>
+                <li>
+                  <strong>A lettered dot is a person,</strong> sitting on the circle that matches their latest hour. When their body changes, the dot moves.
+                </li>
+                <li>
+                  <strong>A line joins two circles that are close relatives,</strong> so a dot usually travels along a line. Going around the ring roughly
+                  follows the body clock through the day.
+                </li>
+              </ol>
+              <p>Short version: look at which colour each dot is sitting on. Hover a circle to see its average numbers.</p>
+            </details>
+            <StateMap map={map} placements={nowPeople} order={order} onSelect={(a) => router.push(`/person/${encodeURIComponent(a)}`)} />
+            {rules}
+          </section>
+          <aside className="panel side-panel">
+            <h2>Hours in Fatigued today</h2>
+            <p className="sub">
+              {nowPeople.every((p) => p.hours_fatigued_today === 0)
+                ? "Nobody has spent an hour in Fatigued today. People under the most load right now are listed first."
+                : `${fatigued} of ${nowPeople.length} people are in Fatigued right now.`}
+            </p>
+            <RankList map={map} people={people} now={nowPeople} />
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}

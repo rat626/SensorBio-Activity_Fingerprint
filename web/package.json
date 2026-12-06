@@ -11,6 +11,7 @@
     "mock": "node scripts/make-mock.mjs"
   },
   "dependencies": {
+    "geist": "^1.9.2",
     "next": "^16.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

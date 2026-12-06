@@ -10,9 +10,15 @@ export default function PeoplePage() {
   if (!data) return <Loading error={error} />;
   const { map, people, now } = data;
   return (
+    <div className="page">
+      <header className="page-head">
+        <div>
+          <p className="eyebrow">Sample team · {people.length} people</p>
+          <h1>People</h1>
+          <p className="sub">Pick someone to see their day, their usual pattern and their fingerprint on the map. Everyone is shown under an alias.</p>
+        </div>
+      </header>
     <section className="panel">
-      <h1>Person</h1>
-      <p className="sub">Pick a participant to see their day. Participants are shown under aliases.</p>
       <ul className="people-grid">
         {people.map((p) => {
           const n = now.people.find((x) => x.alias === p.alias);
@@ -34,5 +40,6 @@ export default function PeoplePage() {
         })}
       </ul>
     </section>
+    </div>
   );
 }
