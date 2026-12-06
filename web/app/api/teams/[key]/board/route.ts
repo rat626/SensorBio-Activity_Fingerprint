@@ -1,7 +1,8 @@
 // GET /api/teams/<key>/board: today's hourly states for every member who has linked a
 // band. Members only. Each person's rows come from their own link.
 
-import { displayName, handle, HttpError, json, loadTeam, requireMember, requireUser } from "@/lib/server/account";
+import { parseAge } from "@/lib/age";
+import { displayName, handle, HttpError, json, loadTeam, metaOf, requireMember, requireUser } from "@/lib/server/account";
 import { accessFor } from "@/lib/server/link";
 import { loadMapFile } from "@/lib/server/mapFile";
 import { cachedTimeline } from "@/lib/server/timeline";
@@ -30,7 +31,8 @@ export function GET(req: Request, ctx: { params: Promise<{ key: string }> }) {
           try {
             const access = await accessFor(client, u);
             if (!access) return { ...base, linked: false, rows: [], reading_age_minutes: null, as_of: null };
-            const built = await cachedTimeline(access.cacheKey, access.auth, map, 1);
+            // Each member's own age, if they gave one, sets their own heart-rate line for Active.
+            const built = await cachedTimeline(access.cacheKey, access.auth, map, 1, parseAge(metaOf(u).fm_age));
             // Teammates get the state for each hour and nothing else: no heart rate, HRV or step counts.
             const rows = built.rows.map((r) => ({ t: r.t, node: null, state: r.state }));
             return { ...base, linked: true, rows, reading_age_minutes: built.reading_age_minutes, as_of: built.as_of };

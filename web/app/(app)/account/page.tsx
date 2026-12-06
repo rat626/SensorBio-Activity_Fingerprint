@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import AgeField from "@/components/AgeField";
 import { Loading } from "@/components/Shell";
 import { api, refreshAccount, useAccount } from "@/lib/account";
 import { dayLabel } from "@/lib/time";
@@ -135,6 +136,8 @@ export default function AccountPage() {
         </section>
       )}
 
+      <AgeField />
+
       <section className="panel">
         <h2>What is read, and who sees it</h2>
         <ul className="steps-list">
@@ -142,6 +145,7 @@ export default function AccountPage() {
           <li>Your personal map is shown to you alone.</li>
           <li>If you join a team, the people on that team see your state for each hour, not your heart rate or HRV numbers. You choose to join, and you can leave at any time.</li>
           <li>Unlinking stops all reading straight away.</li>
+          <li>Your age, if you give it, is kept with your account and used only to set your own heart-rate line for Active. Teammates never see it.</li>
         </ul>
       </section>
     </div>

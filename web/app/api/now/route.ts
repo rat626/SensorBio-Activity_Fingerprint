@@ -5,6 +5,8 @@
 //   SENSORBIO_API_KEY  organization API key
 //   LIVE_PARTICIPANT   the wearer's name as the dashboard shows it (or email / id)
 //   LIVE_ALIAS         label shown on the site, default "Live"
+//   LIVE_AGE           the wearer's age in years (optional). Moves the heart-rate line for
+//                      Active; without it the engine's assumed age of 25 is used.
 //
 // The response never contains the wearer's name, email or Sensor Bio id.
 // Without the key or LIVE_PARTICIPANT it answers 503 and the site keeps
@@ -14,6 +16,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
 import { fetchLiveReading, isoWithOffset, LiveError, resolveParticipant } from "../../../lib/server/sensorbio";
+import { lineForAge, parseAge } from "../../../lib/age";
 import { placeReading, type MapFile } from "../../../lib/server/place";
 
 export const runtime = "nodejs";
@@ -67,7 +70,10 @@ export async function GET(req: Request) {
       return fail(404, "no_recent_reading", "No heart-rate reading in the last 90 minutes. Open the Sensor Bio app on the wearer's phone so the band syncs.");
     }
     if (!map) return fail(500, "map_missing", "map.json could not be loaded.");
-    const placed = placeReading(map, { hr: reading.hr, rmssd: reading.rmssd, steps: reading.steps, hours_awake: reading.hours_awake });
+    // The age and the line it gives stay on the server: the answer is public and the line would give the age away.
+    const age = parseAge(process.env.LIVE_AGE);
+    const line = lineForAge(map.hr_moderate, age);
+    const placed = placeReading(line == null ? map : { ...map, hr_moderate: line }, { hr: reading.hr, rmssd: reading.rmssd, steps: reading.steps, hours_awake: reading.hours_awake });
     if (!placed) return fail(500, "placement_failed", "The reading could not be placed on the map.");
 
     const alias = (process.env.LIVE_ALIAS ?? "Live").trim() || "Live";
