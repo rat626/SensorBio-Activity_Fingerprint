@@ -35,6 +35,7 @@
 		D23120601A7B023F6B77BE23 /* SensorBioClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68F0587B861558F5BD771814 /* SensorBioClient.swift */; };
 		D29B2B58ECB20344DD0B30D3 /* TeamBoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA4F210FB196AA2A5E2D2444 /* TeamBoardView.swift */; };
 		DAE426E31F636DDC274F3217 /* DayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A400CC91E360525ACBB14318 /* DayView.swift */; };
+		DD4BC400F4988C8F03CA0B9A /* AppLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47828D6ECE10322792F4F0E7 /* AppLogicTests.swift */; };
 		E5F451B9D8289997CFAAC21A /* StateRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7F2BE968FF40B6748476FC43 /* StateRules.swift */; };
 		F0731A406A7FC0A6F0384CD6 /* Outlook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 980D1436351F37FF57F8AEE2 /* Outlook.swift */; };
 /* End PBXBuildFile section */
@@ -58,6 +59,7 @@
 		3D881F46C42101DF0C63510A /* ThreeProcessModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreeProcessModel.swift; sourceTree = "<group>"; };
 		4069BEFB1F7C8D730C8831FB /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		41198BFAD68293DDB46DD689 /* python_reference.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = python_reference.json; sourceTree = "<group>"; };
+		47828D6ECE10322792F4F0E7 /* AppLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLogicTests.swift; sourceTree = "<group>"; };
 		4B3F192638EABDAC09B5C06B /* OAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OAuth.swift; sourceTree = "<group>"; };
 		4E99B49AF2135F8C92F88C31 /* SourcesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourcesView.swift; sourceTree = "<group>"; };
 		60D5DC604320416E66664318 /* FatigueMapTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FatigueMapTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -111,6 +113,7 @@
 		1E6EE39BE238B4BA4677FA47 /* FatigueMapTests */ = {
 			isa = PBXGroup;
 			children = (
+				47828D6ECE10322792F4F0E7 /* AppLogicTests.swift */,
 				41198BFAD68293DDB46DD689 /* python_reference.json */,
 				00F7FA051B75D64D935A1980 /* ScienceTests.swift */,
 			);
@@ -300,6 +303,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DD4BC400F4988C8F03CA0B9A /* AppLogicTests.swift in Sources */,
 				62BD707601E1353F41C60ADF /* ScienceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

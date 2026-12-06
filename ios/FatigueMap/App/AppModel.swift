@@ -352,7 +352,9 @@ final class AppModel: ObservableObject {
     func calendarForecasts() -> (today: Forecast, tomorrow: Forecast) {
         let endOfToday = Calendar.current.startOfDay(for: now).addingTimeInterval(24 * 3600)
         let through = endOfToday.addingTimeInterval(48 * 3600)
-        return (forecast(at: now, stayAwakeUntil: endOfToday, through: through),
+        // In the small hours, before the usual wake time, "today" still has a night's sleep ahead of it.
+        let inSleepWindow = SleepPlan.currentSleepWindow(now: now, habits: habits, calendar: .current) != nil
+        return (forecast(at: now, stayAwakeUntil: inSleepWindow ? now : endOfToday, through: through),
                 forecast(at: now, stayAwakeUntil: now, through: through))
     }
 }

@@ -78,6 +78,16 @@ enum SleepPlan {
             out.append(SleepEpisode(start: wake.addingTimeInterval(-night * 3600), end: wake, assumed: true))
         }
 
+        // If it is already past the usual bedtime and before the usual wake time, and the
+        // person has not slept in this window yet, the rest of the window is the next sleep.
+        if let window = currentSleepWindow(now: now, habits: habits, calendar: cal),
+           (out.last?.end ?? .distantPast) <= window.start {
+            let start = max(now, stayAwakeUntil)
+            if start < window.end.addingTimeInterval(-3600) {
+                out.append(SleepEpisode(start: start, end: window.end, assumed: true))
+            }
+        }
+
         // Future nights at the usual times.
         var after = max(out.last?.end ?? now, now)
         var guardCount = 0
@@ -95,6 +105,13 @@ enum SleepPlan {
             after = wake
         }
         return out
+    }
+
+    /// The usual sleep window that contains `now`, if it does.
+    static func currentSleepWindow(now: Date, habits: SleepHabits, calendar: Calendar) -> (start: Date, end: Date)? {
+        let end = occurrence(ofClockHour: habits.wakeHour, onOrAfter: now, calendar: calendar)
+        let start = end.addingTimeInterval(-max(1, habits.hours) * 3600)
+        return now >= start && now < end ? (start, end) : nil
     }
 
     /// The latest moment at or before `date` whose local clock reads `hour`.

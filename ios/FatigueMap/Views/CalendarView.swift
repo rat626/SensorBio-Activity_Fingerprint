@@ -77,7 +77,10 @@ struct CalendarView: View {
                 .font(.headline)
             Text("High risk means predicted sleepiness of 7 of 9 or more during the event.").font(.footnote).foregroundStyle(.secondary)
         }
-        day("Today, \(Fmt.day(today))", a, note: "The rest of today is checked as if you stay awake until each event.")
+        day("Today, \(Fmt.day(today))", a,
+            note: SleepPlan.currentSleepWindow(now: model.now, habits: f.today.habits, calendar: .current) != nil
+                ? "It is before your usual wake time, so today assumes you sleep from now until \(Fmt.clock(f.today.habits.wakeHour))."
+                : "The rest of today is checked as if you stay awake until each event.")
         day("Tomorrow, \(Fmt.day(tomorrow))", b,
             note: "Tomorrow assumes you sleep at your usual times tonight (\(Fmt.clock(f.tomorrow.habits.bedHour)) to \(Fmt.clock(f.tomorrow.habits.wakeHour))\(habitSource(f.tomorrow.habits))).")
         Text(CalendarAdvisor.basisLine(f.today))
