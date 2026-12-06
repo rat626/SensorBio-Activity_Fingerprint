@@ -6,7 +6,7 @@ import type { StateKey } from "./types";
 
 export const SITE_TZ = "America/Chicago";
 
-interface DT {
+export interface DT {
   y: number;
   m: number;
   d: number;

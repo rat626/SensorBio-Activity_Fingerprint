@@ -23,6 +23,7 @@ export const config = {
     "/sign-in/:path*",
     "/sign-up/:path*",
     "/api/account",
+    "/api/calendar",
     "/api/me/:path*",
     "/api/teams/:path*",
     "/api/sensorbio/:path*",

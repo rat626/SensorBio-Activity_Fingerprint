@@ -1000,6 +1000,79 @@ select {
   font-size: 0.9rem;
 }
 
+.cal-box {
+  margin-top: 12px;
+}
+
+.cal-link,
+.cal-linked {
+  border: 1px solid var(--line, #dcdde3);
+  border-radius: 12px;
+  padding: 14px 16px;
+  background: #fff;
+}
+
+.cal-label {
+  display: block;
+  font-weight: 650;
+  margin-bottom: 2px;
+}
+
+.cal-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.cal-row .input {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.cal-linked .cal-actions {
+  justify-content: flex-start;
+  margin-bottom: 0;
+}
+
+.cal-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #1f9d6b;
+  margin-right: 8px;
+}
+
+.cal-help {
+  margin-top: 10px;
+  font-size: 0.9rem;
+}
+
+.cal-help summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.cal-help dl {
+  margin: 8px 0 0;
+}
+
+.cal-help dt {
+  font-weight: 650;
+  margin-top: 8px;
+}
+
+.cal-help dd {
+  margin: 2px 0 0;
+  color: var(--muted);
+}
+
+.cal-privacy {
+  margin-top: 8px;
+}
+
 .cal-drop {
   margin-top: 12px;
   border: 2px dashed #b9bac3;

@@ -6,6 +6,7 @@
 //   fm_teams      teams this person owns (name, invite secret, member ids)
 //   fm_member_of  keys of teams this person joined
 //   fm_invites    keys of teams this person was invited to and has not answered
+//   fm_calendar   the calendar address this person linked (a secret: never sent back to the browser)
 
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { auth, clerkClient } from "@clerk/nextjs/server";
@@ -57,8 +58,16 @@ export interface TeamRecord {
   invited: string[];
 }
 
+/** A linked calendar. `url` is a secret that lets anyone read the calendar. */
+export interface CalendarLink {
+  url: string;
+  host: string;
+  linked_at: string;
+}
+
 export interface Meta {
   fm_sensorbio?: SbLink | null;
+  fm_calendar?: CalendarLink | null;
   fm_teams?: TeamRecord[];
   fm_member_of?: string[];
   fm_invites?: string[];
