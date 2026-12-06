@@ -3,7 +3,7 @@
 
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ageWords, describeOutlook, dayPart, heroVerdict, isStaleAge, STALE_MINUTES, expectTired, firstRisky, headsUp, headsUpText, isTired, riskAhead, riskForDay, tiredWithin, windowDays } from "@/lib/outlook";
+import { ageWords, describeOutlook, effectiveNote, sleepyOutlook, dayPart, heroVerdict, isStaleAge, STALE_MINUTES, expectTired, firstRisky, headsUp, headsUpText, isTired, riskAhead, riskForDay, tiredWithin, windowDays } from "@/lib/outlook";
 import type { TimelineRow } from "@/lib/types";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -214,6 +214,34 @@ describe("the lead sentence", () => {
     expect(v({ state: "recovering", label: "Recovering", kss: 4.66 }).tone).toBe("warn");
     expect(v({ state: "asleep", label: "Asleep", kss: null }).text).toBe("Asleep.");
     expect(v({ kss: null }).text).toMatch(/No predicted sleepiness/);
+  });
+
+  it("gives the team board a coarse bucket in words, with no numbers", () => {
+    const now = sleepyOutlook([...history, awake(4, 5, "rested", 4)], "rested", 10)!;
+    expect(now).toMatchObject({ rank: 0, words: "Severe sleepiness now", tone: "alert" });
+    const soon = sleepyOutlook([...history, awake(4, 20, "rested", 6.3)], "rested", 10)!;
+    expect(soon).toMatchObject({ words: "Tired stretch within 3 h", tone: "warn" });
+    const later = sleepyOutlook([...history, awake(4, 12, "rested", 12)], "rested", 10)!;
+    expect(["Tired stretch this evening", "Tired stretch tonight", "Tired stretch by morning", "Tired stretch this afternoon"]).toContain(later.words);
+    expect(later.rank).toBeGreaterThan(soon.rank);
+    expect(soon.rank).toBeGreaterThan(now.rank);
+    // An old reading is never carried forward.
+    const old = sleepyOutlook([...history, awake(4, 5, "rested", 4)], "rested", 420)!;
+    expect(old.words).toBe("Last seen 5a, severe sleepiness then");
+    expect(sleepyOutlook([...history, awake(4, 8, "rested", 12)], "rested", 240)!.words).toBe("Last seen 8a");
+    expect(sleepyOutlook([row(4, 3, "asleep")], "asleep", 10)!.words).toBe("Asleep");
+    expect(sleepyOutlook([row(4, 9, "rested")], "rested", 10)!.words).toBe("No forecast yet");
+    expect(sleepyOutlook([], "rested", 10)).toBeNull();
+    for (const o of [now, soon, later]) expect(o.words).not.toMatch(/\d\.\d/);
+  });
+
+  it("explains a Fatigued reading whose own hours are under the line", () => {
+    expect(effectiveNote("fatigued", 13.7)).toBe(
+      "This reading's own effective hours awake are 13.7, under the 15.84 line; it is labelled Fatigued because its heart rate and HRV sit closest to the Fatigued group.",
+    );
+    expect(effectiveNote("fatigued", 17.9)).toBeNull();
+    expect(effectiveNote("fatigued", null)).toBeNull();
+    expect(effectiveNote("rested", 3)).toBeNull();
   });
 
   it("falls back to the group and says so", () => {

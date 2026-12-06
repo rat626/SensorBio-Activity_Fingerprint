@@ -9,6 +9,8 @@
 // - /v1/device-info gives the time of the band's last upload.
 
 const API = "https://api.sensorbio.com";
+/** Van Dongen et al. 2003: the nightly sleep need the missed-sleep sum is measured against. */
+const SLEEP_NEED_HOURS = 8.16;
 
 export type LiveReading = {
   /** ISO time of the newest heart-rate reading */
@@ -18,6 +20,9 @@ export type LiveReading = {
   /** steps over roughly the last 60 minutes */
   steps: number | null;
   hours_awake: number | null;
+  /** Length of the last sleep (onset to wake), and hours awake with missed sleep counted: awake + max(0, 8.16 - sleep). */
+  sleep_hours: number | null;
+  effective_awake: number | null;
   /** local hour of day, 0-23.99 */
   hour: number;
   reading_age_minutes: number | null;
@@ -201,6 +206,12 @@ export async function fetchLiveReading(key: string, user_id: string, now = Date.
   const wakes = sessions.map((s) => ms(s.wakeup_time ?? s.end_timestamp ?? 0)).filter((t) => t > 0 && t <= now);
   const lastWake = wakes.length ? Math.max(...wakes) : 0;
   const hours_awake = lastWake ? Math.min(48, (now - lastWake) / 3_600_000) : null;
+  // The sleep that ended at that wake, when the band gave its start. Display only: the state still comes from the map.
+  const lastSleep = sessions.find((s) => ms(s.wakeup_time ?? s.end_timestamp ?? 0) === lastWake);
+  const onset = lastSleep ? ms(lastSleep.sleep_onset ?? lastSleep.start_timestamp ?? 0) : 0;
+  const slept = lastWake && onset > 0 && onset < lastWake ? (lastWake - onset) / 3_600_000 : null;
+  const sleep_hours = slept !== null && slept <= 24 ? slept : null;
+  const effective_awake = hours_awake !== null && sleep_hours !== null ? hours_awake + Math.max(0, SLEEP_NEED_HOURS - sleep_hours) : null;
 
   const lastUpload = Math.max(0, ...(dev?.json?.devices ?? []).map((d) => d.last_data_uploaded_at_ts ?? 0));
   const age = (t: number | undefined) => (t ? Math.max(0, Math.round((now - t) / 60_000)) : null);
@@ -212,6 +223,8 @@ export async function fetchLiveReading(key: string, user_id: string, now = Date.
     rmssd: newestHrv ? Math.round((newestHrv.hrv ?? 0) * 10) / 10 : null,
     steps,
     hours_awake: hours_awake === null ? null : Math.round(hours_awake * 10) / 10,
+    sleep_hours: sleep_hours === null ? null : Math.round(sleep_hours * 10) / 10,
+    effective_awake: effective_awake === null ? null : Math.round(effective_awake * 10) / 10,
     hour: local.getUTCHours() + local.getUTCMinutes() / 60,
     reading_age_minutes: age(newestHr?.timestamp),
     rmssd_age_minutes: age(newestHrv?.timestamp),

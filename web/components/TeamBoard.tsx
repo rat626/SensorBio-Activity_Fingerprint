@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { MapData, NowPerson, Person, Timeline, TimelineRow } from "@/lib/types";
 import { dotText, personLabel, stateDef } from "@/lib/states";
-import { headsUp, headsUpText, HORIZON_HOURS } from "@/lib/outlook";
+import { headsUp, headsUpText, HORIZON_HOURS, isStaleAge, sleepyOutlook, type SleepyOutlook } from "@/lib/outlook";
 import { dayOf, hourLabel, hourOf } from "@/lib/time";
 
 // How much load a state means, heaviest first. Used to sort the board and the ranked list.
@@ -16,7 +16,31 @@ export function sortByLoad(now: NowPerson[]): NowPerson[] {
   );
 }
 
-const isStale = (p: NowPerson) => !p.live && (p.reading_age_minutes ?? 0) >= 90;
+const isStale = (p: NowPerson) => isStaleAge(p.reading_age_minutes, p.live);
+
+export interface BoardRead {
+  /** Heading for a tired stretch in the next few hours, in words, or null. */
+  flag: { flag: string; why: string } | null;
+  /** When severe sleepiness is expected if they stay awake, as a coarse bucket. */
+  outlook: SleepyOutlook | null;
+  stale: boolean;
+}
+
+/** What the board says about each person's next hours. Each person is read from their own hours only. */
+export function readBoard(timeline: Timeline, now: NowPerson[]): Map<string, BoardRead> {
+  return new Map(
+    now.map((p) => {
+      const rows = timeline[p.alias] ?? [];
+      const h = headsUp(rows, p.state);
+      // An old reading cannot say what the next few hours hold, only how things stood then.
+      const old = isStale(p);
+      const flag = h && (!old || h.kind === "now") ? headsUpText(h, HORIZON_HOURS, old) : null;
+      // A live reading is newer than the rows, so the model is not carried forward from them.
+      const outlook = p.live ? null : sleepyOutlook(rows, p.state, p.reading_age_minutes, p.live);
+      return [p.alias, { flag, outlook, stale: old }] as const;
+    }),
+  );
+}
 
 interface Props {
   map: MapData;
@@ -30,16 +54,12 @@ interface Props {
 
 export default function TeamBoard({ map, people, timeline, now, day, nowHour }: Props) {
   const hours = Array.from({ length: 24 }, (_, h) => h);
-  const rows = sortByLoad(now);
-  // Who looks to be heading for a tired stretch, from each person's own hours. Today's view only.
-  const flags = new Map(
-    rows.map((p) => {
-      const h = nowHour != null ? headsUp(timeline[p.alias] ?? [], p.state) : null;
-      // An old reading cannot say what the next few hours hold, only how things stood then.
-      const old = isStale(p);
-      return [p.alias, h && (!old || h.kind === "now") ? headsUpText(h, HORIZON_HOURS, old) : null] as const;
-    }),
-  );
+  // Who looks to be heading for a tired stretch, from each person's own hours. Newest day only.
+  const read = nowHour != null ? readBoard(timeline, now) : new Map<string, BoardRead>();
+  const flags = new Map(now.map((p) => [p.alias, read.get(p.alias)?.flag ?? null] as const));
+  // Soonest expected severe sleepiness first, then by how loaded the current state is.
+  const byLoad = sortByLoad(now);
+  const rows = nowHour != null ? [...byLoad].sort((a, b) => (read.get(a.alias)?.outlook?.rank ?? 85) - (read.get(b.alias)?.outlook?.rank ?? 85)) : byLoad;
   const flagged = rows.filter((p) => flags.get(p.alias));
 
   return (
@@ -67,7 +87,7 @@ export default function TeamBoard({ map, people, timeline, now, day, nowHour }: 
             </span>
           ))}
         </span>
-        <span role="columnheader">State now</span>
+        <span role="columnheader"><span title="The state now, and when predicted sleepiness reaches severe if the person stays awake">{nowHour != null ? "State and outlook" : "State at newest reading"}</span></span>
         <span role="columnheader" className="board-hours-head" title="Hours in Fatigued today">
           Fatigued
         </span>
@@ -79,6 +99,7 @@ export default function TeamBoard({ map, people, timeline, now, day, nowHour }: 
         const name = personLabel(people, p.alias, p.label);
         const stale = isStale(p);
         const flag = flags.get(p.alias);
+        const outlook = read.get(p.alias)?.outlook ?? null;
         return (
           <Link key={p.alias} href={`/person/${encodeURIComponent(p.alias)}`} className={`board-row board-person${flag ? " is-headsup" : ""}`} role="row">
             <span className="board-name" role="cell">
@@ -107,11 +128,16 @@ export default function TeamBoard({ map, people, timeline, now, day, nowHour }: 
               <span className="swatch" style={{ background: current.color }} />
               <span>
                 <strong>{current.label}</strong>
-                {stale && <small> {Math.round((p.reading_age_minutes ?? 0) / 60)} h ago</small>}
-                {flag && (
+                {flag ? (
                   <small className="board-flag" title={flag.why}>
                     {flag.flag}
                   </small>
+                ) : outlook ? (
+                  <small className={`board-outlook is-${outlook.tone}`} title="When predicted sleepiness reaches 7 of 9 if they stay awake. From a group-average model, not a measurement.">
+                    {outlook.words}
+                  </small>
+                ) : (
+                  stale && <small className="board-outlook is-muted">Old reading</small>
                 )}
               </span>
             </span>

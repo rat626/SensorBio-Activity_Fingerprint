@@ -147,6 +147,11 @@ export default function ReplayPage() {
         <StateMap map={map} placements={placements} order={order} focus={activeFocus} trail={trail} colorBy={colorBy} />
       </div>
 
+      <p className="map-key">
+        <strong>Key:</strong> colour is the state, a bigger circle holds more hours, a line joins circles whose hours look alike. The dots move to the circle
+        that best fits each person&apos;s numbers at the hour shown. Position is not time of day.
+      </p>
+
       <p className="replay-caption" aria-live="polite">
         {activeFocus && focusRow ? (
           <>

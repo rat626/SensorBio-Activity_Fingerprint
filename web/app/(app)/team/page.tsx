@@ -9,7 +9,7 @@ import RankList from "@/components/RankList";
 import { Loading } from "@/components/Shell";
 import StateMap from "@/components/StateMap";
 import StateRules from "@/components/StateRules";
-import TeamBoard from "@/components/TeamBoard";
+import TeamBoard, { readBoard } from "@/components/TeamBoard";
 import { useData } from "@/lib/data";
 import { useLive } from "@/lib/live";
 import { clockLabel, dayLabel, dayOf, hourOf } from "@/lib/time";
@@ -37,13 +37,25 @@ export default function TeamPage() {
   const order = [...people.map((p) => p.alias), ...nowPeople.map((p) => p.alias).filter((a) => !people.some((p) => p.alias === a))];
   const fatigued = nowPeople.filter((p) => p.state === "fatigued").length;
   const strained = nowPeople.filter((p) => p.state === "fatigued" || p.state === "recovering").length;
-  const asleep = nowPeople.filter((p) => p.state === "asleep").length;
-  const fatiguedHours = nowPeople.reduce((sum, p) => sum + (p.hours_fatigued_today ?? 0), 0);
   const snapshotTime = `${clockLabel(now.as_of)}, ${dayLabel(dayOf(now.as_of))}`;
 
   const asOfDay = dayOf(now.as_of);
   const days = [...new Set(Object.values(timeline).flatMap((rows) => rows.map((r) => dayOf(r.t))))].sort();
   const boardDay = day && days.includes(day) ? day : asOfDay;
+
+  // The tiles look ahead and back, so they are not all zero on a quiet morning.
+  const read = readBoard(timeline, nowPeople);
+  const heading = nowPeople.filter((p) => read.get(p.alias)?.flag).length;
+  const notSeen = nowPeople.filter((p) => read.get(p.alias)?.stale).length;
+  const allRows = Object.values(timeline).flat();
+  const fatiguedAll = allRows.filter((r) => r.state === "fatigued").length;
+  // The recorded day with the most Fatigued hours, then the most strained hours.
+  const hardest = days
+    .map((d) => {
+      const rows = allRows.filter((r) => dayOf(r.t) === d);
+      return { day: d, fatigued: rows.filter((r) => r.state === "fatigued").length, strained: rows.filter((r) => r.state === "fatigued" || r.state === "recovering").length };
+    })
+    .sort((a, b) => b.fatigued - a.fatigued || b.strained - a.strained)[0];
 
   const status = (
     <>
@@ -62,9 +74,11 @@ export default function TeamPage() {
     <div className="room-wrap">
       <header className="page-head">
         <div>
-          <p className="eyebrow">Sample team · {people.length} people</p>
+          <p className="eyebrow">
+            Sample team · {people.length} people · snapshot from {snapshotTime}
+          </p>
           <h1>Team overview</h1>
-          <p className="sub">Who is rested, who is under load and who needs a break, from each person&apos;s Sensor Bio band.</p>
+          <p className="sub">Who is rested, who is strained and who is heading for a tired stretch, from each person&apos;s Sensor Bio band.</p>
         </div>
         <div className="view-toggle" role="tablist" aria-label="View">
           <button type="button" role="tab" aria-selected={view === "board"} className={view === "board" ? "is-active" : undefined} onClick={() => pick("board")}>
@@ -77,31 +91,37 @@ export default function TeamPage() {
       </header>
 
       <div className="kpis">
+        <div className={`kpi${heading > 0 ? " is-warn" : ""}`}>
+          <span className="kpi-label">Heading for a tired stretch</span>
+          <span className="kpi-value">
+            {heading}
+            <small> of {nowPeople.length}</small>
+          </span>
+          <span className="kpi-note">Severe sleepiness now or likely within 3 hours</span>
+        </div>
         <div className="kpi">
-          <span className="kpi-label">Under load now</span>
+          <span className="kpi-label">Strained now</span>
           <span className="kpi-value">
             {strained}
             <small> of {nowPeople.length}</small>
           </span>
-          <span className="kpi-note">Recovering or Fatigued</span>
+          <span className="kpi-note">Low HRV with a raised heart rate{fatigued > 0 ? `, ${fatigued} of them Fatigued` : ""}</span>
         </div>
         <div className="kpi">
-          <span className="kpi-label">Fatigued now</span>
-          <span className="kpi-value">{fatigued}</span>
-          <span className="kpi-note">Strained and past 16 h effective time awake</span>
-        </div>
-        <div className="kpi">
-          <span className="kpi-label">Fatigued hours today</span>
+          <span className="kpi-label">Fatigued hours, last {days.length} days</span>
           <span className="kpi-value">
-            {fatiguedHours}
+            {fatiguedAll}
             <small> h</small>
           </span>
-          <span className="kpi-note">Across the whole team</span>
+          <span className="kpi-note">{hardest && hardest.fatigued > 0 ? `Most on ${dayLabel(hardest.day)}: ${hardest.fatigued} h` : "Across the whole team"}</span>
         </div>
         <div className="kpi">
-          <span className="kpi-label">Asleep now</span>
-          <span className="kpi-value">{asleep}</span>
-          <span className="kpi-note">As of {clockLabel(now.as_of)}</span>
+          <span className="kpi-label">Not seen for 90 minutes</span>
+          <span className="kpi-value">
+            {notSeen}
+            <small> of {nowPeople.length}</small>
+          </span>
+          <span className="kpi-note">Band not synced, shown as last seen</span>
         </div>
       </div>
 
@@ -111,8 +131,10 @@ export default function TeamPage() {
             <div>
               <h2>Everyone, hour by hour</h2>
               <p className="sub">
-                One row per person, one column per hour, coloured by the state their body was in. People under the most load right now are at the top.
-                Snapshot as of {snapshotTime}.
+                One row per person, one column per hour, coloured by the state their body was in.{" "}
+                {boardDay === asOfDay
+                  ? `People expected to reach severe sleepiness soonest are at the top. This is a saved snapshot from ${snapshotTime}, not this minute.`
+                  : `Showing ${dayLabel(boardDay)}, an earlier recorded day.`}
               </p>
               {status}
             </div>
@@ -124,11 +146,21 @@ export default function TeamPage() {
                   {days.map((d) => (
                     <option key={d} value={d}>
                       {dayLabel(d)}
-                      {d === asOfDay ? " (today)" : ""}
+                      {d === asOfDay ? " (newest)" : ""}
                     </option>
                   ))}
                 </select>
               </label>
+              {hardest && hardest.fatigued > 0 && hardest.day !== boardDay && (
+                <button type="button" className="btn btn-small" onClick={() => setDay(hardest.day)}>
+                  Show the hardest day: {dayLabel(hardest.day)}
+                </button>
+              )}
+              {boardDay !== asOfDay && (
+                <button type="button" className="btn btn-small" onClick={() => setDay(asOfDay)}>
+                  Back to the newest day
+                </button>
+              )}
             </div>
           </div>
           <TeamBoard map={map} people={people} timeline={timeline} now={nowPeople} day={boardDay} nowHour={boardDay === asOfDay ? hourOf(now.as_of) : null} />
@@ -154,15 +186,20 @@ export default function TeamPage() {
                 Replay.
               </p>
             )}
-            <details className="howto" open>
-              <summary>How to read this map</summary>
+            <p className="map-key">
+              <strong>Key:</strong> colour is the state, a bigger circle holds more hours, a line joins circles whose hours look alike, and a lettered dot is a
+              person at their newest reading.
+            </p>
+            <details className="howto">
+              <summary>How to read this map, step by step</summary>
               <ol>
                 <li>
                   <strong>A circle is a kind of hour.</strong> Every recorded hour from the whole team was grouped by how the body looked: heart rate, HRV,
                   steps and hours awake. Hours that look alike share a circle. A bigger circle holds more hours.
                 </li>
                 <li>
-                  <strong>The colour is the state</strong> of those hours: Rested, Active, Recovering (the body is under load) or Fatigued.
+                  <strong>The colour is the state</strong> of those hours: Rested, Active, Recovering (strained: low HRV with a raised heart rate) or
+                  Fatigued.
                 </li>
                 <li>
                   <strong>A lettered dot is a person,</strong> sitting on the circle whose numbers are closest to their latest reading. When the numbers
@@ -188,7 +225,7 @@ export default function TeamPage() {
             <h2>Hours in Fatigued today</h2>
             <p className="sub">
               {nowPeople.every((p) => p.hours_fatigued_today === 0)
-                ? "Nobody has spent an hour in Fatigued today. People under the most load right now are listed first."
+                ? "Nobody has spent an hour in Fatigued today. People who are strained right now are listed first."
                 : `${fatigued} of ${nowPeople.length} people are in Fatigued right now.`}
             </p>
             <RankList map={map} people={people} now={nowPeople} />
