@@ -69,8 +69,8 @@ exists.
 | State | Rule on the circle's averages |
 | --- | --- |
 | Active | 1,000 or more steps per hour (10 minutes at the 100 steps/min moderate cadence) |
-| Fatigued | strained, and effective hours awake at or past the 15.84 h critical wake period |
-| Recovering | strained, but not yet past the critical wake period |
+| Fatigued | strained, effective hours awake at or past the 15.84 h critical wake period, and within 6 h of the person's heart-rate low (`clock_cos` > 0) |
+| Recovering | strained, but not past the critical wake period or not near the heart-rate low |
 | Rested | HRV at or above, and heart rate at or below, the person's own average |
 | (none fits) | takes the state of the nearest rule-labelled circle |
 
@@ -97,6 +97,13 @@ As in "The shared data contract" in the build plan, plus:
   - each node: `center` (the circle's centre in z-score space, keyed by
     feature), `labelled_by` (`rule` or `nearest`), `n_people`, `body_clock`.
   - `labelling: "rules"` and `group_usual_states` (24 entries).
+- `timeline.json`: each waking hour has `body_clock` (hours since the person's
+  heart-rate low), `clock_cos` and `fatigue_risk` (= effective hours awake /
+  15.84 + 0.5 × `clock_cos`; above 1.0 is flagged). All three are `null` while
+  asleep. `fatigue_risk` is a two-process score and does not set the state.
+- `people.json`: `circadian` = `{phi, baseline, amp, d, source}` from the
+  circadian fit (`source` is `own` or `group`). Expected heart rate at clock
+  hour t with no steps is `baseline - amp * cos(2π(t - phi)/24)`.
 - `people.json`: `usual_states` (24 entries, index = hour of day in Central
   time, most common state in that hour, `null` if never seen) and `scaled_by`
   (`own` or `group`).

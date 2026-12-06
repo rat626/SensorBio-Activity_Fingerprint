@@ -253,6 +253,11 @@
      },
      "body_clock": {
       "type": "number"
+     },
+     "clock_cos": {
+      "type": "number",
+      "minimum": -1,
+      "maximum": 1
      }
     }
    }

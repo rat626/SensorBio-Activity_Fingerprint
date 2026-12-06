@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from . import config as C
-from .labels import sleep_only_state
+from .labels import fatigue_risk, sleep_only_state
 from .place import place
 
 
@@ -59,6 +59,7 @@ def map_json(nodes, edges, group_stats, group_usual):
                 "labelled_by": n["labelled_by"],
                 "n_people": n["n_people"],
                 "body_clock": round(n["body_clock"], 2),
+                "clock_cos": round(n["clock_cos"], 3),
             }
             for n in nodes
         ],
@@ -88,9 +89,16 @@ def timeline_rows(table, map_data, per_person_stats):
                     bool(row.asleep), row.hours_awake, row.sleep_hours
                 ),
             }
+            base.update({"fatigue_risk": None, "body_clock": None, "clock_cos": None})
             if row.asleep:
                 base["state"] = C.ASLEEP
             else:
+                base["body_clock"] = _num(row.body_clock, 2)
+                base["clock_cos"] = _num(row.clock_cos, 3)
+                if row.effective_awake == row.effective_awake:
+                    base["fatigue_risk"] = _num(
+                        fatigue_risk(row.effective_awake, row.clock_cos), 2
+                    )
                 reading = {f: getattr(row, f) for f in C.FEATURES}
                 placed = place(reading, map_data, per_person_stats.get(person))
                 if placed["node"] is None:
@@ -129,7 +137,7 @@ def usual_states(timeline):
     return per_person, _usual(pooled)
 
 
-def people_json(timeline, usual, group_usual, thin_people):
+def people_json(timeline, usual, group_usual, thin_people, fits):
     people = []
     for person in sorted(timeline):
         days = sorted({row["t"][:10] for row in timeline[person]})
@@ -143,6 +151,13 @@ def people_json(timeline, usual, group_usual, thin_people):
                 "days": days,
                 "usual_states": own,
                 "scaled_by": "group" if person in thin_people else "own",
+                "circadian": {
+                    "phi": round(float(fits.loc[person, "phi"]), 2),
+                    "baseline": round(float(fits.loc[person, "baseline"]), 1),
+                    "amp": round(float(fits.loc[person, "amp"]), 1),
+                    "d": round(float(fits.loc[person, "d"]), 5),
+                    "source": "group" if person in thin_people else "own",
+                },
             }
         )
     return people

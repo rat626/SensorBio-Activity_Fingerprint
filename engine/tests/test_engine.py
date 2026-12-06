@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from engine import config as C
-from engine.labels import label_nodes, rule_state, sleep_only_state
+from engine.labels import fatigue_risk, label_nodes, rule_state, sleep_only_state
 from engine.place import place
 from engine.table import normalise
 from engine.validate import check
@@ -17,7 +17,7 @@ def node(**overrides):
     base = {
         "z": {"hr": 0.0, "rmssd": 0.0, "steps": 0.0, "temp": 0.0, "hours_awake": 0.0},
         "steps": 200.0, "hrv_z": -0.2, "hr_z": 0.2, "hr_excess_z": 0.0,
-        "effective_awake": 6.0, "post_workout_share": 0.0,
+        "effective_awake": 6.0, "post_workout_share": 0.0, "clock_cos": 0.5,
     }
     base["z"].update(overrides.pop("z", {}))
     base.update(overrides)
@@ -51,6 +51,44 @@ def test_fatigue_needs_strain_and_the_critical_wake_period():
     assert rule_state(node(**STRAINED, effective_awake=15.0)) == "recovering"
     # A change smaller than the smallest worthwhile change is not strain.
     assert rule_state(node(hrv_z=-0.4, hr_excess_z=0.9, effective_awake=18)) is None
+
+
+def test_body_clock_changes_the_risk_for_the_same_hours_awake():
+    # Same sleep pressure (15 effective hours awake), different body clocks.
+    near_low = fatigue_risk(15, 0.5)      # early sleeper, close to their HR low
+    near_peak = fatigue_risk(15, -0.71)   # night owl, still near their daytime peak
+    assert near_low > C.FATIGUE_RISK_THRESHOLD
+    assert near_peak < C.FATIGUE_RISK_THRESHOLD
+
+
+def test_strained_and_long_awake_away_from_the_hr_low_is_recovering():
+    past = dict(STRAINED, effective_awake=17)
+    assert rule_state(node(**past, clock_cos=0.4)) == "fatigued"
+    assert rule_state(node(**past, clock_cos=0.0)) == "recovering"
+    assert rule_state(node(**past, clock_cos=-0.6)) == "recovering"
+
+
+def test_sleep_only_baseline_ignores_the_body_clock():
+    # It is the S-only comparison, so it takes no circadian input at all.
+    import inspect
+
+    assert list(inspect.signature(sleep_only_state).parameters) == [
+        "asleep", "hours_awake", "sleep_hours"
+    ]
+
+
+def test_timeline_and_people_carry_the_circadian_fields(built):
+    files, _ = built
+    for rows in files["timeline.json"].values():
+        for row in rows:
+            if row["state"] == "asleep":
+                assert row["fatigue_risk"] is None and row["clock_cos"] is None
+            else:
+                assert -1 <= row["clock_cos"] <= 1 and 0 <= row["body_clock"] < 24
+                assert row["fatigue_risk"] is not None
+    for person in files["people.json"]:
+        assert set(person["circadian"]) == {"phi", "baseline", "amp", "d", "source"}
+        assert person["circadian"]["source"] == "own"
 
 
 def test_unmatched_circle_takes_nearest_labelled_state():
@@ -209,6 +247,7 @@ def test_thin_history_person_is_scaled_by_the_group(built_with_thin):
     assert extras["thin"] == ["E"]
     entry = next(p for p in files["people.json"] if p["alias"] == "E")
     assert entry["scaled_by"] == "group"
+    assert entry["circadian"]["source"] == "group"
     assert all(state is not None for state in entry["usual_states"])  # borrowed from the group
     assert files["timeline.json"]["E"], "thin-history person still gets placed"
     assert check(files) == []

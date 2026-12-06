@@ -36,7 +36,14 @@
    "rested",
    "rested"
   ],
-  "scaled_by": "own"
+  "scaled_by": "own",
+  "circadian": {
+   "phi": 6.4,
+   "baseline": 69.9,
+   "amp": 20.7,
+   "d": 0.00377,
+   "source": "own"
+  }
  },
  {
   "alias": "B",
@@ -75,7 +82,14 @@
    "rested",
    "rested"
   ],
-  "scaled_by": "own"
+  "scaled_by": "own",
+  "circadian": {
+   "phi": 3.3,
+   "baseline": 75.4,
+   "amp": 16.4,
+   "d": 0.01026,
+   "source": "own"
+  }
  },
  {
   "alias": "C",
@@ -114,7 +128,14 @@
    "rested",
    "rested"
   ],
-  "scaled_by": "own"
+  "scaled_by": "own",
+  "circadian": {
+   "phi": 4.98,
+   "baseline": 67.5,
+   "amp": 6.8,
+   "d": 0.00393,
+   "source": "own"
+  }
  },
  {
   "alias": "D",
@@ -153,7 +174,14 @@
    "rested",
    "rested"
   ],
-  "scaled_by": "own"
+  "scaled_by": "own",
+  "circadian": {
+   "phi": 3.77,
+   "baseline": 90.0,
+   "amp": 6.5,
+   "d": 0.00452,
+   "source": "own"
+  }
  },
  {
   "alias": "E",
@@ -192,7 +220,14 @@
    "rested",
    "rested"
   ],
-  "scaled_by": "own"
+  "scaled_by": "own",
+  "circadian": {
+   "phi": 5.23,
+   "baseline": 82.3,
+   "amp": 7.6,
+   "d": 0.01553,
+   "source": "own"
+  }
  },
  {
   "alias": "F",
@@ -231,7 +266,14 @@
    "recovering",
    "recovering"
   ],
-  "scaled_by": "own"
+  "scaled_by": "own",
+  "circadian": {
+   "phi": 10.15,
+   "baseline": 72.8,
+   "amp": 9.9,
+   "d": 0.00679,
+   "source": "own"
+  }
  },
  {
   "alias": "G",
@@ -270,7 +312,14 @@
    "rested",
    "active"
   ],
-  "scaled_by": "own"
+  "scaled_by": "own",
+  "circadian": {
+   "phi": 6.79,
+   "baseline": 78.5,
+   "amp": 13.7,
+   "d": 0.00453,
+   "source": "own"
+  }
  },
  {
   "alias": "H",
@@ -309,6 +358,13 @@
    "rested",
    "rested"
   ],
-  "scaled_by": "own"
+  "scaled_by": "own",
+  "circadian": {
+   "phi": 4.22,
+   "baseline": 76.5,
+   "amp": 9.0,
+   "d": 0.01037,
+   "source": "own"
+  }
  }
 ]

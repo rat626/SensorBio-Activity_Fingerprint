@@ -24,7 +24,7 @@ def make_table(people=("A", "B", "C", "D"), days=4, seed=0, thin=None):
                 after = (not asleep) and hour in (18, 19) and day % 2 == 0
                 late = awake_for >= 14
                 steps = 0 if asleep else (4000 if workout else rng.integers(0, 600))
-                hr = base_hr - 8 * np.cos(2 * np.pi * (hour - 4) / 24) + steps * 0.008
+                hr = base_hr - 8 * np.cos(2 * np.pi * (hour - 1) / 24) + steps * 0.008
                 rmssd = base_rmssd + 10 * np.cos(2 * np.pi * (hour - 4) / 24)
                 if after:
                     hr, rmssd = hr + 14, rmssd - 14

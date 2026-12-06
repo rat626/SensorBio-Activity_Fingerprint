@@ -76,6 +76,28 @@
       "number",
       "null"
      ]
+    },
+    "fatigue_risk": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "body_clock": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 0,
+     "maximum": 24
+    },
+    "clock_cos": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": -1,
+     "maximum": 1
     }
    }
   }

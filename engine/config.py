@@ -53,6 +53,16 @@ SLEEP_NEED_HOURS = 8.16
 # convention is applied to heart rate above what clock + movement predict.
 SWC_SD = 0.5
 
+# Body clock (Process C). Borbely 1982 (Hum Neurobiol 1:195-204): alertness
+# depends on sleep pressure (Process S, here effective hours awake) and on
+# circadian phase (Process C). Our phase is Tarun's circadian fit: body_clock =
+# hours since the person's fitted HR low, clock_cos = cos(2*pi*body_clock/24),
+# +1 at the HR low and -1 at the daytime peak.
+# Both numbers below are engineering choices, not from a paper, and are
+# uncalibrated until sleepiness ratings (KSS) exist.
+CIRCADIAN_WEIGHT = 0.5         # illustrative weight of the body-clock term
+FATIGUE_RISK_THRESHOLD = 1.0   # fatigue_risk above this is flagged
+
 # After exercise. Stanley, Peake & Buchheit 2013 (Sports Med 43:1259-77) use
 # cardiac parasympathetic activity (HRV) as the marker of recovery status: it
 # takes "up to 24 h following low-intensity exercise" to return, longer after

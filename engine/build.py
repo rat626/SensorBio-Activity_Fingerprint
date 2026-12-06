@@ -20,7 +20,7 @@ def build(table):
     own_people, thin_people = split_history(table)
     if not own_people:
         raise ValueError("Nobody has enough usable waking hours to build a map.")
-    table, _fits = add_body_clock(table, own_people)
+    table, fits = add_body_clock(table, own_people)
     prepared = prepare_for_map(table, own_people)
     nodes, edges = build_map(prepared)
     per_person_stats, group_stats = scaling_stats(prepared, sorted(set(table["person"])))
@@ -32,7 +32,7 @@ def build(table):
 
     files = {
         "map.json": map_data,
-        "people.json": export.people_json(timeline, usual, group_usual, set(thin_people)),
+        "people.json": export.people_json(timeline, usual, group_usual, set(thin_people), fits),
         "timeline.json": timeline,
         "now.json": export.now_json(timeline),
     }
