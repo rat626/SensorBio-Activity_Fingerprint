@@ -3363,3 +3363,127 @@ h3 {
 .swatch-warn {
   background: #e2b25a;
 }
+
+/* Around the clock: the 24-hour ring (after Tarun's Circadian Fingerprint) and the compare view. */
+.ring-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+.ring-pair.is-two {
+  grid-template-columns: repeat(2, minmax(0, 300px)) minmax(0, 1fr);
+}
+.ring-fig {
+  margin: 0;
+}
+.ring-fig figcaption {
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+.clock-ring {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.clock-ring .ring-sleep {
+  stroke: #2c3350;
+}
+.clock-ring .ring-tick {
+  stroke: #c9ccd3;
+  stroke-width: 1;
+}
+.clock-ring .ring-tick.is-major {
+  stroke: #8a909c;
+  stroke-width: 1.5;
+}
+.clock-ring .ring-hour {
+  fill: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.clock-ring .ring-event {
+  stroke: #3a8f6a;
+}
+.clock-ring .ring-event.is-flagged {
+  stroke: #c4472d;
+}
+.clock-ring .ring-dot {
+  fill: #b4b9c3;
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.clock-ring .ring-dot.is-self {
+  fill: var(--ink);
+  stroke: #fff;
+  stroke-width: 2;
+}
+.clock-ring .ring-now line {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.clock-ring .ring-now circle {
+  fill: var(--accent);
+  stroke: #fff;
+  stroke-width: 2;
+}
+.clock-ring .ring-big {
+  fill: var(--ink);
+  font-size: 26px;
+  font-weight: 700;
+}
+.clock-ring .ring-small {
+  fill: var(--muted);
+  font-size: 11.5px;
+}
+.ring-side {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.ring-now-line {
+  margin: 0;
+}
+.ring-compare {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  max-width: 260px;
+}
+.ring-compare select {
+  font: inherit;
+  font-weight: 400;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.ring-lines {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 14.5px;
+}
+@media (max-width: 900px) {
+  .ring-pair,
+  .ring-pair.is-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ring-pair.is-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ring-pair.is-two .ring-side {
+    grid-column: 1 / -1;
+  }
+  .ring-fig {
+    max-width: 340px;
+    margin: 0 auto;
+    width: 100%;
+  }
+}

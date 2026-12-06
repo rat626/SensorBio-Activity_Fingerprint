@@ -84,6 +84,7 @@ labelled by rule. [`engine/README.md`](engine/README.md) explains what was tried
 | Replay | Any recorded day played back on the state map |
 | Person and personal pages | State now, what is likely next and what to do, then cards for the detail |
 | Calendar | Link a calendar address or drop an `.ics` file; events in an hour with predicted sleepiness of 7 or more are flagged |
+| Around the clock | The person's usual day on a 24-hour ring (usual states, usual sleep, calendar events, everyone's heart-rate low points, the time now), and the same ring for a second person to compare. Adapted from Tarun's [Circadian Fingerprint](https://github.com/rat626/Circadian-Fingerprint) |
 | Body signals | Short sleep, a raised night heart rate, a high resting heart rate, shown as worth checking with the source and a one-tap dismissal for exercise. Never a diagnosis |
 | My patterns | The person's own normal heart rate and HRV range in each state, shown once a state has enough hours |
 | How sleepy? | A one-tap self-rating kept next to the model's prediction for the same hour |
@@ -182,6 +183,9 @@ The full list is in [`web/README.md`](web/README.md) and [`feed/README.md`](feed
   Bluetooth pairing in the iPhone app has not been run on a real band. Each README lists what was and was not run.
 
 ## The original analysis pipeline
+
+The 24-hour ring and the compare view on the personal pages come from Tarun's follow-up project,
+[Circadian Fingerprint](https://github.com/rat626/Circadian-Fingerprint), which builds on the same pipeline.
 
 The engine reuses this pipeline unchanged. It combines wearable activity, heart-rate variability, skin temperature
 and sleep metrics into participant-hour data, fits individual circadian rhythms, and visualizes the result with
