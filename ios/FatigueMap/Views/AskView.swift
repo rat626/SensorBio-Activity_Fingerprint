@@ -124,7 +124,7 @@ struct AskView: View {
                             VStack(alignment: .leading, spacing: 6) {
                                 Text(x.question).font(.subheadline.weight(.semibold))
                                     .padding(10).frame(maxWidth: .infinity, alignment: .leading)
-                                    .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                    .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                                 if let a = x.answer {
                                     Text(a).font(.body).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
                                 } else if let p = x.problem {

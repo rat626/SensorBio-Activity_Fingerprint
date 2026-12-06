@@ -23,7 +23,7 @@ enum DataSourceKind: String, CaseIterable, Identifiable {
 }
 
 enum AppTab: String, CaseIterable {
-    case now, day, team, calendar, settings
+    case now, day, team, board, calendar, settings
 }
 
 enum LoadState: Equatable {
@@ -53,6 +53,8 @@ final class AppModel: ObservableObject {
     private let defaults = UserDefaults.standard
 
     @Published var tab: AppTab
+    /// Personal, Team or Both. Kept on this phone only.
+    @Published var mode: AppMode { didSet { defaults.set(mode.rawValue, forKey: AppMode.defaultsKey); tab = mode.resolve(tab) } }
     @Published var source: DataSourceKind { didSet { defaults.set(source.rawValue, forKey: "source"); sourceChanged() } }
     /// "live" for the band wearer on the website, or a participant alias from the public snapshot.
     @Published var feedPerson: String { didSet { defaults.set(feedPerson, forKey: "feedPerson"); sourceChanged() } }
@@ -89,7 +91,9 @@ final class AppModel: ObservableObject {
         let d = UserDefaults.standard
         // `-key value` launch arguments land in UserDefaults, which is how the README's
         // screenshot commands pick a tab and a source.
-        tab = AppTab(rawValue: d.string(forKey: "tab") ?? "") ?? .now
+        let m = AppMode(rawValue: d.string(forKey: AppMode.defaultsKey) ?? "") ?? .both
+        mode = m
+        tab = m.resolve(AppTab(rawValue: d.string(forKey: "tab") ?? "") ?? m.tabs[0])
         source = DataSourceKind(rawValue: d.string(forKey: "source") ?? "") ?? .feed
         feedPerson = d.string(forKey: "feedPerson") ?? "live"
         feedBase = d.string(forKey: "feedBase") ?? FeedClient.defaultBase
@@ -320,22 +324,8 @@ final class AppModel: ObservableObject {
     /// nothing is recorded. A recorded sleep is used only if it ended in the 30 hours before
     /// `at` (as the website does); older than that, hours awake would be a guess.
     func forecast(at moment: Date, stayAwakeUntil: Date, through: Date) -> Forecast {
-        let habits = self.habits
-        var recorded = (snapshot?.sleeps ?? []).filter { $0.start < moment }
-        var basis: SleepBasis = .assumed
-        var lastWake: Date?
-        if let last = recorded.last, moment.timeIntervalSince(min(last.end, moment)) <= 30 * 3600 {
-            basis = .recorded(last)
-        } else {
-            recorded = []
-            if let wake = snapshot?.lastWake, wake <= moment, moment.timeIntervalSince(wake) <= 48 * 3600 {
-                lastWake = wake
-                basis = .wakeTimeOnly(wake)
-            }
-        }
-        let episodes = SleepPlan.episodes(recorded: recorded, now: moment, habits: habits, stayAwakeUntil: stayAwakeUntil,
-                                          through: through, lastWake: lastWake)
-        return Forecast(curve: SleepinessCurve(episodes: episodes, now: moment), habits: habits, basis: basis, now: moment)
+        ForecastBuilder.make(sleeps: snapshot?.sleeps ?? [], lastWake: snapshot?.lastWake, habits: habits, at: moment,
+                             stayAwakeUntil: stayAwakeUntil, through: through)
     }
 
     /// For Now and My day: the rest of the reference day is drawn as if the person stays awake.

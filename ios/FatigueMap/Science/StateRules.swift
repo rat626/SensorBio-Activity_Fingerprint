@@ -31,7 +31,7 @@ enum BodyState: String, CaseIterable, Codable, Hashable {
         case .recovering: return Color(red: 0xd9 / 255, green: 0xa4 / 255, blue: 0x41 / 255)
         case .fatigued: return Color(red: 0xc0 / 255, green: 0x50 / 255, blue: 0x4d / 255)
         case .asleep: return Color(red: 0xaa / 255, green: 0xb1 / 255, blue: 0xbd / 255)
-        case .unknown: return Color(UIColor.systemGray4)
+        case .unknown: return Theme.track
         }
     }
 

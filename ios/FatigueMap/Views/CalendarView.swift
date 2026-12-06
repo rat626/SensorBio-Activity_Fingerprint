@@ -10,7 +10,7 @@ struct CalendarView: View {
         Page(title: "Calendar") {
             let usingSample = model.source == .sample && (calendar.access != .granted || calendar.events.isEmpty)
             if usingSample {
-                banner(color: .purple, text: "Sample events. Invented, not from your calendar.")
+                banner(color: Theme.accent, text: "Sample events. Invented, not from your calendar.")
                 lists(events: CalendarStore.sampleEvents(day: model.now))
                 if calendar.access == .notAsked { accessCard }
             } else {
@@ -21,7 +21,7 @@ struct CalendarView: View {
                     MessageCard(symbol: "calendar.badge.exclamationmark", title: "Calendar access is off",
                                 message: "Turn it on in the Settings app under Privacy & Security > Calendars > Fatigue Map (Full Access). The app only reads events.")
                 case .granted:
-                    banner(color: .green, text: "Reading your Apple Calendar. Nothing is changed.")
+                    banner(color: BodyState.rested.color, text: "Reading your Apple Calendar. Nothing is changed.")
                     lists(events: calendar.events)
                 }
             }
@@ -49,14 +49,7 @@ struct CalendarView: View {
         }
     }
 
-    private func banner(color: Color, text: String) -> some View {
-        HStack(spacing: 8) {
-            Circle().fill(color).frame(width: 8, height: 8)
-            Text(text).font(.footnote).foregroundStyle(.secondary)
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 4)
-    }
+    private func banner(color: Color, text: String) -> some View { BannerLine(color: color, text: text) }
 
     @ViewBuilder
     private func lists(events: [CalEvent]) -> some View {
@@ -75,7 +68,7 @@ struct CalendarView: View {
         Card {
             Text(flagged == 0 ? "No events fall in a high-risk hour." : "\(flagged) \(flagged == 1 ? "event falls" : "events fall") in a high-risk hour.")
                 .font(.headline)
-            Text("High risk means predicted sleepiness of 7 of 9 or more during the event.").font(.footnote).foregroundStyle(.secondary)
+            Text("High risk means predicted sleepiness of 7 of 9 or more during the event.").font(.footnote).foregroundStyle(Theme.muted)
         }
         day("Today, \(Fmt.day(today))", a,
             note: SleepPlan.currentSleepWindow(now: model.now, habits: f.today.habits, calendar: .current) != nil
@@ -84,9 +77,9 @@ struct CalendarView: View {
         day("Tomorrow, \(Fmt.day(tomorrow))", b,
             note: "Tomorrow assumes you sleep at your usual times tonight (\(Fmt.clock(f.tomorrow.habits.bedHour)) to \(Fmt.clock(f.tomorrow.habits.wakeHour))\(habitSource(f.tomorrow.habits))).")
         Text(CalendarAdvisor.basisLine(f.today))
-            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
+            .font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
         Text("The suggested slot is the free time on the same day, inside your usual waking hours and long enough for the event, with the lowest predicted sleepiness. How the slot is picked is this app's own choice. Move the event yourself if you agree; the app does not change your calendar.")
-            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
+            .font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
     }
 
     private func habitSource(_ h: SleepHabits) -> String {
@@ -99,13 +92,13 @@ struct CalendarView: View {
     private func day(_ title: String, _ items: [EventAdvice], note: String) -> some View {
         Card(title) {
             if items.isEmpty {
-                Text("No timed events.").font(.subheadline).foregroundStyle(.secondary)
+                Text("No timed events.").font(.subheadline).foregroundStyle(Theme.muted)
             }
             ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                 if index > 0 { Divider() }
                 EventRow(item: item)
             }
-            Text(note).font(.caption2).foregroundStyle(.tertiary).fixedSize(horizontal: false, vertical: true)
+            Text(note).font(.caption2).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -115,13 +108,9 @@ private struct EventRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.event.title).font(.subheadline.weight(.semibold))
-                    Text(CalendarAdvisor.range(item.event.start, item.event.end)).font(.caption).foregroundStyle(.secondary)
-                }
-                Spacer()
-                badge
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .top) { heading; Spacer(minLength: 8); badge }
+                VStack(alignment: .leading, spacing: 6) { heading; badge }
             }
             if let text = item.text {
                 Text(text).font(.footnote).fixedSize(horizontal: false, vertical: true)
@@ -129,10 +118,17 @@ private struct EventRow: View {
             if item.status == .highRisk, let k = item.peakKSS {
                 Text("Basis: predicted sleepiness \(Fmt.kss(k)) of 9 at its highest during the event (risk \(String(format: "%.2f", ThreeProcess.fatigueRisk(kss: k))), where 1.00 is the severe line)."
                      + (item.suggestion.map { " Suggested slot: mean \(Fmt.kss($0.meanKSS)), highest \(Fmt.kss($0.peakKSS))." } ?? ""))
-                    .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .font(.caption2).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.vertical, 2)
+    }
+
+    private var heading: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(item.event.title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+            Text(CalendarAdvisor.range(item.event.start, item.event.end)).font(.caption).foregroundStyle(Theme.muted)
+        }
     }
 
     @ViewBuilder
@@ -150,7 +146,7 @@ private struct EventRow: View {
     }
 
     private func chip(_ text: String, _ color: Color, filled: Bool) -> some View {
-        Text(text).font(.caption.weight(.semibold)).monospacedDigit()
+        Text(text).font(.caption.weight(.semibold)).monospacedDigit().lineLimit(1).fixedSize()
             .padding(.horizontal, 8).padding(.vertical, 4)
             .foregroundStyle(filled ? Color.white : color)
             .background(filled ? color : color.opacity(0.15), in: Capsule())

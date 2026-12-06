@@ -12,13 +12,16 @@ struct Card<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             if let title {
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
             }
             content
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: Theme.radius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Theme.radius, style: .continuous).stroke(Theme.line, lineWidth: 1))
     }
 }
 
@@ -30,18 +33,19 @@ struct StatTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.caption).foregroundStyle(.secondary)
+            Text(label).font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(value).font(.title3.weight(.semibold)).monospacedDigit()
-                if !unit.isEmpty { Text(unit).font(.caption).foregroundStyle(.secondary) }
+                    .foregroundStyle(value == "Not known" ? Theme.muted : Theme.ink)
+                if !unit.isEmpty { Text(unit).font(.caption).foregroundStyle(Theme.muted) }
             }
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            if let note { Text(note).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+            .minimumScaleFactor(0.6)
+            if let note { Text(note).font(.caption2).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true) }
         }
         .frame(maxWidth: .infinity, minHeight: 64, alignment: .topLeading)
         .padding(12)
-        .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Theme.soft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }
@@ -56,39 +60,63 @@ struct KSSBar: View {
                 let w = geo.size.width
                 let x = { (k: Double) in w * (k - 1) / 8 }
                 ZStack(alignment: .leading) {
-                    Capsule().fill(Color(.systemGray5))
-                    Capsule().fill(kss >= Science.kssSevere ? BodyState.fatigued.color : Color.accentColor)
+                    Capsule().fill(Theme.track)
+                    Capsule().fill(kss >= Science.kssSevere ? BodyState.fatigued.color : Theme.accent)
                         .frame(width: max(8, x(min(9, max(1, kss)))))
-                    Rectangle().fill(Color.primary).frame(width: 2, height: 16).offset(x: x(Science.kssSevere) - 1)
+                    Rectangle().fill(Theme.ink).frame(width: 2, height: 16).offset(x: x(Science.kssSevere) - 1)
                 }
             }
             .frame(height: 10)
-            HStack {
-                Text("1 very alert").font(.caption2).foregroundStyle(.secondary)
-                Spacer()
-                Text("7 severe").font(.caption2.weight(.semibold))
-                Spacer().frame(width: 18)
-                Text("9").font(.caption2).foregroundStyle(.secondary)
+            ViewThatFits(in: .horizontal) {
+                HStack {
+                    Text("1 very alert").foregroundStyle(Theme.muted)
+                    Spacer()
+                    Text("7 severe").fontWeight(.semibold)
+                    Spacer().frame(width: 18)
+                    Text("9").foregroundStyle(Theme.muted)
+                }
+                Text("Scale: 1 very alert to 9. The mark is 7, severe.").foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             }
+            .font(.caption2)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Predicted sleepiness \(Fmt.kss(kss)) of 9. 7 or more is severe.")
     }
 }
 
+/// A colour swatch with its state name.
+struct StateChip: View {
+    var state: BodyState
+    var body: some View {
+        HStack(spacing: 5) {
+            RoundedRectangle(cornerRadius: 3).fill(state.color).frame(width: 11, height: 11)
+            Text(state.label).font(.caption).foregroundStyle(Theme.muted)
+        }
+    }
+}
+
 struct StateLegend: View {
     var states: [BodyState] = BodyState.waking + [.asleep]
     var body: some View {
-        HStack(spacing: 10) {
-            ForEach(states, id: \.self) { s in
-                HStack(spacing: 4) {
-                    RoundedRectangle(cornerRadius: 3).fill(s.color).frame(width: 10, height: 10)
-                    Text(s.label).font(.caption2).foregroundStyle(.secondary)
-                }
-            }
+        FlowLayout(spacing: 12, lineSpacing: 6) {
+            ForEach(states, id: \.self) { StateChip(state: $0) }
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Colours: " + states.map(\.label).joined(separator: ", "))
+    }
+}
+
+/// A coloured dot with one line saying what is on screen.
+struct BannerLine: View {
+    var color: Color
+    var text: String
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Circle().fill(color).frame(width: 8, height: 8).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
+            Text(text).font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 4)
     }
 }
 
@@ -96,20 +124,13 @@ struct StateLegend: View {
 struct SourceBanner: View {
     @EnvironmentObject private var model: AppModel
 
-    var body: some View {
-        HStack(spacing: 8) {
-            Circle().fill(dotColor).frame(width: 8, height: 8)
-            Text(text).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 4)
-    }
+    var body: some View { BannerLine(color: dotColor, text: text) }
 
     private var dotColor: Color {
-        if case .failed = model.loadState { return .red }
+        if case .failed = model.loadState { return BodyState.fatigued.color }
         guard let s = model.snapshot else { return .gray }
-        if model.source == .sample { return .purple }
-        return s.isLive ? .green : .orange
+        if model.source == .sample { return Theme.accent }
+        return s.isLive ? BodyState.rested.color : BodyState.recovering.color
     }
 
     private var text: String {
@@ -120,20 +141,53 @@ struct SourceBanner: View {
     }
 }
 
-struct MessageCard: View {
+/// An empty or error state: what happened, in words, with room for buttons under it.
+struct MessageCard<Actions: View>: View {
     var symbol: String
     var title: String
     var message: String
+    var tint: Color = Theme.muted
+    @ViewBuilder var actions: Actions
+
+    init(symbol: String, title: String, message: String, tint: Color = Theme.muted, @ViewBuilder actions: () -> Actions = { EmptyView() }) {
+        self.symbol = symbol
+        self.title = title
+        self.message = message
+        self.tint = tint
+        self.actions = actions()
+    }
+
     var body: some View {
         Card {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: symbol).font(.title2).foregroundStyle(.secondary)
+                Image(systemName: symbol).font(.title3.weight(.semibold)).foregroundStyle(tint)
+                    .frame(width: 40, height: 40)
+                    .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(title).font(.headline)
-                    Text(message).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(title).font(.headline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                    Text(message).font(.subheadline).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            actions
         }
+    }
+}
+
+/// Shown while the first load is running.
+struct LoadingCard: View {
+    var text: String
+    var body: some View {
+        Card {
+            HStack(spacing: 12) {
+                ProgressView()
+                Text(text).font(.subheadline).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, 6)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -150,7 +204,7 @@ struct Page<Content: View>: View {
                     .padding(.horizontal, 16)
                     .padding(.bottom, 24)
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Theme.bg)
             .navigationTitle(title)
             .refreshable { await model.refresh() }
         }
