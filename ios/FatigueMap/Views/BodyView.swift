@@ -35,7 +35,7 @@ struct BodyEntry: View {
                                     Text(headline).font(.footnote).foregroundStyle(Theme.muted)
                                         .fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
                                 }
-                                Text("Signals worth checking, not a diagnosis.").font(.caption2).foregroundStyle(Theme.muted)
+                                Text("Signals worth checking, from your own numbers.").font(.caption2).foregroundStyle(Theme.muted)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
                             Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)
