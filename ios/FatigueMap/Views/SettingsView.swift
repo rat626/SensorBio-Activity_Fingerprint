@@ -44,11 +44,12 @@ struct SettingsView: View {
                 Section {
                     Toggle("Direct band (Bluetooth)", isOn: $model.bandEnabled)
                     if model.bandEnabled {
-                        LabeledContent("Status", value: model.band.availability.title)
-                        Text(model.band.availability.detail).font(.footnote).foregroundStyle(.secondary)
+                        NavigationLink { BandView(band: model.band) } label: {
+                            LabeledContent("Pair and status", value: model.band.status)
+                        }
                     }
                 } footer: {
-                    Text("Bluetooth cannot be tested in the iOS Simulator, and this path has not been run against a band.")
+                    Text("Reads the band straight over Bluetooth with the Sensor Bio SDK. Pairing here may take the band off the account the live feed reads: the pairing screen explains this before anything changes. Not yet proven against a band.")
                 }
 
                 Section {

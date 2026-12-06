@@ -34,9 +34,15 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>Fatigue Map uses Bluetooth to read heart rate from your Sensor Bio band when Direct band is switched on.</string>
+	<string>Fatigue Map uses Bluetooth to connect to your Sensor Bio band and read heart rate when Direct band is switched on.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>Fatigue Map uses Bluetooth to connect to your Sensor Bio band.</string>
 	<key>NSCalendarsFullAccessUsageDescription</key>
 	<string>Fatigue Map reads your events to show which ones fall in hours of high predicted sleepiness. It never changes your calendar.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>bluetooth-central</string>
+	</array>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

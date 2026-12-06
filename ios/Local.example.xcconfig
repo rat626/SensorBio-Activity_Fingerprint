@@ -1,0 +1,8 @@
+// Copy this file to Local.xcconfig (same folder) and fill in the two lines.
+// Local.xcconfig is ignored by git.
+//
+// Team id: Xcode > Settings > Accounts > your Apple ID > the 10-character Team ID,
+// or developer.apple.com/account > Membership details.
+FM_DEVELOPMENT_TEAM = ABCDE12345
+// Any identifier only you use.
+FM_BUNDLE_ID = com.yourname.fatiguemap
