@@ -138,6 +138,28 @@ A card on the Now tab opens an assistant that explains the numbers already on sc
 
 When you ask, the phone sends to the Vigil server, which passes it to Groq: your question, the states and predicted sleepiness for the day, the summary sentences on the Now tab, usual sleep times, and (unless you switch it off) the titles and times of today's and tomorrow's events. Not sent: names, emails, age, heart rate or HRV numbers. No key is in the app. The card is hidden while the current state is "No clear state", because the server needs one of the named states.
 
+## Body signals and your patterns
+
+Personal and Both modes only. This is health data about one person, so it is never shown on the Team tab or the board. A card on the Now tab, under "Why", opens the **Body** screen.
+
+The Vigil engine decides every card and writes every sentence; the phone only shows them. They come from `data/signals.json` on the website (field notes in `engine/README.md`, sources in `engine/SOURCES.md`). Nothing is worked out on the phone, and nothing from this screen is sent to the Ask assistant.
+
+- **Body signals.** One card per rule, with a status: "Worth checking", "Nothing to flag", "Still collecting" (with a progress bar) or "Not available". A "Worth checking" card also shows the rule's own "what it may mean" and "what to do". "Why" opens the rule, what it needs, the evidence, the source link and our own choices. The engine's disclaimer and its urgent line are always shown, with a list of what cannot be checked.
+- **Your patterns.** For each state, the person's own usual heart rate and HRV range, or "Still collecting: 16 of 24 hours". The small print says how consistent the ranges are. It is a consistency check, not an accuracy figure: nobody recorded what state a person was really in.
+
+These are signals worth checking, never a diagnosis.
+
+What you see depends on the data source:
+
+| Source | Body screen |
+| --- | --- |
+| Vigil live feed, a stored participant | That participant's cards, labelled as a stored snapshot, not live |
+| Vigil live feed, live band wearer | "Not available for the live wearer yet", with a menu to look at a stored participant instead, labelled as not the live wearer |
+| Sample data | An invented person (`FatigueMap/Resources/sample_signals.json`). The rule and disclaimer text is the engine's fixed wording; every number is made up |
+| My Sensor Bio account, Direct band | "Not available for this source yet" |
+
+If the website does not serve the file, or it has nothing for the person, the screen says "Not available yet" and is not treated as an error.
+
 ## Age
 
 Age changes one rule: the heart rate at which an hour counts as Active without steps (resting + 40% of the way to 208 − 0.7 × age). It is stored on the phone only.
@@ -148,7 +170,7 @@ The model and the rules are a port of the Python in `engine/`. Every constant is
 
 `FatigueMapTests/python_reference.json` holds outputs from the Python engine (`engine.alertness` and `engine.labels`) for made-up inputs: the model's building blocks at many inputs, a 54-hour run with two sleeps through `add_alertness`, and the state rules on a grid of inputs. It contains no participant data. `ScienceTests.swift` asserts the Swift code gives the same numbers. If the engine changes, produce the file again from the engine and re-run the tests.
 
-`AppLogicTests.swift` covers decoding the website's files, the Sensor Bio parsers, the OAuth helpers, the sleep plan, the calendar advice, the age line, the chat request, the SDK token replies, and the mapping from band readings to the app's hourly table. `ModeTests.swift` covers which tabs each mode shows and the team's "heading for a tired stretch" list.
+`AppLogicTests.swift` covers decoding the website's files, the Sensor Bio parsers, the OAuth helpers, the sleep plan, the calendar advice, the age line, the chat request, the SDK token replies, and the mapping from band readings to the app's hourly table. `ModeTests.swift` covers which tabs each mode shows, the team's "heading for a tired stretch" list, and reading `signals.json` and turning each status into its card (using the invented sample only).
 
 Run everything:
 
@@ -162,13 +184,14 @@ One difference from the engine, also stated in the app: the engine gives a state
 
 | Thing | Status |
 | --- | --- |
-| Build and 45 unit tests | Pass (Xcode 27.2), from a fresh clone too |
+| Build and 52 unit tests | Pass (Xcode 27.2), from a fresh clone too |
 | Every tab in each of the three modes, the first-launch chooser, light and dark mode | Seen running on an iPhone 16 simulator (iOS 26.5) |
 | Large text | Now, My day, Calendar, Team, Board and the chooser seen at the "accessibility large" size on the iPhone 16 simulator. The other accessibility sizes and the Settings forms were **not checked** |
 | Live feed | Seen showing a real, recent reading for the live band wearer, and the stored participants under aliases |
 | Sample data | Seen on every tab |
 | Apple Calendar reading and suggestions | Seen in the simulator against test events, after granting access |
 | Ask about my day | One question asked and answered in the simulator with sample data |
+| Body signals and your patterns | Seen in the simulator with the invented sample, with stored participants from the live website's `signals.json`, and following the live wearer. The source link was not tapped. Large text was checked on the sample only |
 | My Sensor Bio account with an API key | **Not run against the real API.** Request building and response parsing are unit-tested against the documented shapes only |
 | OAuth sign-in | **Not run.** No client id or secret was available |
 | Direct band (Bluetooth): registering, pairing, syncing, reading | **Not run.** Compiles against the SDK for iPhone and simulator. Needs a real iPhone and band. In the simulator it is switched off and says so |
@@ -195,4 +218,5 @@ Launch arguments, used for the screenshots:
 | `-agePromptSeen YES` | Skip the first-launch questions (`NO` shows them) |
 | `-ask "question"` | Open the assistant and ask |
 | `-openBand YES` | Show the Direct band screen |
+| `-openBody YES` | Open the Body screen from Now. `-bodyScroll "Your patterns"` starts at that section; `-bodyAlias C` picks a stored participant when following the live wearer |
 | `-seedCalendar YES` | Simulator debug builds only: add "Test:" events to the simulator's calendar |

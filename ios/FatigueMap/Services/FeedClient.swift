@@ -62,6 +62,13 @@ struct FeedClient {
         return body
     }
 
+    /// The engine's body signals and own normal ranges, by alias. Nil when the site does not
+    /// serve the file yet (404) or it cannot be read: the screens then say "not available yet".
+    func signals() async -> SignalsFile? {
+        guard let (data, status) = try? await get("data/signals.json", timeout: 30), status == 200 else { return nil }
+        return SignalsFile.decode(data)
+    }
+
     /// The team board: every person in timeline.json, labelled from people.json.
     func team() async throws -> (TeamBoard, [FeedPerson]) {
         async let t = timeline()

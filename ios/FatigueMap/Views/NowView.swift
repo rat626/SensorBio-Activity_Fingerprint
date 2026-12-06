@@ -52,6 +52,7 @@ struct NowView: View {
             Text("A pattern is a count of past hours, not a prediction. The model is a published group average, not a measurement of one person.")
                 .font(.caption2).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
         }
+        BodyEntry()
         AskEntry()
         Card("Predicted sleepiness") {
             if snap.state == .asleep {
