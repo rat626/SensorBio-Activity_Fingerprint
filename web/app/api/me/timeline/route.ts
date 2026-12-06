@@ -1,7 +1,8 @@
 // GET /api/me/timeline: the signed-in person's own hourly rows, built from their
 // linked band. It can only ever return the caller's data.
 
-import { displayName, handle, HttpError, json, requireUser } from "@/lib/server/account";
+import { parseAge } from "@/lib/age";
+import { displayName, handle, HttpError, json, metaOf, requireUser } from "@/lib/server/account";
 import { accessFor } from "@/lib/server/link";
 import { loadMapFile } from "@/lib/server/mapFile";
 import { LiveError } from "@/lib/server/sensorbio";
@@ -22,7 +23,7 @@ export function GET(req: Request) {
     if (!map) throw new HttpError(500, "map_missing", "The state map could not be loaded.");
     const days = Number(url.searchParams.get("days")) || 4;
     try {
-      const built = await cachedTimeline(access.cacheKey, access.auth, map, days);
+      const built = await cachedTimeline(access.cacheKey, access.auth, map, days, parseAge(metaOf(user).fm_age));
       return json({ name: displayName(user), ...built });
     } catch (e) {
       if (e instanceof LiveError) throw new HttpError(502, e.code, "Sensor Bio could not be read just now. Try again in a minute.");

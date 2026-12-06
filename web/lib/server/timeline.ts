@@ -7,6 +7,7 @@
 // engine would say with the person's own averages.
 
 import { isoWithOffset, ms, sbGet, type SbAuth } from "./sensorbio";
+import { lineForAge } from "../age";
 import { placeReading, type MapFile } from "./place";
 
 const HOUR = 3_600_000;
@@ -34,6 +35,10 @@ export interface BuiltTimeline {
   /** Minutes since the newest heart-rate reading, or null when there is none in range. */
   reading_age_minutes: number | null;
   tz_offset_mins: number;
+  /** The age the Active heart-rate line was worked out with, or null when 25 was assumed. */
+  age: number | null;
+  /** The Active heart-rate line used, bpm, or null when the map has none. */
+  hr_moderate: number | null;
 }
 
 const localDate = (t: number, offset: number) => new Date(t + offset * 60_000).toISOString().slice(0, 10);
@@ -56,7 +61,13 @@ async function biometricsBetween(auth: SbAuth, fromMs: number, toMs: number): Pr
   return all.map((d) => ({ ...d, timestamp: ms(d.timestamp) })).filter((d) => d.timestamp >= fromMs && d.timestamp < toMs);
 }
 
-export async function buildTimeline(auth: SbAuth, map: MapFile, days: number, now = Date.now()): Promise<BuiltTimeline> {
+/**
+ * `age` is the person's own age when they gave one. It moves the heart-rate line for Active
+ * (see lib/age.ts) and changes nothing else.
+ */
+export async function buildTimeline(auth: SbAuth, groupMap: MapFile, days: number, now = Date.now(), age: number | null = null): Promise<BuiltTimeline> {
+  const line = lineForAge(groupMap.hr_moderate, age);
+  const map: MapFile = line == null ? groupMap : { ...groupMap, hr_moderate: line };
   const span = Math.min(Math.max(days, 1), 7);
   // Midnight of the first local day, assuming Central until a reading says otherwise.
   const startDay = localDate(now - (span - 1) * 24 * HOUR, DEFAULT_OFFSET);
@@ -151,6 +162,8 @@ export async function buildTimeline(auth: SbAuth, map: MapFile, days: number, no
     rows,
     reading_age_minutes: newest ? Math.max(0, Math.round((now - newest.timestamp) / 60_000)) : null,
     tz_offset_mins: offset,
+    age,
+    hr_moderate: line == null ? null : Math.round(line * 10) / 10,
   };
 }
 
@@ -159,11 +172,11 @@ export async function buildTimeline(auth: SbAuth, map: MapFile, days: number, no
 const cache = new Map<string, { at: number; value: Promise<BuiltTimeline> }>();
 const CACHE_MS = 120_000;
 
-export function cachedTimeline(cacheKey: string, auth: SbAuth, map: MapFile, days: number): Promise<BuiltTimeline> {
-  const key = `${cacheKey}:${days}`;
+export function cachedTimeline(cacheKey: string, auth: SbAuth, map: MapFile, days: number, age: number | null = null): Promise<BuiltTimeline> {
+  const key = `${cacheKey}:${days}:${age ?? "-"}`;
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < CACHE_MS) return hit.value;
-  const value = buildTimeline(auth, map, days);
+  const value = buildTimeline(auth, map, days, Date.now(), age);
   cache.set(key, { at: Date.now(), value });
   value.catch(() => cache.delete(key));
   if (cache.size > 200) for (const [k, v] of cache) if (Date.now() - v.at > CACHE_MS) cache.delete(k);

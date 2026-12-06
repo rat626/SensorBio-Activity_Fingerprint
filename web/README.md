@@ -90,6 +90,16 @@ These show the circadian fit from the state engine. Each one appears only when t
 - **Colour by body clock** on the Team map and Replay (`components/ColorBy.tsx`): circles take a cyclic colour from each node's `body_clock`, and the ring is labelled from the heart-rate low. The default stays State.
 - **How states are decided** (`components/StateRules.tsx`): the engine's rules in plain words, with sources.
 
+## Age
+
+A person can give their age on My map or Account (`components/AgeField.tsx`, rule in `lib/age.ts`). It changes one thing: the heart rate at which an hour counts as Active without steps.
+
+- **The rule.** Active by heart rate means reaching 40% of heart rate reserve (ACSM position stand, Garber 2011). The reserve needs a maximum heart rate, taken as 208 − 0.7 × age (Tanaka, Monahan and Seals 2001, healthy adults aged 18 to 81). The engine has no ages and builds the sample with age 25 for everyone. A real age moves the line by 0.4 × 0.7 = 0.28 bpm per year, whatever the resting heart rate.
+- **What it does not change.** Predicted sleepiness, the strain test, time awake, missed sleep and the body clock take no age in their published form, and no age adjustment is added without a source.
+- **Where it applies.** A linked band's own hours (`/api/me/timeline`, and that person's row on a team board) are placed with the person's own age. On the sample personal map the age is applied to the sample person's hours as a what-if: a waking hour whose heart rate reaches the new line becomes Active, on the nearest Active circle. A younger age raises the line; hours that were Active by heart rate and no longer reach it are counted and left as they are, because their other state needs the engine. Person pages of the sample team keep age 25. On the sample data the effect is small: at 45, between 0 and 2 hours per person change.
+- **The Live dot** uses the wearer's age from the server setting `LIVE_AGE` (optional; 25 is assumed without it). It is never sent to the browser.
+- **Where it is kept.** Signed in: the account's private record (`fm_age`), saved through `PUT /api/me/age` and read back only by that person. Signed out: this browser (`fm_age` in local storage). It is never put in a page address or a log. Accepted values are whole years from 18 to 100.
+
 ## Calendar: link or file
 
 On My map or a Person page there are two ways to bring a calendar in.

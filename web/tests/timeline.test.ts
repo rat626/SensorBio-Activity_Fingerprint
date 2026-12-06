@@ -87,6 +87,27 @@ describe("buildTimeline", () => {
     expect(headers.every((h) => h.Authorization === "Bearer tok")).toBe(true);
   });
 
+  it("moves only the Active heart-rate line when the person gave an age", async () => {
+    // Heart rate 62 all day. A line of 64 at the assumed age of 25 is 61.2 at 35 (0.28 bpm per year).
+    const withLine = { ...map, hr_moderate: 64 } as MapFile;
+    vi.stubGlobal("fetch", fakeFetch([], []));
+    const assumed = await buildTimeline({ kind: "bearer", token: "tok" }, withLine, 1, NOW);
+    vi.stubGlobal("fetch", fakeFetch([], []));
+    const aged = await buildTimeline({ kind: "bearer", token: "tok" }, withLine, 1, NOW, 35);
+
+    expect(assumed.age).toBeNull();
+    expect(assumed.hr_moderate).toBe(64);
+    expect(aged.age).toBe(35);
+    expect(aged.hr_moderate).toBe(61.2);
+    const waking = aged.rows.filter((r) => r.state !== "asleep");
+    expect(waking.length).toBeGreaterThan(0);
+    expect(waking.every((r) => r.state === "active")).toBe(true);
+    expect(assumed.rows.filter((r) => r.state !== "asleep").some((r) => r.state !== "active")).toBe(true);
+    // Sleep, the sleep-only estimate and the readings themselves do not depend on age.
+    const strip = (rows: typeof aged.rows) => rows.map((r) => ({ t: r.t, hr: r.hr, rmssd: r.rmssd, steps: r.steps, sleep_only_state: r.sleep_only_state, asleep: r.state === "asleep" }));
+    expect(strip(aged.rows)).toEqual(strip(assumed.rows));
+  });
+
   it("returns no rows when the band has nothing", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ data: [] }), { status: 200 })));
     const built = await buildTimeline({ kind: "bearer", token: "tok" }, map, 2, NOW);
