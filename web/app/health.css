@@ -1,0 +1,394 @@
+/* Health-app look (Dec 6, 4:55 PM CT). A visual layer on top of globals.css and product.css,
+   after the patterns of Apple Health and Fitness, WHOOP and Oura: a calm grey-white base,
+   white cards with no borders, big numbers with small grey labels, colour only where it means
+   a state, one type scale with system weights, and plain list rows. No layout rules, wording,
+   routes or anchors change here. Remove the import in app/layout.tsx to go back. */
+
+:root {
+  --bg: #f2f2f7;
+  --surface: #ffffff;
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
+  --line: #e5e5ea;
+  --accent: #0a7aff;
+  --accent-soft: #eaf3ff;
+  --soft: #f5f5f7;
+  --radius: 18px;
+  --shadow: none;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", var(--font-geist-sans), Arial, sans-serif;
+}
+
+body {
+  letter-spacing: -0.005em;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+
+/* Cards: white, rounded, no border or shadow; space does the separating. */
+.panel,
+.kpi,
+.sum-card,
+.hero-stats > div,
+.person-card {
+  border: 0;
+  box-shadow: none;
+}
+.panel {
+  border-radius: 20px;
+  padding: 22px 24px;
+}
+.panel-head h2,
+.panel > h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.lead,
+.sub {
+  color: var(--muted);
+}
+
+/* Small grey labels, big numbers. */
+.eyebrow {
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.01em;
+}
+.kpi {
+  padding: 16px 18px;
+  border-radius: 18px;
+}
+.kpi-label,
+.gauge-title,
+.hero-stats dt {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.kpi-value,
+.gauge-value,
+.hero-stats dd {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.kpi-value small,
+.gauge-value small,
+.hero-stats small {
+  color: var(--muted);
+  font-weight: 600;
+}
+.kpi.is-warn {
+  background: #fff;
+  box-shadow: inset 0 0 0 2px #ffcc66;
+}
+
+/* Sidebar: light, like a Mac app's source list. */
+.sidebar {
+  background: #fbfbfd;
+  color: var(--ink);
+  border-right: 1px solid var(--line);
+}
+.sidebar .brand,
+.brand {
+  color: var(--ink);
+}
+.nav-label {
+  color: #8e8e93;
+  letter-spacing: 0.06em;
+}
+.nav-item {
+  color: #3a3a3c;
+}
+.nav-item:hover {
+  background: rgba(0, 0, 0, 0.04);
+  color: var(--ink);
+}
+.nav-item.is-active {
+  background: #e8e8ed;
+  color: var(--ink);
+}
+.nav-item.is-active .icon {
+  color: var(--accent);
+}
+.sidebar-note {
+  color: #8e8e93;
+}
+.sidebar .btn-ghost {
+  color: var(--ink);
+}
+.sidebar .btn-ghost:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+.mode-seg {
+  background: #e8e8ed;
+}
+.mode-seg button {
+  color: #3a3a3c;
+}
+.mode-seg button:hover {
+  color: var(--ink);
+}
+.mode-seg button.is-active {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+@media (max-width: 860px) {
+  .sidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    background: rgba(251, 251, 253, 0.94);
+    backdrop-filter: saturate(180%) blur(16px);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
+  }
+  .menu-btn {
+    border: 0;
+    background: #e8e8ed;
+    color: var(--ink);
+  }
+  .sidebar.is-menu-open .nav {
+    background: #fbfbfd;
+    box-shadow: 0 18px 30px rgba(0, 0, 0, 0.12);
+  }
+  .sidebar select,
+  .sidebar .mode-select select {
+    background: #fff;
+    color: var(--ink);
+    border-color: var(--line);
+  }
+}
+
+/* Buttons: pill-shaped, system blue for the main action. */
+.btn {
+  border-radius: 999px;
+  border-color: transparent;
+  background: #e8e8ed;
+  color: var(--ink);
+}
+.btn:hover {
+  border-color: transparent;
+  background: #dcdce1;
+}
+.btn-primary,
+.btn-accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: #0066d6;
+}
+.btn-ghost {
+  background: transparent;
+}
+
+/* Hero: the state word big, no coloured stripes. */
+.hero-panel {
+  padding: 26px 28px;
+}
+.hero-panel .state-word {
+  font-size: 2.6rem;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+.hero-panel .avatar-lg {
+  background: #e8e8ed;
+  color: var(--ink);
+}
+.hero-verdict,
+.hero-verdict.is-warn {
+  border-left: 0;
+  padding-left: 0;
+  font-weight: 500;
+  color: #3a3a3c;
+}
+.hero-verdict.is-warn {
+  color: #9a5b00;
+}
+.gauge {
+  background: var(--soft);
+  border-radius: 18px;
+}
+.hero-stats > div {
+  background: var(--soft);
+  border-radius: 16px;
+}
+
+/* What is likely next: a plain card with a small coloured dot instead of a side stripe. */
+.outlook,
+.outlook-warn,
+.outlook-alert {
+  border-left: 0;
+}
+.outlook .eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34c759;
+  margin-right: 7px;
+  vertical-align: 1px;
+}
+.outlook-warn .eyebrow::before {
+  background: #ff9f0a;
+}
+.outlook-alert .eyebrow::before {
+  background: #ff3b30;
+}
+.outlook-lead {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Sample banner: quiet. */
+.sample-banner {
+  background: #fff;
+  border: 0;
+  color: #3a3a3c;
+}
+
+/* Summary cards: the open one is outlined in blue, not filled black. */
+.sum-card {
+  border-radius: 18px;
+  padding: 14px 16px;
+}
+.sum-card:hover {
+  border-color: transparent;
+  box-shadow: 0 0 0 1px #d1d1d6;
+}
+.sum-card.is-open {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.sum-card.is-open .sum-text {
+  color: var(--muted);
+}
+.sum-card.is-warn {
+  background: #fff;
+  border: 0;
+}
+.sum-card.is-warn .sum-text {
+  color: #9a5b00;
+}
+.sum-card.sum-more {
+  background: transparent;
+  border: 0;
+  box-shadow: inset 0 0 0 1px #d1d1d6;
+}
+
+/* Team board: clean list rows with hairlines, softer cells. */
+.board-row {
+  border-radius: 0;
+  border-bottom: 1px solid #f0f0f3;
+  padding: 10px 8px;
+}
+.board-head {
+  border-bottom: 1px solid var(--line);
+  text-transform: none;
+}
+.board-person:hover {
+  background: #f7f7f9;
+}
+.board-cells {
+  gap: 3px;
+}
+.board .cell {
+  border-radius: 6px;
+}
+.cell.is-empty,
+.cell-thin.is-empty {
+  box-shadow: none;
+  background: #f2f2f7;
+}
+.avatar,
+.board .avatar {
+  background: #e8e8ed;
+  color: var(--ink);
+}
+
+/* Fewer loud badges and pills. */
+.badge-live {
+  background: #ff3b30;
+}
+.status-pill {
+  background: #f2f2f7;
+}
+
+/* Inputs and selects. */
+select,
+input[type="text"],
+input[type="email"],
+input[type="url"],
+input[type="number"],
+.input {
+  border-radius: 12px;
+  border-color: #d1d1d6;
+}
+
+/* Board cells and the active menu item. */
+.board-cell {
+  border-radius: 6px;
+}
+.board-cell.is-empty {
+  box-shadow: none;
+  background: #f2f2f7;
+}
+.nav-item.is-active {
+  box-shadow: none;
+}
+
+/* Predicted sleepiness ring in the hero. */
+.sleep-ring {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sleep-ring-arc {
+  stroke: var(--accent);
+}
+.sleep-ring.is-severe .sleep-ring-arc {
+  stroke: #ff3b30;
+}
+.sleep-ring-num {
+  font-size: 19px;
+  font-weight: 700;
+  fill: var(--ink);
+  letter-spacing: -0.02em;
+}
+.sleep-ring-label {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.sleep-ring-label strong {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.sleep-ring-label span {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+@media (max-width: 860px) {
+  .sleep-ring {
+    margin-left: 0;
+  }
+}
+@media (max-width: 600px) {
+  .sleep-ring {
+    display: none;
+  }
+  .hero-stats dt {
+    font-size: 0.7rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

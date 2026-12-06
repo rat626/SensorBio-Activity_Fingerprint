@@ -198,6 +198,10 @@ a React SVG. It uses only data the site already has; no new data file, and no ru
 - **Voice to text** (`lib/speech.ts`): a Speak button on the plan box and on Ask, using the browser's own speech recognition; hidden where the browser has none. Only the text reaches Vigil; in Chrome the audio goes through Google's speech service, and the page says so.
 - Not ported: Gemini (its free tier trains on prompts).
 
+## Health-app look
+
+`app/health.css` (imported last in `app/layout.tsx`) is a visual layer after Apple Health and Fitness, WHOOP and Oura: grey-white base, white cards without borders, big numbers with small grey labels, a light sidebar, pill buttons in system blue, list-style board rows, and a predicted-sleepiness ring in the hero (`components/SleepRing.tsx`, red at 7 or more, hidden on phones). No rule, wording, route or anchor changed. Remove the import to go back to the earlier look.
+
 ## Modes: Personal, Team or Both
 
 A person chooses how they use the site, and the choice reshapes it (`lib/mode.ts`, `lib/modeStore.ts`, `components/Mode.tsx`). It never changes a state, a score or a rule.
