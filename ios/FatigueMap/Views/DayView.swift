@@ -71,7 +71,7 @@ struct DayView: View {
         if let peak, let k = peak.kss {
             HStack(spacing: 8) {
                 Chip(text: "Highest \(Fmt.kss(k)) at \(Fmt.hour(peak.date.hourStart))", color: k >= Science.kssSevere ? BodyState.fatigued.color : Theme.accent, filled: k >= Science.kssSevere)
-                if isRefDay, let f = firstSevere { Chip(text: "Reaches 7 at \(Fmt.time(f.date)) if awake", color: BodyState.recovering.color) }
+                if isRefDay, let f = firstSevere, f.date.hourStart != peak.date.hourStart { Chip(text: "Reaches 7 at \(Fmt.time(f.date)) if awake", color: BodyState.recovering.color) }
                 Spacer(minLength: 0)
             }
             .accessibilityElement(children: .ignore)

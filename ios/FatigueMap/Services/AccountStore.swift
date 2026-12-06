@@ -8,6 +8,7 @@ protocol AccountBackend {
     func putAge(_ age: Int) async throws
     func timeline() async throws -> AccountTimeline
     func board(key: String) async throws -> AccountBoard
+    func samples(key: String) async throws -> [String]
     func linkByEmail() async throws -> AccountLink?
 }
 
@@ -43,12 +44,14 @@ final class AccountStore: ObservableObject {
         didSet {
             guard teamKey != oldValue else { return }
             UserDefaults.standard.set(teamKey, forKey: Self.teamDefault)
-            board = nil; members = []; boardNote = nil
+            board = nil; members = []; samples = []; boardNote = nil
             Task { await loadBoard() }
         }
     }
     @Published private(set) var board: TeamBoard?
     @Published private(set) var members: [AccountBoard.Member] = []
+    /// Aliases of stored participants the owner added to the chosen team. Empty when unknown.
+    @Published private(set) var samples: [String] = []
     @Published private(set) var boardNote: String?
     @Published private(set) var boardLoading = false
     /// True for the invented account used for screenshots (launch argument `-accountSample YES`).
@@ -142,6 +145,7 @@ final class AccountStore: ObservableObject {
         lastAge = nil
         note = nil
         teamKey = nil
+        samples = []
         if model?.feedPerson == Self.feedPersonTag { model?.feedPerson = "live" }
     }
 
@@ -235,10 +239,14 @@ final class AccountStore: ObservableObject {
             members = answer.members
             board = Self.teamBoard(from: answer)
             boardNote = nil
+            // Sample members are an extra: if this fails the board simply has none.
+            let added = (try? await backend.samples(key: key)) ?? []
+            if key == teamKey { samples = added }
         } catch {
             guard key == teamKey else { return }
             board = nil
             members = []
+            samples = []
             boardNote = "This team's board could not be loaded (\(Self.words(error))) Showing the public snapshot instead."
         }
     }
@@ -249,6 +257,31 @@ final class AccountStore: ObservableObject {
         TeamBoard(people: answer.members.filter { !$0.rows.isEmpty }.map {
             TeamPerson(alias: $0.id, label: $0.you ? "\($0.name) (you)" : $0.name, rows: $0.rows)
         }, isSample: false, fetchedAt: fetchedAt)
+    }
+
+    /// The board as shown: members under the name the signed-in person gave them (or their own),
+    /// then the stored participants the owner added, drawn from the public snapshot and marked
+    /// "Sample". Account names win over names kept on this phone. Nothing here is stored.
+    static func shownBoard(members: [AccountBoard.Member], samples: [String], publicPeople: [TeamPerson], teamKey: String,
+                           accountNames: [String: String], local: Nicknames, fetchedAt: Date = Date()) -> TeamBoard {
+        var people: [TeamPerson] = members.filter { !$0.rows.isEmpty }.map { m in
+            let name = AccountNames.memberId(user: m.id, teamKey: teamKey).flatMap { accountNames[$0] } ?? m.name
+            return TeamPerson(alias: m.id, label: m.you ? "\(name) (you)" : name, rows: m.rows)
+        }
+        for alias in samples {
+            guard let p = publicPeople.first(where: { $0.alias == alias }), !p.rows.isEmpty else { continue }
+            let name = AccountNames.sampleId(alias: alias, teamKey: teamKey).flatMap { accountNames[$0] } ?? local.name(for: alias)
+            people.append(TeamPerson(alias: "s:\(alias)", label: (name.map { "\($0) · " } ?? "") + "\(p.label) · Sample", rows: p.rows))
+        }
+        return TeamBoard(people: people, isSample: false, fetchedAt: fetchedAt)
+    }
+
+    /// `shownBoard` for the chosen team, or nil when there is no board to show.
+    func shownBoard(publicTeam: TeamBoard?, local: Nicknames) -> TeamBoard? {
+        guard let board, let key = teamKey else { return nil }
+        let publicPeople = publicTeam?.isSample == false ? publicTeam?.people ?? [] : []
+        return Self.shownBoard(members: members, samples: samples, publicPeople: publicPeople, teamKey: key,
+                               accountNames: info?.nicknames ?? [:], local: local, fetchedAt: board.fetchedAt)
     }
 
     // MARK: Signing out
@@ -300,6 +333,7 @@ struct SampleAccountBackend: AccountBackend {
 
     func putMode(_ mode: AppMode) async throws {}
     func putAge(_ age: Int) async throws {}
+    func samples(key: String) async throws -> [String] { [] }
     func linkByEmail() async throws -> AccountLink? { nil }
 
     func timeline() async throws -> AccountTimeline {

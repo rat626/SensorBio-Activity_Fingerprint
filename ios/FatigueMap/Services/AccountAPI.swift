@@ -46,8 +46,12 @@ struct AccountInfo: Decodable, Equatable {
     var mode: AppMode?
     var teams: [AccountTeam]
     var invites: [AccountTeam]
+    /// Names the signed-in person gave to team members, by id ("s:<alias>@<team id>" for a
+    /// sample member, "u:<user id>@<team id>" for a real one). For this person's eyes only:
+    /// held in memory while signed in, never stored on the phone.
+    var nicknames: [String: String]
 
-    enum Keys: String, CodingKey { case auth, signedIn, name, link, age, mode, teams, invites }
+    enum Keys: String, CodingKey { case auth, signedIn, name, link, age, mode, teams, invites, nicknames }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
@@ -59,6 +63,51 @@ struct AccountInfo: Decodable, Equatable {
         mode = c.lenientString(.mode).flatMap(AppMode.init(rawValue:))
         teams = c.lenientArray(.teams, of: AccountTeam.self).filter { !$0.key.isEmpty }
         invites = c.lenientArray(.invites, of: AccountTeam.self).filter { !$0.key.isEmpty }
+        nicknames = AccountNames.clean((try? c.decode([String: String].self, forKey: .nicknames)) ?? [:])
+    }
+}
+
+/// The website's rules for nickname ids and sample members (web/lib/nicknames.ts).
+enum AccountNames {
+    static let maxLength = 30
+    static let maxSamples = 12
+
+    /// The last 12 hex characters of a team key.
+    static func teamId(of key: String) -> String? {
+        guard let r = key.range(of: "-[a-f0-9]{12}$", options: .regularExpression) else { return nil }
+        return String(key[r].dropFirst())
+    }
+
+    static func sampleId(alias: String, teamKey: String) -> String? { teamId(of: teamKey).map { "s:\(alias)@\($0)" } }
+    static func memberId(user: String, teamKey: String) -> String? { teamId(of: teamKey).map { "u:\(user)@\($0)" } }
+
+    /// Well-formed ids with a non-empty, one-line name of at most `maxLength` characters.
+    static func clean(_ raw: [String: String]) -> [String: String] {
+        var out: [String: String] = [:]
+        for (id, name) in raw {
+            guard id.range(of: "^[su]:[^@]+@[a-f0-9]{12}$", options: .regularExpression) != nil else { continue }
+            let one = name.components(separatedBy: .newlines).joined(separator: " ").trimmingCharacters(in: .whitespaces)
+            let cut = String(one.prefix(maxLength)).trimmingCharacters(in: .whitespaces)
+            if !cut.isEmpty { out[id] = cut }
+        }
+        return out
+    }
+
+    /// Sample aliases a team may hold: well formed, no repeats, at most `maxSamples`.
+    static func samples(_ raw: [String]) -> [String] {
+        var out: [String] = []
+        for a in raw where a.range(of: "^[A-Za-z0-9_-]{1,12}$", options: .regularExpression) != nil && !out.contains(a) { out.append(a) }
+        return Array(out.prefix(maxSamples))
+    }
+}
+
+/// GET /api/teams/<key>: only the part the phone uses, the stored participants the owner added.
+struct AccountTeamDetail: Decodable, Equatable {
+    var samples: [String]
+    enum Keys: String, CodingKey { case samples }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        samples = AccountNames.samples((try? c.decode([String].self, forKey: .samples)) ?? [])
     }
 }
 
@@ -267,6 +316,12 @@ struct AccountClient {
         // A team key is letters, digits and one hyphen (web/lib/server/account.ts KEY_RE); anything else is refused here.
         guard key.range(of: "^[A-Za-z0-9]+-[a-f0-9]{12}$", options: .regularExpression) != nil else { throw AccountError.badReply }
         return try await send(AccountBoard.self, path: "\(Self.teamsPath)/\(key)/board", timeout: 60)
+    }
+
+    /// The aliases of the stored participants the team's owner added to it.
+    func samples(key: String) async throws -> [String] {
+        guard key.range(of: "^[A-Za-z0-9]+-[a-f0-9]{12}$", options: .regularExpression) != nil else { throw AccountError.badReply }
+        return try await send(AccountTeamDetail.self, path: "\(Self.teamsPath)/\(key)").samples
     }
 
     /// The publishable key from the website, if it has the config route. No token is sent.

@@ -202,6 +202,47 @@ final class AccountTests: XCTestCase {
         XCTAssertEqual(board.people.first?.rows.first?.state, .rested)
     }
 
+    @MainActor
+    func testShownBoardAddsSampleMembersAndPutsAccountNamesFirst() throws {
+        let answer = try JSONDecoder().decode(AccountBoard.self, from: Data(#"""
+        {"key": "night-0123456789ab", "name": "Night shift", "members": [
+          {"id": "user_1", "name": "Sam Example", "you": true, "linked": true, "rows": [{"t": "2026-12-06T09:00:00-06:00", "state": "rested"}]},
+          {"id": "user_2", "name": "Pat Example", "you": false, "linked": true, "rows": [{"t": "2026-12-06T09:00:00-06:00", "state": "active"}]}]}
+        """#.utf8))
+        let row = try XCTUnwrap(answer.members.first?.rows.first)
+        let publicPeople = [TeamPerson(alias: "A", label: "Participant A", rows: [row]),
+                            TeamPerson(alias: "B", label: "Participant B", rows: [row]),
+                            TeamPerson(alias: "C", label: "Participant C", rows: [])]
+        var local = Nicknames()
+        local.set("Invented Local", for: "A")
+        local.set("Invented Other", for: "B")
+        let names = ["u:user_2@0123456789ab": "Invented Pat", "s:B@0123456789ab": "Invented Account", "s:A@ffffffffffff": "Wrong team"]
+        let board = AccountStore.shownBoard(members: answer.members, samples: ["A", "B", "C", "Z"], publicPeople: publicPeople,
+                                            teamKey: "night-0123456789ab", accountNames: names, local: local)
+        XCTAssertEqual(board.people.map(\.label), ["Sam Example (you)", "Invented Pat",
+                                                   "Invented Local · Participant A · Sample", "Invented Account · Participant B · Sample"])
+        XCTAssertEqual(board.people.map(\.alias), ["user_1", "user_2", "s:A", "s:B"])
+        // No samples and no names: exactly the members-only board.
+        let plain = AccountStore.shownBoard(members: answer.members, samples: [], publicPeople: publicPeople,
+                                            teamKey: "night-0123456789ab", accountNames: [:], local: Nicknames())
+        XCTAssertEqual(plain.people.map(\.label), AccountStore.teamBoard(from: answer).people.map(\.label))
+    }
+
+    func testAccountNicknamesAndSamplesAreCleanedLikeTheWebsite() throws {
+        XCTAssertEqual(AccountNames.teamId(of: "night-0123456789ab"), "0123456789ab")
+        XCTAssertNil(AccountNames.teamId(of: "night"))
+        XCTAssertEqual(AccountNames.sampleId(alias: "A", teamKey: "night-0123456789ab"), "s:A@0123456789ab")
+        XCTAssertEqual(AccountNames.clean(["s:A@0123456789ab": "  Invented  ", "bad": "x", "u:user_1@0123456789ab": " ", "s:B@0123456789ab": String(repeating: "n", count: 40)]),
+                       ["s:A@0123456789ab": "Invented", "s:B@0123456789ab": String(repeating: "n", count: 30)])
+        XCTAssertEqual(AccountNames.samples(["A", "A", "bad alias", "B"]), ["A", "B"])
+        let info = try JSONDecoder().decode(AccountInfo.self, from: Data(#"{"auth": true, "signedIn": true, "teams": [], "invites": [], "nicknames": {"s:A@0123456789ab": "Invented"}}"#.utf8))
+        XCTAssertEqual(info.nicknames, ["s:A@0123456789ab": "Invented"])
+        let old = try JSONDecoder().decode(AccountInfo.self, from: Data(#"{"auth": true, "signedIn": true, "teams": [], "invites": []}"#.utf8))
+        XCTAssertEqual(old.nicknames, [:])
+        XCTAssertEqual(try JSONDecoder().decode(AccountTeamDetail.self, from: Data(#"{"key": "k", "samples": ["A", "B"]}"#.utf8)).samples, ["A", "B"])
+        XCTAssertEqual(try JSONDecoder().decode(AccountTeamDetail.self, from: Data(#"{"key": "k"}"#.utf8)).samples, [])
+    }
+
     func testABoardIsOnlyAskedForWithAWellFormedTeamKey() async {
         let client = AccountClient(base: "https://fatigue-map-gamma.vercel.app", token: { XCTFail("no request should be made"); return "t" })
         for key in ["", "../account", "abc/def", "abc-XYZ", "abc-0123456789ab/../x"] {
