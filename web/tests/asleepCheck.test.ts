@@ -52,6 +52,12 @@ describe("possibly asleep, for a live reading", () => {
     expect(p.node).toBeNull();
     expect(p.pending_state).toBeUndefined();
     expect(p.possibly_asleep).toEqual({ label: "Possibly asleep", note: "note" });
+    // The live route's own flag is taken as it is, even before signals.json has loaded on the page.
+    const [fromServer] = markPossiblyAsleep([live({ possibly_asleep: { label: "Possibly asleep", note: "from the route" } })], null);
+    expect(fromServer.state).toBe("asleep");
+    expect(fromServer.measured_state).toBe("rested");
+    expect(fromServer.possibly_asleep?.note).toBe("from the route");
+    expect(markPossiblyAsleep([fromServer], spec)[0]).toBe(fromServer); // not marked twice
     const [q] = markPossiblyAsleep([live({ steps: 300 })], spec);
     expect(q.state).toBe("rested");
     expect(q.possibly_asleep).toBeUndefined();

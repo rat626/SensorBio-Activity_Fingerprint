@@ -14,7 +14,7 @@ here is medical advice.
 
 ## Try it in two minutes
 
-No account is needed. The site opens on a sample team: real band data from eight Sensor Bio wearers, recorded
+No account is needed. The site opens on a sample team: real Sensor Bio band data from eight hackathon participants, recorded
 Nov 30 to Dec 5 and shown under aliases (Participant A to H).
 
 1. Open the [team overview](https://fatigue-map-gamma.vercel.app/team). The tiles say how many people are heading

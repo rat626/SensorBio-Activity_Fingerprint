@@ -2,7 +2,7 @@
 //
 // A nickname is kept in the owner's private account record, never in the team, the public
 // data files or the repository. The public sample pages keep "Participant A". Sample members
-// are real hackathon wearers shown under aliases, so the page suggests invented names.
+// are real hackathon participants shown under aliases, so the page suggests invented names.
 
 /** Kept small: the list lives in private account metadata, which has a size limit. */
 export const NICKNAMES_MAX = 40;

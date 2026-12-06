@@ -100,7 +100,7 @@ export default function Shell({ children }: { children: ReactNode }) {
         <div className="sidebar-foot">
           <AccountSlot />
           <p className="sidebar-note">
-            {DATA_SOURCE === "mock" ? "Invented sample data." : `${mode === "personal" ? "Sample data" : "Sample team"}: real Sensor Bio wearers, shown under aliases.`}
+            {DATA_SOURCE === "mock" ? "Invented sample data." : `${mode === "personal" ? "Sample data" : "Sample team"}: real hackathon participants, shown under aliases.`}
           </p>
         </div>
       </aside>

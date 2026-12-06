@@ -62,7 +62,7 @@ export default function TeamsPage() {
     <Link href="/team" className="team-card">
       <span className="status-pill">Sample</span>
       <h3>Sample team</h3>
-      <p className="team-meta">Real band data from Sensor Bio wearers, shown under aliases. Open it to see what a team board looks like.</p>
+      <p className="team-meta">Real band data from hackathon participants, shown under aliases. Open it to see what a team board looks like.</p>
     </Link>
   );
 
