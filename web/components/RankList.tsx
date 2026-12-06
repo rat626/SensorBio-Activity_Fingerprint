@@ -9,7 +9,11 @@ interface Props {
 }
 
 export default function RankList({ map, people, now }: Props) {
-  const ranked = [...now].sort((a, b) => b.hours_fatigued_today - a.hours_fatigued_today || a.alias.localeCompare(b.alias));
+  // Ties, including a day with no Fatigued hours at all, go by how loaded the current state is.
+  const load: Record<string, number> = { fatigued: 0, recovering: 1, active: 2, rested: 3, asleep: 4 };
+  const ranked = [...now].sort(
+    (a, b) => b.hours_fatigued_today - a.hours_fatigued_today || (load[a.state] ?? 5) - (load[b.state] ?? 5) || a.alias.localeCompare(b.alias),
+  );
   const max = Math.max(1, ...ranked.map((p) => p.hours_fatigued_today));
   return (
     <ol className="rank">
