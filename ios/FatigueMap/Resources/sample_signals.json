@@ -1,0 +1,273 @@
+{
+ "as_of": "2026-12-06T19:00:00-06:00",
+ "product": "Vigil",
+ "note": "INVENTED SAMPLE for the app's Sample data mode. The fixed text (rules, disclaimer, urgent, not_available, pattern_method) is the engine's own wording; every number and sentence under people is made up and describes no real person.",
+ "invented": true,
+ "disclaimer": "Vigil is not a medical device and does not diagnose anything. These are signals worth checking, worked out from fixed published rules. A wrist band can misread, and a quiet screen does not mean nothing is wrong.",
+ "urgent": "Chest pain, fainting, severe shortness of breath or a racing heart that will not settle need emergency care now. Do not wait for an app.",
+ "rules": [
+  {
+   "id": "night_hr_up",
+   "title": "Night-time heart rate above your usual",
+   "basis": "own_baseline",
+   "rule": "Average heart rate while asleep is at least 4 bpm above your own baseline on 2 nights in a row. Baseline = the median of all your nights so far.",
+   "needs": "7 nights with heart rate recorded during sleep.",
+   "source": "Alavi et al. 2022, Nature Medicine 28:175-184 (NightSignal).",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8799466",
+   "evidence": "In that study the same rule raised an alert at or before symptoms in 67 of 84 COVID-19 cases (80%), a median of 3 days early. Stress, intense exercise and alcohol were the commonest causes of alerts in people who were not ill.",
+   "may_mean": "Your body is working harder than usual at night. Common reasons are a coming illness, alcohol, a hard workout, stress, poor sleep or travel.",
+   "what_to_do": "Take it easier and watch for symptoms such as fever, sore throat or cough. If you feel unwell, or it lasts several more nights with no clear reason, speak to a clinician.",
+   "our_choices": [
+    "A hard minimum of 7 nights (the paper reports the baseline settles after seven nights for over 80% of people, but sets no minimum).",
+    "Night value = the mean of the hourly heart rates of asleep hours; the paper uses zero-step minutes from midnight to 7 AM.",
+    "Asleep hours from 12:00 to 18:00 are treated as naps and left out."
+   ]
+  },
+  {
+   "id": "sleep_short",
+   "title": "Regularly under 7 hours of sleep",
+   "basis": "population",
+   "rule": "Under 7 hours of sleep on more than half of your last 7 recorded days.",
+   "needs": "3 recorded days of sleep.",
+   "source": "Watson et al. 2015, Sleep 38(6):843-844 (American Academy of Sleep Medicine and Sleep Research Society consensus).",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4434546/",
+   "evidence": "The consensus: adults should sleep 7 or more hours per night on a regular basis. Regularly sleeping less is associated with poorer health, impaired performance, more errors and a greater risk of accidents.",
+   "may_mean": "You are regularly sleeping less than the amount recommended for adults.",
+   "what_to_do": "Try to protect 7 or more hours. If you cannot sleep even with enough time in bed, or you are very sleepy in the day, speak to a clinician.",
+   "our_choices": [
+    "'Regular' is counted as more than half of the last 7 recorded days, with at least 3 days; the consensus gives no count.",
+    "Sleep per day = time from falling asleep to waking, summed over the sessions that ended that day (naps included). This counts brief awakenings as sleep, so it errs towards not raising the card."
+   ]
+  },
+  {
+   "id": "rest_hr_high",
+   "title": "Heart rate above 100 while at rest",
+   "basis": "population",
+   "rule": "Heart rate above 100 bpm for a whole night's average, or for 2 waking hours in a row with fewer than 100 steps each and no workout.",
+   "needs": "One night, or two waking hours in a row, with heart rate recorded.",
+   "source": "American Heart Association, Tachycardia: Fast Heart Rate (reviewed Sep 24, 2024); Mayo Clinic, Heart rate: What's normal?",
+   "source_url": "https://www.heart.org/en/health-topics/arrhythmia/about-arrhythmia/tachycardia--fast-heart-rate",
+   "evidence": "The American Heart Association describes a heart rate of more than 100 beats per minute at rest as too fast. Mayo Clinic gives 60 to 100 as the normal resting range for adults and advises talking with a professional if it is regularly above 100.",
+   "may_mean": "Your heart was beating faster than the normal resting range while you were not moving much. Caffeine, stress, dehydration, a recent workout, illness or a loose band can all do this.",
+   "what_to_do": "Sit quietly for a few minutes and check your pulse by hand. If it is often above 100 at rest, speak to a clinician. If it comes with dizziness, fainting or shortness of breath, get care promptly.",
+   "our_choices": [
+    "'At rest' while awake = fewer than 100 steps in the hour and no detected workout; the sources give no step count.",
+    "2 hours in a row, so that one odd hour is not called regular.",
+    "The card is raised when this happened within the last 24 hours of the person's data; older times are listed as history.",
+    "Hourly averages: a short burst is missed, and an hour with few beats recorded can read high."
+   ]
+  },
+  {
+   "id": "rhythm_uneven",
+   "title": "Uneven beat-to-beat timing",
+   "basis": "population",
+   "rule": "In runs of 64 beats in a row, the beat-to-beat variation (RMSSD divided by the mean interval) is above 0.115 in more than half of a day's runs, with at least 5 runs that day.",
+   "needs": "Raw beat intervals with at least 5 unbroken 64-beat runs in a day. Only the raw export has these.",
+   "source": "Lee, Reyes, McManus, Mathias & Chon 2013, IEEE Trans Biomed Eng 60(1):203-206; Perez et al. 2019, N Engl J Med 381:1909-1917 (Apple Heart Study).",
+   "source_url": "https://biosignal.uconn.edu/wp-content/uploads/sites/2503/2018/09/07_Lee_2013_TBME.pdf",
+   "evidence": "Lee et al. used 64-beat pulse segments and a cut-off of 0.115 for this measure as one of three tests. In the Apple Heart Study 0.52% of 419,297 people got an irregular pulse notification (0.16% of those aged 22 to 40), and 34% of those who then wore an ECG patch had the rhythm confirmed.",
+   "may_mean": "Your pulse timing was more uneven than usual in several readings. Movement, a loose band and harmless extra beats can all cause this.",
+   "what_to_do": "A wrist band cannot tell you what your heart rhythm is. If this keeps appearing, or you feel fluttering, pounding or skipped beats, ask a clinician about an ECG.",
+   "our_choices": [
+    "Only one of the paper's three tests is run (the other two could not be confirmed in enough detail), so this is a coarser screen than the published method.",
+    "At least 5 runs in a day and more than half above the line; the Apple study only says that requiring several irregular readings improves accuracy.",
+    "The band stores beats in short bursts, so long unbroken runs are rare and may be the calmest moments. No card does not mean an even rhythm."
+   ]
+  }
+ ],
+ "not_available": [
+  {
+   "signal": "Breathing pauses in sleep",
+   "reason": "Needs blood oxygen or airflow. The band data has neither, so this cannot be done."
+  },
+  {
+   "signal": "Breathing rate",
+   "reason": "Not in the export or the API. Natarajan et al. 2020 found it the strongest sign of illness on a wearable, so it is the most useful signal we do not have."
+  },
+  {
+   "signal": "Skin temperature shift",
+   "reason": "Only in the raw export, not the live API. The one published wrist or finger threshold (Smarr et al. 2020) is described by its authors as a proof of concept that was not tuned or validated, so no card is raised."
+  },
+  {
+   "signal": "Heart rate variability drop",
+   "reason": "Published work shows it falls with illness (Natarajan et al. 2020) but gives no fixed cut-off. It is shown beside the night-time heart rate card as context and never raises a card by itself."
+  },
+  {
+   "signal": "Low heart rate",
+   "reason": "A sleeping heart rate in the 40s or 50s is normal in fit people (Mayo Clinic) and no published cut-off fits sleep, so no card is raised."
+  }
+ ],
+ "pattern_method": {
+  "labels": "States are the engine's fixed rules (see engine/SOURCES.md), not clusters found by a model.",
+  "range": "The middle 90% of the person's own hours in that state (5th to 95th percentile).",
+  "needs": "24 hours with heart rate in a state.",
+  "check": "Leave one day out: the range is learned on the other days and we count how many of the held-out day's hours fall inside it. This shows how steady the range is. It is not accuracy: nobody recorded what state people were really in.",
+  "by_construction": "About 10% of ordinary hours fall outside a 90% range, so 'outside your usual range' is a note, not a warning."
+ },
+ "people": {
+  "Sample": {
+   "nights": [
+    {
+     "date": "2026-12-03",
+     "sleep_hours": 6.4,
+     "sleep_hr": 55.0,
+     "sleep_rmssd": 77.0
+    },
+    {
+     "date": "2026-12-04",
+     "sleep_hours": 7.5,
+     "sleep_hr": 54.2,
+     "sleep_rmssd": 80.1
+    },
+    {
+     "date": "2026-12-05",
+     "sleep_hours": 6.1,
+     "sleep_hr": 54.9,
+     "sleep_rmssd": 76.4
+    },
+    {
+     "date": "2026-12-06",
+     "sleep_hours": 4.5,
+     "sleep_hr": 56.3,
+     "sleep_rmssd": 71.8
+    }
+   ],
+   "signals": [
+    {
+     "rule": "night_hr_up",
+     "have": 4,
+     "need": 7,
+     "events": [],
+     "status": "collecting",
+     "headline": "Still learning your baseline: 4 of 7 nights.",
+     "detail": "Last night's sleeping heart rate was 56.3 bpm; the median of your 4 nights so far is 55 bpm."
+    },
+    {
+     "rule": "sleep_short",
+     "have": 4,
+     "need": 3,
+     "events": [
+      {
+       "date": "2026-12-03",
+       "value": 6.4
+      },
+      {
+       "date": "2026-12-05",
+       "value": 6.1
+      },
+      {
+       "date": "2026-12-06",
+       "value": 4.5
+      }
+     ],
+     "value": 6.13,
+     "threshold": 7.0,
+     "status": "flag",
+     "headline": "Under 7 hours on 3 of your last 4 recorded days (average 6.13 h)."
+    },
+    {
+     "rule": "rest_hr_high",
+     "have": 72,
+     "need": 2,
+     "threshold": 100.0,
+     "events": [],
+     "status": "clear",
+     "headline": "No recent stretch above 100 bpm at rest."
+    },
+    {
+     "rule": "rhythm_uneven",
+     "need": 5,
+     "threshold": 0.115,
+     "events": [],
+     "have": 0,
+     "status": "unavailable",
+     "headline": "Beat timing is not in this data, so this cannot be checked."
+    }
+   ],
+   "patterns": {
+    "status": "ready",
+    "headline": "Learned 2 of your states from 72 hours of wear.",
+    "states": [
+     {
+      "state": "asleep",
+      "label": "Your normal sleeping",
+      "hours": 25,
+      "need": 24,
+      "ready": true,
+      "hr": {
+       "low": 51.8,
+       "median": 54.6,
+       "high": 57.9,
+       "n": 25
+      },
+      "rmssd": {
+       "low": 66.0,
+       "median": 78.2,
+       "high": 90.5,
+       "n": 25
+      },
+      "holdout_hr": {
+       "days": 3,
+       "hours": 25,
+       "inside": 22,
+       "share": 0.88
+      }
+     },
+     {
+      "state": "rested",
+      "label": "Your normal resting",
+      "hours": 31,
+      "need": 24,
+      "ready": true,
+      "hr": {
+       "low": 62.4,
+       "median": 70.1,
+       "high": 79.0,
+       "n": 31
+      },
+      "rmssd": {
+       "low": 52.3,
+       "median": 61.0,
+       "high": 68.8,
+       "n": 31
+      },
+      "holdout_hr": {
+       "days": 3,
+       "hours": 31,
+       "inside": 27,
+       "share": 0.87
+      }
+     },
+     {
+      "state": "active",
+      "label": "Your normal active",
+      "hours": 6,
+      "need": 24,
+      "ready": false
+     },
+     {
+      "state": "recovering",
+      "label": "Your normal recovering",
+      "hours": 9,
+      "need": 24,
+      "ready": false
+     },
+     {
+      "state": "fatigued",
+      "label": "Your normal fatigued",
+      "hours": 1,
+      "need": 24,
+      "ready": false
+     }
+    ],
+    "latest": {
+     "t": "2026-12-06T19:00:00-06:00",
+     "state": "rested",
+     "hr": 70.9,
+     "status": "inside",
+     "text": "Heart rate 70.9 bpm is inside your normal resting range (62.4 to 79 bpm)."
+    }
+   }
+  }
+ }
+}

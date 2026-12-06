@@ -73,6 +73,12 @@ final class AppModel: ObservableObject {
     @Published private(set) var groupModerateHR: Double?
     @Published private(set) var loadState: LoadState = .idle
     @Published private(set) var teamError: String?
+    /// The engine's signals file (or the invented sample), once a load has finished.
+    @Published private(set) var signalsFile: SignalsFile?
+    @Published private(set) var signalsLoaded = false
+    private var signalsFetchedAt: Date?
+    /// The alias the personal screens are following, when the source has one.
+    @Published private(set) var followedAlias: String?
     @Published private(set) var lastLoaded: Date?
     /// The clock the screens read, refreshed every 20 s so ages keep counting.
     @Published private(set) var now: Date
@@ -128,6 +134,8 @@ final class AppModel: ObservableObject {
 
     private func sourceChanged() {
         snapshot = nil
+        followedAlias = nil
+        if signalsFile?.invented == true { signalsFile = nil; signalsLoaded = false }
         loadState = .idle
         Task { await sensorBio.reset(); await refresh() }
     }
@@ -153,8 +161,13 @@ final class AppModel: ObservableObject {
                 snap = SampleData.snapshot(now: now, age: age, sleepNeed: sleepNeed)
                 team = SampleData.teamBoard(now: now, age: age, sleepNeed: sleepNeed)
                 teamError = nil
+                signalsFile = SampleSignals.load()
+                signalsLoaded = true
+                signalsFetchedAt = nil
+                followedAlias = SampleSignals.alias
             case .feed:
                 await loadTeamIfNeeded()
+                await loadSignalsIfNeeded()
                 snap = try await loadFeed(now: now)
             case .sensorBio:
                 await loadTeamIfNeeded()
@@ -173,6 +186,28 @@ final class AppModel: ObservableObject {
     }
 
     private var feedClient: FeedClient { FeedClient(base: feedBase) }
+
+    /// The label for an alias in the stored snapshot: "Participant A". Never a real name.
+    func label(forAlias alias: String) -> String {
+        team?.people.first { $0.alias == alias }?.label ?? (alias.count <= 2 ? "Participant \(alias)" : alias)
+    }
+
+    /// What the Body screen shows for the person being followed.
+    var bodyContent: BodyContent {
+        BodyContent.resolve(file: signalsFile, loaded: signalsLoaded, alias: followedAlias, source: source,
+                            live: source == .feed && feedPerson == "live" && snapshot?.isLive == true)
+    }
+
+    /// signals.json from the website. Fetched once, then every 10 minutes; a missing file is
+    /// tried again after a minute, because the site may not have been redeployed yet.
+    private func loadSignalsIfNeeded() async {
+        let age = signalsFetchedAt.map { Date().timeIntervalSince($0) }
+        if let age, signalsFile?.invented == false, age < 600 { return }
+        if let age, signalsFile == nil, age < 60 { return }
+        signalsFile = await feedClient.signals()
+        signalsLoaded = true
+        signalsFetchedAt = Date()
+    }
 
     /// The team board and the public snapshot. Fetched once, then every 10 minutes.
     private func loadTeamIfNeeded() async {
@@ -200,6 +235,7 @@ final class AppModel: ObservableObject {
                 let reading = LiveReading(time: t, hr: p.hr, rmssd: p.rmssd,
                                           rmssdTime: p.rmssdAgeMinutes.map { now.addingTimeInterval(-$0 * 60) },
                                           steps: p.steps, hoursAwake: p.hoursAwake)
+                followedAlias = p.alias
                 seenLive[t.hourStart] = p.state
                 seenLive = seenLive.filter { now.timeIntervalSince($0.key) < 48 * 3600 }
                 let rows = seenLive.keys.sorted().map { HourRow(start: $0, state: seenLive[$0] ?? .unknown, basis: .engine) }
@@ -212,6 +248,7 @@ final class AppModel: ObservableObject {
                 // No live reading: show the first person of the public snapshot instead, and say so.
                 let why = (error as? LocalizedError)?.errorDescription ?? "No live reading."
                 guard let first = team?.people.first(where: { !$0.rows.isEmpty }), !(team?.isSample ?? true) else { throw error }
+                followedAlias = first.alias
                 var snap = participantSnapshot(first)
                 snap.notes.insert("No live band reading right now (\(why)) Showing \(first.label) from the public snapshot instead.", at: 0)
                 return snap
@@ -220,6 +257,7 @@ final class AppModel: ObservableObject {
         guard let person = team?.people.first(where: { $0.alias == feedPerson }), !person.rows.isEmpty else {
             throw SourceError.badResponse(teamError ?? "\(feedPerson) is not in the public snapshot.")
         }
+        followedAlias = person.alias
         return participantSnapshot(person)
     }
 

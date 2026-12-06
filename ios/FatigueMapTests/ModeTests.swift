@@ -138,3 +138,128 @@ final class ModeTests: XCTestCase {
         XCTAssertTrue(list.allSatisfy { item in board.people.contains { $0.label == item.label } })
     }
 }
+
+/// Body signals and own normal ranges. Everything here uses the invented sample bundled
+/// with the app, or JSON typed into the test; no participant data.
+final class SignalsTests: XCTestCase {
+
+    private func sample() throws -> SignalsFile { try XCTUnwrap(SampleSignals.load(bundle: Bundle(for: AppModel.self))) }
+
+    func testInventedSampleDecodes() throws {
+        let file = try sample()
+        XCTAssertTrue(file.invented)
+        XCTAssertEqual(Array(file.people.keys), [SampleSignals.alias])
+        XCTAssertEqual(file.rules.map(\.id), ["night_hr_up", "sleep_short", "rest_hr_high", "rhythm_uneven"])
+        XCTAssertNotNil(file.asOf)
+        XCTAssertEqual(file.disclaimer?.hasPrefix("Vigil is not a medical device"), true)
+        XCTAssertNotNil(file.urgent)
+        XCTAssertEqual(file.notAvailable.count, 5)
+        XCTAssertNotNil(file.patternMethod?.check)
+        XCTAssertNotNil(file.patternMethod?.byConstruction)
+        let rule = try XCTUnwrap(file.rule("sleep_short"))
+        XCTAssertEqual(rule.title, "Regularly under 7 hours of sleep")
+        XCTAssertEqual(rule.sourceURL?.hasPrefix("https://"), true)
+        XCTAssertFalse(rule.ourChoices.isEmpty)
+    }
+
+    func testStatusBecomesTheRightCard() throws {
+        let file = try sample()
+        let person = try XCTUnwrap(file.people[SampleSignals.alias])
+        let cards = SignalCard.cards(for: person, in: file)
+        XCTAssertEqual(cards.map(\.status), [.collecting, .flag, .clear, .unavailable])
+        XCTAssertEqual(cards.map(\.status.label), ["Still collecting", "Worth checking", "Nothing to flag", "Not available"])
+
+        // Collecting: the engine's headline, plus have/need progress.
+        XCTAssertEqual(cards[0].headline, "Still learning your baseline: 4 of 7 nights.")
+        XCTAssertEqual(cards[0].progress, "4 of 7")
+        XCTAssertEqual(try XCTUnwrap(cards[0].progressShare), 4.0 / 7.0, accuracy: 1e-9)
+        XCTAssertNil(cards[0].mayMean)
+
+        // Flag: the rule's own "may mean" and "what to do", word for word.
+        let rule = try XCTUnwrap(file.rule("sleep_short"))
+        XCTAssertEqual(cards[1].title, rule.title)
+        XCTAssertEqual(cards[1].mayMean, rule.mayMean)
+        XCTAssertEqual(cards[1].whatToDo, rule.whatToDo)
+        XCTAssertNil(cards[1].progress)
+
+        // Clear and unavailable: no "may mean", no "what to do", no progress.
+        for card in cards[2...] {
+            XCTAssertNil(card.mayMean)
+            XCTAssertNil(card.whatToDo)
+            XCTAssertNil(card.progress)
+        }
+        XCTAssertEqual(SignalCard.summary(cards), "1 worth checking · 1 nothing to flag · 1 still collecting · 1 not available")
+    }
+
+    func testAnUnknownStatusIsNeverAFlagOrAnAllClear() {
+        XCTAssertEqual(SignalStatus(raw: "FLAG"), .flag)
+        XCTAssertEqual(SignalStatus(raw: "something new"), .unavailable)
+        XCTAssertEqual(SignalStatus(raw: nil), .unavailable)
+    }
+
+    func testPatternsReadyRangesAndStillCollecting() throws {
+        let patterns = try XCTUnwrap(try sample().people[SampleSignals.alias]?.patterns)
+        XCTAssertEqual(patterns.headline, "Learned 2 of your states from 72 hours of wear.")
+        XCTAssertEqual(patterns.latestText, "Heart rate 70.9 bpm is inside your normal resting range (62.4 to 79 bpm).")
+        XCTAssertEqual(patterns.states.map(\.ready), [true, true, false, false, false])
+        XCTAssertEqual(SignalFmt.range(patterns.states[0].hr, unit: "bpm"), "51.8 to 57.9 bpm, median 54.6")
+        XCTAssertEqual(SignalFmt.range(patterns.states[1].rmssd, unit: "ms"), "52.3 to 68.8 ms, median 61")
+        XCTAssertNil(SignalFmt.range(patterns.states[2].hr, unit: "bpm"))
+        XCTAssertEqual(SignalFmt.collecting(patterns.states[2]), "Still collecting: 6 of 24 hours")
+    }
+
+    func testDecodingToleratesMissingAndOddFields() throws {
+        XCTAssertNil(SignalsFile.decode(Data("not json".utf8)))
+        let empty = try XCTUnwrap(SignalsFile.decode(Data("{}".utf8)))
+        XCTAssertTrue(empty.people.isEmpty && empty.rules.isEmpty && empty.notAvailable.isEmpty)
+        XCTAssertFalse(empty.invented)
+
+        let odd = #"""
+        {"as_of": 5, "rules": [{"id": "r1", "title": "T", "our_choices": "not a list"}, "junk", {"title": "no id"}],
+         "not_available": [{"signal": "S"}, 7],
+         "people": {"X": {"signals": [{"rule": "r1", "status": "collecting", "have": "3", "need": 0}, {"rule": "gone", "status": 9}, 4],
+                          "patterns": {"states": [{"state": "rested", "ready": "yes", "hours": 2}], "latest": "none"}},
+                    "Y": "junk"}}
+        """#
+        let file = try XCTUnwrap(SignalsFile.decode(Data(odd.utf8)))
+        XCTAssertNil(file.asOf)
+        XCTAssertEqual(file.rules.count, 2)
+        XCTAssertEqual(file.notAvailable.map(\.signal), ["S"])
+        XCTAssertEqual(Array(file.people.keys), ["X"])
+        let cards = SignalCard.cards(for: try XCTUnwrap(file.people["X"]), in: file)
+        XCTAssertEqual(cards.count, 2)
+        XCTAssertEqual(cards[0].title, "T")
+        XCTAssertNil(cards[0].progress)                 // need of 0: no progress shown
+        XCTAssertEqual(cards[1].title, "Signal")        // rule not in rules[]
+        XCTAssertEqual(cards[1].status, .unavailable)
+        let state = try XCTUnwrap(file.people["X"]?.patterns?.states.first)
+        XCTAssertFalse(state.ready)
+        XCTAssertEqual(SignalFmt.collecting(state), "Still collecting")
+        XCTAssertNil(file.people["X"]?.patterns?.latestText)
+    }
+
+    func testWhatTheBodyScreenShowsForEachSource() throws {
+        let file = try sample()
+        XCTAssertEqual(BodyContent.resolve(file: nil, loaded: false, alias: "A", source: .feed), .loading)
+        XCTAssertEqual(BodyContent.resolve(file: nil, loaded: true, alias: "A", source: .feed), .notAvailable)     // 404
+        XCTAssertEqual(BodyContent.resolve(file: file, loaded: true, alias: "Live", source: .feed), .noPerson(file))
+        XCTAssertEqual(BodyContent.resolve(file: file, loaded: true, alias: nil, source: .feed), .noPerson(file))
+        // Following the live band wearer, who is not in the stored snapshot: said plainly, not an error.
+        XCTAssertEqual(BodyContent.resolve(file: file, loaded: true, alias: "Live", source: .feed, live: true), .liveWearer(file))
+        XCTAssertTrue(BodyContent.liveWearerText.contains("not available for the live band wearer yet"))
+        XCTAssertEqual(BodyContent.resolve(file: file, loaded: true, alias: SampleSignals.alias, source: .sensorBio), .unsupportedSource)
+        XCTAssertEqual(BodyContent.resolve(file: file, loaded: true, alias: SampleSignals.alias, source: .band), .unsupportedSource)
+        guard case .ready(_, let person) = BodyContent.resolve(file: file, loaded: true, alias: SampleSignals.alias, source: .sample) else {
+            return XCTFail("the sample person should be ready")
+        }
+        XCTAssertEqual(person.signals.count, 4)
+        XCTAssertTrue(BodyContent.unsupportedText.contains("Vigil engine"))
+    }
+
+    func testTheAppsOwnWordingNeverSaysDiagnosisAsAFindingOrAccuracy() {
+        for status in [SignalStatus.flag, .clear, .collecting, .unavailable] {
+            XCTAssertFalse(status.label.lowercased().contains("diagnos"))
+        }
+        XCTAssertFalse(BodyContent.unsupportedText.lowercased().contains("accuracy"))
+    }
+}
