@@ -258,6 +258,23 @@ final class ModeTests: XCTestCase {
         XCTAssertNotNil(words(nil))
     }
 
+    func testNowCardLeadsWithTheSleepinessVerdictFromSevenUpAndTheBodyStateSecond() {
+        // Invented numbers. The website's rule (heroVerdict): not Asleep, not Fatigued, predicted sleepiness 7 or more.
+        let lead = TiredLead.make(state: .rested, kss: 7.4, hoursAwake: 18.2)
+        XCTAssertEqual(TiredLead.headline, "Likely tired")
+        XCTAssertEqual(lead?.second, "Rested by heart readings")
+        XCTAssertEqual(lead?.sentence, "Rested by heart readings, but predicted sleepiness is severe: 7.4 of 9 after 18 h awake. Treat this as tired, not rested.")
+        XCTAssertEqual(TiredLead.make(state: .recovering, kss: 7.0, hoursAwake: nil)?.sentence,
+                       "Recovering by heart readings, but predicted sleepiness is severe: 7.0 of 9. Treat this as tired, not rested.")
+        XCTAssertEqual(TiredLead.make(state: .active, kss: 8.1, hoursAwake: 0)?.second, "Active by heart readings")
+        // Under 7 the body state leads, and a number just under the line is never rounded up to it.
+        XCTAssertNil(TiredLead.make(state: .rested, kss: 6.99, hoursAwake: 18))
+        XCTAssertNil(TiredLead.make(state: .rested, kss: nil, hoursAwake: 18))
+        // Fatigued already says tired and Asleep is not scored: both lead as themselves.
+        XCTAssertNil(TiredLead.make(state: .fatigued, kss: 8, hoursAwake: 20))
+        XCTAssertNil(TiredLead.make(state: .asleep, kss: 8, hoursAwake: nil))
+    }
+
     func testPossiblyAsleepLiveReadingIsNeverCountedAsRecoveringOrFatigued() throws {
         let rule = try XCTUnwrap(SignalsFile.decode(Data(#"""
         {"rules": [], "people": {}, "possibly_asleep": {"label": "Possibly asleep", "note": "n", "rule": "r",
@@ -275,6 +292,24 @@ final class ModeTests: XCTestCase {
         XCTAssertEqual(marked.bandState, .recovering)
         XCTAssertEqual(marked.rows.map(\.state), [.rested, .unknown])
         XCTAssertFalse(marked.rows.contains { $0.state == .recovering || $0.state == .fatigued })
+        // The website's own answer on the live route is preferred, with its words as returned.
+        let now = try JSONDecoder().decode(FeedNow.self, from: Data(#"""
+        {"people":[{"alias":"live","label":"Live band","state":"fatigued","live":true,"possibly_asleep":{"label":"Possibly asleep","note":"Invented note."}}]}
+        """#.utf8))
+        let words = try XCTUnwrap(now.people.first?.possiblyAsleep)
+        XCTAssertEqual(now.people.first?.state, .fatigued)
+        var awake = live; awake.reading?.steps = 900; awake.state = .fatigued
+        let said = awake.markingPossiblyAsleep(saidByWebsite: words)
+        XCTAssertTrue(said.possiblyAsleep)
+        XCTAssertEqual(said.state, .unknown)
+        XCTAssertEqual(said.bandState, .fatigued)
+        XCTAssertEqual(said.asleepWords?.note, "Invented note.")
+        XCTAssertEqual(said.ifAwakeLine, "If awake: Fatigued")
+        XCTAssertNil(awake.ifAwakeLine)
+        let group = try JSONDecoder().decode(PossiblyAsleep.self, from: Data(#"{"label":"Possibly asleep","note":"n","basis":"group"}"#.utf8))
+        XCTAssertEqual(group.basis, "group")
+        XCTAssertNil(words.basis)
+        XCTAssertEqual(awake.markingPossiblyAsleep(saidByWebsite: nil), awake)
         // Not met (steps), a stored hour, or no rule: unchanged.
         var moving = live; moving.reading?.steps = 40
         XCTAssertEqual(moving.markingPossiblyAsleep(rule, alias: nil, calendar: cal), moving)

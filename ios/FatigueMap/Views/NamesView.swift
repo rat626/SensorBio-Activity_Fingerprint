@@ -20,7 +20,7 @@ struct NamesView: View {
                         NameRow(person: person)
                     }
                 } header: { Text("Stored participants") } footer: {
-                    Text("A name is shown on the Team and Board screens in front of the alias, for example \"Your name · Participant A\", so it stays clear the person is a stored participant. Up to \(Nicknames.maxLength) characters. Names stay on this phone: they are not sent to the website or to the assistant. Use invented names for sample participants: they are real hackathon wearers shown under aliases.")
+                    Text("A name is shown on the Team and Board screens in front of the alias, for example \"Your name · Participant A\", so it stays clear the person is a stored participant. Up to \(Nicknames.maxLength) characters. Names stay on this phone: they are not sent to the website or to the assistant. Use invented names for sample participants: they are real hackathon participants shown under aliases.")
                 }
                 if !model.nicknames.isEmpty {
                     Section {

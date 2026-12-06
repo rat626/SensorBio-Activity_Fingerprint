@@ -72,7 +72,7 @@ struct SettingsView: View {
                             Text("Sample data").tag(true)
                         }
                     } header: { Text("Data") } footer: {
-                        Text("The website's public snapshot shows real band wearers under aliases. It is stored, not live. Sample data is invented.")
+                        Text("The website's public snapshot is real hackathon participants, shown under aliases. It is stored, not live. Sample data is invented.")
                     }
                 }
 
