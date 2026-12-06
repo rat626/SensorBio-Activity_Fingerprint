@@ -30,7 +30,8 @@ struct SleepHabits: Equatable {
             let x = hours.reduce(0) { $0 + cos($1 / 24 * 2 * .pi) }
             let y = hours.reduce(0) { $0 + sin($1 / 24 * 2 * .pi) }
             let mean = atan2(y, x) / (2 * .pi) * 24
-            return (mean + 24).truncatingRemainder(dividingBy: 24)
+            // rounded to the nearest 5 minutes: a usual time is not known more finely than that
+            return ((mean + 24).truncatingRemainder(dividingBy: 24) * 12).rounded() / 12
         }
         return SleepHabits(bedHour: circularMean(main.map { clock($0.start) }),
                            wakeHour: circularMean(main.map { clock($0.end) }),
