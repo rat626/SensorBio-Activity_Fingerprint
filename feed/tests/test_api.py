@@ -6,7 +6,7 @@ from feed.aliases import AliasTable
 from feed.api_client import ApiError, SensorBioClient
 from feed.api_source import (
     build_from_api, local_dates, ms_to_ts, parse_activities, parse_biometrics, parse_last_upload, parse_sleep,
-    parse_step_details, parse_users,
+    parse_step_details, parse_users, fill_missing_hours,
 )
 from feed.live import ParticipantNotFound, live_reading, measure_latency, resolve_participant, verdict
 from feed.schema import COLUMNS, to_output, validate
@@ -191,3 +191,14 @@ def test_latency_snapshot_only_and_verdicts(client):
     report = measure_latency(client, LIVE_ID, watch_minutes=0, log=lambda _: None, clock=lambda: NOW)
     assert report["new_readings_seen"] == 0 and report["verdict"].startswith("live")
     assert verdict(20).startswith("near-live") and verdict(90).startswith("too slow") and "snapshot" in verdict(None)
+
+
+def test_missing_step_bucket_counts_as_zero_but_a_missing_day_stays_unknown():
+    body = fixture("step_details_today")
+    for metric in body["metrics"]:
+        metric["timeseries"] = [p for p in metric["timeseries"] if "T11:" not in p["time"]]
+    steps = fill_missing_hours(parse_step_details(body, TZ), "2026-12-05", TZ)
+    assert len(steps) == 24
+    assert steps[steps["ts"] == pd.Timestamp("2026-12-05 11:00", tz=TZ)]["steps"].item() == 0
+    assert steps[steps["ts"] == pd.Timestamp("2026-12-05 09:00", tz=TZ)]["steps"].item() == 3100
+    assert fill_missing_hours(parse_step_details(None, TZ), "2026-12-05", TZ).empty
