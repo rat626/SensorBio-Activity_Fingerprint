@@ -12,6 +12,9 @@ struct NowView: View {
                 switch model.loadState {
                 case .failed(let message):
                     MessageCard(symbol: "exclamationmark.triangle", title: "No reading to show", message: message)
+                    if model.source != .feed {
+                        Button("Use the live feed") { model.source = .feed }.buttonStyle(.borderedProminent)
+                    }
                     Button("Try sample data") { model.source = .sample }.buttonStyle(.bordered)
                 default:
                     ProgressView("Loading…").padding(.top, 60)

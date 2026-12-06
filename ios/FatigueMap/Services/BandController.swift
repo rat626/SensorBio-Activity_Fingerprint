@@ -106,6 +106,7 @@ final class BandController: ObservableObject {
         switch await sensorBio.hydrateSession() {
         case .signedIn: signedIn = true
         case .needsRegistration: signedIn = false
+        @unknown default: signedIn = false
         }
     }
 
@@ -150,6 +151,7 @@ final class BandController: ObservableObject {
         case .awaitingConfirmation(let d): return .pressButton(d.name)
         case .paired(let d): return .paired(d.name)
         case .failed(let why): return .failed(Self.message(why))
+        @unknown default: return .failed("The band reported a pairing step this app does not know.")
         }
     }
 
@@ -161,6 +163,7 @@ final class BandController: ObservableObject {
         case .connectionLost: return "The connection dropped while pairing. Try again."
         case .notConfirmed: return "The button on the band was not pressed in time. Nothing was changed. Try again."
         case .deviceUnavailable: return "That band is not available. It may be connected to another phone or app."
+        @unknown default: return "Pairing failed."
         }
     }
 
@@ -183,6 +186,8 @@ final class BandController: ObservableObject {
             case .failure(let errorCode):
                 signedIn = false
                 problem = "Sensor Bio did not register this phone (\(errorCode))."
+            @unknown default:
+                problem = "Sensor Bio gave an answer this app does not know."
             }
         } catch let e as SDKTokenError {
             if case .notSetUp = e { tokenRouteEnabled = false }
