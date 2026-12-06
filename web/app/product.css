@@ -3233,3 +3233,30 @@ h3 {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- The first-visit question as one slim row ---------- */
+
+.mode-ask.mode-ask-slim {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+  padding: 10px 14px;
+  max-width: none;
+  margin-bottom: 14px;
+}
+
+.mode-ask-q {
+  font-size: 0.92rem;
+}
+
+.mode-ask-q span {
+  color: var(--muted);
+}
+
+.mode-ask-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
