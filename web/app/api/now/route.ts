@@ -5,6 +5,8 @@
 //   SENSORBIO_API_KEY  organization API key
 //   LIVE_PARTICIPANT   the wearer's name as the dashboard shows it (or email / id)
 //   LIVE_ALIAS         label shown on the site, default "Live"
+//   LIVE_TEAM          optional. "auto" adds up to 8 more live rows: every other member whose band
+//                      uploaded in the last 60 minutes, as "Live 2", "Live 3", ... (no names).
 //   LIVE_AGE           the wearer's age in years (optional). Moves the heart-rate line for
 //                      Active; without it the engine's assumed age of 25 is used.
 //
@@ -18,7 +20,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
-import { fetchLiveReading, isoWithOffset, LiveError, resolveParticipant } from "../../../lib/server/sensorbio";
+import { fetchLiveReading, isoWithOffset, LiveError, recentUploaders, resolveParticipant, type LiveReading } from "../../../lib/server/sensorbio";
 import { lineForAge, parseAge } from "../../../lib/age";
 import { asleepFlag, possiblyAsleep, type PossiblyAsleepSpec } from "../../../lib/asleepCheck";
 import { placeReading, type MapFile } from "../../../lib/server/place";
@@ -88,39 +90,63 @@ export async function GET(req: Request) {
     // The age and the line it gives stay on the server: the answer is public and the line would give the age away.
     const age = parseAge(process.env.LIVE_AGE);
     const line = lineForAge(map.hr_moderate, age);
-    const placed = placeReading(line == null ? map : { ...map, hr_moderate: line }, { hr: reading.hr, rmssd: reading.rmssd, steps: reading.steps, hours_awake: reading.hours_awake });
-    if (!placed) return fail(500, "placement_failed", "The reading could not be placed on the map.");
-
     const alias = (process.env.LIVE_ALIAS ?? "Live").trim() || "Live";
-    // The band reports a sleep only after it ends, so this reading can count as awake while the wearer sleeps.
-    // The rule and its words are the engine's (signals.json). "state" stays the placement by the heart numbers.
-    const maybeAsleep = possiblyAsleep({ alias, t: reading.t, hr: reading.hr, steps: reading.steps }, spec) && spec ? asleepFlag(alias, spec) : undefined;
+    const follow = participant.toLowerCase() === "auto" ? "auto" : "pinned";
+    const personFor = (r: LiveReading, a: string, f: string, wearer = true) => {
+      // LIVE_AGE is the main wearer's age only.
+      const p = placeReading(line == null || !wearer ? map : { ...map, hr_moderate: line }, { hr: r.hr, rmssd: r.rmssd, steps: r.steps, hours_awake: r.hours_awake });
+      if (!p) return null;
+      // The band reports a sleep only after it ends, so this reading can count as awake while the wearer sleeps.
+      // The rule and its words are the engine's (signals.json). "state" stays the placement by the heart numbers.
+      const maybeAsleep = possiblyAsleep({ alias: a, t: r.t, hr: r.hr, steps: r.steps }, spec) && spec ? asleepFlag(a, spec) : undefined;
+      return {
+        alias: a,
+        label: a,
+        node: p.node,
+        state: p.state,
+        ...(maybeAsleep ? { possibly_asleep: maybeAsleep } : {}),
+        hours_fatigued_today: null,
+        live: true,
+        // "auto" follows whichever band uploaded most recently, so the wearer can change. Says nothing about who.
+        follow: f,
+        reading_age_minutes: r.reading_age_minutes,
+        t: r.t,
+        hr: r.hr,
+        rmssd: r.rmssd,
+        rmssd_age_minutes: r.rmssd_age_minutes,
+        steps: r.steps,
+        hours_awake: r.hours_awake,
+        sleep_hours: r.sleep_hours,
+        effective_awake: r.effective_awake,
+        last_upload_age_minutes: r.last_upload_age_minutes,
+        placement: { method: p.method, features_used: p.features_used, distance: Math.round(p.distance * 100) / 100 },
+      };
+    };
+    const main = personFor(reading, alias, follow);
+    if (!main) return fail(500, "placement_failed", "The reading could not be placed on the map.");
+
+    // Optional extra live rows (LIVE_TEAM=auto). Any failure here leaves the main wearer untouched.
+    const extra: NonNullable<ReturnType<typeof personFor>>[] = [];
+    if ((process.env.LIVE_TEAM ?? "").trim().toLowerCase() === "auto") {
+      try {
+        const ids = (await recentUploaders(key, 60, 9, now)).filter((id) => id !== userId).slice(0, 8);
+        const readings = await Promise.all(ids.map((id) => fetchLiveReading(key, id, now).catch(() => null)));
+        let n = 2;
+        for (const r of readings) {
+          if (!r || r.hr === null) continue;
+          const p = personFor(r, `${alias} ${n}`, "auto", false);
+          if (p) {
+            extra.push(p);
+            n++;
+          }
+        }
+      } catch {
+        /* keep the main wearer only */
+      }
+    }
     const body = {
       as_of: isoWithOffset(now, reading.tz_offset_mins),
-      people: [
-        {
-          alias,
-          label: alias,
-          node: placed.node,
-          state: placed.state,
-          ...(maybeAsleep ? { possibly_asleep: maybeAsleep } : {}),
-          hours_fatigued_today: null,
-          live: true,
-          // "auto" follows whichever band uploaded most recently, so the wearer can change. Says nothing about who.
-          follow: participant.toLowerCase() === "auto" ? "auto" : "pinned",
-          reading_age_minutes: reading.reading_age_minutes,
-          t: reading.t,
-          hr: reading.hr,
-          rmssd: reading.rmssd,
-          rmssd_age_minutes: reading.rmssd_age_minutes,
-          steps: reading.steps,
-          hours_awake: reading.hours_awake,
-          sleep_hours: reading.sleep_hours,
-          effective_awake: reading.effective_awake,
-          last_upload_age_minutes: reading.last_upload_age_minutes,
-          placement: { method: placed.method, features_used: placed.features_used, distance: Math.round(placed.distance * 100) / 100 },
-        },
-      ],
+      people: [main, ...extra],
     };
     cached = { at: now, body };
     return NextResponse.json(body, { headers: { "Cache-Control": "no-store", "X-Live-Cache": "miss" } });

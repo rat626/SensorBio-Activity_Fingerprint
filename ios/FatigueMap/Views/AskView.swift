@@ -63,10 +63,10 @@ struct AskView: View {
     @State private var log: [Exchange] = []
     @State private var modelName: String?
     @AppStorage("chatIncludeEvents") private var includeEvents = true
+    @AppStorage("chatReadAloud") private var readAloud = true
+    @StateObject private var reader = AnswerReader()
     @FocusState private var focused: Bool
     @StateObject private var voice = VoiceInput()
-    @StateObject private var speaker = AnswerVoice()
-    @AppStorage("chatSpeakAnswers") private var speakAnswers = true
     /// What was typed before the microphone was switched on; spoken words are added after it.
     @State private var typedBeforeVoice = ""
 
@@ -124,13 +124,6 @@ struct AskView: View {
                                     .background(Theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                                 if let a = x.answer {
                                     Text(a).font(.body).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
-                                    Button {
-                                        if speaker.speaking { speaker.stop() } else { speaker.speak(a) }
-                                    } label: {
-                                        Label(speaker.speaking ? "Stop reading" : "Read aloud", systemImage: speaker.speaking ? "stop.fill" : "speaker.wave.2.fill")
-                                            .font(.footnote.weight(.medium))
-                                    }
-                                    .buttonStyle(.bordered)
                                 } else if let p = x.problem {
                                     Label(p, systemImage: "exclamationmark.triangle").font(.subheadline).foregroundStyle(.red)
                                         .fixedSize(horizontal: false, vertical: true)
@@ -140,8 +133,6 @@ struct AskView: View {
                             }
                             .id(x.id)
                         }
-
-                        Toggle("Say the answer out loud, kept brief", isOn: $speakAnswers).font(.footnote)
 
                         if log.isEmpty {
                             ForEach(ideas, id: \.self) { q in
@@ -153,6 +144,8 @@ struct AskView: View {
                         if !advice.isEmpty {
                             Toggle("Include calendar event titles and times", isOn: $includeEvents).font(.footnote)
                         }
+                        Toggle("Read answers aloud", isOn: $readAloud).font(.footnote)
+                            .onChange(of: readAloud) { _, on in if !on { reader.stop() } }
                         Text(disclosure).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(16)
@@ -173,8 +166,7 @@ struct AskView: View {
                         .onSubmit { Task { await ask(text) } }
                         .onChange(of: text) { _, new in if new.count > ChatLimits.question { text = String(new.prefix(ChatLimits.question)) } }
                     Button {
-                        speaker.stop()
-                        if !voice.listening { typedBeforeVoice = text }
+                        if !voice.listening { typedBeforeVoice = text; reader.stop() }
                         voice.toggle()
                     } label: {
                         Label(VoiceInput.label(listening: voice.listening), systemImage: VoiceInput.symbol(listening: voice.listening))
@@ -193,7 +185,7 @@ struct AskView: View {
                     guard voice.listening || !spoken.isEmpty else { return }
                     text = VoiceInput.joined(typed: typedBeforeVoice, spoken: spoken)
                 }
-                .onDisappear { voice.stop(); speaker.stop() }
+                .onDisappear { voice.stop(); reader.stop() }
                 .padding(.horizontal, 16).padding(.vertical, 10)
                 .background(.bar)
             }
@@ -221,15 +213,14 @@ struct AskView: View {
         }
         busy = true
         text = ""
-        speaker.stop()
         let history = ChatContextBuilder.history(log.map { ($0.question, $0.answer) })
         log.append(Exchange(question: q))
         let index = log.count - 1
         do {
-            let answer = try await FatigueMapChat(base: model.feedBase).ask(ChatRequest(question: speakAnswers ? AnswerVoice.briefly(q) : q, context: context, history: history))
-            let words = AnswerVoice.plain(answer.answer)
-            log[index].answer = words
-            if speakAnswers { speaker.speak(words) }
+            let answer = try await FatigueMapChat(base: model.feedBase).ask(ChatRequest(question: q, context: context, history: history))
+            let said = AnswerReader.plain(answer.answer)
+            log[index].answer = said
+            if readAloud { reader.speak(said) }
             modelName = answer.model
         } catch {
             log[index].problem = (error as? ChatError)?.errorDescription ?? ChatError.unreachable.errorDescription
@@ -238,6 +229,33 @@ struct AskView: View {
     }
 }
 
+
+// MARK: - Reading the answer aloud
+
+/// Reads the assistant's answer aloud with the phone's own voice (AVSpeechSynthesizer, on the device).
+@MainActor
+final class AnswerReader: ObservableObject {
+    private let synth = AVSpeechSynthesizer()
+
+    /// The model sometimes marks words with Markdown; the app shows and reads plain text.
+    nonisolated static func plain(_ text: String) -> String {
+        text.replacingOccurrences(of: "**", with: "").replacingOccurrences(of: "__", with: "")
+    }
+
+    func speak(_ text: String) {
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .spokenAudio, options: .duckOthers)
+        try? session.setActive(true)
+        if synth.isSpeaking { synth.stopSpeaking(at: .immediate) }
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate
+        synth.speak(utterance)
+    }
+
+    func stop() {
+        if synth.isSpeaking { synth.stopSpeaking(at: .immediate) }
+    }
+}
 
 // MARK: - Voice to text
 
@@ -381,66 +399,5 @@ final class VoiceInput: ObservableObject {
         await withCheckedContinuation { done in
             AVAudioApplication.requestRecordPermission { granted in done.resume(returning: granted ? .allowed : .denied) }
         }
-    }
-}
-
-
-// MARK: - The answer, said out loud
-
-/// Reads the assistant's answer aloud with the iPhone's own voice. The words are the answer the
-/// AI model on Groq wrote; the voice is made on the phone. With it switched on, the question asks
-/// for a short answer that names the time.
-@MainActor
-final class AnswerVoice: NSObject, ObservableObject, AVSpeechSynthesizerDelegate {
-    @Published private(set) var speaking = false
-    private let synth = AVSpeechSynthesizer()
-
-    nonisolated static let briefNote = " Answer briefly, in one or two short sentences, and name the clock time."
-
-    /// The question as sent when the answer will be spoken: the person's words plus a request to keep it short.
-    nonisolated static func briefly(_ question: String) -> String {
-        String(question.prefix(max(0, ChatLimits.question - briefNote.count))) + briefNote
-    }
-
-    /// The answer without formatting marks, for the screen and the voice.
-    nonisolated static func plain(_ answer: String) -> String {
-        var out = answer.replacingOccurrences(of: "**", with: "").replacingOccurrences(of: "__", with: "").replacingOccurrences(of: "`", with: "")
-        out = out.split(separator: "\n", omittingEmptySubsequences: false).map { line -> String in
-            var l = String(line)
-            while l.hasPrefix("#") { l.removeFirst() }
-            if l.hasPrefix("* ") || l.hasPrefix("- ") { l.removeFirst(2) }
-            return l.trimmingCharacters(in: .whitespaces)
-        }.joined(separator: "\n")
-        return out.trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    override init() {
-        super.init()
-        synth.delegate = self
-    }
-
-    func speak(_ words: String) {
-        stop()
-        guard !words.isEmpty else { return }
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .spokenAudio, options: .duckOthers)
-        try? session.setActive(true)
-        let utterance = AVSpeechUtterance(string: words)
-        utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
-        speaking = true
-        synth.speak(utterance)
-    }
-
-    func stop() {
-        if synth.isSpeaking { synth.stopSpeaking(at: .immediate) }
-        speaking = false
-    }
-
-    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        Task { @MainActor in self.speaking = false }
-    }
-
-    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        Task { @MainActor in self.speaking = false }
     }
 }

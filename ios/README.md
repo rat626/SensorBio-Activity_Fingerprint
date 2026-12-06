@@ -290,7 +290,7 @@ The card "Around the clock" leads My day (Personal and Both modes): a 24-hour cl
 
 The Ask box has a Speak button. Tap it to start, tap Stop to finish; the words fill the text field as they are heard and nothing is sent until the person presses Ask. It uses Apple's Speech framework, with recognition kept on the phone whenever the iPhone supports it (`requiresOnDeviceRecognition`), so the audio does not leave the device then. If Speech Recognition or the microphone is switched off for Vigil, or no recogniser or microphone is available, the box says so in one plain sentence and typing still works. Vigil stores no audio.
 
-**The answer, out loud.** With "Say the answer out loud, kept brief" on (the default), the question is sent with a request for one or two short sentences that name the clock time, and the answer the AI model on Groq wrote is read aloud by the iPhone's own voice. Each answer also has a Read aloud button. The voice is made on the phone; Groq writes the words.
+**The answer, out loud.** With "Read answers aloud" on (the default), the answer the AI model on Groq wrote is read aloud by the iPhone's own voice. The website asks the model for a short answer that starts with the best clock time. The voice is made on the phone; Groq writes the words.
 
 ## A Fatigued reading under the 15.84 hour line
 
@@ -320,7 +320,7 @@ One difference from the engine, also stated in the app: the engine gives a state
 
 | Thing | Status |
 | --- | --- |
-| Build and 97 unit tests | Pass (Xcode 27.2), from a fresh clone too |
+| Build and 96 unit tests | Pass (Xcode 27.2), from a fresh clone too |
 | One answer per screen | Now, My day, Calendar, Body, Team and Settings seen on the iPhone 16 simulator in light mode with the answer visible without scrolling (Body and Settings scroll for their later rows). Now also seen in dark mode. The Why sheet, a Body card's detail, "About these signals" and the Hour board were opened by launch argument; Why, the Body row and a Body card were also tapped. **Not tapped**: the Calendar and My day rows on Now, the ratings sheet, Your patterns, tapping an event open, the info lines, the Age and Sleep pages |
 | Possibly asleep, first check | Seen in the simulator with a **real live reading** (0 steps, heart rate 61, 5:50 AM) and the repo's newest `signals.json`, served through a local stand-in for the website because the deployed site was not yet serving the two new blocks. Also seen with sample data (`-possiblyAsleepDemo YES`). Against the deployed site it has **not** been seen. The rule and decoding are unit-tested |
 | Sign-in: signed out | Seen in the simulator: the app starts, reads the publishable key from the website, shows "Sign in or create account", and every other screen is unchanged |

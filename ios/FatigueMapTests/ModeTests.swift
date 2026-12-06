@@ -903,13 +903,4 @@ final class SignalsTests: XCTestCase {
         XCTAssertEqual(small.now, full.now)
         XCTAssertTrue(small.events.isEmpty)
     }
-
-    func testTheSpokenAnswerIsAskedToBeBriefAndReadWithoutFormattingMarks() {
-        let q = AnswerVoice.briefly("When should I study?")
-        XCTAssertTrue(q.hasPrefix("When should I study?"))
-        XCTAssertTrue(q.contains("briefly") && q.contains("clock time"))
-        XCTAssertLessThanOrEqual(AnswerVoice.briefly(String(repeating: "a", count: 900)).count, ChatLimits.question)
-        XCTAssertEqual(AnswerVoice.plain("Move the **Problem set** to 5:30 PM."), "Move the Problem set to 5:30 PM.")
-        XCTAssertEqual(AnswerVoice.plain("## Plan\n- Gym at 4 PM\n* Study at `9 PM`"), "Plan\nGym at 4 PM\nStudy at 9 PM")
-    }
 }
