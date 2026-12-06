@@ -99,7 +99,7 @@ export default function TeamPage() {
           <span className="kpi-note">Now or within 3 hours</span>
         </div>
         <div className="kpi">
-          <span className="kpi-label">Strained now</span>
+          <span className="kpi-label">Recovering or Fatigued now</span>
           <span className="kpi-value">
             {strained}
             <small> of {nowPeople.length}</small>
@@ -192,7 +192,7 @@ export default function TeamPage() {
                   steps and hours awake. Hours that look alike share a circle. A bigger circle holds more hours.
                 </li>
                 <li>
-                  <strong>The colour is the state</strong> of those hours: Rested, Active, Recovering (strained: low HRV with a raised heart rate) or
+                  <strong>The colour is the state</strong> of those hours: Rested, Active, Recovering (low HRV with a raised heart rate) or
                   Fatigued.
                 </li>
                 <li>
@@ -219,7 +219,7 @@ export default function TeamPage() {
             <h2>Hours in Fatigued today</h2>
             <p className="sub">
               {nowPeople.every((p) => p.hours_fatigued_today === 0)
-                ? "Nobody has spent an hour in Fatigued today. People who are strained right now are listed first."
+                ? "Nobody has spent an hour in Fatigued today. People who are Recovering right now are listed first."
                 : `${fatigued} of ${nowPeople.length} people are in Fatigued right now.`}
             </p>
             <RankList map={map} people={people} now={nowPeople} />

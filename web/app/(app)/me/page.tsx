@@ -1,5 +1,6 @@
 "use client";
 
+import { possiblyAsleep } from "@/lib/asleepCheck";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import AgeField from "@/components/AgeField";
@@ -132,6 +133,10 @@ export default function MePage() {
     const m = mine.data;
     const last = m.rows[m.rows.length - 1];
     const fresh = m.reading_age_minutes != null && m.reading_age_minutes <= 20;
+    // The band reports a sleep only after it ends, so a fresh reading that looks like sleep is called possibly asleep.
+    // Group numbers are used: the engine has no sleeping range for a linked band.
+    const asleepSpec = signals?.possibly_asleep;
+    const maybeAsleep = fresh && possiblyAsleep({ alias: "", t: last.t, hr: last.hr, steps: last.steps }, asleepSpec) && asleepSpec ? { label: asleepSpec.label, note: asleepSpec.note } : undefined;
     return (
       <PersonView
         key="mine"
@@ -143,7 +148,7 @@ export default function MePage() {
         rows={m.rows}
         usual={myUsual}
         group={Object.values(data.timeline)}
-        current={{ state: last.state, live: fresh, reading_age_minutes: m.reading_age_minutes }}
+        current={{ state: maybeAsleep ? "asleep" : last.state, live: fresh, reading_age_minutes: m.reading_age_minutes, possibly_asleep: maybeAsleep }}
         asOfDay={dayOf(m.as_of)}
         scaledBy="group"
         sample={false}
@@ -229,6 +234,7 @@ export default function MePage() {
   return (
     <PersonView
       key={alias}
+      checkAlias={alias}
       map={data.map}
       mode="me"
       name="You"

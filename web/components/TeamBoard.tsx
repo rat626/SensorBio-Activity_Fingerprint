@@ -3,7 +3,8 @@
 import Link from "next/link";
 import type { MapData, NowPerson, Person, Timeline, TimelineRow } from "@/lib/types";
 import { dotText, personLabel, stateDef } from "@/lib/states";
-import { headsUp, headsUpText, HORIZON_HOURS, isStaleAge, sleepyOutlook, type SleepyOutlook } from "@/lib/outlook";
+import { attentionRank, headsUp, headsUpText, HORIZON_HOURS, isStaleAge, sleepyOutlook, type SleepyOutlook } from "@/lib/outlook";
+import { sleepSummary } from "@/lib/insights";
 import { dayOf, hourLabel, hourOf } from "@/lib/time";
 
 // How much load a state means, heaviest first. Used to sort the board and the ranked list.
@@ -36,7 +37,7 @@ export function readBoard(timeline: Timeline, now: NowPerson[]): Map<string, Boa
       const old = isStale(p);
       const flag = h && (!old || h.kind === "now") ? headsUpText(h, HORIZON_HOURS, old) : null;
       // A live reading is newer than the rows, so the model is not carried forward from them.
-      const outlook = p.live ? null : sleepyOutlook(rows, p.state, p.reading_age_minutes, p.live);
+      const outlook = p.live ? null : sleepyOutlook(rows, p.state, p.reading_age_minutes, p.live, sleepSummary(rows)?.bedHour ?? null);
       return [p.alias, { flag, outlook, stale: old }] as const;
     }),
   );
@@ -66,7 +67,7 @@ export default function TeamBoard({ map, people, timeline, now, day, nowHour, na
   const flags = new Map(now.map((p) => [p.alias, read.get(p.alias)?.flag ?? null] as const));
   // Soonest expected severe sleepiness first, then by how loaded the current state is.
   const byLoad = sortByLoad(now);
-  const rows = nowHour != null ? [...byLoad].sort((a, b) => (read.get(a.alias)?.outlook?.rank ?? 85) - (read.get(b.alias)?.outlook?.rank ?? 85)) : byLoad;
+  const rows = nowHour != null ? [...byLoad].sort((a, b) => attentionRank(read.get(a.alias)?.outlook, STATE_LOAD[a.state] ?? 5) - attentionRank(read.get(b.alias)?.outlook, STATE_LOAD[b.state] ?? 5)) : byLoad;
   const flagged = rows.filter((p) => flags.get(p.alias));
 
   return (
@@ -127,27 +128,55 @@ export default function TeamBoard({ map, people, timeline, now, day, nowHour, na
                     key={h}
                     className={`board-cell${state ? "" : " is-empty"}${h === nowHour ? " is-now" : ""}${r?.workout ? " is-workout" : ""}`}
                     style={state ? { background: stateDef(map, state).color } : undefined}
-                    title={`${name}, ${hourLabel(h)}: ${state ? stateDef(map, state).label : "no reading"}${r?.workout ? ", workout" : ""}`}
+                    title={`${name}, ${hourLabel(h)}: ${state ? (p.live && h === nowHour && p.possibly_asleep ? p.possibly_asleep.label : stateDef(map, state).label) : "no reading"}${r?.workout ? ", workout" : ""}`}
                   />
                 );
               })}
             </span>
             <span className="board-state" role="cell">
-              <span className="swatch" style={{ background: current.color }} />
-              <span>
-                <strong>{current.label}</strong>
-                {flag ? (
-                  <small className="board-flag" title={flag.why}>
-                    {flag.flag}
-                  </small>
-                ) : outlook ? (
-                  <small className={`board-outlook is-${outlook.tone}`} title="When predicted sleepiness reaches 7 of 9 if they stay awake. From a group-average model, not a measurement.">
-                    {outlook.words}
-                  </small>
-                ) : (
-                  stale && <small className="board-outlook is-muted">Old reading</small>
-                )}
-              </span>
+              {stale && outlook ? (
+                // An old reading leads with when it was taken. The body state then comes second.
+                <>
+                  <span className="swatch swatch-old" title="No reading for more than 90 minutes" />
+                  <span>
+                    <strong title={outlook.likelyTired ? "Predicted sleepiness was 7 of 9 or more at that reading. The band has not synced since." : "The band has not synced since."}>{outlook.words}</strong>
+                    <small className="board-outlook is-muted">
+                      <span className="swatch swatch-mini" style={{ background: current.color }} />
+                      {current.label} by heart readings then
+                    </small>
+                  </span>
+                </>
+              ) : p.possibly_asleep ? (
+                // A live reading that looks like sleep: the band reports a sleep only after it ends.
+                <>
+                  <span className="swatch" style={{ background: current.color }} />
+                  <span>
+                    <strong>{p.possibly_asleep.label}</strong>
+                    <small className="board-outlook is-muted" title={p.possibly_asleep.note}>
+                      Hours awake not reliable for this reading
+                    </small>
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span className="swatch" style={{ background: current.color }} />
+                  <span>
+                    <strong>{current.label}</strong>
+                    {flag ? (
+                      <small className="board-flag" title={flag.why}>
+                        {flag.flag}
+                      </small>
+                    ) : outlook?.words ? (
+                      <small
+                        className={`board-outlook is-${outlook.tone}`}
+                        title="If they stay awake, predicted sleepiness reaches 7 of 9 at about this time, which is more than 2 hours before their usual bedtime. From a group-average model, not a measurement."
+                      >
+                        {outlook.words}
+                      </small>
+                    ) : null}
+                  </span>
+                </>
+              )}
             </span>
             <span className="board-hours" role="cell">
               <strong>{p.hours_fatigued_today}</strong> h

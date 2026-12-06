@@ -8,11 +8,12 @@ const h1 = (x: number) => (Math.round(x * 10) / 10).toLocaleString("en-US");
  * Time awake plus last night's missed sleep, on a bar with the 15.84 hour mark from
  * Van Dongen et al. 2003. This is the same sum the Fatigued rule uses.
  */
-export default function WakeGauge({ clock, at }: { clock: WakeClock | null; at?: string | null }) {
+export default function WakeGauge({ clock, at, unsure }: { clock: WakeClock | null; at?: string | null; /** Why this number cannot be trusted for the newest reading; greys the gauge. */ unsure?: string }) {
+  const cls = unsure ? "gauge is-unsure" : "gauge";
   const title = at ? `Time awake at ${at}` : "Time awake";
   if (!clock) {
     return (
-      <div className="gauge">
+      <div className={cls} title={unsure}>
         <p className="gauge-title">{title}</p>
         <p className="gauge-empty">No full night of sleep was recorded in the last day, so time awake is unknown.</p>
       </div>
@@ -23,7 +24,7 @@ export default function WakeGauge({ clock, at }: { clock: WakeClock | null; at?:
   const past = clock.effective >= CRITICAL_WAKE_HOURS;
   const left = CRITICAL_WAKE_HOURS - clock.effective;
   return (
-    <div className="gauge">
+    <div className={cls} title={unsure}>
       <p className="gauge-title">{title}</p>
       <p className="gauge-value">
         {clock.asleep ? (

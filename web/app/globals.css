@@ -1298,7 +1298,7 @@ select {
 
 .board-row {
   display: grid;
-  grid-template-columns: 170px minmax(0, 1fr) 150px 70px;
+  grid-template-columns: 170px minmax(0, 1fr) 190px 70px;
   gap: 14px;
   align-items: center;
   padding: 7px 8px;

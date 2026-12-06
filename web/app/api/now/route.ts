@@ -87,6 +87,8 @@ export async function GET(req: Request) {
           state: placed.state,
           hours_fatigued_today: null,
           live: true,
+          // "auto" follows whichever band uploaded most recently, so the wearer can change. Says nothing about who.
+          follow: participant.toLowerCase() === "auto" ? "auto" : "pinned",
           reading_age_minutes: reading.reading_age_minutes,
           t: reading.t,
           hr: reading.hr,

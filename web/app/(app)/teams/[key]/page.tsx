@@ -285,12 +285,12 @@ export default function TeamPage() {
           <span className="kpi-note">In the next few hours</span>
         </div>
         <div className="kpi">
-          <span className="kpi-label">Strained now</span>
+          <span className="kpi-label">Recovering or Fatigued now</span>
           <span className="kpi-value">
             {board ? strained : "–"}
             <small> of {seen}</small>
           </span>
-          <span className="kpi-note">Recovering or Fatigued</span>
+          <span className="kpi-note">Low HRV with a raised heart rate</span>
         </div>
         <div className="kpi">
           <span className="kpi-label">Asleep now</span>

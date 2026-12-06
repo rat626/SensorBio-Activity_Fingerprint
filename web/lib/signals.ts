@@ -8,6 +8,7 @@
 
 import { useEffect, useState } from "react";
 import { DATA_BASE } from "./config";
+import type { PossiblyAsleepSpec } from "./asleepCheck";
 import type { StateKey, TimelineRow } from "./types";
 
 export type SignalStatus = "flag" | "clear" | "collecting" | "unavailable";
@@ -99,9 +100,31 @@ export interface SelfRatingSpec {
   close_points: number;
 }
 
+/** One row of the first check: stretches awake that ended in recorded sleep, and how many the model was close on. */
+export interface OnsetCount {
+  periods: number;
+  close: number;
+  close_plain_rule: number;
+  median_gap_hours?: number | null;
+}
+
+/** The engine's first check of predicted sleepiness against recorded sleep. Never called validation or accuracy. */
+export interface OnsetCheck {
+  all?: OnsetCount;
+  nights?: OnsetCount;
+  by_person?: Record<string, OnsetCount>;
+  window_hours: number;
+  sentence: string;
+  comparison?: string;
+  method: string;
+  caveat: string;
+}
+
 export interface SignalsData {
   as_of: string;
   self_rating?: SelfRatingSpec;
+  onset_check?: OnsetCheck;
+  possibly_asleep?: PossiblyAsleepSpec;
   product?: string;
   disclaimer: string;
   urgent: string;

@@ -230,7 +230,7 @@ export default function StateMap({ map, placements, order, onSelect, focus, trai
               style={{ transform: `translate(${x}px, ${y}px)`, transition: animate ? undefined : "none" }}
               role={onSelect ? "link" : undefined}
               tabIndex={onSelect ? 0 : undefined}
-              aria-label={`${p.label ?? `Participant ${p.alias}`}, ${stateDef(map, p.state).label}${p.live ? ", live" : ""}`}
+              aria-label={`${p.label ?? `Participant ${p.alias}`}, ${p.possibly_asleep?.label ?? stateDef(map, p.state).label}${p.live ? ", live" : ""}`}
               onClick={onSelect ? () => onSelect(p.alias) : undefined}
               onKeyDown={onSelect ? (e) => (e.key === "Enter" || e.key === " ") && onSelect(p.alias) : undefined}
             >

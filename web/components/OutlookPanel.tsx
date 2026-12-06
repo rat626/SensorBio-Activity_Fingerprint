@@ -1,3 +1,4 @@
+import FirstCheck from "@/components/FirstCheck";
 import { HORIZON_HOURS, LIKELY_SHARE, type OutlookText } from "@/lib/outlook";
 
 interface Props {
@@ -9,12 +10,14 @@ interface Props {
   /** The sentence about the hardest hours of the day. */
   worst: string | null;
   hasRisk: boolean;
+  /** Sample person whose own count is added to the first check of the sleepiness model. */
+  checkAlias?: string;
 }
 
 const TONE: Record<OutlookText["verdict"], string> = { asleep: "calm", clear: "calm", likely: "warn", soon: "warn", now: "alert", stale: "muted" };
 
 /** The first thing on a person's page: what is likely next, what to do about it, and the numbers behind it. */
-export default function OutlookPanel({ me, name, outlook, calendar, worst, hasRisk }: Props) {
+export default function OutlookPanel({ me, name, outlook, calendar, worst, hasRisk, checkAlias }: Props) {
   return (
     <section className={`panel outlook outlook-${TONE[outlook.verdict]}`} aria-label="What is likely next">
       <p className="eyebrow">{outlook.verdict === "stale" ? "Last seen" : "What is likely next"}{me ? "" : ` · ${name}`}</p>
@@ -65,6 +68,7 @@ export default function OutlookPanel({ me, name, outlook, calendar, worst, hasRi
           morning, afternoon, evening and night are our own settings, not published numbers.
           </p>
         )}
+        {hasRisk && outlook.verdict !== "asleep" && <FirstCheck alias={checkAlias} who={me ? "you" : name} />}
       </details>
     </section>
   );

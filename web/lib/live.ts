@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { markPossiblyAsleep } from "./asleepCheck";
 import { LIVE_ENABLED, LIVE_POLL_MS, LIVE_URL } from "./config";
+import { useSignals } from "./signals";
 import type { NowData, NowPerson } from "./types";
 
 export type LiveStatus = "off" | "connecting" | "live" | "fallback";
@@ -107,6 +109,8 @@ export function useLive(snapshot: NowData | null): LiveState {
   const [failures, setFailures] = useState(0);
   const [tried, setTried] = useState(false);
   const [tick, setTick] = useState(0);
+  // The engine's "possibly asleep" rule, for live readings only (the band reports a sleep after it ends).
+  const asleepSpec = useSignals()?.possibly_asleep;
 
   useEffect(() => {
     if (!LIVE_ENABLED) return;
@@ -142,13 +146,16 @@ export function useLive(snapshot: NowData | null): LiveState {
     if (!tried) return { status: "connecting" as const, people: snapshotOnly, live: [] };
     if (!reading || failures >= 2 || reading.people.length === 0) return { status: "fallback" as const, people: snapshotOnly, live: [] };
     const waited = (Date.now() - reading.at) / 60_000;
-    const live = reading.people.map((p) => ({
-      ...p,
-      live: true,
-      reading_age_minutes: p.reading_age_minutes != null ? p.reading_age_minutes + waited : undefined,
-    }));
+    const live = markPossiblyAsleep(
+      reading.people.map((p) => ({
+        ...p,
+        live: true,
+        reading_age_minutes: p.reading_age_minutes != null ? p.reading_age_minutes + waited : undefined,
+      })),
+      asleepSpec,
+    );
     return { status: "live" as const, people: mergeLive(base, live), live };
     // tick is listed so the age keeps counting between polls
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [snapshot, reading, failures, tried, tick]);
+  }, [snapshot, reading, failures, tried, tick, asleepSpec]);
 }

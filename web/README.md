@@ -55,6 +55,16 @@ The Room screen asks a live route once a minute and moves the dot marked Live.
 - The Live dot is held steady (`holdPlacement` in `lib/live.ts`): it changes only after two readings in a row agree on a new state, or on the same new circle within a state. This is an engineering choice to stop one odd reading (for example one with HRV missing) from moving the dot; it is not a published number. The numbers and the reading's age always come from the newest reading, and the status line says when a change is waiting for a second reading.
 - The map is not a clock: a dot goes to the circle whose numbers are closest to the reading, in any direction. The guide on the map says so; keep time on the board and Replay.
 - `lib/place.ts` has `placeReading(map, reading)`, which the route can use to put a raw reading on the nearest circle.
+- The route marks a live entry `follow: "auto"` when `LIVE_PARTICIPANT=auto`, and the page then says the row
+  follows whichever band synced most recently, so it can be a different wearer from one reading to the next. Pin
+  `LIVE_PARTICIPANT` to one wearer before a demo.
+- Possibly asleep (`lib/asleepCheck.ts`, rule and words from `possibly_asleep` in `signals.json`): the band reports a
+  sleep only after it ends, so a live reading can count as awake while the wearer sleeps. A live reading with 0
+  steps in the hour, a heart rate at or below the top of the sleeping range and a clock hour in the usual asleep
+  hours is shown as "Possibly asleep" with the engine's note. It is kept out of the Recovering and Fatigued counts
+  and the tired-stretch list, sits on the Asleep shelf of the map, and its hours awake are greyed. The live
+  wearer uses the sample group's numbers. All three conditions are the engine's own choices, and the rule is
+  never applied to stored hours. A linked band's fresh reading on `/me` gets the same check.
 - `NEXT_PUBLIC_LIVE=off` hides the Live dot. `NEXT_PUBLIC_LIVE_POLL_MS` changes how often it asks.
 
 ## One screen per page
@@ -100,10 +110,21 @@ Page shape and old readings (after the overnight review):
 
 Team overview (after the overnight review):
 
-- The four tiles are: heading for a tired stretch, strained now, Fatigued hours over the recorded days, and people
-  not seen for 90 minutes. The board is sorted by who is expected to reach severe sleepiness soonest and says so in
-  words only ("Tired stretch tonight"), from `sleepyOutlook` in `lib/outlook.ts`. It is the same published model
-  carried forward as if the person stays awake; an old reading is never carried forward.
+- The four tiles are: heading for a tired stretch, Recovering or Fatigued now, Fatigued hours over the recorded
+  days, and people not seen for 90 minutes. The board is sorted by who is expected to reach severe sleepiness
+  soonest, from `sleepyOutlook` in `lib/outlook.ts`. It is the same published model carried forward as if the
+  person stays awake; an old reading is never carried forward.
+- A row says "Tired from about 9 PM" only when that time is more than 2 hours before the person's usual bedtime
+  (`sleepSummary` in `lib/insights.ts`, `BEDTIME_WINDOW_HOURS` in `lib/outlook.ts`). A crossing closer to
+  bedtime, or after it, says nothing: feeling sleepy around one's own bedtime is ordinary. Comparing with the
+  usual bedtime and the 2 hour window (the same window the engine's first check counts as close) are our own
+  settings, not published numbers. On the Dec 5 snapshot this leaves the words on one row instead of six.
+- A reading older than 90 minutes leads with when it was taken: "Last seen 5 AM, likely tired" when predicted
+  sleepiness was already 7 of 9 or more at that reading, with the body state second ("Rested by heart readings
+  then"). The person page and the People list do the same.
+- One word per state. The state is called Recovering everywhere, and the tile that counts both is "Recovering or
+  Fatigued". "Strained" is only the name of the test inside "How states are decided" (low HRV with a raised
+  heart rate), never a label on a page.
 - This is the sample board, worked out in the browser from the snapshot. A real team's board
   (`/api/teams/<key>/board`) still sends states only, so it has no outlook words.
 - The newest day is labelled as a saved snapshot, not "today". "Show the hardest day" jumps to the recorded day
@@ -111,6 +132,14 @@ Team overview (after the overnight review):
 - A live reading and a Fatigued hour show hours awake with missed sleep counted (`effective_awake`). When that sum
   is under 15.84 h, a note says the label comes from the group of similar hours (`effectiveNote`). The rule itself
   is not changed here.
+
+### First check of the sleepiness model
+
+`components/FirstCheck.tsx` shows `onset_check` from `signals.json` in the engine's own words: on how many recorded
+nights the band recorded sleep within 2 hours of when the model first predicted severe sleepiness, against a plain
+15.84 hour rule, with the method and the caveat behind "How this was checked". It appears in "How states are
+decided", under "Why" on a person's page (with that person's own count, shown as it is, including 0 of 5) and in
+the science section of the home page. It is a first check: do not call it validation or accuracy.
 
 ## Personal state flow
 

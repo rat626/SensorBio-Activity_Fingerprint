@@ -63,6 +63,7 @@ export default function PersonPage() {
     <PersonView
       map={data.map}
       mode="member"
+      checkAlias={person ? alias : undefined}
       name={name}
       dot={dotText(alias)}
       eyebrow={team ? `${mine ? `${label} · ` : ""}Sample participant · ${team.name}` : `${name} · Sample team`}

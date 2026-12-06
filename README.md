@@ -18,7 +18,7 @@ No account is needed. The site opens on a sample team: real band data from eight
 Nov 30 to Dec 5 and shown under aliases (Participant A to H).
 
 1. Open the [team overview](https://fatigue-map-gamma.vercel.app/team). The tiles say how many people are heading
-   for a tired stretch and how many are strained now. The board has one row per person and one column per hour,
+   for a tired stretch and how many are Recovering or Fatigued now. The board has one row per person and one column per hour,
    sorted by who needs attention first.
 2. Click a person. The page leads with their state, one sentence on what is likely next and what to do. Summary
    cards below open the detail in place: calendar, body signals, own ranges, day by day, usual pattern, body
@@ -80,7 +80,7 @@ labelled by rule. [`engine/README.md`](engine/README.md) explains what was tried
 
 | Area | What you get |
 | --- | --- |
-| Team overview | Who is heading for a tired stretch, who is strained now, a board of everyone hour by hour, and the shared state map |
+| Team overview | Who is heading for a tired stretch, who is Recovering or Fatigued now, a board of everyone hour by hour, and the shared state map |
 | Replay | Any recorded day played back on the state map |
 | Person and personal pages | State now, what is likely next and what to do, then cards for the detail |
 | Calendar | Link a calendar address or drop an `.ics` file; events in an hour with predicted sleepiness of 7 or more are flagged |
@@ -167,6 +167,13 @@ The full list is in [`web/README.md`](web/README.md) and [`feed/README.md`](feed
 
 - The states and the sleepiness prediction are not validated against how tired anyone actually was. The self-rating
   is a first check a person can run on themselves, not a validation.
+- One first check exists: on 26 of 39 recorded nights the band recorded sleep within 2 hours of when the model
+  first predicted severe sleepiness (a plain 15.84 hour rule: 21 of 39). Some agreement is expected because people
+  sleep at night anyway, and for two of the eight people it was close on 0 of 5 nights. The site shows it with its
+  caveat.
+- A live reading can count as awake while the wearer sleeps, because the band reports a sleep only after it ends.
+  Such a reading is shown as "Possibly asleep" by a rule of our own (0 steps, sleeping-range heart rate, usual
+  asleep hour).
 - The sample is eight people over about six days, during a hackathon, so sleep was unusual.
 - The "own normal range" check is a consistency figure (how often held-out hours fall inside a person's own range),
   not an accuracy figure. Nobody recorded true states.
