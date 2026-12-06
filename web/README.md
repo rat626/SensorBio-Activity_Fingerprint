@@ -202,6 +202,10 @@ a React SVG. It uses only data the site already has; no new data file, and no ru
 
 `app/health.css` (imported last in `app/layout.tsx`) is a visual layer after Apple Health and Fitness, WHOOP and Oura: grey-white base, white cards without borders, big numbers with small grey labels, a light sidebar, pill buttons in system blue, list-style board rows, and a predicted-sleepiness ring in the hero (`components/SleepRing.tsx`, red at 7 or more, hidden on phones). No rule, wording, route or anchor changed. Remove the import to go back to the earlier look.
 
+## Dark mode
+
+`components/ThemeToggle.tsx` (sidebar foot and landing header) sets `html[data-theme]` to light or dark and saves the choice in this browser as `fm_theme`; a small script in `app/layout.tsx` applies it before the first paint. Default is light, so the demo look does not change with a computer's system setting. Dark colours live in `app/theme.css`.
+
 ## Modes: Personal, Team or Both
 
 A person chooses how they use the site, and the choice reshapes it (`lib/mode.ts`, `lib/modeStore.ts`, `components/Mode.tsx`). It never changes a state, a score or a rule.

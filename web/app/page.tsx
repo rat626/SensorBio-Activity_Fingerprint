@@ -1,5 +1,6 @@
 import FirstCheck from "@/components/FirstCheck";
 import Link from "next/link";
+import ThemeToggle from "@/components/ThemeToggle";
 import type { Metadata } from "next";
 import Logo from "@/components/Logo";
 import { ModeLanding } from "@/components/Mode";
@@ -49,6 +50,7 @@ export default function Landing() {
           <a href="#science">The science</a>
         </nav>
         <div className="site-actions">
+          <ThemeToggle className="theme-toggle-compact" />
           {AUTH_ENABLED ? (
             <>
               <Link href="/sign-in" className="btn btn-ghost">
