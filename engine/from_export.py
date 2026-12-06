@@ -61,9 +61,7 @@ def build_hourly(jid_dir):
             )
         frames.append(rows)
     hourly = pd.concat(frames, ignore_index=True)
-    hourly["workout"] = (hourly["steps"] >= C.WORKOUT_STEPS_PER_HOUR) | (
-        (hourly["hr"] >= C.WORKOUT_HR) & ~hourly["asleep"]
-    )
+    hourly["workout"] = hourly["steps"] >= C.WORKOUT_STEPS_PER_HOUR
     return hourly
 
 

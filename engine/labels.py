@@ -4,33 +4,27 @@ import math
 from . import config as C
 
 
+def is_strained(node):
+    """HRV meaningfully below, and heart rate meaningfully above, the person's
+    own baseline (smallest worthwhile change, Buchheit 2014)."""
+    return node["hrv_z"] <= -C.SWC_SD and node["hr_excess_z"] >= C.SWC_SD
+
+
 def rule_state(node):
     """State of one circle from its averages, or None when no rule fires.
 
-    node needs: z (mean within-person z-score per feature), hr_excess_z,
-    hours_awake (raw mean) and post_workout_share.
+    node needs: steps (raw mean per hour), hrv_z (mean z of Ln rMSSD), hr_z,
+    hr_excess_z, effective_awake (hours awake plus last night's sleep shortfall)
+    and post_workout_share. Sources for every number: engine/SOURCES.md.
     """
-    z = node["z"]
-    if z["steps"] >= C.ACTIVE_STEPS_Z and (z["hr"] >= 0 or z["steps"] >= C.ACTIVE_STEPS_Z_ALONE):
-        return "active"        # high steps and heart rate
-    if node["post_workout_share"] >= C.RECOVERING_POST_SHARE and z["hr"] > 0:
-        return "recovering"    # hours after a workout, heart rate still raised
-    long_awake = node["hours_awake"] >= C.FATIGUED_HOURS_AWAKE
-    if (
-        long_awake
-        and z["rmssd"] <= C.FATIGUED_RMSSD_Z
-        and node["hr_excess_z"] >= C.FATIGUED_EXCESS_Z
-    ):
-        return "fatigued"      # low HRV, long awake, HR high for the movement
-    if (
-        not long_awake
-        and z["hr"] >= C.RECOVERING_HR_Z
-        and z["rmssd"] <= C.RECOVERING_RMSSD_Z
-        and node["hr_excess_z"] >= C.RECOVERING_EXCESS_Z
-    ):
-        return "recovering"    # same raised-HR, low-HRV pattern without movement, early in the day
-    if z["rmssd"] > 0 and z["hr"] < 0:
-        return "rested"        # high HRV at low heart rate
+    if node["steps"] >= C.ACTIVE_STEPS_PER_HOUR:
+        return "active"        # moving at least 10 min of moderate cadence per hour
+    if is_strained(node) and node["effective_awake"] >= C.CRITICAL_WAKE_HOURS:
+        return "fatigued"      # strained and past the critical wake period
+    if is_strained(node) and node["post_workout_share"] >= C.RECOVERING_POST_SHARE:
+        return "recovering"    # strained inside the post-exercise recovery window
+    if node["hrv_z"] >= 0 and node["hr_z"] <= 0:
+        return "rested"        # HRV at or above, heart rate at or below, own baseline
     return None
 
 
@@ -54,21 +48,25 @@ def label_nodes(nodes):
     return nodes
 
 
-def sleep_only_state(asleep, hours_awake, sleep_hours):
-    """The baseline: what sleep and wake times alone would say about this hour."""
+def effective_awake(hours_awake, sleep_hours):
+    """Hours awake plus last night's shortfall against the 8.16 h sleep need:
+    Van Dongen's excess wakefulness, counted over one night."""
     def missing(value):
         return value is None or (isinstance(value, float) and math.isnan(value))
 
+    if missing(hours_awake):
+        return float("nan")
+    debt = 0.0 if missing(sleep_hours) else max(0.0, C.SLEEP_NEED_HOURS - sleep_hours)
+    return hours_awake + debt
+
+
+def sleep_only_state(asleep, hours_awake, sleep_hours):
+    """The baseline: what sleep and wake times alone would say about this hour.
+    Fatigued once wakefulness, including last night's shortfall, passes the
+    critical wake period (Van Dongen et al. 2003)."""
     if asleep:
         return C.ASLEEP
-    if missing(hours_awake):
-        return "rested"
-    if hours_awake >= C.SLEEP_ONLY_AWAKE_LIMIT:
-        return "fatigued"
-    if (
-        not missing(sleep_hours)
-        and sleep_hours < C.SLEEP_ONLY_SHORT_SLEEP
-        and hours_awake >= C.SLEEP_ONLY_SHORT_AWAKE
-    ):
+    effective = effective_awake(hours_awake, sleep_hours)
+    if effective == effective and effective >= C.CRITICAL_WAKE_HOURS:
         return "fatigued"
     return "rested"

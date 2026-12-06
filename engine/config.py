@@ -33,23 +33,39 @@ MIN_NODE_HOURS = 3          # smaller circles are dropped; their hours go to the
 # their own history. Below it (the band wearer on day one) the group is used.
 MIN_OWN_HOURS = 24
 
-# State rules, applied to each circle's averages (z = within-person z-score).
-ACTIVE_STEPS_Z = 0.75        # high steps ...
-ACTIVE_STEPS_Z_ALONE = 1.25  # ... or very high steps whatever the heart rate
-RECOVERING_POST_SHARE = 0.35  # share of the circle's hours that follow a workout
-POST_WORKOUT_HOURS = 2       # "after a workout" = within this many hours
-RECOVERING_HR_Z = 0.4        # or: heart rate raised ...
-RECOVERING_RMSSD_Z = -0.3    # ... HRV low ...
-RECOVERING_EXCESS_Z = 0.25   # ... and HR above what clock + movement predict, early in the day
-FATIGUED_RMSSD_Z = -0.3      # low HRV
-FATIGUED_EXCESS_Z = 0.25     # heart rate above what clock + movement predict
-FATIGUED_HOURS_AWAKE = 10.0  # many hours awake (raw hours)
+# ---------------------------------------------------------------------------
+# State rules. Every physiological cut-off below comes from a published source;
+# engine/SOURCES.md has the full references and says where no published value
+# exists. z = within-person z-score (the person's own mean and SD).
+# ---------------------------------------------------------------------------
 
-# Sleep-only baseline: what you would guess from sleep and wake times alone.
-SLEEP_ONLY_AWAKE_LIMIT = 16.0   # awake this long -> fatigued
-SLEEP_ONLY_SHORT_SLEEP = 5.0    # slept less than this ...
-SLEEP_ONLY_SHORT_AWAKE = 10.0   # ... and awake this long -> fatigued
+# Time awake. Van Dongen et al. 2003 (Sleep 26:117-126): "cumulative wakefulness
+# in excess of a 15.84 h predicted performance lapses", and the sleep needed to
+# prevent cumulative deficits "would appear to be 8.16 h" (24 - 15.84).
+# Consistent with Williamson & Feyer 2000: after 17-19 h without sleep,
+# performance matched a blood alcohol level of 0.05%.
+CRITICAL_WAKE_HOURS = 15.84
+SLEEP_NEED_HOURS = 8.16
+
+# HRV and heart rate. A change counts only beyond the smallest worthwhile
+# change, taken as 0.5 x the person's own variation of Ln rMSSD (Le Meur et al.
+# 2013, as reviewed in Buchheit 2014, Front Physiol 5:73). The same 0.5 SD
+# convention is applied to heart rate above what clock + movement predict.
+SWC_SD = 0.5
+
+# After exercise. Stanley, Peake & Buchheit 2013 (Sports Med 43:1259-77):
+# cardiac parasympathetic recovery takes "up to 24 h following low-intensity
+# exercise" and longer after harder sessions. A waking hour counts as "after a
+# workout" for 24 h; a circle is Recovering when most of its hours are.
+RECOVERY_WINDOW_HOURS = 24
+RECOVERING_POST_SHARE = 0.5
+
+# Movement. Tudor-Locke et al. 2018 (Br J Sports Med 52:776-788): >=100
+# steps/min is the heuristic threshold for moderate intensity. The table is
+# hourly, so cadence is not visible; these are step counts that 10 and 30
+# minutes at that cadence produce. No published hourly-step threshold exists.
+MODERATE_CADENCE = 100
+ACTIVE_STEPS_PER_HOUR = 10 * MODERATE_CADENCE
 
 # Used only by the temporary export adapter until feed/ provides `workout`.
-WORKOUT_STEPS_PER_HOUR = 2500
-WORKOUT_HR = 130
+WORKOUT_STEPS_PER_HOUR = 30 * MODERATE_CADENCE

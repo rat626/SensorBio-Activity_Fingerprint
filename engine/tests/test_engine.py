@@ -16,34 +16,47 @@ from .conftest import make_table
 def node(**overrides):
     base = {
         "z": {"hr": 0.0, "rmssd": 0.0, "steps": 0.0, "temp": 0.0, "hours_awake": 0.0},
-        "hr_excess_z": 0.0, "hours_awake": 6.0, "post_workout_share": 0.0,
+        "steps": 200.0, "hrv_z": -0.2, "hr_z": 0.2, "hr_excess_z": 0.0,
+        "effective_awake": 6.0, "post_workout_share": 0.0,
     }
-    z = overrides.pop("z", {})
-    base["z"].update(z)
+    base["z"].update(overrides.pop("z", {}))
     base.update(overrides)
     return base
+
+
+STRAINED = {"hrv_z": -0.8, "hr_excess_z": 0.7}
 
 
 # ---- state rules -----------------------------------------------------------
 
 def test_rules_cover_the_four_states():
-    assert rule_state(node(z={"steps": 1.5, "hr": 1.0})) == "active"
-    assert rule_state(node(z={"hr": 0.6}, post_workout_share=0.5)) == "recovering"
-    assert rule_state(node(z={"hr": 0.8, "rmssd": -0.8}, hr_excess_z=0.6, hours_awake=5)) == "recovering"
-    assert rule_state(node(z={"rmssd": -0.9}, hr_excess_z=0.8, hours_awake=16)) == "fatigued"
-    assert rule_state(node(z={"rmssd": 0.9, "hr": -0.8})) == "rested"
+    assert rule_state(node(steps=1400)) == "active"
+    assert rule_state(node(**STRAINED, post_workout_share=0.6)) == "recovering"
+    assert rule_state(node(**STRAINED, effective_awake=17)) == "fatigued"
+    assert rule_state(node(hrv_z=0.9, hr_z=-0.8)) == "rested"
     assert rule_state(node()) is None
 
 
-def test_long_awake_alone_is_not_fatigued():
-    # Late, quiet, high-HRV hours are the common case in the real data.
-    assert rule_state(node(z={"rmssd": 1.0, "hr": -1.0}, hours_awake=17)) == "rested"
+def test_thresholds_are_the_published_values():
+    assert C.CRITICAL_WAKE_HOURS == 15.84 and C.SLEEP_NEED_HOURS == 8.16   # Van Dongen 2003
+    assert C.SWC_SD == 0.5                                                 # Buchheit 2014
+    assert C.RECOVERY_WINDOW_HOURS == 24                                   # Stanley 2013
+    assert C.MODERATE_CADENCE == 100                                       # Tudor-Locke 2018
+
+
+def test_fatigue_needs_strain_and_the_critical_wake_period():
+    # Long awake but HRV fine: the common late-evening case in the real data.
+    assert rule_state(node(hrv_z=1.0, hr_z=-1.0, effective_awake=17)) == "rested"
+    # Strained but not past 15.84 h, and no workout behind it: no rule fires.
+    assert rule_state(node(**STRAINED, effective_awake=15.0)) is None
+    # A change smaller than the smallest worthwhile change is not strain.
+    assert rule_state(node(hrv_z=-0.4, hr_excess_z=0.9, effective_awake=18)) is None
 
 
 def test_unmatched_circle_takes_nearest_labelled_state():
     nodes = [
-        node(z={"rmssd": 1.0, "hr": -1.0}),
-        node(z={"steps": 2.0, "hr": 1.5}),
+        node(hrv_z=1.0, hr_z=-1.0, z={"rmssd": 1.0, "hr": -1.0}),
+        node(steps=2500, z={"steps": 2.0, "hr": 1.5}),
         node(z={"rmssd": 0.4, "hr": 0.1}),  # no rule fires; closest to the rested one
     ]
     label_nodes(nodes)
@@ -54,8 +67,9 @@ def test_unmatched_circle_takes_nearest_labelled_state():
 def test_sleep_only_baseline():
     assert sleep_only_state(True, None, 7) == "asleep"
     assert sleep_only_state(False, 3, 7.5) == "rested"
-    assert sleep_only_state(False, 17, 8) == "fatigued"
-    assert sleep_only_state(False, 11, 4) == "fatigued"
+    assert sleep_only_state(False, 15.5, 8.5) == "rested"
+    assert sleep_only_state(False, 16, 8.5) == "fatigued"     # past 15.84 h awake
+    assert sleep_only_state(False, 12, 4) == "fatigued"       # 12 + (8.16 - 4) > 15.84
     assert sleep_only_state(False, 11, 7) == "rested"
     assert sleep_only_state(False, float("nan"), float("nan")) == "rested"
 
@@ -109,7 +123,7 @@ def test_hours_awake_and_asleep_rows():
     assert table.loc[table["asleep"], "hours_awake"].isna().all()
     first = awake[awake["hour"] == 9].iloc[0]
     assert first["hours_awake"] == pytest.approx(2.0)
-    assert table["post_workout"].sum() == 2  # hours 18 and 19 after the day-0 workout
+    assert table["post_workout"].sum() == 6 + 11  # waking hours within 24 h of the day-0 workout
 
 
 def test_hours_awake_falls_back_to_asleep_flags():

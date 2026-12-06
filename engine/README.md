@@ -64,20 +64,29 @@ late, low-HRV, raised-heart-rate hours from the quiet late hours. They are a
 handful of small circles, not one recognisable cluster, so the states come from
 rules on each circle's averages. Say "rule-labelled" in the pitch.
 
-| State | Rule on the circle's averages (z = within-person z-score) |
+The cut-offs in the rules come from published research. `engine/SOURCES.md`
+lists each one with its source, and says plainly where no published number
+exists.
+
+| State | Rule on the circle's averages |
 | --- | --- |
-| Active | steps z ≥ 0.75 with heart rate at or above average, or steps z ≥ 1.25 |
-| Recovering | at least 35% of its hours follow a workout and heart rate is raised; or heart rate z ≥ 0.4, HRV z ≤ −0.3 and heart rate above what clock and movement predict, under 10 hours awake |
-| Fatigued | HRV z ≤ −0.3, heart rate above what clock and movement predict, and 10 or more hours awake |
-| Rested | HRV above average at heart rate below average |
+| Active | 1,000 or more steps per hour (10 minutes at the 100 steps/min moderate cadence) |
+| Fatigued | strained, and effective hours awake at or past the 15.84 h critical wake period |
+| Recovering | strained, and at least half of its hours fall within 24 h after a workout |
+| Rested | HRV at or above, and heart rate at or below, the person's own average |
 | (none fits) | takes the state of the nearest rule-labelled circle |
+
+"Strained" = Ln rMSSD at least 0.5 SD below the person's own average and heart
+rate at least 0.5 SD above what body clock and movement predict. "Effective
+hours awake" = hours since waking plus last night's shortfall against 8.16 h of
+sleep.
 
 Hours asleep are not on the map. They carry `"state": "asleep", "node": null`.
 Waking hours with no heart rate (band not worn) are left out of the timeline.
 
 The sleep-only baseline (`sleep_only_state`) uses nothing but sleep and wake
-times: asleep while asleep, fatigued after 16 hours awake or after 10 hours
-awake on under 5 hours of sleep, otherwise rested.
+times: asleep while asleep, fatigued once effective hours awake pass 15.84,
+otherwise rested.
 
 ## Contract files
 

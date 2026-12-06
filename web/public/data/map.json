@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-05T17:55:52-06:00",
+ "generated_at": "2026-12-05T18:16:31-06:00",
  "labelling": "rules",
  "states": [
   {
@@ -474,7 +474,7 @@
     "temp": 1.447,
     "hours_awake": -0.646
    },
-   "labelled_by": "rule",
+   "labelled_by": "nearest",
    "n_people": 4,
    "body_clock": 8.48
   },
@@ -498,7 +498,7 @@
     "temp": 0.0305,
     "hours_awake": -0.6545
    },
-   "labelled_by": "rule",
+   "labelled_by": "nearest",
    "n_people": 8,
    "body_clock": 8.96
   },
@@ -528,7 +528,7 @@
   },
   {
    "id": "n19",
-   "state": "recovering",
+   "state": "rested",
    "x": 0.6731,
    "y": 0.8316,
    "size": 29,
@@ -618,7 +618,7 @@
     "temp": 0.2199,
     "hours_awake": -0.3962
    },
-   "labelled_by": "rule",
+   "labelled_by": "nearest",
    "n_people": 7,
    "body_clock": 9.91
   },
@@ -840,7 +840,7 @@
   },
   {
    "id": "n32",
-   "state": "fatigued",
+   "state": "rested",
    "x": 0.2152,
    "y": 0.79,
    "size": 25,
@@ -936,7 +936,7 @@
   },
   {
    "id": "n36",
-   "state": "fatigued",
+   "state": "rested",
    "x": 0.1839,
    "y": 0.7225,
    "size": 27,
@@ -954,7 +954,7 @@
     "temp": 0.686,
     "hours_awake": 0.5048
    },
-   "labelled_by": "rule",
+   "labelled_by": "nearest",
    "n_people": 8,
    "body_clock": 15.82
   },
@@ -1008,7 +1008,7 @@
   },
   {
    "id": "n39",
-   "state": "fatigued",
+   "state": "rested",
    "x": 0.1225,
    "y": 0.4636,
    "size": 22,
@@ -1026,7 +1026,7 @@
     "temp": 0.3207,
     "hours_awake": 1.0025
    },
-   "labelled_by": "rule",
+   "labelled_by": "nearest",
    "n_people": 8,
    "body_clock": 18.72
   },
@@ -1829,7 +1829,7 @@
   "rested",
   "rested",
   "rested",
-  "active",
+  "rested",
   "rested",
   "rested",
   "rested",

@@ -44,8 +44,8 @@
   {
    "alias": "F",
    "node": "n39",
-   "state": "fatigued",
-   "hours_fatigued_today": 4,
+   "state": "rested",
+   "hours_fatigued_today": 0,
    "t": "2026-12-05T04:00:00-06:00",
    "reading_age_minutes": 420
   },
