@@ -97,3 +97,72 @@ These are stated so nobody mistakes them for findings.
 13. Ingre M, Van Leeuwen W, Klemets T, Ullvetter C, Hough S, Kecklund G, Karlsson D, Åkerstedt T. Validating and extending the three process model of alertness in airline operations. *PLoS ONE*. 2014;9(10):e108679. https://pmc.ncbi.nlm.nih.gov/articles/PMC4203690
 
 Not used: Dawson & Reid 1997 (*Nature* 388:235) is the usual citation for "17 hours awake equals 0.05% blood alcohol", but the figure could not be confirmed from the text available to us, so Williamson & Feyer [3] is cited instead.
+
+# Sources for the body signals (`engine/signals.py`)
+
+Checked on 2026-12-06. These are "worth checking" cards, not diagnoses. Each card is a fixed rule; no model decides anything. Every number below is either quoted from a source or listed under "our choices".
+
+## What the published work says about each metric
+
+| Metric | Published normal range | Published evidence for alerts | Used here |
+| --- | --- | --- | --- |
+| Resting heart rate | 60 to 100 bpm for adults; very fit people may be near 40 [S4]. Across 92,457 wearable users the mean daily value was 65 bpm, individual averages ranged from 40 to 109, and a person's own value moved by a median of 3 bpm from week to week [S5]. | "More than 100 beats per minute" at rest is too fast [S3]; talk with a professional if "regularly above 100" [S4]. | `rest_hr_high` |
+| Sleeping heart rate against own baseline | No population range is useful: [S5] shows people differ by tens of bpm but each person is stable. | NightSignal [S1]: baseline = median of nightly averages for all nights so far; a red alert when two consecutive nights are at least 4 bpm above it. Alerts came at or before symptoms in 67 of 84 COVID-19 cases (80%), a median of 3 days early; 87.7% of nights without illness raised no alert. Stress, intense exercise and alcohol were the commonest other causes. | `night_hr_up` |
+| Sleep length | Adults "should sleep 7 or more hours per night on a regular basis" [S2]. | The same consensus links regularly sleeping less to adverse health outcomes, impaired performance, more errors and greater risk of accidents, and says people concerned about their sleep "should consult their healthcare provider". | `sleep_short` |
+| Beat-to-beat irregularity | No "normal range": breathing makes a healthy pulse vary. | Lee et al. [S6]: 64-beat pulse segments, RMSSD ÷ mean interval above 0.115 as one of three tests (with Shannon entropy and sample entropy) in their combined phone-camera analysis. Apple Heart Study [S7]: 0.52% of 419,297 people were notified (0.16% of those aged 22 to 40); 34% of notified people who wore an ECG patch had atrial fibrillation; one irregular reading alone was right 71% of the time. | `rhythm_uneven` (export only) |
+| Heart rate variability | Varies widely by age and person; no cut-off. | Natarajan et al. [S8]: "Respiration rate and heart rate are typically elevated by illness, while HRV is decreased"; the paper gives no fixed thresholds, and its classifier caught 43.7% of cases at 95% specificity. | Context line only |
+| Breathing rate | Not available from this band. | [S8] found it the strongest single sign. | Not possible |
+| Skin temperature | Depends on room and band fit. | Smarr et al. [S9]: 38 of 50 people had fever-like days before symptoms, but the authors say "no attempt was made to optimize these thresholds" and the sensor is not calibrated. | Not used |
+
+## The rules
+
+| Card | Rule | Number from the source | Minimum data |
+| --- | --- | --- | --- |
+| `night_hr_up` | Sleeping heart rate ≥ 4 bpm above own baseline on 2 nights in a row | 4 bpm, 2 consecutive nights, median baseline [S1] | 7 nights |
+| `sleep_short` | Under 7 h on more than half of the last 7 recorded days | 7 h [S2] | 3 recorded days |
+| `rest_hr_high` | Night average above 100 bpm, or 2 waking hours in a row above 100 with under 100 steps each and no workout | 100 bpm [S3][S4] | 1 night or 2 hours |
+| `rhythm_uneven` | RMSSD ÷ mean interval above 0.115 in more than half of a day's 64-beat runs | 64 beats, 0.115 [S6] | 5 unbroken runs in a day |
+
+## Our choices (no published value)
+
+- `BASELINE_MIN_NIGHTS = 7`. [S1] reports the baseline settles "after seven nights" for over 80% of people but sets no minimum. We refuse to raise the card earlier.
+- Night value = mean of the hourly heart rates of asleep hours. [S1] uses zero-step minutes from midnight to 7 AM. Asleep hours from 12:00 to 18:00 are treated as naps and left out.
+- "Regular" short sleep = more than half of the last 7 recorded days, with at least 3. [S2] gives no count. Sleep per day is the time from sleep onset to waking, summed over sessions ending that day. This includes brief awakenings, so it errs towards silence.
+- "At rest" while awake = under 100 steps in the hour and no detected workout; 2 hours in a row; the card stays up for 24 hours of data. None of these has a published value.
+- Beat timing: only one of the three tests in [S6] is run, because the other two could not be confirmed in enough detail to reproduce. At least 5 runs in a day and more than half above the line are ours ([S7] only says that needing several irregular readings improves accuracy). Runs are split wherever a beat does not start within 0.05 s of where the last one ended.
+- Own normal ranges: 5th to 95th percentile, 24 hours per state before a range is shown, held-out days need 3 hours in the state.
+
+## What cannot be done with this data, and what happened on the 8 participants
+
+Snapshot: 8 participants, Nov 30 to Dec 5 noon, 5 to 6 nights each.
+
+| Card | Result |
+| --- | --- |
+| `night_hr_up` | 0 of 8. Everyone is still "collecting" (5 or 6 of 7 nights). Ignoring the 7-night minimum would also have raised nothing. |
+| `sleep_short` | 5 of 8 raised now (C, D, F, G, H). 29 of 46 recorded days were under 7 h. |
+| `rest_hr_high` | 1 of 8 raised now (E: 2 still hours averaging 104.5 bpm on Dec 4). One earlier time for D (3 hours, 105.5 bpm, Dec 1). No night averaged above 100. |
+| `rhythm_uneven` | 0 of 8. Only 3 people (D, E, G) had enough unbroken 64-beat runs to check on any day (224 runs between them, none above the line). 5 people could not be checked. |
+
+- **Beat timing is close to unusable.** The band stores beats in bursts: the median unbroken run is 1 to 3 beats and the longest in six days is under 60 seconds. Published screens need 64 beats [S6], 1 minute [S7] or 2 minutes. The runs that are long enough are likely the calmest moments, so a quiet card is not reassurance. Raw beats are not in the REST API at all.
+- **Breathing pauses in sleep: not possible.** There is no blood oxygen, airflow or breathing rate in the export or the API.
+- **Skin temperature: no card.** Export only, uncalibrated, and the only published threshold is described by its own authors as unoptimised.
+- **Low heart rate: no card.** Sleeping rates in the 40s and 50s are normal in fit people [S4]; no published cut-off fits sleep.
+- **Hourly heart rate is thin during movement** (see feed/README.md), so the waking part of `rest_hr_high` uses only still hours.
+
+## Own normal ranges ("pattern recognition")
+
+States are the engine's fixed rules above, not clusters found by a model: this data has no natural clusters (see engine/README.md) and nobody recorded what state people were really in, so no accuracy can be measured. For each person and state with at least 24 hours, `signals.json` gives the 5th, 50th and 95th percentile of heart rate and HRV. Check: leave one day out, learn the range on the other days, count the held-out hours inside it. Result on the snapshot: 500 of 593 held-out hours (84%) fell inside, against 90% if the range were perfectly steady. That is a consistency figure, not accuracy. All 8 people have Asleep and Rested ranges; 2 also have Recovering; nobody has 24 Active or Fatigued hours yet.
+
+## Body-signal references
+
+- [S1] Alavi A, Bogu GK, Wang M, et al. Real-time alerting system for COVID-19 and other stress events using wearable data. *Nature Medicine* 2022;28:175-184. https://pmc.ncbi.nlm.nih.gov/articles/PMC8799466
+- [S2] Watson NF, Badr MS, Belenky G, et al. Recommended amount of sleep for a healthy adult: a joint consensus statement of the American Academy of Sleep Medicine and Sleep Research Society. *Sleep* 2015;38(6):843-844. https://pmc.ncbi.nlm.nih.gov/articles/PMC4434546/
+- [S3] American Heart Association. Tachycardia: Fast Heart Rate (last reviewed Sep 24, 2024). https://www.heart.org/en/health-topics/arrhythmia/about-arrhythmia/tachycardia--fast-heart-rate
+- [S4] Mayo Clinic. Heart rate: What's normal? https://www.mayoclinic.org/healthy-lifestyle/fitness/expert-answers/heart-rate/faq-20057979
+- [S5] Quer G, Gouda P, Galarnyk M, Topol EJ, Steinhubl SR. Inter- and intraindividual variability in daily resting heart rate and its associations with age, sex, sleep, BMI, and time of year. *PLoS ONE* 2020;15(2):e0227709. https://pmc.ncbi.nlm.nih.gov/articles/PMC7001906
+- [S6] Lee J, Reyes BA, McManus DD, Mathias O, Chon KH. Atrial fibrillation detection using an iPhone 4S. *IEEE Trans Biomed Eng* 2013;60(1):203-206. https://biosignal.uconn.edu/wp-content/uploads/sites/2503/2018/09/07_Lee_2013_TBME.pdf
+- [S7] Perez MV, Mahaffey KW, Hedlin H, et al. Large-scale assessment of a smartwatch to identify atrial fibrillation. *N Engl J Med* 2019;381(20):1909-1917. https://pmc.ncbi.nlm.nih.gov/articles/PMC8112605
+- [S8] Natarajan A, Su H-W, Heneghan C. Assessment of physiological signs associated with COVID-19 measured using wearable devices. *npj Digital Medicine* 2020;3:156. https://pmc.ncbi.nlm.nih.gov/articles/PMC7705652
+- [S9] Smarr BL, Aschbacher K, Fisher SM, et al. Feasibility of continuous fever monitoring using wearable devices. *Scientific Reports* 2020;10:21640. https://pmc.ncbi.nlm.nih.gov/articles/PMC7736301
+
+Read from abstracts or page text rather than the full paper: [S6] (thresholds and segment length from the paper text; its results table was not readable) and [S7]. The 87.7% figure in [S1] is night-level, as reported.

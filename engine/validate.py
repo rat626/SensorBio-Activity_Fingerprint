@@ -22,6 +22,14 @@ LEAKS = [
 ]
 
 
+# Cards are "worth checking" signals. Text a person reads must never name a
+# condition as a finding. (Rule evidence lines may name what a study measured.)
+DIAGNOSIS_WORDS = [
+    "atrial fibrillation", "afib", "arrhythmia", "tachycardia", "bradycardia", "apnea", "apnoea",
+    "covid", "infection", "you have", "diagnos", "heart attack", "disease",
+]
+
+
 class ContractError(ValueError):
     pass
 
@@ -81,6 +89,24 @@ def check(files):
     return problems[:40]
 
 
+def check_signals(payload):
+    """signals.json: schema, no identities, and no wording that reads as a diagnosis."""
+    problems = _schema_errors("signals.json", payload)[:20]
+    # Only the per-person part comes from data; the rest is fixed text from engine/signals.py.
+    text = json.dumps(payload.get("people"))
+    for pattern in LEAKS:
+        found = pattern.search(text)
+        if found:
+            problems.append(f"signals.json: looks like an identity, not an alias: {found.group(0)[:6]}…")
+    shown = json.dumps([payload.get("people"), [
+        {k: r.get(k) for k in ("title", "rule", "may_mean", "what_to_do")} for r in payload.get("rules", [])
+    ]]).lower()
+    for word in DIAGNOSIS_WORDS:
+        if word in shown:
+            problems.append(f"signals.json: wording names a condition or a diagnosis: '{word}'")
+    return problems
+
+
 def validate_dir(directory):
     directory = Path(directory)
     files = {}
@@ -89,6 +115,9 @@ def validate_dir(directory):
         if path.exists():
             files[name] = json.loads(path.read_text(encoding="utf-8"))
     problems = check(files)
+    signals = directory / "signals.json"
+    if signals.exists():
+        problems += check_signals(json.loads(signals.read_text(encoding="utf-8")))
     if problems:
         raise ContractError("Contract check failed:\n  " + "\n  ".join(problems))
     return True

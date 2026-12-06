@@ -1,0 +1,218 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "signals.json",
+ "type": "object",
+ "required": [
+  "as_of",
+  "product",
+  "disclaimer",
+  "urgent",
+  "rules",
+  "not_available",
+  "pattern_method",
+  "people",
+  "summary"
+ ],
+ "properties": {
+  "rules": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "basis",
+     "rule",
+     "needs",
+     "source",
+     "source_url",
+     "evidence",
+     "may_mean",
+     "what_to_do",
+     "our_choices"
+    ],
+    "properties": {
+     "basis": {
+      "enum": [
+       "own_baseline",
+       "population"
+      ]
+     },
+     "our_choices": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    }
+   }
+  },
+  "not_available": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "signal",
+     "reason"
+    ]
+   }
+  },
+  "people": {
+   "type": "object",
+   "propertyNames": {
+    "pattern": "^[A-Z]{1,2}$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "required": [
+     "nights",
+     "signals",
+     "patterns"
+    ],
+    "properties": {
+     "nights": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "date",
+        "sleep_hours",
+        "sleep_hr",
+        "sleep_rmssd"
+       ],
+       "properties": {
+        "date": {
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "sleep_hours": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "sleep_hr": {
+         "type": [
+          "number",
+          "null"
+         ]
+        },
+        "sleep_rmssd": {
+         "type": [
+          "number",
+          "null"
+         ]
+        }
+       }
+      }
+     },
+     "signals": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "required": [
+        "rule",
+        "status",
+        "headline",
+        "have",
+        "need",
+        "events"
+       ],
+       "properties": {
+        "status": {
+         "enum": [
+          "flag",
+          "clear",
+          "collecting",
+          "unavailable"
+         ]
+        },
+        "headline": {
+         "type": "string"
+        },
+        "detail": {
+         "type": "string"
+        },
+        "context": {
+         "type": "string"
+        },
+        "events": {
+         "type": "array"
+        }
+       }
+      }
+     },
+     "patterns": {
+      "type": "object",
+      "required": [
+       "status",
+       "headline",
+       "states",
+       "latest"
+      ],
+      "properties": {
+       "status": {
+        "enum": [
+         "ready",
+         "collecting"
+        ]
+       },
+       "states": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "required": [
+          "state",
+          "label",
+          "hours",
+          "need",
+          "ready"
+         ],
+         "properties": {
+          "state": {
+           "enum": [
+            "asleep",
+            "rested",
+            "active",
+            "recovering",
+            "fatigued"
+           ]
+          },
+          "ready": {
+           "type": "boolean"
+          },
+          "hr": {
+           "type": [
+            "object",
+            "null"
+           ],
+           "required": [
+            "low",
+            "median",
+            "high",
+            "n"
+           ]
+          },
+          "rmssd": {
+           "type": [
+            "object",
+            "null"
+           ],
+           "required": [
+            "low",
+            "median",
+            "high",
+            "n"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

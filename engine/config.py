@@ -107,3 +107,47 @@ MIN_ASLEEP_HOURS_FOR_REST = 3   # below this, use the group's resting HR
 
 # Used only by the temporary export adapter until feed/ provides `workout`.
 WORKOUT_STEPS_PER_HOUR = 30 * MODERATE_CADENCE
+
+# ---------------------------------------------------------------------------
+# Body signals (engine/signals.py). Published numbers first; every setting
+# marked "ours" is an engineering choice with no published value, and is
+# listed as such in engine/SOURCES.md. Nothing here was tuned on the data.
+# ---------------------------------------------------------------------------
+
+# Night-time heart rate against the person's own baseline. NightSignal (Alavi
+# et al. 2022, Nat Med 28:175-184): baseline = median of nightly averages for
+# all nights up to that night; a red alert when two consecutive nights are at
+# least 4 bpm above it. The paper reports the baseline settles "after seven
+# nights" for over 80% of people; using 7 as a hard minimum is ours.
+NIGHT_HR_RISE_BPM = 4.0
+NIGHT_HR_CONSECUTIVE = 2
+BASELINE_MIN_NIGHTS = 7           # ours, from the paper's stability finding
+NAP_HOURS = (12, 18)              # ours: asleep hours 12:00-17:59 are naps, left out of the nightly value
+
+# Sleep length. Watson et al. 2015 (Sleep 38:843-844), AASM and Sleep Research
+# Society consensus: "7 or more hours per night on a regular basis".
+SLEEP_MIN_HOURS = 7.0
+SLEEP_WINDOW_NIGHTS = 7           # ours: "regular" = more than half of the last 7 recorded days
+SLEEP_MIN_NIGHTS = 3              # ours: fewer recorded days than this says nothing
+
+# Heart rate at rest. American Heart Association: tachycardia is "when the
+# heart beats too fast when at rest - at a rate of more than 100 beats per
+# minute"; Mayo Clinic: talk with a professional if it is "regularly above 100".
+REST_HR_HIGH_BPM = 100.0
+STILL_STEPS_PER_HOUR = 100        # ours: an hour with fewer steps counts as "at rest"
+REST_HR_CONSECUTIVE_HOURS = 2     # ours: one hour alone is not "regularly"
+REST_HR_RECENT_HOURS = 24         # ours: the card is raised for events in the person's last 24 h of data
+
+# Beat-to-beat timing. Lee, Reyes, McManus, Mathias & Chon 2013 (IEEE Trans
+# Biomed Eng 60:203-206): 64-beat segments, RMSSD / mean interval above 0.115
+# in their combined iPhone analysis. We run only this one of their three tests.
+RHYTHM_SEGMENT_BEATS = 64
+RHYTHM_NRMSSD = 0.115
+RHYTHM_MIN_SEGMENTS_PER_DAY = 5   # ours
+RHYTHM_SHARE = 0.5                # ours: more than half of a day's segments
+RHYTHM_GAP_SECONDS = 0.05         # ours: beats this far off the previous beat's end start a new run
+
+# "Your own normal" ranges per state.
+PATTERN_MIN_HOURS = 24            # ours: same count the engine needs before own scaling (MIN_OWN_HOURS)
+PATTERN_LOW, PATTERN_HIGH = 5, 95  # ours: the middle 90% of the person's own hours
+PATTERN_HOLDOUT_MIN_HOURS = 3     # ours: a held-out day needs this many hours in the state

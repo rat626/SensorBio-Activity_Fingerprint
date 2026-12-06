@@ -133,3 +133,18 @@ the group's median body-clock phase, and are not used to build the map.
 `engine/output/hrv_by_state.png` compares HRV across states. HRV is one input
 to the rules, so the chart shows the labels behave as intended. It is not
 independent proof that "Fatigued" means fatigued.
+
+## Body signals and own normal ranges (`signals.json`)
+
+    python -m engine.signals                              # hourly table + timeline.json
+    python -m engine.signals --export-dir data/export     # also screens beat timing from the raw export
+
+`python -m engine.build` runs it too (pass `--export-dir` to keep the beat-timing screen). Output: `web/public/data/signals.json`, checked against `schemas/signals.schema.json`, for identities, and for wording that names a condition.
+
+- `rules[]`: the four cards (`night_hr_up`, `sleep_short`, `rest_hr_high`, `rhythm_uneven`) with `title`, `rule`, `needs`, `source`, `source_url`, `evidence`, `may_mean`, `what_to_do`, `our_choices`. `settings` holds the same thresholds as numbers.
+- `people[alias].signals[]`: one entry per rule: `status` (`flag`, `clear`, `collecting`, `unavailable`), `headline`, optional `detail` and `context`, `have` / `need` for progress, `events[]` for history.
+- `people[alias].nights[]`: `date`, `sleep_hours`, `sleep_hr`, `sleep_rmssd`.
+- `people[alias].patterns`: `status` (`ready` or `collecting`), `headline`, `states[]` (`state`, `label`, `hours`, `need`, `ready`, and when ready `hr` and `rmssd` as `{low, median, high, n}` plus `holdout_hr`), and `latest` (the newest reading against its state's range: `inside`, `above`, `below` or `collecting`).
+- `disclaimer`, `urgent`, `not_available[]` and `pattern_method` are fixed text to show beside the cards.
+
+Sources, our own choices, what cannot be done and the results on the snapshot are in `SOURCES.md`. The cards are signals worth checking, never diagnoses.

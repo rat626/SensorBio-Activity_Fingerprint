@@ -51,11 +51,15 @@ def main(argv=None):
     parser.add_argument("--hourly", default=str(C.DEFAULT_HOURLY))
     parser.add_argument("--out", default=str(C.DEFAULT_OUT))
     parser.add_argument("--chart", default=str(C.DEFAULT_CHART))
+    parser.add_argument("--export-dir", default=None, help="raw export folder, for the beat-timing screen in signals.json")
     args = parser.parse_args(argv)
 
     files, extras = build(load_hourly(args.hourly))
     export.write_all(args.out, files)
     summary = hrv_by_state(extras["table"], files["timeline.json"], extras["per_person_stats"], args.chart)
+    from . import signals
+    signal_args = ["--hourly", args.hourly, "--timeline", f"{args.out}/timeline.json", "--out", f"{args.out}/signals.json"]
+    signals.main(signal_args + (["--export-dir", args.export_dir] if args.export_dir else []))
     validate_dir(args.out)
 
     nodes = files["map.json"]["nodes"]
