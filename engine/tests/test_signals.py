@@ -162,3 +162,39 @@ def test_every_rule_says_what_to_do_and_names_a_source():
     for rule in S.RULES:
         assert rule["source"] and rule["source_url"].startswith("https://")
         assert "clinician" in rule["what_to_do"] and rule["our_choices"]
+
+
+def minute_series(start, values):
+    index = pd.date_range(start, periods=len(values), freq="min", tz=C.TIMEZONE)
+    return pd.Series(values, index=index, dtype=float)
+
+
+def test_exercise_without_steps_is_not_flagged():
+    rows = hourly([110, 112], [0, 0])
+    # Steady high heart rate below the moderate line: still counted, with the reason on the card.
+    flat = minute_series("2026-12-01 12:05", [108, 110, 111]).combine_first(minute_series("2026-12-01 13:05", [111, 112, 113]))
+    signal = S.rest_hr_signal(rows, [], [], flat, 125.0)
+    assert signal["status"] == "flag" and signal["flag_key"] == "rest_hr_high:2026-12-01:awake"
+    assert "steady high heart rate" in signal["detail"]
+    assert all(not c["exercise_likely"] for c in signal["hours_checked"])
+    # Heart rate reaching the moderate-exercise line in two recorded minutes: read as exercise.
+    sets = minute_series("2026-12-01 12:05", [108, 130, 135]).combine_first(minute_series("2026-12-01 13:05", [111, 128, 131]))
+    signal = S.rest_hr_signal(rows, [], [], sets, 125.0)
+    assert signal["status"] == "clear" and signal["events"] == []
+    assert [c["basis"] for c in signal["hours_checked"]] == ["minute_heart_rate"] * 2
+    assert all(c["exercise_likely"] for c in signal["hours_checked"]) and "looked like exercise" in signal["context"]
+    # One minute alone is not enough.
+    one = minute_series("2026-12-01 12:05", [108, 130, 110]).combine_first(minute_series("2026-12-01 13:05", [111, 112, 113]))
+    assert S.rest_hr_signal(rows, [], [], one, 125.0)["status"] == "flag"
+
+
+def test_minute_heart_rate_needs_enough_beats():
+    series = S.minute_heart_rate(beats([600] * 30 + [1000] * 3))
+    assert len(series) == 1 and series.iloc[0] == pytest.approx(100.0)
+    assert S.minute_heart_rate(None) is None
+
+
+def test_dismiss_labels():
+    by_id = {r["id"]: r for r in S.RULES}
+    assert by_id["rest_hr_high"]["dismiss"]["label"] == "This was exercise"
+    assert by_id["sleep_short"]["dismiss"] is None

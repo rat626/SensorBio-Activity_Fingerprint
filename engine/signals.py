@@ -99,8 +99,9 @@ RULES = [
         "basis": "population",
         "rule": (
             f"Heart rate above {C.REST_HR_HIGH_BPM:g} bpm for a whole night's average, or for "
-            f"{C.REST_HR_CONSECUTIVE_HOURS} waking hours in a row with fewer than {C.STILL_STEPS_PER_HOUR} steps each. Hours the engine "
-            "labels Active or a workout, and the hour after one, are left out."
+            f"{C.REST_HR_CONSECUTIVE_HOURS} waking hours in a row with fewer than {C.STILL_STEPS_PER_HOUR} steps each. Each such hour is first "
+            "checked for exercise without steps: hours labelled Active or a workout, the hour after one, and hours "
+            "where heart rate reached your moderate-exercise level are left out."
         ),
         "needs": "One night, or two waking hours in a row, with heart rate recorded.",
         "source": "American Heart Association, Tachycardia: Fast Heart Rate (reviewed Sep 24, 2024); Mayo Clinic, Heart rate: What's normal?",
@@ -124,6 +125,7 @@ RULES = [
         "our_choices": [
             f"'At rest' while awake = fewer than {C.STILL_STEPS_PER_HOUR} steps in the hour; the sources give no step count. The band has no other movement signal in the hourly data, so exercise without steps can still be counted as rest.",
             "Hours the engine labels Active (1,000+ steps or heart rate at 40% of reserve) or a workout, and the hour after one, are left out. Leaving out the hour after is ours.",
+            f"Exercise without steps: 40% of heart rate reserve is the published line for moderate exercise (Garber et al. 2011). Calling an hour exercise when at least {C.EXERCISE_MIN_MINUTES} recorded minutes reach it is ours. Minute values exist only where raw beats do (the export), and the band records a few minutes of beats per hour, so sets with rests between them can be missed. The data has no movement signal other than steps.",
             f"{C.REST_HR_CONSECUTIVE_HOURS} hours in a row, so that one odd hour is not called regular.",
             f"The card is raised when this happened within the last {C.REST_HR_RECENT_HOURS} hours of the person's data; older times are listed as history.",
             "Hourly averages: a short burst is missed, and an hour with few beats recorded can read high.",
@@ -162,6 +164,20 @@ RULES = [
         ],
     },
 ]
+
+# One-tap dismissal of a raised card. The apps store dismissed flag_key values per
+# person on the device or account only; nothing about it goes into git or logs.
+DISMISS = {
+    "rest_hr_high": {"label": "This was exercise",
+                     "done": "Dismissed by you as exercise. The reading is kept in your history."},
+    "night_hr_up": {"label": "I know the reason",
+                    "done": "Dismissed by you. The nights are kept in your history."},
+    "rhythm_uneven": {"label": "I was moving or the band was loose",
+                      "done": "Dismissed by you. The readings are kept in your history."},
+    "sleep_short": None,   # a count of nights, not a possible false alarm
+}
+for _rule in RULES:
+    _rule["dismiss"] = DISMISS[_rule["id"]]
 
 NOT_AVAILABLE = [
     {
@@ -259,7 +275,8 @@ def night_hr_signal(night_rows):
             for k in range(C.NIGHT_HR_CONSECUTIVE)
         )
         if run and index + 1 >= C.BASELINE_MIN_NIGHTS:
-            events.append({"date": night["date"], "value": night["sleep_hr"], "baseline": _r(baseline)})
+            events.append({"date": night["date"], "value": night["sleep_hr"], "baseline": _r(baseline),
+                           "key": f"night_hr_up:{night['date']}"})
     signal = {"rule": "night_hr_up", "have": have, "need": C.BASELINE_MIN_NIGHTS, "events": events}
     if have < C.BASELINE_MIN_NIGHTS:
         signal["status"] = "collecting"
@@ -274,6 +291,7 @@ def night_hr_signal(night_rows):
     signal["value"], signal["baseline"] = latest["sleep_hr"], _r(baseline)
     if events and events[-1]["date"] == latest["date"]:
         signal["status"] = "flag"
+        signal["flag_key"] = events[-1]["key"]
         signal["headline"] = (
             f"Your sleeping heart rate has been {latest['sleep_hr'] - baseline:.0f} bpm or more above your usual "
             f"for {C.NIGHT_HR_CONSECUTIVE} nights."
@@ -316,28 +334,71 @@ def sleep_signal(night_rows):
     return signal
 
 
-def rest_hr_signal(rows, night_rows, timeline_rows=()):
+def minute_heart_rate(beats):
+    """Raw beats -> median heart rate per minute, for minutes with enough beats. Local time index."""
+    if beats is None or len(beats) == 0:
+        return None
+    hr = pd.Series(60000.0 / beats["ibi_ms"].to_numpy(float), index=beats["ts"].dt.tz_convert(C.TIMEZONE))
+    grouped = hr.groupby(hr.index.floor("min"))
+    return grouped.median()[grouped.size() >= C.MINUTE_MIN_BEATS]
+
+
+def exercise_checks(awake, timeline_rows=(), minute_hr=None, hr_moderate=None):
+    """Every waking hour above 100 bpm with few steps, with a verdict on whether it
+    was probably exercise without steps and the reason in plain words."""
+    active = {pd.Timestamp(r["t"]).tz_convert(C.TIMEZONE) for r in timeline_rows if r.get("state") == "active"}
+    active |= set(awake.loc[awake["workout"], "ts"])
+    after = {t + pd.Timedelta(hours=1) for t in active}
+    hot = awake[(awake["hr"] > C.REST_HR_HIGH_BPM) & (awake["steps"] < C.STILL_STEPS_PER_HOUR)]
+    out = []
+    for ts, hr, steps in zip(hot["ts"], hot["hr"], hot["steps"]):
+        check = {"t": ts.isoformat(), "hr": _r(hr), "steps": int(steps), "exercise_likely": False,
+                 "basis": "hourly", "minutes": 0, "exercise_minutes": 0}
+        minutes = None
+        if minute_hr is not None and hr_moderate:
+            minutes = minute_hr[(minute_hr.index >= ts) & (minute_hr.index < ts + pd.Timedelta(hours=1))]
+            check.update(minutes=int(len(minutes)), exercise_minutes=int((minutes >= hr_moderate).sum()))
+        if ts in active:
+            check.update(exercise_likely=True, basis="state",
+                         reason="Looks like exercise: this hour is already labelled Active or a workout. Not flagged.")
+        elif ts in after:
+            check.update(exercise_likely=True, basis="after_exercise",
+                         reason="The hour after exercise, when heart rate can still be raised. Not flagged.")
+        elif minutes is not None and len(minutes) and check["exercise_minutes"] >= C.EXERCISE_MIN_MINUTES:
+            check.update(exercise_likely=True, basis="minute_heart_rate", reason=(
+                f"Looks like exercise without steps: heart rate reached your moderate-exercise level "
+                f"({hr_moderate:g} bpm) in {check['exercise_minutes']} of {len(minutes)} recorded minutes. Not flagged."))
+        elif minutes is not None and len(minutes):
+            check.update(basis="minute_heart_rate", reason=(
+                f"Almost no steps and a steady high heart rate: {minutes.min():.0f} to {minutes.max():.0f} bpm over "
+                f"{len(minutes)} recorded minutes, below your moderate-exercise level ({hr_moderate:g} bpm)."))
+        else:
+            level = f", below your moderate-exercise level ({hr_moderate:g} bpm)" if hr_moderate else ""
+            check["reason"] = f"Almost no steps and an hourly average of {hr:.0f} bpm{level}. Only the hourly average is available."
+        out.append(check)
+    return out
+
+
+def rest_hr_signal(rows, night_rows, timeline_rows=(), minute_hr=None, hr_moderate=None):
     events = []
     for night in night_rows:
         if night["sleep_hr"] is not None and night["sleep_hr"] > C.REST_HR_HIGH_BPM:
             events.append({"kind": "night", "date": night["date"], "t": f"{night['date']}T00:00:00",
                            "hours": None, "value": night["sleep_hr"]})
     awake = rows[~rows["asleep"]]
-    # Exercise hours, and the hour after one, never count as rest.
-    moving = {pd.Timestamp(r["t"]).tz_convert(C.TIMEZONE) for r in timeline_rows if r.get("state") == "active"}
-    moving |= set(awake.loc[awake["workout"], "ts"])
-    moving |= {t + pd.Timedelta(hours=1) for t in moving}
-    still = awake[(awake["hr"] > C.REST_HR_HIGH_BPM) & (awake["steps"] < C.STILL_STEPS_PER_HOUR) & ~awake["ts"].isin(moving)]
+    checks = exercise_checks(awake, timeline_rows, minute_hr, hr_moderate)
+    still = [c for c in checks if not c["exercise_likely"]]
     run = []
     def close(run):
         if len(run) >= C.REST_HR_CONSECUTIVE_HOURS:
-            events.append({"kind": "awake", "date": run[0][0].strftime("%Y-%m-%d"), "t": run[-1][0].isoformat(),
-                           "hours": len(run), "value": _r(float(np.mean([hr for _, hr in run])))})
-    for ts, hr in zip(still["ts"], still["hr"]):
-        if run and (ts - run[-1][0]) != pd.Timedelta(hours=1):
+            events.append({"kind": "awake", "date": run[0]["t"][:10], "t": run[-1]["t"],
+                           "hours": len(run), "value": _r(float(np.mean([c["hr"] for c in run]))),
+                           "reason": run[-1]["reason"]})
+    for check in still:
+        if run and (pd.Timestamp(check["t"]) - pd.Timestamp(run[-1]["t"])) != pd.Timedelta(hours=1):
             close(run)
             run = []
-        run.append((ts, hr))
+        run.append(check)
     close(run)
     events.sort(key=lambda e: e["t"])
     with_hr = rows.dropna(subset=["hr"])
@@ -353,11 +414,22 @@ def rest_hr_signal(rows, night_rows, timeline_rows=()):
                if e["kind"] == "night" and (last.normalize().tz_localize(None) - pd.Timestamp(e["date"])).days <= 1]
     for event in events:
         event.pop("t")
+        event["key"] = f"rest_hr_high:{event['date']}:{event['kind']}"
     signal["events"] = events
+    signal["hours_checked"] = checks
+    skipped = sum(c["exercise_likely"] for c in checks)
+    if skipped:
+        signal["context"] = (
+            f"{skipped} high heart rate hour{'s' if skipped != 1 else ''} with few steps looked like exercise and "
+            f"{'were' if skipped != 1 else 'was'} not counted."
+        )
     if recent:
         event = recent[-1]
         signal["status"] = "flag"
         signal["value"] = event["value"]
+        signal["flag_key"] = event["key"]
+        if event.get("reason"):
+            signal["detail"] = event["reason"]
         signal["headline"] = (
             f"Your sleeping heart rate averaged {event['value']:g} bpm on the night of {event['date']}."
             if event["kind"] == "night" else
@@ -406,7 +478,7 @@ def rhythm_signal(beats):
     usable_days = [d for d, v in per_day.items() if len(v) >= C.RHYTHM_MIN_SEGMENTS_PER_DAY]
     signal.update(have=segments, segments=segments, segments_over=int(over), days_checked=len(usable_days))
     signal["events"] = [
-        {"date": d, "segments": len(per_day[d]), "over": int(sum(per_day[d]))}
+        {"date": d, "segments": len(per_day[d]), "over": int(sum(per_day[d])), "key": f"rhythm_uneven:{d}"}
         for d in sorted(usable_days) if sum(per_day[d]) > C.RHYTHM_SHARE * len(per_day[d])
     ]
     if not usable_days:
@@ -417,6 +489,7 @@ def rhythm_signal(beats):
     elif signal["events"] and signal["events"][-1]["date"] == max(usable_days):
         signal["status"] = "flag"
         last = signal["events"][-1]
+        signal["flag_key"] = last["key"]
         signal["headline"] = f"Beat timing was uneven in {last['over']} of {last['segments']} readings on {last['date']}."
     else:
         signal["status"] = "clear"
@@ -497,8 +570,10 @@ def patterns(timeline_rows):
 
 # ---- assembly --------------------------------------------------------------
 
-def build_signals(table, timeline, beats_by_alias=None):
-    """table: load_table() frame. timeline: timeline.json dict. beats_by_alias: {alias: frame} or None."""
+def build_signals(table, timeline, beats_by_alias=None, hr_moderate=None):
+    """table: load_table() frame. timeline: timeline.json dict. beats_by_alias: {alias: frame} or None.
+    hr_moderate: {alias: bpm at 40% of heart rate reserve} from people.json, or None."""
+    hr_moderate = hr_moderate or {}
     people = {}
     for alias in sorted(set(table["alias"]) | set(timeline)):
         rows = table[table["alias"] == alias]
@@ -509,7 +584,8 @@ def build_signals(table, timeline, beats_by_alias=None):
             "signals": [
                 night_hr_signal(night_rows),
                 sleep_signal(night_rows),
-                rest_hr_signal(rows, night_rows, timeline.get(alias, [])),
+                rest_hr_signal(rows, night_rows, timeline.get(alias, []), minute_heart_rate(beats),
+                               hr_moderate.get(alias)),
                 rhythm_signal(beats),
             ],
             "patterns": patterns(timeline.get(alias, [])),
@@ -598,7 +674,11 @@ def main(argv=None):
     table = load_table(args.hourly)
     timeline = json.loads(Path(args.timeline).read_text(encoding="utf-8"))
     beats = load_beats(args.export_dir, args.aliases) if args.export_dir else None
-    payload = build_signals(table, timeline, beats)
+    people_path = Path(args.timeline).with_name("people.json")
+    moderate = {}
+    if people_path.exists():
+        moderate = {p["alias"]: p.get("hr_moderate") for p in json.loads(people_path.read_text(encoding="utf-8"))}
+    payload = build_signals(table, timeline, beats, moderate)
 
     from .validate import check_signals
     problems = check_signals(payload)

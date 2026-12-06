@@ -148,3 +148,4 @@ independent proof that "Fatigued" means fatigued.
 - `disclaimer`, `urgent`, `not_available[]` and `pattern_method` are fixed text to show beside the cards.
 
 Sources, our own choices, what cannot be done and the results on the snapshot are in `SOURCES.md`. The cards are signals worth checking, never diagnoses.
+- A flagged entry has `flag_key` (stable id of the event, for one-tap dismissal) and its rule has `dismiss` (`{label, done}` or null). `rest_hr_high` entries also carry `hours_checked[]`: each waking hour above 100 bpm with few steps, with `exercise_likely`, `basis` (`state`, `after_exercise`, `minute_heart_rate`, `hourly`), `minutes`, `exercise_minutes` and `reason`.
