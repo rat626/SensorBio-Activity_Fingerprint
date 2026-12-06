@@ -12,6 +12,10 @@ struct LiveReading: Equatable {
     /// Steps over about the last hour.
     var steps: Double?
     var hoursAwake: Double?
+    /// The reading's own sleep length and effective hours awake (hours awake plus sleep short
+    /// of 8.16 h), as sent by the state engine. Nil when the source does not send them.
+    var sleepHours: Double?
+    var effectiveAwake: Double?
 
     func ageMinutes(at now: Date) -> Double { max(0, now.timeIntervalSince(time) / 60) }
 }
@@ -53,6 +57,25 @@ struct TeamBoard: Equatable {
     /// True when this is the bundled invented sample, not the website's data.
     var isSample: Bool
     var fetchedAt: Date
+}
+
+/// What to say under a Fatigued reading about its own effective hours awake.
+enum FatiguedNote {
+    struct Lines: Equatable {
+        var effective: String
+        /// Set when the reading is under the 15.84 h line, so its label came from heart rate and HRV.
+        var underLine: String?
+    }
+
+    static func lines(state: BodyState, effectiveAwake: Double?) -> Lines? {
+        guard state == .fatigued, let e = effectiveAwake, e.isFinite, e >= 0 else { return nil }
+        let x = SignalFmt.trimmed((e * 100).rounded() / 100)
+        let line = SignalFmt.trimmed(Science.criticalWakeHours)
+        return Lines(effective: "Effective hours awake for this reading: \(x) (hours awake plus any sleep short of \(SignalFmt.trimmed(Science.sleepNeedHours)) h).",
+                     underLine: e < Science.criticalWakeHours
+                        ? "This reading's own effective hours awake are \(x), under the \(line) line; it is labelled Fatigued because its heart rate and HRV sit closest to the Fatigued group."
+                        : nil)
+    }
 }
 
 enum SourceError: LocalizedError, Equatable {

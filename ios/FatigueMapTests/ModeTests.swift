@@ -357,4 +357,95 @@ final class SignalsTests: XCTestCase {
         }
         XCTAssertFalse(BodyContent.unsupportedText.lowercased().contains("accuracy"))
     }
+
+    // MARK: Self-rated sleepiness
+
+    private func rating(_ felt: Int, _ predicted: Double?, person: String = "Live") -> SleepinessRating {
+        let t = FeedDate.parse("2026-12-06T10:20:00-06:00")!
+        return SleepinessRating(person: person, t: t, hour: t.hourStart, felt: felt, predicted: predicted)
+    }
+
+    func testTheSelfRatingTextComesFromTheFile() throws {
+        let file = try sample()
+        let text = try XCTUnwrap(file.selfRating)
+        XCTAssertEqual(text.question, "How sleepy do you feel right now?")
+        XCTAssertEqual(text.scale.map(\.value), Array(1...9))
+        XCTAssertEqual(text.label(9), "Very sleepy, great effort to keep alert")
+        XCTAssertEqual(text.minPairs, 5)
+        XCTAssertEqual(text.closePoints, 1)
+        XCTAssertNotNil(text.caveat)
+        // No block, or an incomplete one: nothing is shown, and nothing is made up.
+        XCTAssertNil(try XCTUnwrap(SignalsFile.decode(Data(#"{"people": {}}"#.utf8))).selfRating)
+        XCTAssertNil(try XCTUnwrap(SignalsFile.decode(Data(#"{"self_rating": {"question": "Q", "scale": [{"value": 1}]}}"#.utf8))).selfRating)
+    }
+
+    func testPredictedAgainstFeltArithmetic() throws {
+        let text = try XCTUnwrap(try sample().selfRating)
+        // Differences (felt - predicted): +1, +2, -0.5, +0.5, +3; the rating with no prediction is not a pair.
+        let records = [rating(6, 5), rating(7, 5), rating(4, 4.5), rating(5, 4.5), rating(9, 6), rating(3, nil)]
+        let c = RatingComparison(records, minPairs: text.minPairs, closePoints: text.closePoints)
+        XCTAssertEqual(c.ratings, 6)
+        XCTAssertEqual(c.pairs, 5)
+        XCTAssertTrue(c.ready)
+        XCTAssertEqual(try XCTUnwrap(c.meanDifference), 1.2, accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(c.meanGap), 1.4, accuracy: 1e-9)
+        XCTAssertEqual(c.close, 3)                      // +1, -0.5 and +0.5 are within 1 point
+        XCTAssertEqual(c.direction, "sleepier")
+        XCTAssertEqual(c.text(text), "Over 5 ratings you felt sleepier than predicted by 1.4 points on average; 3 of 5 were within 1 point.")
+
+        let alert = RatingComparison([rating(3, 5), rating(4, 5), rating(5, 5.5), rating(2, 4), rating(5, 5)], minPairs: 5, closePoints: 1)
+        XCTAssertEqual(alert.direction, "more alert")
+        XCTAssertEqual(try XCTUnwrap(alert.meanDifference), -1.1, accuracy: 1e-9)
+        XCTAssertEqual(RatingComparison([rating(5, 5), rating(4, 4)], minPairs: 2, closePoints: 1).direction, "the same")
+    }
+
+    func testTooFewPairsShowsTheCollectingLine() throws {
+        let text = try XCTUnwrap(try sample().selfRating)
+        let c = RatingComparison([rating(6, 5), rating(7, nil), rating(4, 4.5)], minPairs: text.minPairs, closePoints: text.closePoints)
+        XCTAssertFalse(c.ready)
+        XCTAssertNil(c.meanGap)
+        XCTAssertEqual(c.text(text), "Rate a few more times: the comparison appears after 5 ratings that have a prediction (2 so far).")
+        XCTAssertEqual(RatingComparison.fill("{a} and {b} and {a}", ["a": "1", "b": "2"]), "1 and 2 and 1")
+        XCTAssertEqual(SignalFmt.trimmed(1.4), "1.4")
+        XCTAssertEqual(SignalFmt.trimmed(2), "2")
+        XCTAssertEqual(SignalFmt.trimmed(0.25), "0.25")
+    }
+
+    func testRatingsAreStoredOnTheDeviceAndRoundTrip() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "rating-test"))
+        defaults.removePersistentDomain(forName: "rating-test")
+        XCTAssertTrue(SleepinessRating.load(defaults).isEmpty)
+        let list = [rating(6, 5.25), rating(3, nil, person: "E")]
+        SleepinessRating.save(list, defaults)
+        XCTAssertEqual(SleepinessRating.load(defaults), list)
+        defaults.removePersistentDomain(forName: "rating-test")
+    }
+
+    // MARK: The reading's own effective hours awake
+
+    func testAFatiguedReadingUnderTheLineSaysWhy() throws {
+        let under = try XCTUnwrap(FatiguedNote.lines(state: .fatigued, effectiveAwake: 9.4))
+        XCTAssertEqual(under.underLine, "This reading's own effective hours awake are 9.4, under the 15.84 line; it is labelled Fatigued because its heart rate and HRV sit closest to the Fatigued group.")
+        let over = try XCTUnwrap(FatiguedNote.lines(state: .fatigued, effectiveAwake: 17.25))
+        XCTAssertNil(over.underLine)
+        XCTAssertTrue(over.effective.contains("17.25"))
+        XCTAssertNil(FatiguedNote.lines(state: .rested, effectiveAwake: 9.4))
+        XCTAssertNil(FatiguedNote.lines(state: .fatigued, effectiveAwake: nil))
+    }
+
+    func testFeedRowsCarryTheReadingsOwnHours() throws {
+        let rows = try JSONDecoder().decode([FeedTimelineRow].self, from: Data(#"""
+        [{"t": "2026-12-05T11:00:00-06:00", "state": "fatigued", "hours_awake": 6.0, "sleep_hours": 4.76, "effective_awake": 9.4, "kss": 6.1},
+         {"t": "2026-12-05T12:00:00-06:00", "state": "asleep", "hours_awake": null, "sleep_hours": null, "effective_awake": null}]
+        """#.utf8))
+        XCTAssertEqual(rows[0].hourRow?.effectiveAwake, 9.4)
+        XCTAssertEqual(rows[0].hourRow?.sleepHours, 4.76)
+        XCTAssertEqual(rows[0].hourRow?.hoursAwake, 6)
+        XCTAssertNil(rows[1].hourRow?.effectiveAwake)
+        let now = try JSONDecoder().decode(FeedNow.self, from: Data(#"""
+        {"people": [{"alias": "Live", "state": "fatigued", "hours_awake": 6, "sleep_hours": 4.76, "effective_awake": 9.4, "kss": 6.1}]}
+        """#.utf8))
+        XCTAssertEqual(now.people[0].effectiveAwake, 9.4)
+        XCTAssertEqual(now.people[0].kss, 6.1)
+    }
 }

@@ -39,6 +39,7 @@
 		97C59D5F11394C426CA4B547 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29C9A72179286A19144DD5FF /* Constants.swift */; };
 		9E548CAC481435ECE5F67839 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA48A3F6E78B178EE5CE035E /* Components.swift */; };
 		A1B790A25DF13AB086A00AB8 /* FeedClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA8CDC3D443BBCE1A3C09034 /* FeedClient.swift */; };
+		A1C6684FD8FEC3C5EC87AD2B /* SelfRatingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DB38E3232926F9E59605E4C /* SelfRatingView.swift */; };
 		A4E0CB32EAE833D172B56FB8 /* CalendarStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B84F74F64557634FE1E84244 /* CalendarStore.swift */; };
 		A5C4D15D551F5FC8B5010263 /* NowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AE1A30FD938A457D24BBD14 /* NowView.swift */; };
 		A645CB5AD32B77FB31717B34 /* FeedModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 154BC27FF63F3EEA01D7EC35 /* FeedModels.swift */; };
@@ -80,6 +81,7 @@
 		3276BB0BE81A55EE5DE0AAFF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		3AE1A30FD938A457D24BBD14 /* NowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowView.swift; sourceTree = "<group>"; };
 		3D881F46C42101DF0C63510A /* ThreeProcessModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreeProcessModel.swift; sourceTree = "<group>"; };
+		3DB38E3232926F9E59605E4C /* SelfRatingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelfRatingView.swift; sourceTree = "<group>"; };
 		4069BEFB1F7C8D730C8831FB /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		41198BFAD68293DDB46DD689 /* python_reference.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = python_reference.json; sourceTree = "<group>"; };
 		411B774EA499E56A79E5923E /* ClerkBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClerkBridge.swift; sourceTree = "<group>"; };
@@ -122,7 +124,7 @@
 		F688DD0821B92CC7803F3944 /* FatigueMapApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FatigueMapApp.swift; sourceTree = "<group>"; };
 		F9272B7D12889182401FC9E5 /* BandController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BandController.swift; sourceTree = "<group>"; };
 		FEAB12C0851FAAC10B7E313F /* AskView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskView.swift; sourceTree = "<group>"; };
-		"TEMP_1048916C-FABE-4C5E-8AF7-8EDABF631C59" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		"TEMP_A6401812-D3B6-44E7-94C8-B9FE41DEA60C" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -220,6 +222,7 @@
 				DA48A3F6E78B178EE5CE035E /* Components.swift */,
 				A400CC91E360525ACBB14318 /* DayView.swift */,
 				3AE1A30FD938A457D24BBD14 /* NowView.swift */,
+				3DB38E3232926F9E59605E4C /* SelfRatingView.swift */,
 				EA6ADFB8E24C900E5EC34EEA /* SettingsView.swift */,
 				4E99B49AF2135F8C92F88C31 /* SourcesView.swift */,
 				EA4F210FB196AA2A5E2D2444 /* TeamBoardView.swift */,
@@ -268,10 +271,10 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
-		"TEMP_2BF26666-F552-4993-BC83-5DCE16EE6A3B" /* ios */ = {
+		"TEMP_593F60E0-2E8B-4BD4-BCDA-51848D61CB14" /* ios */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_1048916C-FABE-4C5E-8AF7-8EDABF631C59" /* Signing.xcconfig */,
+				"TEMP_A6401812-D3B6-44E7-94C8-B9FE41DEA60C" /* Signing.xcconfig */,
 			);
 			path = ios;
 			sourceTree = "<group>";
@@ -430,6 +433,7 @@
 				48C70A97DC9A46F507BFEA27 /* Pipeline.swift in Sources */,
 				4D2934120DFBB964ADE8AD33 /* SDKTokenService.swift in Sources */,
 				6491E52FBE0C7BC0208E4E45 /* SampleData.swift in Sources */,
+				A1C6684FD8FEC3C5EC87AD2B /* SelfRatingView.swift in Sources */,
 				936FD0576629B68A03A616E0 /* SensorBioClient.swift in Sources */,
 				ADAA4261BF055F73280832CE /* SettingsView.swift in Sources */,
 				156DAA40C305310158DED14C /* SignalsModels.swift in Sources */,
@@ -456,7 +460,7 @@
 /* Begin XCBuildConfiguration section */
 		43A75EFF7565AB1CD831FD7C /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_1048916C-FABE-4C5E-8AF7-8EDABF631C59" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_A6401812-D3B6-44E7-94C8-B9FE41DEA60C" /* Signing.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
@@ -533,7 +537,7 @@
 		};
 		934AB2BEEF378DE79E6A8C76 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_1048916C-FABE-4C5E-8AF7-8EDABF631C59" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_A6401812-D3B6-44E7-94C8-B9FE41DEA60C" /* Signing.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -552,7 +556,7 @@
 		};
 		938BCDF222EDF84ED5B1B790 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_1048916C-FABE-4C5E-8AF7-8EDABF631C59" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_A6401812-D3B6-44E7-94C8-B9FE41DEA60C" /* Signing.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -571,7 +575,7 @@
 		};
 		A5B1EC023811759E6291B704 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_1048916C-FABE-4C5E-8AF7-8EDABF631C59" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_A6401812-D3B6-44E7-94C8-B9FE41DEA60C" /* Signing.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;

@@ -251,6 +251,131 @@ struct PatternMethod: Decodable, Equatable {
     }
 }
 
+/// The engine's wording and settings for the one-tap sleepiness question (signals.json
+/// "self_rating"). Nothing here is hardcoded in the app: without this block the question is hidden.
+struct SelfRatingText: Decodable, Equatable {
+    struct Step: Decodable, Equatable, Identifiable {
+        var value: Int
+        var label: String?
+        var id: Int { value }
+        enum Keys: String, CodingKey { case value, label }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: Keys.self)
+            guard let v = c.lenientDouble(.value), v == v.rounded(), (1...9).contains(Int(v)) else {
+                throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "not 1 to 9"))
+            }
+            value = Int(v)
+            label = c.lenientString(.label)
+        }
+    }
+
+    var question: String
+    var scale: [Step]
+    var title, collecting, summary, caveat, source: String?
+    /// Ratings with a prediction needed before the comparison is shown.
+    var minPairs: Int
+    /// A rating within this many points of the prediction counts as close.
+    var closePoints: Double
+
+    enum Keys: String, CodingKey { case question, scale, title, collecting, summary, caveat, source, minPairs = "min_pairs", closePoints = "close_points" }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        let steps = c.lenientArray(.scale, of: Step.self).sorted { $0.value < $1.value }
+        guard let question = c.lenientString(.question), !steps.isEmpty,
+              let min = c.lenientDouble(.minPairs), min >= 1, let close = c.lenientDouble(.closePoints) else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "incomplete self_rating"))
+        }
+        self.question = question
+        scale = steps
+        minPairs = Int(min)
+        closePoints = close
+        title = c.lenientString(.title)
+        collecting = c.lenientString(.collecting)
+        summary = c.lenientString(.summary)
+        caveat = c.lenientString(.caveat)
+        source = c.lenientString(.source)
+    }
+
+    func label(_ value: Int) -> String? { scale.first { $0.value == value }?.label }
+}
+
+/// One tap on the sleepiness question, kept on this phone only (UserDefaults), next to the
+/// dismissed cards. Never logged or sent anywhere.
+struct SleepinessRating: Codable, Equatable, Identifiable {
+    /// Who the Now screen was following: an alias, "account", or the source's name. Never a real name.
+    var person: String
+    /// Time of the tap.
+    var t: Date
+    /// Start of that hour.
+    var hour: Date
+    /// 1 to 9.
+    var felt: Int
+    /// The model's predicted sleepiness for that hour, when there was one.
+    var predicted: Double?
+    var id: String { "\(person)|\(t.timeIntervalSince1970)" }
+
+    static let defaultsKey = "sleepinessRatings"
+
+    static func load(_ defaults: UserDefaults = .standard) -> [SleepinessRating] {
+        guard let data = defaults.data(forKey: defaultsKey) else { return [] }
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return (try? decoder.decode([SleepinessRating].self, from: data)) ?? []
+    }
+
+    static func save(_ ratings: [SleepinessRating], _ defaults: UserDefaults = .standard) {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        if let data = try? encoder.encode(ratings) { defaults.set(data, forKey: defaultsKey) }
+    }
+}
+
+/// "Predicted against how you felt": the same arithmetic as engine.signals.compare_ratings.
+struct RatingComparison: Equatable {
+    var ratings: Int
+    /// Ratings that have a prediction.
+    var pairs: Int
+    var need: Int
+    var ready: Bool { pairs >= need }
+    /// Mean of felt minus predicted. Set only when ready.
+    var meanDifference: Double?
+    /// Mean of the absolute gaps.
+    var meanGap: Double?
+    /// How many were within `close_points`.
+    var close: Int?
+    /// "sleepier", "more alert" or "the same".
+    var direction: String?
+
+    init(_ records: [SleepinessRating], minPairs: Int, closePoints: Double) {
+        let diffs = records.compactMap { r -> Double? in
+            guard let p = r.predicted, (1...9).contains(r.felt) else { return nil }
+            return Double(r.felt) - p
+        }
+        ratings = records.count
+        pairs = diffs.count
+        need = minPairs
+        guard pairs >= minPairs, !diffs.isEmpty else { return }
+        let mean = diffs.reduce(0, +) / Double(diffs.count)
+        meanDifference = (mean * 100).rounded() / 100
+        meanGap = (diffs.map(abs).reduce(0, +) / Double(diffs.count) * 100).rounded() / 100
+        close = diffs.filter { abs($0) <= closePoints }.count
+        direction = mean > 0 ? "sleepier" : mean < 0 ? "more alert" : "the same"
+    }
+
+    /// The engine's sentence with its {placeholders} filled, or nil when a template is missing.
+    func text(_ rating: SelfRatingText) -> String? {
+        if ready, let direction, let meanGap, let close {
+            return rating.summary.map { Self.fill($0, ["n": "\(pairs)", "direction": direction, "gap": SignalFmt.trimmed(meanGap), "close": "\(close)"]) }
+        }
+        return rating.collecting.map { Self.fill($0, ["need": "\(need)", "have": "\(pairs)"]) }
+    }
+
+    static func fill(_ template: String, _ values: [String: String]) -> String {
+        values.reduce(template) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value) }
+    }
+}
+
 struct SignalsFile: Decodable, Equatable {
     var asOf: Date?
     var disclaimer, urgent: String?
@@ -261,9 +386,11 @@ struct SignalsFile: Decodable, Equatable {
     var people: [String: SignalsPerson]
     /// True only for the invented sample bundled with the app.
     var invented: Bool
+    /// The one-tap sleepiness question, when the engine publishes it.
+    var selfRating: SelfRatingText?
 
     enum Keys: String, CodingKey {
-        case disclaimer, urgent, rules, people, invented
+        case disclaimer, urgent, rules, people, invented, selfRating = "self_rating"
         case asOf = "as_of", notAvailable = "not_available", patternMethod = "pattern_method"
     }
 
@@ -277,6 +404,7 @@ struct SignalsFile: Decodable, Equatable {
         patternMethod = c.lenient(.patternMethod)
         people = (c.lenient(.people, as: [String: Lossy<SignalsPerson>].self) ?? [:]).compactMapValues(\.value)
         invented = c.lenientBool(.invented) ?? false
+        selfRating = c.lenient(.selfRating)
     }
 
     func rule(_ id: String) -> SignalRule? { rules.first { $0.id == id } }
@@ -370,6 +498,14 @@ enum SignalFmt {
         guard let low = r?.low, let high = r?.high else { return nil }
         let mid = r?.median.map { ", median \(number($0))" } ?? ""
         return "\(number(low)) to \(number(high)) \(unit)\(mid)"
+    }
+
+    /// 0.8 for 0.80, 1.25 for 1.25, 2 for 2.00.
+    static func trimmed(_ v: Double) -> String {
+        var s = String(format: "%.2f", v)
+        while s.hasSuffix("0") { s.removeLast() }
+        if s.hasSuffix(".") { s.removeLast() }
+        return s
     }
 
     /// "Sat, Dec 6, 2 PM · 104.6 bpm · 12 steps": the hour, with the numbers the engine sent.

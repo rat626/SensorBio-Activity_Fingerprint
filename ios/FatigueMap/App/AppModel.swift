@@ -85,6 +85,23 @@ final class AppModel: ObservableObject {
         dismissals.save()
     }
 
+    /// Taps on "How sleepy do you feel right now?". Kept on this phone only.
+    @Published private(set) var ratings = SleepinessRating.load()
+
+    /// Who a rating belongs to: the alias being followed, "account", or the source's name.
+    var ratingPerson: String { followingAccount ? AccountStore.feedPersonTag : (followedAlias ?? source.rawValue) }
+
+    func addRating(felt: Int, predicted: Double?) {
+        let t = currentTime()
+        ratings.append(SleepinessRating(person: ratingPerson, t: t, hour: t.hourStart, felt: felt, predicted: predicted.map { ($0 * 100).rounded() / 100 }))
+        SleepinessRating.save(ratings)
+    }
+
+    func deleteRating(_ rating: SleepinessRating) {
+        ratings.removeAll { $0.id == rating.id }
+        SleepinessRating.save(ratings)
+    }
+
     /// The alias the personal screens are following, when the source has one.
     @Published private(set) var followedAlias: String?
     /// True while the personal screens show the signed-in person's own account data.
@@ -264,7 +281,7 @@ final class AppModel: ObservableObject {
                 let t = p.t ?? now.addingTimeInterval(-(p.readingAgeMinutes ?? 0) * 60)
                 let reading = LiveReading(time: t, hr: p.hr, rmssd: p.rmssd,
                                           rmssdTime: p.rmssdAgeMinutes.map { now.addingTimeInterval(-$0 * 60) },
-                                          steps: p.steps, hoursAwake: p.hoursAwake)
+                                          steps: p.steps, hoursAwake: p.hoursAwake, sleepHours: p.sleepHours, effectiveAwake: p.effectiveAwake)
                 followedAlias = p.alias
                 seenLive[t.hourStart] = p.state
                 seenLive = seenLive.filter { now.timeIntervalSince($0.key) < 48 * 3600 }
@@ -304,7 +321,8 @@ final class AppModel: ObservableObject {
         let live = age.map { $0 < 120 } ?? false
         let time = age.map { now.addingTimeInterval(-$0 * 60) } ?? timeline.asOf ?? last.start
         let records = timeline.rows.map { HourlyRecord(start: $0.start, asleep: $0.state == .asleep) }
-        let reading = LiveReading(time: time, hr: last.hr, rmssd: last.rmssd, rmssdTime: last.rmssd == nil ? nil : last.start, steps: last.steps)
+        let reading = LiveReading(time: time, hr: last.hr, rmssd: last.rmssd, rmssdTime: last.rmssd == nil ? nil : last.start, steps: last.steps,
+                                  sleepHours: last.sleepHours, effectiveAwake: last.effectiveAwake)
         return MySnapshot(personLabel: "You", state: last.state, stateBasis: last.state == .asleep ? .asleep : .engine,
                           reading: reading, rows: timeline.rows, sleeps: Pipeline.sleeps(in: records),
                           isLive: live, asOf: live ? now : last.start.addingTimeInterval(3600),
@@ -317,7 +335,8 @@ final class AppModel: ObservableObject {
         let rows = person.rows
         let last = rows[rows.count - 1]
         let records = rows.map { HourlyRecord(start: $0.start, asleep: $0.state == .asleep) }
-        let reading = LiveReading(time: last.start, hr: last.hr, rmssd: last.rmssd, rmssdTime: last.rmssd == nil ? nil : last.start, steps: last.steps)
+        let reading = LiveReading(time: last.start, hr: last.hr, rmssd: last.rmssd, rmssdTime: last.rmssd == nil ? nil : last.start, steps: last.steps,
+                                  sleepHours: last.sleepHours, effectiveAwake: last.effectiveAwake)
         let feed = feedPeople.first { $0.alias == person.alias }
         return MySnapshot(personLabel: person.label, state: last.state, stateBasis: last.state == .asleep ? .asleep : .engine,
                           reading: reading, rows: rows, sleeps: Pipeline.sleeps(in: records), restingHR: feed?.hrRest,

@@ -48,9 +48,19 @@ struct NowView: View {
             ForEach(outlook.evidence, id: \.self) { line in
                 Text(line).font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             }
+            // Only for a state the engine decided: the phone's own rules already use the 15.84 h line.
+            if snap.stateBasis == .engine, let lines = FatiguedNote.lines(state: snap.state, effectiveAwake: snap.reading?.effectiveAwake) {
+                Text(lines.effective).font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+                if let under = lines.underLine {
+                    Text(under).font(.footnote).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                }
+            }
             Text(basisText(snap.stateBasis, own: second)).font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             Text("A pattern is a count of past hours, not a prediction. The model is a published group average, not a measurement of one person.")
                 .font(.caption2).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+        }
+        if let rating = model.signalsFile?.selfRating {
+            SelfRatingCard(rating: rating, predicted: snap.state == .asleep ? nil : kss)
         }
         BodyEntry()
         AskEntry()

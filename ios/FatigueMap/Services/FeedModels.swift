@@ -32,9 +32,12 @@ struct FeedTimelineRow: Decodable {
     var state: BodyState
     var hr, rmssd, steps: Double?
     var kss, alertness, fatigueRisk: Double?
+    /// The reading's own values; null while asleep or unknown.
+    var hoursAwake, sleepHours, effectiveAwake: Double?
 
     enum Keys: String, CodingKey {
         case t, state, hr, rmssd, steps, kss, alertness
+        case hoursAwake = "hours_awake", sleepHours = "sleep_hours", effectiveAwake = "effective_awake"
         case fatigueRisk = "fatigue_risk"
         case predictedKSS = "predicted_kss"
     }
@@ -48,6 +51,9 @@ struct FeedTimelineRow: Decodable {
         steps = c.lenientDouble(.steps)
         fatigueRisk = c.lenientDouble(.fatigueRisk)
         alertness = c.lenientDouble(.alertness)
+        hoursAwake = c.lenientDouble(.hoursAwake)
+        sleepHours = c.lenientDouble(.sleepHours)
+        effectiveAwake = c.lenientDouble(.effectiveAwake)
         // Predicted KSS: the field itself, else rebuilt from whichever of the other two is present.
         // fatigue_risk = kss / 7 and kss = 10.6 - 0.6 x alertness, both defined in engine/alertness.py.
         kss = c.lenientDouble(.kss) ?? c.lenientDouble(.predictedKSS)
@@ -61,7 +67,7 @@ struct FeedTimelineRow: Decodable {
     var hourRow: HourRow? {
         guard let t else { return nil }
         return HourRow(start: t.hourStart, state: state, hr: hr, rmssd: rmssd, steps: steps, kss: kss, alertness: alertness,
-                       hoursAwake: nil, basis: state == .asleep ? .asleep : .engine)
+                       hoursAwake: hoursAwake, sleepHours: sleepHours, effectiveAwake: effectiveAwake, basis: state == .asleep ? .asleep : .engine)
     }
 }
 
@@ -101,6 +107,7 @@ struct FeedNowPerson: Decodable {
     var t: Date?
     var readingAgeMinutes: Double?
     var hr, rmssd, rmssdAgeMinutes, steps, hoursAwake: Double?
+    var sleepHours, effectiveAwake: Double?
     var kss, fatigueRisk: Double?
 
     enum Keys: String, CodingKey {
@@ -109,6 +116,7 @@ struct FeedNowPerson: Decodable {
         case rmssdAgeMinutes = "rmssd_age_minutes"
         case hoursAwake = "hours_awake"
         case fatigueRisk = "fatigue_risk"
+        case sleepHours = "sleep_hours", effectiveAwake = "effective_awake"
     }
 
     init(from decoder: Decoder) throws {
@@ -124,6 +132,8 @@ struct FeedNowPerson: Decodable {
         rmssdAgeMinutes = c.lenientDouble(.rmssdAgeMinutes)
         steps = c.lenientDouble(.steps)
         hoursAwake = c.lenientDouble(.hoursAwake)
+        sleepHours = c.lenientDouble(.sleepHours)
+        effectiveAwake = c.lenientDouble(.effectiveAwake)
         fatigueRisk = c.lenientDouble(.fatigueRisk)
         kss = c.lenientDouble(.kss) ?? fatigueRisk.map { $0 * Science.kssSevere }
     }
