@@ -1760,3 +1760,7 @@ div.live-line p {
   font-weight: 700;
   fill: var(--muted);
 }
+
+.hour-note {
+  margin: 10px 0 0;
+}

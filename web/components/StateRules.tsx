@@ -52,7 +52,7 @@ export default function StateRules({ withClock = false, open = false, hrModerate
           <strong>Rested:</strong> HRV at or above, and heart rate at or below, the person&apos;s own average.
         </li>
         <li>
-          States are decided for each circle of similar hours, from that circle&apos;s averages, so a single hour can sit a little outside its circle&apos;s rule.
+          States are decided for each circle of similar hours, from that circle&apos;s averages, so a single hour can sit outside its circle&apos;s rule: an hour labelled Fatigued can have a predicted sleepiness under 7 of its own.
           Circles that fit none of the rules take the state of the most similar circle.
         </li>
       </ul>

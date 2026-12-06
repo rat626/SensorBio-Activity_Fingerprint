@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clockTime, curveAt, hasFit, hoursIntoBodyDay, riskyHours, sleepiness, sleepinessSentence, sleepinessShort, kssText, twilight, usualRisk } from "@/lib/circadian";
+import { circleNote, clockTime, curveAt, hasFit, hoursIntoBodyDay, riskyHours, sleepiness, sleepinessSentence, sleepinessShort, kssText, twilight, usualRisk } from "@/lib/circadian";
 import type { TimelineRow } from "@/lib/types";
 
 const fit = { phi: 4.98, baseline: 67.5, amp: 6.8, d: 0.004, source: "own" as const };
@@ -60,6 +60,21 @@ describe("predicted sleepiness", () => {
     // 9:30 PM to 11:30 PM covers hours 21, 22 and 23; 22 is past the line and 23 is exactly on it.
     expect(riskyHours(21 * 60 + 30, 23 * 60 + 30, usual)).toEqual([22, 23]);
     expect(riskyHours(21 * 60, 22 * 60, usual)).toEqual([]);
+  });
+});
+
+describe("circleNote", () => {
+  it("explains a Fatigued hour whose own value is under the line or missing", () => {
+    const low = circleNote(row("2026-12-03T19:00:00-06:00", { state: "fatigued", kss: 3.8, fatigue_risk: 0.543 }), 7.08);
+    expect(low).toContain("averages a predicted sleepiness of 7.1 of 9");
+    expect(low).toContain("This hour on its own is 3.8.");
+    const none = circleNote(row("2026-12-01T01:00:00-06:00", { state: "fatigued", kss: null, fatigue_risk: null }), 7.08);
+    expect(none).toContain("no predicted sleepiness of its own");
+  });
+  it("says nothing when the hour itself is at the line, or is not Fatigued", () => {
+    expect(circleNote(row("2026-12-04T03:00:00-06:00", { state: "fatigued", kss: 8.75, fatigue_risk: 1.25 }), 7.08)).toBeNull();
+    expect(circleNote(row("2026-12-04T15:00:00-06:00", { state: "recovering", kss: 3.8, fatigue_risk: 0.543 }), 5)).toBeNull();
+    expect(circleNote(undefined, 7.08)).toBeNull();
   });
 });
 

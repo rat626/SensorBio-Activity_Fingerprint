@@ -13,7 +13,7 @@ import StateMap from "@/components/StateMap";
 import StateRules from "@/components/StateRules";
 import WakeGauge from "@/components/WakeGauge";
 import { useCalendar } from "@/lib/calendarStore";
-import { hasFit, riskyHours, sleepiness, sleepinessSentence, sleepinessShort, usualRisk } from "@/lib/circadian";
+import { circleNote, hasFit, riskyHours, sleepiness, sleepinessSentence, sleepinessShort, usualRisk } from "@/lib/circadian";
 import { SOURCES_URL } from "@/lib/config";
 import { assignLanes, expandEvents, fatiguedHours, type Occurrence } from "@/lib/ics";
 import { bestWindow, hourProfile, sleepSummary, wakeClock, windowLabel } from "@/lib/insights";
@@ -153,6 +153,8 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
   const selected = picked != null && rows[picked] ? picked : lastHour >= 0 ? lastHour : null;
   const sel = selected != null ? rows[selected] : undefined;
   const selRisk = sleepiness(sel);
+  // Only where the engine wrote model values: a linked band's own hours carry none.
+  const selNote = hasRisk ? circleNote(sel, map.nodes.find((n) => n.id === sel?.node)?.kss) : null;
 
   const present = rows.filter((r): r is TimelineRow => !!r);
   const tally = [...map.states.map((s) => s.key), "asleep"].map((key) => ({
@@ -437,6 +439,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
                   </dd>
                 </div>
               </dl>
+              {selNote && <p className="footnote hour-note">{selNote}</p>}
             </>
           ) : (
             <p className="sub">
