@@ -151,3 +151,10 @@ RHYTHM_GAP_SECONDS = 0.05         # ours: beats this far off the previous beat's
 PATTERN_MIN_HOURS = 24            # ours: same count the engine needs before own scaling (MIN_OWN_HOURS)
 PATTERN_LOW, PATTERN_HIGH = 5, 95  # ours: the middle 90% of the person's own hours
 PATTERN_HOLDOUT_MIN_HOURS = 3     # ours: a held-out day needs this many hours in the state
+
+# Exercise without steps (weights, cycling, rowing). The only published line is
+# intensity: 40% of heart rate reserve is "moderate" (Garber 2011, MODERATE_HRR
+# above). An hour with few steps is read as likely exercise when the heart rate
+# reached that line; how often it must reach it is ours.
+EXERCISE_MIN_MINUTES = 2          # ours: recorded minutes at or above the moderate line
+MINUTE_MIN_BEATS = 10             # ours: a minute needs this many beats before its median counts

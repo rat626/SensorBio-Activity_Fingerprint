@@ -132,6 +132,21 @@ Checked on 2026-12-06. These are "worth checking" cards, not diagnoses. Each car
 - Beat timing: only one of the three tests in [S6] is run, because the other two could not be confirmed in enough detail to reproduce. At least 5 runs in a day and more than half above the line are ours ([S7] only says that needing several irregular readings improves accuracy). Runs are split wherever a beat does not start within 0.05 s of where the last one ended.
 - Own normal ranges: 5th to 95th percentile, 24 hours per state before a range is shown, held-out days need 3 hours in the state.
 
+## Exercise without steps, and the one-tap dismissal
+
+Someone lifting weights, cycling or rowing has a high heart rate with few steps. Before a waking hour above 100 bpm counts towards `rest_hr_high`, the engine decides whether it was probably exercise (`hours_checked[]` in `signals.json`, with `exercise_likely`, `basis` and a plain `reason`):
+
+1. The hour is already labelled Active or a workout: exercise.
+2. It is the hour after one: exercise (ours).
+3. Where raw beats exist, heart rate per minute (median, minutes with 10+ beats) reached the person's moderate-exercise line in at least 2 recorded minutes: exercise. The line is 40% of heart rate reserve, the published definition of moderate intensity (Garber et al. 2011 [9]); "2 recorded minutes" and "10 beats" are ours.
+4. Otherwise the hour counts, and the card says what was seen ("almost no steps and a steady high heart rate, 104 to 114 bpm over 7 recorded minutes").
+
+What this cannot do, checked on the export: `active_seconds` and step calories in the activity files are zero whenever steps are zero, so there is no movement signal other than steps. The band records beats for only about 4 to 12 minutes of each hour, so the shape of heart rate through a set-and-rest session cannot be seen and a workout can be missed. The REST API has a per-minute movement series (`activity-normalized`), but it is unitless with no published cut-off and is not in the export, so it is not used. Sleep remains the only near-certain rest.
+
+Result on the snapshot: 8 waking hours were above 100 bpm with under 100 steps. 3 were read as exercise (all the hour after an Active hour) and 5 counted. The same two events remain (E raised now, D earlier); in those hours heart rate never reached the moderate-exercise line. The 100 bpm line was not changed.
+
+Because the check can still be wrong, a raised card carries a `flag_key` and its rule a `dismiss` label ("This was exercise"). The apps remember dismissed keys on the device or account; nothing is written to the repository or logs. `sleep_short` has no dismissal: it is a count of nights.
+
 ## What cannot be done with this data, and what happened on the 8 participants
 
 Snapshot: 8 participants, Nov 30 to Dec 5 noon, 5 to 6 nights each.
