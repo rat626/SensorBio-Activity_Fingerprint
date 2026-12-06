@@ -258,6 +258,18 @@
       "type": "number",
       "minimum": -1,
       "maximum": 1
+     },
+     "kss": {
+      "type": [
+       "number",
+       "null"
+      ]
+     },
+     "alertness": {
+      "type": [
+       "number",
+       "null"
+      ]
      }
     }
    }

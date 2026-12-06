@@ -5,7 +5,8 @@ import pandas as pd
 import pytest
 
 from engine import config as C
-from engine.labels import fatigue_risk, label_nodes, rule_state, sleep_only_state
+from engine import alertness as tpm
+from engine.labels import label_nodes, rule_state, sleep_only_state
 from engine.place import place
 from engine.table import normalise
 from engine.validate import check
@@ -17,7 +18,7 @@ def node(**overrides):
     base = {
         "z": {"hr": 0.0, "rmssd": 0.0, "steps": 0.0, "temp": 0.0, "hours_awake": 0.0},
         "steps": 200.0, "hr_reserve": 0.1, "hrv_z": -0.2, "hr_z": 0.2, "hr_excess_z": 0.0,
-        "effective_awake": 6.0, "post_workout_share": 0.0, "clock_cos": 0.5,
+        "effective_awake": 6.0, "post_workout_share": 0.0, "clock_cos": 0.5, "kss": 4.0,
     }
     base["z"].update(overrides.pop("z", {}))
     base.update(overrides)
@@ -32,7 +33,7 @@ STRAINED = {"hrv_z": -0.8, "hr_excess_z": 0.7}
 def test_rules_cover_the_four_states():
     assert rule_state(node(steps=1400)) == "active"
     assert rule_state(node(**STRAINED)) == "recovering"
-    assert rule_state(node(**STRAINED, effective_awake=17)) == "fatigued"
+    assert rule_state(node(**STRAINED, effective_awake=17, kss=7.5)) == "fatigued"
     assert rule_state(node(hrv_z=0.9, hr_z=-0.8)) == "rested"
     assert rule_state(node()) is None
 
@@ -53,19 +54,47 @@ def test_fatigue_needs_strain_and_the_critical_wake_period():
     assert rule_state(node(hrv_z=-0.4, hr_excess_z=0.9, effective_awake=18)) is None
 
 
-def test_body_clock_changes_the_risk_for_the_same_hours_awake():
-    # Same sleep pressure (15 effective hours awake), different body clocks.
-    near_low = fatigue_risk(15, 0.5)      # early sleeper, close to their HR low
-    near_peak = fatigue_risk(15, -0.71)   # night owl, still near their daytime peak
-    assert near_low > C.FATIGUE_RISK_THRESHOLD
-    assert near_peak < C.FATIGUE_RISK_THRESHOLD
+def test_three_process_model_matches_its_published_defaults():
+    # Awake: 16 h after waking at S = 14, S has fallen to about 9.
+    assert tpm.s_awake(14.0, 16) == pytest.approx(2.4 + 11.6 * 0.5685, abs=0.01)
+    # Asleep: 8 h from the default retiring value brings S back to about 14,
+    # which is how the paper defines the recovery rate.
+    assert tpm.s_asleep(7.96, 8) > 13.5
+    # Below the breakpoint recovery is a straight line, never faster.
+    assert tpm.s_asleep(8.0, 1) - 8.0 == pytest.approx(0.3813 * (14.3 - 12.2), abs=1e-6)
+    # C peaks at 16.8 h with amplitude 2.5; U is lowest 3 h earlier.
+    assert tpm.process_c(16.8) == pytest.approx(2.5)
+    assert tpm.process_c(4.8) == pytest.approx(-2.5)
+    assert tpm.process_u(13.8) == pytest.approx(-1.0)
+    # KSS = 10.6 - 0.6 x alertness, kept within 1..9.
+    assert tpm.kss(6.0) == pytest.approx(7.0)
+    assert tpm.kss(30.0) == 1.0 and tpm.kss(-5.0) == 9.0
+    assert tpm.fatigue_risk(7.0) == pytest.approx(C.FATIGUE_RISK_THRESHOLD)
 
 
-def test_strained_and_long_awake_away_from_the_hr_low_is_recovering():
+def test_same_time_awake_is_sleepier_at_night_than_in_the_afternoon():
+    s = tpm.s_awake(14.0, 17)
+    assert tpm.kss(tpm.alertness(s, 4.0)) >= C.KSS_SEVERE
+    assert tpm.kss(tpm.alertness(s, 17.0)) < C.KSS_SEVERE
+
+
+def test_alertness_is_empty_until_the_first_observed_sleep():
+    table = normalise(make_table())
+    out = tpm.add_alertness(table)
+    for _, rows in out.groupby("person"):
+        first_sleep = rows["asleep"].to_numpy().argmax()
+        assert rows["kss"].iloc[:first_sleep].isna().all()
+        awake_after = rows.iloc[first_sleep:]
+        awake_after = awake_after[~awake_after["asleep"]]
+        assert awake_after["kss"].between(1, 9).all()
+    assert out.loc[out["asleep"], "kss"].isna().all()
+
+
+def test_strained_and_long_awake_needs_predicted_severe_sleepiness_to_be_fatigued():
     past = dict(STRAINED, effective_awake=17)
-    assert rule_state(node(**past, clock_cos=0.4)) == "fatigued"
-    assert rule_state(node(**past, clock_cos=0.0)) == "recovering"
-    assert rule_state(node(**past, clock_cos=-0.6)) == "recovering"
+    assert rule_state(node(**past, kss=7.4)) == "fatigued"
+    assert rule_state(node(**past, kss=6.0)) == "recovering"
+    assert rule_state(node(**past, kss=float("nan"))) == "recovering"
 
 
 def test_sleep_only_baseline_ignores_the_body_clock():
@@ -85,7 +114,11 @@ def test_timeline_and_people_carry_the_circadian_fields(built):
                 assert row["fatigue_risk"] is None and row["clock_cos"] is None
             else:
                 assert -1 <= row["clock_cos"] <= 1 and 0 <= row["body_clock"] < 24
-                assert row["fatigue_risk"] is not None
+                if row["kss"] is not None:
+                    assert row["fatigue_risk"] == pytest.approx(row["kss"] / 7, abs=0.001)
+                    assert (row["fatigue_risk"] >= 1) == (row["kss"] >= 7)
+                else:
+                    assert row["fatigue_risk"] is None
     for person in files["people.json"]:
         assert set(person["circadian"]) == {"phi", "baseline", "amp", "d", "source"}
         assert person["circadian"]["source"] == "own"
@@ -96,7 +129,7 @@ def test_heart_rate_alone_can_make_a_circle_active():
     assert rule_state(node(steps=150, hr_reserve=0.45)) == "active"
     # Strain and late-night fatigue sit far below 40% of reserve and are untouched.
     assert rule_state(node(**STRAINED, hr_reserve=0.2)) == "recovering"
-    assert rule_state(node(**STRAINED, hr_reserve=0.15, effective_awake=17)) == "fatigued"
+    assert rule_state(node(**STRAINED, hr_reserve=0.15, effective_awake=17, kss=7.5)) == "fatigued"
     assert C.MODERATE_HRR == 0.40 and C.HRMAX == 208 - 0.7 * C.ASSUMED_AGE
 
 
@@ -195,15 +228,15 @@ def test_hours_awake_and_asleep_rows():
     table = normalise(make_table(people=("A",), days=2))
     awake = table[~table["asleep"]]
     assert table.loc[table["asleep"], "hours_awake"].isna().all()
-    first = awake[awake["hour"] == 9].iloc[0]
+    first = awake[awake["hour"] == 11].iloc[0]
     assert first["hours_awake"] == pytest.approx(2.0)
-    assert table["post_workout"].sum() == 6 + 11  # waking hours within 24 h of the day-0 workout
+    assert table["post_workout"].sum() == 9 + 9  # waking hours within 24 h of the day-0 workout
 
 
 def test_hours_awake_falls_back_to_asleep_flags():
     raw = make_table(people=("A",), days=2).drop(columns=["wake_time", "sleep_onset"])
     table = normalise(raw)
-    row = table[(table["hour"] == 9) & (table["date"] == "2026-12-01")].iloc[0]
+    row = table[(table["hour"] == 11) & (table["date"] == "2026-12-01")].iloc[0]
     assert row["hours_awake"] == pytest.approx(2.0)
 
 

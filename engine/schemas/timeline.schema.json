@@ -98,6 +98,28 @@
      ],
      "minimum": -1,
      "maximum": 1
+    },
+    "alertness": {
+     "type": [
+      "number",
+      "null"
+     ]
+    },
+    "kss": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 1,
+     "maximum": 9
+    },
+    "kss_personal": {
+     "type": [
+      "number",
+      "null"
+     ],
+     "minimum": 1,
+     "maximum": 9
     }
    }
   }

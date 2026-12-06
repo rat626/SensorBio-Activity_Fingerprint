@@ -53,15 +53,29 @@ SLEEP_NEED_HOURS = 8.16
 # convention is applied to heart rate above what clock + movement predict.
 SWC_SD = 0.5
 
-# Body clock (Process C). Borbely 1982 (Hum Neurobiol 1:195-204): alertness
-# depends on sleep pressure (Process S, here effective hours awake) and on
-# circadian phase (Process C). Our phase is Tarun's circadian fit: body_clock =
-# hours since the person's fitted HR low, clock_cos = cos(2*pi*body_clock/24),
-# +1 at the HR low and -1 at the daytime peak.
-# Both numbers below are engineering choices, not from a paper, and are
-# uncalibrated until sleepiness ratings (KSS) exist.
-CIRCADIAN_WEIGHT = 0.5         # illustrative weight of the body-clock term
-FATIGUE_RISK_THRESHOLD = 1.0   # fatigue_risk above this is flagged
+# Predicted alertness: the three-process model (Akerstedt & Folkard), default
+# parameters as listed in Ingre et al. 2014 (PLoS ONE 9:e108679) and Akerstedt,
+# Folkard & Portin 2004 (Aviat Space Environ Med 75(3 Suppl):A75-83).
+# Alertness = S + C + U on the model's scale; KSS = 10.6 - 0.6 x alertness.
+TPM_HA = 14.3                 # upper asymptote of S
+TPM_LA = 2.4                  # lower asymptote of S
+TPM_WAKE_RATE = 0.0353        # per hour, fall of S while awake
+TPM_SLEEP_RATE = 0.3813       # per hour, recovery of S during sleep
+TPM_BREAKPOINT = 12.2         # below this, recovery speed is capped (the "brake")
+TPM_S_AT_SLEEP_ONSET = 7.96   # model default S at retiring; used once, at the first observed sleep
+TPM_C_AMPLITUDE = 2.5
+TPM_ACROPHASE = 16.8          # default clock hour of the peak of C
+TPM_U_AMPLITUDE = 0.5
+TPM_U_MESOR = -0.5
+TPM_U_LAG = 3.0               # U is lowest 3 h before the acrophase of C
+TPM_KSS_CONSTANT = 10.6
+TPM_KSS_SLOPE = -0.6
+KSS_SEVERE = 7.0              # "severe sleepiness (KSS>=7)", Ingre et al. 2014
+FATIGUE_RISK_THRESHOLD = 1.0  # fatigue_risk = predicted KSS / 7; 1.0 or more is flagged
+
+# Body clock: Tarun's circadian fit. body_clock = hours since the person's
+# fitted HR low, clock_cos = cos(2*pi*body_clock/24). Used as the map lens and
+# for the personal-phase variant of the alertness model (our adaptation).
 
 # After exercise. Stanley, Peake & Buchheit 2013 (Sports Med 43:1259-77) use
 # cardiac parasympathetic activity (HRV) as the marker of recovery status: it

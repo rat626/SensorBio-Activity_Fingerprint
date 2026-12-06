@@ -29,7 +29,7 @@
    "alias": "D",
    "node": "n7",
    "state": "rested",
-   "hours_fatigued_today": 1,
+   "hours_fatigued_today": 0,
    "t": "2026-12-05T11:00:00-06:00",
    "reading_age_minutes": 60
   },
