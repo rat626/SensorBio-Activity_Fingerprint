@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import ThemeToggle from "@/components/ThemeToggle";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import AccountSlot from "@/components/AccountSlot";
@@ -98,6 +99,7 @@ export default function Shell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="sidebar-foot">
+          <ThemeToggle />
           <AccountSlot />
           <p className="sidebar-note">
             {DATA_SOURCE === "mock" ? "Invented sample data." : `${mode === "personal" ? "Sample data" : "Sample team"}: real hackathon participants, shown under aliases.`}
