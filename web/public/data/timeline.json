@@ -1388,8 +1388,8 @@
   },
   {
    "t": "2026-12-04T18:00:00-06:00",
-   "node": "n32",
-   "state": "recovering",
+   "node": "n10",
+   "state": "active",
    "hr": 107.4,
    "rmssd": null,
    "steps": 230,
@@ -2412,8 +2412,8 @@
   },
   {
    "t": "2026-12-02T17:00:00-06:00",
-   "node": "n18",
-   "state": "recovering",
+   "node": "n53",
+   "state": "active",
    "hr": 113.0,
    "rmssd": 13.9,
    "steps": 512,

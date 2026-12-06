@@ -37,6 +37,8 @@
    "rested"
   ],
   "scaled_by": "own",
+  "hr_rest": 50.3,
+  "hr_moderate": 106.4,
   "circadian": {
    "phi": 6.4,
    "baseline": 69.9,
@@ -74,7 +76,7 @@
    "recovering",
    "rested",
    "recovering",
-   "rested",
+   "active",
    "rested",
    "rested",
    "rested",
@@ -83,6 +85,8 @@
    "rested"
   ],
   "scaled_by": "own",
+  "hr_rest": 60.3,
+  "hr_moderate": 112.4,
   "circadian": {
    "phi": 3.3,
    "baseline": 75.4,
@@ -129,6 +133,8 @@
    "rested"
   ],
   "scaled_by": "own",
+  "hr_rest": 59.2,
+  "hr_moderate": 111.7,
   "circadian": {
    "phi": 4.98,
    "baseline": 67.5,
@@ -175,6 +181,8 @@
    "rested"
   ],
   "scaled_by": "own",
+  "hr_rest": 81.5,
+  "hr_moderate": 125.1,
   "circadian": {
    "phi": 3.77,
    "baseline": 90.0,
@@ -221,6 +229,8 @@
    "rested"
   ],
   "scaled_by": "own",
+  "hr_rest": 74.7,
+  "hr_moderate": 121.0,
   "circadian": {
    "phi": 5.23,
    "baseline": 82.3,
@@ -267,6 +277,8 @@
    "recovering"
   ],
   "scaled_by": "own",
+  "hr_rest": 62.9,
+  "hr_moderate": 113.9,
   "circadian": {
    "phi": 10.15,
    "baseline": 72.8,
@@ -313,6 +325,8 @@
    "active"
   ],
   "scaled_by": "own",
+  "hr_rest": 64.8,
+  "hr_moderate": 115.1,
   "circadian": {
    "phi": 6.79,
    "baseline": 78.5,
@@ -359,6 +373,8 @@
    "rested"
   ],
   "scaled_by": "own",
+  "hr_rest": 67.1,
+  "hr_moderate": 116.5,
   "circadian": {
    "phi": 4.22,
    "baseline": 76.5,

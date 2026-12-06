@@ -11,6 +11,7 @@ import pandas as pd
 from . import config as C
 from .labels import fatigue_risk, sleep_only_state
 from .place import place
+from .table import moderate_hr
 
 
 def iso(timestamp):
@@ -25,7 +26,7 @@ def _num(value, digits=1):
     return int(value) if digits == 0 else value
 
 
-def map_json(nodes, edges, group_stats, group_usual):
+def map_json(nodes, edges, group_stats, group_usual, hr_moderate=None):
     return {
         "generated_at": datetime.now(ZoneInfo(C.TIMEZONE)).isoformat(timespec="seconds"),
         "labelling": "rules",
@@ -41,6 +42,9 @@ def map_json(nodes, edges, group_stats, group_usual):
             "mean": {f: round(group_stats["mean"][f], 4) for f in C.FEATURES},
             "std": {f: round(group_stats["std"][f], 4) for f in C.FEATURES},
         },
+        # Heart rate (bpm) at 40% of reserve for someone with no history. A
+        # reading at or above it goes on the nearest Active circle.
+        "hr_moderate": hr_moderate,
         "nodes": [
             {
                 "id": n["id"],
@@ -100,7 +104,10 @@ def timeline_rows(table, map_data, per_person_stats):
                         fatigue_risk(row.effective_awake, row.clock_cos), 2
                     )
                 reading = {f: getattr(row, f) for f in C.FEATURES}
-                placed = place(reading, map_data, per_person_stats.get(person))
+                # An hour at moderate heart-rate intensity is Active even with few
+                # steps, so it goes on the nearest Active circle.
+                only = ["active"] if row.active_by_hr else None
+                placed = place(reading, map_data, per_person_stats.get(person), only)
                 if placed["node"] is None:
                     continue
                 base["node"], base["state"] = placed["node"], placed["state"]
@@ -137,7 +144,7 @@ def usual_states(timeline):
     return per_person, _usual(pooled)
 
 
-def people_json(timeline, usual, group_usual, thin_people, fits):
+def people_json(timeline, usual, group_usual, thin_people, fits, hr_rest):
     people = []
     for person in sorted(timeline):
         days = sorted({row["t"][:10] for row in timeline[person]})
@@ -151,6 +158,8 @@ def people_json(timeline, usual, group_usual, thin_people, fits):
                 "days": days,
                 "usual_states": own,
                 "scaled_by": "group" if person in thin_people else "own",
+                "hr_rest": round(hr_rest[person], 1),
+                "hr_moderate": round(moderate_hr(hr_rest[person]), 1),
                 "circadian": {
                     "phi": round(float(fits.loc[person, "phi"]), 2),
                     "baseline": round(float(fits.loc[person, "baseline"]), 1),

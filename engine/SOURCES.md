@@ -15,12 +15,14 @@ number is not from a paper, this file says so. Checked on 2026-12-05.
 | `RECOVERY_WINDOW_HOURS` | 24 h | Reporting only | Same source [5]. Used to count how many Recovering hours follow a detected workout. It is not part of any rule, because the export has no workout record. |
 | S + C combination | (structure only) | `fatigue_risk`; Fatigued rule | Borbély 1982 [8]: the two-process model, in which sleepiness depends on a sleep-pressure process (S, rising with time awake) and a circadian process (C). Process S here is effective hours awake; Process C is `clock_cos` from the circadian heart-rate fit in `sensorbio-mapper/circadian.py`. |
 | `MODERATE_CADENCE` | 100 steps/min | Active rule; workout flag | Tudor-Locke et al. 2018 [7]: "≥100 steps/min is a consistent heuristic" for moderate intensity (3 METs) in adults. |
+| `MODERATE_HRR` | 40% of heart rate reserve | Active rule (heart-rate route) | Garber et al. 2011 [9], the ACSM position stand: moderate intensity is 40 to 59% of heart rate reserve (equivalently 64 to 76% of maximum heart rate). Heart rate reserve = maximum heart rate − resting heart rate, so the moderate line for a person is resting + 0.40 × (maximum − resting). The ranges were read from a table that reproduces the position stand [10], because the original was not retrievable. |
+| `HRMAX_INTERCEPT`, `HRMAX_PER_YEAR` | 208 − 0.7 × age | Maximum heart rate | Tanaka, Monahan & Seals 2001 [11]: a meta-analysis of 351 studies and a laboratory study of 514 adults both gave HRmax = 208 − 0.7 × age, and found the older 220 − age rule underestimates HRmax in older adults. |
 
 ## How the rules use them
 
 Each circle is labelled from its averages, in this order.
 
-1. **Active**: mean steps per hour ≥ 1,000.
+1. **Active**: mean steps per hour ≥ 1,000, **or** mean heart rate at or above 40% of heart rate reserve (moderate intensity). The heart-rate route catches exercise without steps, such as cycling or weights.
 2. **Fatigued**: strained, effective hours awake ≥ 15.84, and `clock_cos` > 0 (within 6 h of the person's heart-rate low).
 3. **Recovering**: strained, but not past the critical wake period, or past it while `clock_cos` ≤ 0.
 4. **Rested**: HRV at or above, and heart rate at or below, the person's own average.
@@ -32,6 +34,10 @@ Each circle is labelled from its averages, in this order.
 
 *Body clock* = hours since the person's fitted heart-rate low. `clock_cos` = cos(2π · body clock / 24): +1 at the low, −1 at the daytime peak.
 
+*Heart rate reserve used* = (heart rate − resting) / (maximum − resting), with maximum = 208 − 0.7 × age and resting = the person's median heart rate over their asleep hours. A single waking hour whose own heart rate is at or above the 40% line is placed on the nearest Active circle, even if its steps are low. `people.json` gives each person's `hr_rest` and `hr_moderate` (the heart rate at the 40% line); `map.json` gives a group `hr_moderate` for someone with no history.
+
+Active is checked first, so an hour at moderate-intensity heart rate is Active whatever the time of day. The strained test is relative (0.5 SD above the person's prediction) and sits far below the 40% line, so ordinary stress or late-night strain does not reach Active by heart rate: it would need the whole hour's average at exercise level.
+
 Each waking hour also carries `fatigue_risk` = effective hours awake / 15.84 + 0.5 × `clock_cos`. Above 1.0 is flagged. It does not set the state.
 
 The sleep-only baseline deliberately has no body-clock term, so it stays the comparison. It uses only effective hours awake: fatigued when effective hours awake ≥ 15.84, otherwise rested.
@@ -40,7 +46,10 @@ The sleep-only baseline deliberately has no body-clock term, so it stays the com
 
 These are stated so nobody mistakes them for findings.
 
-- **1,000 steps per hour for Active, 3,000 for a workout.** The published threshold is a cadence (100 steps/min). The table is hourly, so cadence is not visible. 1,000 and 3,000 are the counts that 10 and 30 minutes at that cadence produce. No published hourly-step threshold was found. Exercise without steps (cycling, weights) is missed.
+- **1,000 steps per hour for Active, 3,000 for a workout.** The published threshold is a cadence (100 steps/min). The table is hourly, so cadence is not visible. 1,000 and 3,000 are the counts that 10 and 30 minutes at that cadence produce. No published hourly-step threshold was found.
+- **Age is assumed to be 25.** The export has no ages, and the Tanaka formula needs one. 25 gives a maximum of 190.5 bpm for everyone. For a 45-year-old the true line would be about 6 bpm lower, so the heart-rate route is slightly strict for older wearers. Set `ASSUMED_AGE` if ages become available.
+- **Resting heart rate is the median over asleep hours.** The ACSM method uses a seated resting measurement. Sleeping heart rate is usually a few beats lower, which lowers the 40% line slightly. A person with fewer than 3 asleep hours takes the group median.
+- **The hour average is compared with the 40% line.** The source defines intensity for the minutes of exercise. An hourly mean dilutes a short session, so a 20-minute workout inside a quiet hour is still missed. Only hours whose average reaches moderate intensity count. The reverse error is also possible: heart rate can be raised for an hour by heat, illness or stimulants without exercise.
 - **0.5 SD for heart rate.** The source [4] gives 0.5 × CV for HRV. Applying the same fraction to heart rate above prediction is our extension. Buchheit also notes there is "currently no evidence that changes greater than any fraction of the CV would actually be meaningful in practice".
 - **`CIRCADIAN_WEIGHT` (0.5) and `FATIGUE_RISK_THRESHOLD` (1.0).** Ours, illustrative, and uncalibrated: there are no sleepiness ratings (KSS) to fit them to. Borbély [8] supports combining S and C, not these numbers.
 - **The body clock is a proxy.** φ is the low point of a cosine fitted to heart rate. The laboratory markers of circadian phase are core body temperature and melatonin. A single cosine also ignores the evening "second wind" and the post-lunch dip.
@@ -59,5 +68,8 @@ These are stated so nobody mistakes them for findings.
 6. Michael S, Graham KS, Davis GM. Cardiac autonomic responses during exercise and post-exercise recovery using heart rate variability and systolic time intervals: a review. *Front Physiol*. 2017;8:301. https://pmc.ncbi.nlm.nih.gov/articles/PMC5447093
 7. Tudor-Locke C, Han H, Aguiar EJ, et al. How fast is fast enough? Walking cadence (steps/min) as a practical estimate of intensity in adults: a narrative review. *Br J Sports Med*. 2018;52(12):776-788. https://pmc.ncbi.nlm.nih.gov/articles/PMC6029645
 8. Borbély AA. A two process model of sleep regulation. *Hum Neurobiol*. 1982;1(3):195-204. PMID 7185792. Reviewed by the author in: Borbély A. The two-process model of sleep regulation: beginnings and outlook. *J Sleep Res*. 2022. https://pmc.ncbi.nlm.nih.gov/articles/PMC9540767
+9. Garber CE, Blissmer B, Deschenes MR, et al. Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults: guidance for prescribing exercise (ACSM position stand). *Med Sci Sports Exerc*. 2011;43(7):1334-1359. https://pubmed.ncbi.nlm.nih.gov/21694556/
+10. Table reproducing the ACSM intensity classification from [9]: https://pmc.ncbi.nlm.nih.gov/articles/PMC9830234/table/table2-15598276211052277
+11. Tanaka H, Monahan KD, Seals DR. Age-predicted maximal heart rate revisited. *J Am Coll Cardiol*. 2001;37(1):153-156. https://pubmed.ncbi.nlm.nih.gov/11153730/
 
 Not used: Dawson & Reid 1997 (*Nature* 388:235) is the usual citation for "17 hours awake equals 0.05% blood alcohol", but the figure could not be confirmed from the text available to us, so Williamson & Feyer [3] is cited instead.

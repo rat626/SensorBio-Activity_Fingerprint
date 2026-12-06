@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-05T22:41:09-06:00",
+ "generated_at": "2026-12-06T00:40:50-06:00",
  "labelling": "rules",
  "states": [
   {
@@ -69,6 +69,7 @@
    "hours_awake": 5.535
   }
  },
+ "hr_moderate": 114.5,
  "nodes": [
   {
    "id": "n0",

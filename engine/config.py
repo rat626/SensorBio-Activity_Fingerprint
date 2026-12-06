@@ -78,5 +78,18 @@ RECOVERY_WINDOW_HOURS = 24
 MODERATE_CADENCE = 100
 ACTIVE_STEPS_PER_HOUR = 10 * MODERATE_CADENCE
 
+# Movement without steps (cycling, weights, rowing). ACSM classifies moderate
+# intensity as 40-59% of heart rate reserve (Garber et al. 2011, Med Sci Sports
+# Exerc 43:1334-59). Reserve = HRmax - resting HR, with HRmax = 208 - 0.7 x age
+# (Tanaka et al. 2001, J Am Coll Cardiol 37:153-6).
+# Two inputs are NOT in the data and are engineering fallbacks: the export has
+# no ages, so ASSUMED_AGE stands in for everyone; and resting HR is taken as
+# the person's median heart rate over hours asleep.
+MODERATE_HRR = 0.40
+HRMAX_INTERCEPT, HRMAX_PER_YEAR = 208.0, 0.7
+ASSUMED_AGE = 25
+HRMAX = HRMAX_INTERCEPT - HRMAX_PER_YEAR * ASSUMED_AGE
+MIN_ASLEEP_HOURS_FOR_REST = 3   # below this, use the group's resting HR
+
 # Used only by the temporary export adapter until feed/ provides `workout`.
 WORKOUT_STEPS_PER_HOUR = 30 * MODERATE_CADENCE

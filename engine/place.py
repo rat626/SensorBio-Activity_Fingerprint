@@ -32,7 +32,7 @@ def nearest_node(scaled, nodes):
     return best, best_distance
 
 
-def place(reading, map_data, stats=None):
+def place(reading, map_data, stats=None, states=None):
     """Put a new hour on the nearest existing circle, without rebuilding the map.
 
     reading:  {"hr":…, "rmssd":…, "steps":…, "temp":…, "hours_awake":…}; any
@@ -41,6 +41,9 @@ def place(reading, map_data, stats=None):
     stats:    that person's own {"mean","std"}; omit to scale against the group
               (map.json "scaling"), which is what a person with no history gets.
 
+    states:   optional list of state keys; only circles in those states are
+              considered (used for hours that are Active by heart rate).
+
     Returns {"node": id, "state": key, "distance": float} or node/state None.
     """
     if reading.get("hr") is None or reading["hr"] != reading["hr"]:
@@ -48,7 +51,10 @@ def place(reading, map_data, stats=None):
     scaling = stats or map_data["scaling"]
     features = map_data["scaling"]["features"]
     scaled = scale(reading, scaling, features)
-    node, distance = nearest_node(scaled, map_data["nodes"])
+    nodes = map_data["nodes"]
+    if states:
+        nodes = [n for n in nodes if n["state"] in states] or nodes
+    node, distance = nearest_node(scaled, nodes)
     if node is None:
         return {"node": None, "state": None, "distance": None}
     return {"node": node["id"], "state": node["state"], "distance": round(distance, 3)}

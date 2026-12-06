@@ -13,12 +13,15 @@ def is_strained(node):
 def rule_state(node):
     """State of one circle from its averages, or None when no rule fires.
 
-    node needs: steps (raw mean per hour), hrv_z (mean z of Ln rMSSD), hr_z,
+    node needs: steps (raw mean per hour), hr_reserve (mean share of heart
+    rate reserve), hrv_z (mean z of Ln rMSSD), hr_z,
     hr_excess_z, effective_awake (hours awake plus last night's sleep
     shortfall) and clock_cos (+1 at the person's HR low, -1 at the daytime peak). Sources for every number: engine/SOURCES.md.
     """
     if node["steps"] >= C.ACTIVE_STEPS_PER_HOUR:
         return "active"        # moving at least 10 min of moderate cadence per hour
+    if node["hr_reserve"] >= C.MODERATE_HRR:
+        return "active"        # heart rate at moderate intensity, with or without steps
     if (
         is_strained(node)
         and node["effective_awake"] >= C.CRITICAL_WAKE_HOURS
