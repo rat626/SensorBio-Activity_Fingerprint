@@ -145,6 +145,7 @@ struct BodyView: View {
             SignalCardView(card: card) { dismissed in
                 if let alias, let key = card.flagKey { model.setDismissed(dismissed, alias: alias, flagKey: key) }
             }
+            .id(card.id)   // `-bodyScroll rest_hr_high` opens the screen at that card
         }
 
         sectionTitle("Your patterns")
