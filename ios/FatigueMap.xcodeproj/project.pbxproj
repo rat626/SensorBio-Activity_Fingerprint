@@ -43,6 +43,7 @@
 		A4E0CB32EAE833D172B56FB8 /* CalendarStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B84F74F64557634FE1E84244 /* CalendarStore.swift */; };
 		A5C4D15D551F5FC8B5010263 /* NowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AE1A30FD938A457D24BBD14 /* NowView.swift */; };
 		A645CB5AD32B77FB31717B34 /* FeedModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 154BC27FF63F3EEA01D7EC35 /* FeedModels.swift */; };
+		A844865C4577DB689724C3E6 /* NamesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 259B67AE8071EA1213D45179 /* NamesView.swift */; };
 		AAC483127471ADF529A29418 /* AccountAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62BE2890351AF542CCA82DC2 /* AccountAPI.swift */; };
 		ADAA4261BF055F73280832CE /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA6ADFB8E24C900E5EC34EEA /* SettingsView.swift */; };
 		B825C7074102B0325F2706AD /* CalendarAdvisor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6616788AE4338BCA31BD87BF /* CalendarAdvisor.swift */; };
@@ -77,6 +78,7 @@
 		046F48F11D0CD4A1E261F15F /* TeamOutlook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeamOutlook.swift; sourceTree = "<group>"; };
 		154BC27FF63F3EEA01D7EC35 /* FeedModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeedModels.swift; sourceTree = "<group>"; };
 		221663727EB96C7B44EC60C0 /* AccountTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountTests.swift; sourceTree = "<group>"; };
+		259B67AE8071EA1213D45179 /* NamesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NamesView.swift; sourceTree = "<group>"; };
 		29C9A72179286A19144DD5FF /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
 		3276BB0BE81A55EE5DE0AAFF /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		3AE1A30FD938A457D24BBD14 /* NowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowView.swift; sourceTree = "<group>"; };
@@ -124,7 +126,7 @@
 		F688DD0821B92CC7803F3944 /* FatigueMapApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FatigueMapApp.swift; sourceTree = "<group>"; };
 		F9272B7D12889182401FC9E5 /* BandController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BandController.swift; sourceTree = "<group>"; };
 		FEAB12C0851FAAC10B7E313F /* AskView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskView.swift; sourceTree = "<group>"; };
-		"TEMP_A6401812-D3B6-44E7-94C8-B9FE41DEA60C" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		"TEMP_6A5626B6-9066-4117-8EF7-49322CF1C2DC" /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -221,6 +223,7 @@
 				A00BB6A82D7AB77C9110D97B /* CalendarView.swift */,
 				DA48A3F6E78B178EE5CE035E /* Components.swift */,
 				A400CC91E360525ACBB14318 /* DayView.swift */,
+				259B67AE8071EA1213D45179 /* NamesView.swift */,
 				3AE1A30FD938A457D24BBD14 /* NowView.swift */,
 				3DB38E3232926F9E59605E4C /* SelfRatingView.swift */,
 				EA6ADFB8E24C900E5EC34EEA /* SettingsView.swift */,
@@ -271,10 +274,10 @@
 			path = Resources;
 			sourceTree = "<group>";
 		};
-		"TEMP_593F60E0-2E8B-4BD4-BCDA-51848D61CB14" /* ios */ = {
+		"TEMP_FFB04368-160A-4B34-B32E-93FAE71BD7AD" /* ios */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_A6401812-D3B6-44E7-94C8-B9FE41DEA60C" /* Signing.xcconfig */,
+				"TEMP_6A5626B6-9066-4117-8EF7-49322CF1C2DC" /* Signing.xcconfig */,
 			);
 			path = ios;
 			sourceTree = "<group>";
@@ -427,6 +430,7 @@
 				A645CB5AD32B77FB31717B34 /* FeedModels.swift in Sources */,
 				54EA675563CD1710363CC01A /* Keychain.swift in Sources */,
 				FE8D357E01E0C748F575597C /* Models.swift in Sources */,
+				A844865C4577DB689724C3E6 /* NamesView.swift in Sources */,
 				A5C4D15D551F5FC8B5010263 /* NowView.swift in Sources */,
 				96B509AC09FE06A34658AAF6 /* OAuth.swift in Sources */,
 				F0731A406A7FC0A6F0384CD6 /* Outlook.swift in Sources */,
@@ -460,7 +464,7 @@
 /* Begin XCBuildConfiguration section */
 		43A75EFF7565AB1CD831FD7C /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_A6401812-D3B6-44E7-94C8-B9FE41DEA60C" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_6A5626B6-9066-4117-8EF7-49322CF1C2DC" /* Signing.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;
@@ -537,7 +541,7 @@
 		};
 		934AB2BEEF378DE79E6A8C76 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_A6401812-D3B6-44E7-94C8-B9FE41DEA60C" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_6A5626B6-9066-4117-8EF7-49322CF1C2DC" /* Signing.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -556,7 +560,7 @@
 		};
 		938BCDF222EDF84ED5B1B790 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_A6401812-D3B6-44E7-94C8-B9FE41DEA60C" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_6A5626B6-9066-4117-8EF7-49322CF1C2DC" /* Signing.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -575,7 +579,7 @@
 		};
 		A5B1EC023811759E6291B704 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_A6401812-D3B6-44E7-94C8-B9FE41DEA60C" /* Signing.xcconfig */;
+			baseConfigurationReference = "TEMP_6A5626B6-9066-4117-8EF7-49322CF1C2DC" /* Signing.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				GENERATE_INFOPLIST_FILE = YES;

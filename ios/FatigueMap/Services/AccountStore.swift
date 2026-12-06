@@ -78,6 +78,12 @@ final class AccountStore: ObservableObject {
         self.base = base
         let defaults = UserDefaults.standard
 
+        // Unit tests run inside the app: they never start sign-in or touch the network for it.
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
+            setup = .notSetUp
+            return
+        }
+
         if defaults.bool(forKey: "accountSample") {
             isSample = true
             backend = SampleAccountBackend()

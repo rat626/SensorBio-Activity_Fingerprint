@@ -11,6 +11,7 @@ struct TeamBoardView: View {
     @EnvironmentObject private var model: AppModel
     @State private var dayIndex: Int?
     @State private var picked: Picked?
+    @State private var showNames = false
 
     private struct Picked: Equatable {
         var label: String
@@ -39,7 +40,13 @@ struct TeamBoardView: View {
                 BannerLine(color: team.isSample ? Theme.accent : BodyState.recovering.color,
                            text: team.isSample ? "Sample team. Invented numbers, not real people."
                                                : "From the Vigil website's public snapshot. Stored, not live. People are shown under aliases.")
-                sections(team)
+                // Nicknames are for showing only; the stored team itself keeps its alias labels.
+                sections(team.isSample ? team : model.nicknames.applied(to: team))
+                if !team.isSample {
+                    Button { showNames = true } label: { Label("Give participants your own names", systemImage: "pencil") }
+                        .font(.subheadline.weight(.medium)).tint(Theme.accent)
+                        .sheet(isPresented: $showNames) { NavigationStack { NamesView(closable: true) }.environmentObject(model).tint(Theme.accent) }
+                }
             } else if let team = model.team, team.people.isEmpty {
                 MessageCard(symbol: "person.3", title: "No one on the team yet", message: "The team data loaded, but it has no people in it.") {
                     Button("Try sample data") { model.source = .sample }.buttonStyle(.bordered)
@@ -106,6 +113,7 @@ struct TeamBoardView: View {
                     let byHour = Dictionary(person.rows.map { ($0.start, $0) }, uniquingKeysWith: { _, b in b })
                     VStack(alignment: .leading, spacing: 4) {
                         Text(person.label).font(.caption.weight(.semibold)).foregroundStyle(Theme.ink)
+                            .contextMenu { if model.team?.isSample == false, model.account.board == nil { Button("Rename") { showNames = true } } }
                         HStack(spacing: 2) {
                             ForEach(0..<24, id: \.self) { h in
                                 let t = day.addingTimeInterval(Double(h) * 3600)

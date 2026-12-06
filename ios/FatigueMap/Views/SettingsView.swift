@@ -105,6 +105,16 @@ struct SettingsView: View {
                     }
                 }
 
+                if model.mode.hasTeam {
+                    Section {
+                        NavigationLink { NamesView() } label: {
+                            LabeledContent("Names", value: model.nicknames.isEmpty ? "Aliases only" : "Your own names")
+                        }
+                    } header: { Text("Team") } footer: {
+                        Text("Give the stored participants names you choose. Kept on this phone only.")
+                    }
+                }
+
                 Section {
                     NavigationLink("Sources and thresholds") { SourcesView() }
                     LabeledContent("Last refreshed", value: model.lastLoaded.map { Fmt.time($0) } ?? "Not yet")

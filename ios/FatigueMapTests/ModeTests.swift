@@ -137,6 +137,49 @@ final class ModeTests: XCTestCase {
         XCTAssertFalse(list.isEmpty)
         XCTAssertTrue(list.allSatisfy { item in board.people.contains { $0.label == item.label } })
     }
+
+    // MARK: Nicknames for stored participants (invented names only)
+
+    func testNicknamesAreTrimmedLimitedAndFallBackToTheAlias() {
+        var names = Nicknames()
+        XCTAssertEqual(names.label(alias: "A", aliasLabel: "Participant A"), "Participant A")
+        names.set("  Invented Name \n", for: "A")
+        XCTAssertEqual(names.name(for: "A"), "Invented Name")
+        XCTAssertEqual(names.label(alias: "A", aliasLabel: "Participant A"), "Invented Name · Participant A")   // the alias stays visible
+        XCTAssertEqual(names.label(alias: "B", aliasLabel: "Participant B"), "Participant B")
+
+        names.set(String(repeating: "x", count: 60), for: "B")
+        XCTAssertEqual(names.name(for: "B")?.count, Nicknames.maxLength)
+        names.set("   ", for: "A")                                  // an empty name removes it
+        XCTAssertNil(names.name(for: "A"))
+        XCTAssertNil(Nicknames.clean("\n \n"))
+
+        names.reset()
+        XCTAssertTrue(names.isEmpty)
+        XCTAssertEqual(names.label(alias: "B", aliasLabel: "Participant B"), "Participant B")
+    }
+
+    func testNicknamesAreShownOnlyAndSurviveARestart() throws {
+        var names = Nicknames()
+        names.set("Invented One", for: "A")
+        let team = TeamBoard(people: [TeamPerson(alias: "A", label: "Participant A", rows: []), TeamPerson(alias: "B", label: "Participant B", rows: [])],
+                             isSample: false, fetchedAt: Date(timeIntervalSince1970: 0))
+        let shown = names.applied(to: team)
+        XCTAssertEqual(shown.people.map(\.label), ["Invented One · Participant A", "Participant B"])
+        XCTAssertEqual(shown.people.map(\.alias), ["A", "B"])
+        XCTAssertEqual(team.people[0].label, "Participant A")       // the stored team is untouched
+
+        // A name from the account, when there is one, wins over the phone's.
+        names.account["A"] = "Invented Owner Name"
+        XCTAssertEqual(names.name(for: "A"), "Invented Owner Name")
+        names.account = [:]
+
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "nickname-test"))
+        defaults.removePersistentDomain(forName: "nickname-test")
+        names.save(defaults)
+        XCTAssertEqual(Nicknames.load(defaults), names)
+        defaults.removePersistentDomain(forName: "nickname-test")
+    }
 }
 
 /// Body signals and own normal ranges. Everything here uses the invented sample bundled

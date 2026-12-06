@@ -52,6 +52,57 @@ struct TeamPerson: Identifiable, Equatable {
     var id: String { alias }
 }
 
+/// Names the person gives to stored participants, for the team screens only. Kept on this
+/// phone (UserDefaults, by alias). They are display only: never sent to the assistant or any
+/// server, never logged. The alias stays visible beside a nickname.
+struct Nicknames: Equatable {
+    static let defaultsKey = "participantNicknames"
+    static let maxLength = 24
+
+    /// Chosen on this phone, by alias.
+    private(set) var local: [String: String]
+    /// Given by the signed-in account, by alias. Wins over a local name. (Not filled yet.)
+    var account: [String: String] = [:]
+
+    init(local: [String: String] = [:]) { self.local = local }
+
+    /// Trimmed, one line, at most `maxLength` characters; nil when nothing is left.
+    static func clean(_ raw: String) -> String? {
+        let oneLine = raw.components(separatedBy: .newlines).joined(separator: " ").trimmingCharacters(in: .whitespaces)
+        let cut = String(oneLine.prefix(maxLength)).trimmingCharacters(in: .whitespaces)
+        return cut.isEmpty ? nil : cut
+    }
+
+    func name(for alias: String) -> String? { account[alias] ?? local[alias] }
+
+    /// An empty name removes the nickname.
+    mutating func set(_ raw: String, for alias: String) { local[alias] = Self.clean(raw) }
+    mutating func reset() { local = [:] }
+    var isEmpty: Bool { local.isEmpty && account.isEmpty }
+
+    /// "Maya · Participant A" with a nickname, "Participant A" without: the alias label is always shown.
+    func label(alias: String, aliasLabel: String) -> String {
+        guard let name = name(for: alias), name != aliasLabel else { return aliasLabel }
+        return "\(name) · \(aliasLabel)"
+    }
+
+    /// The team with nicknames put in front of the alias labels, for showing only.
+    func applied(to team: TeamBoard) -> TeamBoard {
+        var out = team
+        out.people = team.people.map { p in
+            var p = p
+            p.label = label(alias: p.alias, aliasLabel: p.label)
+            return p
+        }
+        return out
+    }
+
+    static func load(_ defaults: UserDefaults = .standard) -> Nicknames {
+        Nicknames(local: (defaults.dictionary(forKey: defaultsKey) as? [String: String]) ?? [:])
+    }
+    func save(_ defaults: UserDefaults = .standard) { defaults.set(local, forKey: Self.defaultsKey) }
+}
+
 struct TeamBoard: Equatable {
     var people: [TeamPerson]
     /// True when this is the bundled invented sample, not the website's data.

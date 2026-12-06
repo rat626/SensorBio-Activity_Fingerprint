@@ -65,6 +65,14 @@ Then in Xcode: if it says the project changed on disk, choose **Use Version on D
 git checkout -- ios/FatigueMap.xcodeproj/project.pbxproj
 ```
 
+## Your own names for the stored participants
+
+| Names | On the Team tab |
+| --- | --- |
+| ![Names](docs/screenshots/after/team-names-light.png) | ![Team](docs/screenshots/after/team-nicknames-light.png) |
+
+On the Team tab, "Give participants your own names" (also Settings > Team > Names, or press and hold a name on the hour board) lets you name each stored participant, up to 24 characters. A name is shown in front of the alias, "Your name · Participant A", so it stays clear the person is a stored participant. Names are kept on the phone only: they are not sent to the website or the assistant, and Reset all names removes them. The screenshots use invented names.
+
 ## Signing in (optional)
 
 Settings > **Account** signs the app in to the same account as the Vigil website. It is optional. **Signed out, the app is exactly what it was before sign-in existed**: the live feed, sample data and all three modes work, and nothing waits for the sign-in service. If the sign-in service cannot be reached, or no key is available, Settings says "Sign-in is not set up" and nothing else changes.
@@ -251,12 +259,13 @@ One difference from the engine, also stated in the app: the engine gives a state
 
 | Thing | Status |
 | --- | --- |
-| Build and 77 unit tests | Pass (Xcode 27.2), from a fresh clone too |
+| Build and 79 unit tests | Pass (Xcode 27.2), from a fresh clone too |
 | Sign-in: signed out | Seen in the simulator: the app starts, reads the publishable key from the website, shows "Sign in or create account", and every other screen is unchanged |
 | Sign-in: Clerk's screen | Seen opening in the simulator with an email field and "Continue with Google". **Nobody signed in**: no account was created and no password typed |
 | Sign-in: everything after signing in | **Not run with a real account.** Not checked: the website accepting the app's token, mode and age sync, linking a band, "My account's data", team boards, Google sign-in, sign-out, and staying signed in across launches. The screens were seen with an invented account (`-accountSample YES`) and the logic is unit-tested |
 | Sign-in on a real iPhone | **Not run** |
 | Dismissing a card, Undo, Hours we checked | Seen in the simulator with the invented sample. A stored participant's flagged card with the button was seen from the live website |
+| Your own names for participants | The Names screen and names on the Team tab seen in the simulator (names set by launch argument). **Typing a name, press-and-hold Rename, Reset and the Settings entry were not tapped** |
 | Self-rated sleepiness | Seen in the simulator with sample data: five taps, the comparison sentence, the list. Deleting a rating was not tapped |
 | The Fatigued note | **Not seen on screen** (no Fatigued reading was live). The wording and the 15.84 comparison are unit-tested |
 | Every tab in each of the three modes, the first-launch chooser, light and dark mode | Seen running on an iPhone 16 simulator (iOS 26.5) |

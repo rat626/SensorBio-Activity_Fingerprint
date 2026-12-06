@@ -85,6 +85,19 @@ final class AppModel: ObservableObject {
         dismissals.save()
     }
 
+    /// Names given to stored participants for the team screens. Kept on this phone only.
+    @Published private(set) var nicknames = Nicknames.load()
+
+    func setNickname(_ name: String, alias: String) {
+        nicknames.set(name, for: alias)
+        nicknames.save()
+    }
+
+    func resetNicknames() {
+        nicknames.reset()
+        nicknames.save()
+    }
+
     /// Taps on "How sleepy do you feel right now?". Kept on this phone only.
     @Published private(set) var ratings = SleepinessRating.load()
 
