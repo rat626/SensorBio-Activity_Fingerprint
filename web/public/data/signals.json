@@ -111,6 +111,61 @@
    }
   }
  ],
+ "self_rating": {
+  "question": "How sleepy do you feel right now?",
+  "scale": [
+   {
+    "value": 1,
+    "label": "Extremely alert"
+   },
+   {
+    "value": 2,
+    "label": "Very alert"
+   },
+   {
+    "value": 3,
+    "label": "Alert"
+   },
+   {
+    "value": 4,
+    "label": "Fairly alert"
+   },
+   {
+    "value": 5,
+    "label": "Neither alert nor sleepy"
+   },
+   {
+    "value": 6,
+    "label": "Some signs of sleepiness"
+   },
+   {
+    "value": 7,
+    "label": "Sleepy, but no effort to keep alert"
+   },
+   {
+    "value": 8,
+    "label": "Sleepy, some effort to keep alert"
+   },
+   {
+    "value": 9,
+    "label": "Very sleepy, great effort to keep alert"
+   }
+  ],
+  "source": "Karolinska Sleepiness Scale: Akerstedt & Gillberg 1990, Int J Neurosci 52:29-37. Predicted values: Akerstedt, Folkard & Portin 2004; Ingre et al. 2014.",
+  "record": {
+   "t": "time of the tap, ISO 8601 with offset",
+   "hour": "start of that hour, same format as timeline rows",
+   "felt": "1 to 9",
+   "predicted": "the model's kss for that hour (timeline kss, or the look-ahead for a live reading), or null"
+  },
+  "storage": "Per person on the device or account, next to dismissed cards. Never in the repository, logs or analytics.",
+  "min_pairs": 5,
+  "close_points": 1.0,
+  "title": "Predicted against how you felt",
+  "collecting": "Rate a few more times: the comparison appears after {need} ratings that have a prediction ({have} so far).",
+  "summary": "Over {n} ratings you felt {direction} than predicted by {gap} points on average; {close} of {n} were within 1 point.",
+  "caveat": "A first check on a handful of your own ratings, not a validation. The model is a group average built from sleep timing only, and a rating is how you feel, not a performance test."
+ },
  "not_available": [
   {
    "signal": "Breathing pauses in sleep",
