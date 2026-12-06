@@ -318,7 +318,7 @@ One difference from the engine, also stated in the app: the engine gives a state
 
 | Thing | Status |
 | --- | --- |
-| Build and 94 unit tests | Pass (Xcode 27.2), from a fresh clone too |
+| Build and 96 unit tests | Pass (Xcode 27.2), from a fresh clone too |
 | One answer per screen | Now, My day, Calendar, Body, Team and Settings seen on the iPhone 16 simulator in light mode with the answer visible without scrolling (Body and Settings scroll for their later rows). Now also seen in dark mode. The Why sheet, a Body card's detail, "About these signals" and the Hour board were opened by launch argument; Why, the Body row and a Body card were also tapped. **Not tapped**: the Calendar and My day rows on Now, the ratings sheet, Your patterns, tapping an event open, the info lines, the Age and Sleep pages |
 | Possibly asleep, first check | Seen in the simulator with a **real live reading** (0 steps, heart rate 61, 5:50 AM) and the repo's newest `signals.json`, served through a local stand-in for the website because the deployed site was not yet serving the two new blocks. Also seen with sample data (`-possiblyAsleepDemo YES`). Against the deployed site it has **not** been seen. The rule and decoding are unit-tested |
 | Sign-in: signed out | Seen in the simulator: the app starts, reads the publishable key from the website, shows "Sign in or create account", and every other screen is unchanged |
