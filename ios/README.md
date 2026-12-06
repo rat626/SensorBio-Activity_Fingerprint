@@ -274,6 +274,12 @@ For the crossing the phone carries the engine's stored value for the newest hour
 
 When the website's live row follows the newest band (`follow: "auto"` from `/api/now`), the Why sheet says so. A live reading that meets the engine's "Possibly asleep" rule is shown as that and is never counted as Recovering or Fatigued.
 
+## When the body state and predicted sleepiness disagree
+
+Heart readings can look Rested after 18 hours awake. When predicted sleepiness is 7 of 9 or more for a fresh reading that is not Asleep or Fatigued, the Now card leads with "Likely tired" in the tired colour, shows the body state second and smaller ("Rested by heart readings"), and uses the website's sentence (`heroVerdict` in `web/lib/outlook.ts`): "Rested by heart readings, but predicted sleepiness is severe: 7.4 of 9 after 18 h awake. Treat this as tired, not rested." Under 7 the body state leads. Fatigued leads as itself. No rule or number changes. `-likelyTiredDemo YES` (sample data only) shows it for a screenshot with an invented 7.4.
+
+"Possibly asleep" uses the website's own answer from `/api/now` when it sends one (label and note as returned), with the phone's copy of the rule as the fallback. Under the label the card says "If awake: Rested" (the state the heart numbers give), so a Fatigued reading is not hidden; the reading is still not counted as Recovering or Fatigued.
+
 ## A Fatigued reading under the 15.84 hour line
 
 The website's data now carries each reading's own hours awake, sleep length and effective hours awake (hours awake plus any sleep short of 8.16 h). When the Now screen shows a Fatigued reading that the state engine decided, its **Why** sheet shows the effective hours awake, and when that is under 15.84 it says the reading is labelled Fatigued because its heart rate and HRV sit closest to the Fatigued group.
@@ -302,7 +308,7 @@ One difference from the engine, also stated in the app: the engine gives a state
 
 | Thing | Status |
 | --- | --- |
-| Build and 90 unit tests | Pass (Xcode 27.2), from a fresh clone too |
+| Build and 91 unit tests | Pass (Xcode 27.2), from a fresh clone too |
 | One answer per screen | Now, My day, Calendar, Body, Team and Settings seen on the iPhone 16 simulator in light mode with the answer visible without scrolling (Body and Settings scroll for their later rows). Now also seen in dark mode. The Why sheet, a Body card's detail, "About these signals" and the Hour board were opened by launch argument; Why, the Body row and a Body card were also tapped. **Not tapped**: the Calendar and My day rows on Now, the ratings sheet, Your patterns, tapping an event open, the info lines, the Age and Sleep pages |
 | Possibly asleep, first check | Seen in the simulator with a **real live reading** (0 steps, heart rate 61, 5:50 AM) and the repo's newest `signals.json`, served through a local stand-in for the website because the deployed site was not yet serving the two new blocks. Also seen with sample data (`-possiblyAsleepDemo YES`). Against the deployed site it has **not** been seen. The rule and decoding are unit-tested |
 | Sign-in: signed out | Seen in the simulator: the app starts, reads the publishable key from the website, shows "Sign in or create account", and every other screen is unchanged |

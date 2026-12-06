@@ -460,11 +460,13 @@ struct PossiblyAsleep: Decodable, Equatable {
 
     var label: String
     var rule, note: String?
+    /// From the live route: "own" or "group", whose sleeping heart rate range was used.
+    var basis: String?
     var group: Check?
     /// By alias. A person with too little recorded sleep is absent here: the group is used.
     var people: [String: Check]
 
-    enum Keys: String, CodingKey { case label, rule, note, group, people }
+    enum Keys: String, CodingKey { case label, rule, note, group, people, basis }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
@@ -474,6 +476,7 @@ struct PossiblyAsleep: Decodable, Equatable {
         label = l
         rule = c.lenientString(.rule)
         note = c.lenientString(.note)
+        basis = c.lenientString(.basis)
         group = c.lenient(.group)
         people = (c.lenient(.people, as: [String: Lossy<Check>].self) ?? [:]).compactMapValues(\.value)
     }

@@ -37,7 +37,7 @@ struct NowView: View {
         if case .failed(let message) = model.loadState {
             BannerLine(color: BodyState.recovering.color, text: "Could not refresh. \(message) Showing the last reading.")
         }
-        hero(snap, now: f.now, outlook: f.outlook, kss: f.kss, maybeAsleep: f.possiblyAsleep, old: f.old)
+        hero(snap, now: f.now, outlook: f.outlook, kss: f.kss, maybeAsleep: f.possiblyAsleep, old: f.old, tired: f.tired)
             .sheet(isPresented: $showWhy) {
                 InfoSheet("Why") { why(snap, f) }.environmentObject(model)
             }
@@ -58,12 +58,16 @@ struct NowView: View {
                 ForEach([maybe.note, maybe.rule].compactMap { $0 }, id: \.self) { text in
                     Text(text).font(.subheadline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
                 }
-                Text("The band's own state for this reading is \((snap.bandState ?? snap.state).label). It is not counted as Recovering or Fatigued.").font(.footnote).foregroundStyle(Theme.muted)
+                Text((snap.ifAwakeLine.map { "\($0), by the heart numbers. " } ?? "") + "This reading is not counted as Recovering or Fatigued."
+                     + (maybe.basis == "group" ? " " + MySnapshot.groupRangeNote : "")).font(.footnote).foregroundStyle(Theme.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         if !snap.possiblyAsleep {
-        Card("Why \(snap.state.label)") {
+        Card(f.tired == nil ? "Why \(snap.state.label)" : "Why \(TiredLead.headline.lowercased()), and why \(snap.state.label)") {
+            if let tired = f.tired {
+                Text(tired.sentence).font(.subheadline.weight(.medium)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+            }
             Text(snap.state.meaning).font(.subheadline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
             ForEach(outlook.evidence, id: \.self) { line in
                 Text(line).font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
@@ -134,14 +138,22 @@ struct NowView: View {
 
     /// The top of the screen, in reading order: the state, what is next, what to do.
     private func hero(_ snap: MySnapshot, now: Date, outlook: Outlook, kss: Double?, maybeAsleep: PossiblyAsleep? = nil,
-                      old: (lead: String, body: String)? = nil) -> some View {
-        let shownLabel = old?.lead ?? maybeAsleep?.label ?? snap.state.label
+                      old: (lead: String, body: String)? = nil, tired: TiredLead? = nil) -> some View {
+        let shownLabel = old?.lead ?? maybeAsleep?.label ?? (tired == nil ? snap.state.label : TiredLead.headline)
         let labelFont: Font = old == nil ? .system(.largeTitle, design: .rounded, weight: .bold) : .system(.title2, design: .rounded, weight: .bold)
-        let shownColor = maybeAsleep == nil ? snap.state.color : BodyState.asleep.color
-        let shownSymbol = maybeAsleep == nil ? snap.state.symbol : "moon.zzz.fill"
+        // When the sleepiness verdict leads, the card takes the tired colour, not the body state's.
+        let shownColor = tired != nil ? BodyState.fatigued.color : (maybeAsleep == nil ? snap.state.color : BodyState.asleep.color)
+        let shownSymbol = tired != nil ? "exclamationmark.triangle.fill" : (maybeAsleep == nil ? snap.state.symbol : "moon.zzz.fill")
+        let secondText = tired?.second ?? (old == nil && maybeAsleep != nil ? snap.ifAwakeLine : nil)
+        let second = secondText.map { text in
+            HStack(spacing: 6) {
+                RoundedRectangle(cornerRadius: 3).fill((snap.bandState ?? snap.state).color).frame(width: 10, height: 10).accessibilityHidden(true)
+                Text(text).font(.subheadline.weight(.medium)).foregroundStyle(Theme.muted).lineLimit(typeSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.7)
+            }
+        }
         let age = snap.reading?.ageMinutes(at: snap.isLive ? model.now : now)
         let stale = snap.isLive && (age ?? 0) > Science.staleReadingMinutes
-        let plain = snap.state == .unknown
+        let plain = snap.state == .unknown && tired == nil
         let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         return VStack(alignment: .leading, spacing: 12) {
             let reading = HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -165,6 +177,7 @@ struct NowView: View {
                     reading
                     Text(shownLabel).font(labelFont).foregroundStyle(Theme.ink)
                         .lineLimit(2).minimumScaleFactor(0.6)
+                    second
                     whyButton
                 }
             } else {
@@ -178,6 +191,7 @@ struct NowView: View {
                         reading
                         Text(shownLabel).font(labelFont).foregroundStyle(Theme.ink)
                             .lineLimit(old == nil ? 1 : 2).minimumScaleFactor(0.5)
+                        second
                     }
                     Spacer(minLength: 0)
                     whyButton
@@ -200,7 +214,7 @@ struct NowView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Predicted sleepiness is not reliable for this reading.")
             } else {
-            Text(outlook.headline).font(.body.weight(.medium)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+            Text(tired?.sentence ?? outlook.headline).font(.body.weight(.medium)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
             if snap.state != .asleep {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: "lightbulb.fill").font(.footnote).foregroundStyle(Theme.accent).accessibilityHidden(true)
@@ -302,6 +316,9 @@ struct NowFacts {
     var possiblyAsleep: PossiblyAsleep?
     /// Set when the reading is more than 90 minutes old: what the card leads with, and the body state then.
     var old: (lead: String, body: String)?
+    /// Set when predicted sleepiness is 7 of 9 or more for a fresh reading that is not Asleep or Fatigued:
+    /// the sleepiness verdict leads the card and the body state comes second.
+    var tired: TiredLead?
 
     @MainActor
     init(model: AppModel, snap: MySnapshot) {
@@ -313,13 +330,24 @@ struct NowFacts {
         outlook = OutlookBuilder.describe(who: who, second: second, state: snap.state, now: now, curve: forecast.curve, rows: snap.rows)
         // For a stored snapshot the engine's own value for the newest hour is shown; live, the model at this minute.
         kss = snap.isLive ? forecast.curve.kss(at: now) : (snap.rows.last?.kss ?? forecast.curve.kss(at: now.addingTimeInterval(-1800)))
-        if let rule = model.signalsFile?.possiblyAsleep {
-            // Launch argument `-possiblyAsleepDemo YES`, sample data only: show the state for a screenshot.
-            let demo = model.source == .sample && UserDefaults.standard.bool(forKey: "possiblyAsleepDemo")
-            if demo || snap.possiblyAsleep { possiblyAsleep = rule }
+        // Launch argument `-possiblyAsleepDemo YES`, sample data only: show the state for a screenshot.
+        let demo = model.source == .sample && UserDefaults.standard.bool(forKey: "possiblyAsleepDemo")
+        if demo || snap.possiblyAsleep {
+            // The website's label and note when it sent them, with the rule's own text from signals.json.
+            let file = model.signalsFile?.possiblyAsleep
+            possiblyAsleep = snap.asleepWords ?? file
+            if possiblyAsleep?.rule == nil { possiblyAsleep?.rule = file?.rule }
         }
         let then = snap.isLive ? snap.reading.flatMap { forecast.curve.kss(at: $0.time) } : snap.rows.last?.kss
         old = snap.oldReading(now: snap.isLive ? model.now : now, kss: then)
+        if old == nil, possiblyAsleep == nil {
+            tired = TiredLead.make(state: snap.state, kss: kss, hoursAwake: snap.reading?.hoursAwake ?? snap.rows.last?.hoursAwake)
+            // Launch argument `-likelyTiredDemo YES`, sample data only: show the lead for a screenshot with an invented 7.4 after 18 hours.
+            if tired == nil, model.source == .sample, UserDefaults.standard.bool(forKey: "likelyTiredDemo"), snap.state != .asleep, snap.state != .fatigued {
+                kss = 7.4
+                tired = TiredLead.make(state: snap.state, kss: 7.4, hoursAwake: 18)
+            }
+        }
     }
 }
 

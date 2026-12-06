@@ -111,9 +111,12 @@ struct FeedNowPerson: Decodable {
     var kss, fatigueRisk: Double?
     /// "auto" when the live row follows whichever band synced most recently, "pinned" for one band. Optional.
     var follow: String?
+    /// Set by the website when the engine's "Possibly asleep" rule holds for this live reading: its label and note.
+    var possiblyAsleep: PossiblyAsleep?
 
     enum Keys: String, CodingKey {
         case alias, label, state, live, t, hr, rmssd, steps, kss, follow
+        case possiblyAsleep = "possibly_asleep"
         case readingAgeMinutes = "reading_age_minutes"
         case rmssdAgeMinutes = "rmssd_age_minutes"
         case hoursAwake = "hours_awake"
@@ -130,6 +133,7 @@ struct FeedNowPerson: Decodable {
         t = FeedDate.parse(c.lenientString(.t))
         readingAgeMinutes = c.lenientDouble(.readingAgeMinutes)
         follow = c.lenientString(.follow)
+        possiblyAsleep = (try? c.decodeIfPresent(PossiblyAsleep.self, forKey: .possiblyAsleep)) ?? nil
         hr = c.lenientDouble(.hr)
         rmssd = c.lenientDouble(.rmssd)
         rmssdAgeMinutes = c.lenientDouble(.rmssdAgeMinutes)

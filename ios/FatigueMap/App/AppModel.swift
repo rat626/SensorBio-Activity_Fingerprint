@@ -307,9 +307,11 @@ final class AppModel: ObservableObject {
                 if p.hoursAwake == nil { notes.append("The feed did not say how long the wearer has been awake, so predicted sleepiness uses the usual sleep times in Settings.") }
                 if p.follow == "auto" { notes.insert(Self.followsNewestNote, at: 0) }
                 if let accountNote { notes.insert(accountNote, at: 0) }
+                // The website's own "Possibly asleep" answer is preferred; the phone's copy of the rule is the fallback (in refresh).
                 return MySnapshot(personLabel: "Live band", state: p.state, stateBasis: .engine, reading: reading, rows: rows,
                                   lastWake: p.hoursAwake.map { t.addingTimeInterval(-$0 * 3600) },
                                   isLive: true, asOf: now, notes: notes)
+                    .markingPossiblyAsleep(saidByWebsite: p.possiblyAsleep)
             } catch {
                 // No live reading: show the first person of the public snapshot instead, and say so.
                 let why = (error as? LocalizedError)?.errorDescription ?? "No live reading."

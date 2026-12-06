@@ -47,6 +47,8 @@ struct MySnapshot: Equatable {
     /// and `bandState` keeps what the band's own reading said.
     var possiblyAsleep = false
     var bandState: BodyState?
+    /// The website's own label and note for it, when the live route sent them.
+    var asleepWords: PossiblyAsleep?
     /// For a stored person: how many minutes older their newest hour is than the newest hour anyone has.
     var behindMinutes: Double?
 
@@ -65,6 +67,18 @@ struct MySnapshot: Equatable {
     /// A live reading that meets the rule, relabelled. Anything else is returned unchanged.
     func markingPossiblyAsleep(_ rule: PossiblyAsleep?, alias: String?, calendar: Calendar = .current) -> MySnapshot {
         guard let rule, !possiblyAsleep, rule.applies(reading: reading, state: state, isLive: isLive, alias: alias, calendar: calendar) else { return self }
+        return markedPossiblyAsleep()
+    }
+
+    /// The website said so for this live reading (`possibly_asleep` on /api/now): its words are shown as returned.
+    func markingPossiblyAsleep(saidByWebsite words: PossiblyAsleep?) -> MySnapshot {
+        guard let words, isLive, !possiblyAsleep, state != .asleep else { return self }
+        var out = markedPossiblyAsleep()
+        out.asleepWords = words
+        return out
+    }
+
+    private func markedPossiblyAsleep() -> MySnapshot {
         var out = self
         out.possiblyAsleep = true
         out.bandState = state
@@ -223,4 +237,33 @@ enum Fmt {
         let h = total / 60, m = total % 60
         return "\(h % 12 == 0 ? 12 : h % 12):\(String(format: "%02d", m)) \(h < 12 ? "AM" : "PM")"
     }
+}
+
+/// What the Now card leads with when the body state and predicted sleepiness disagree.
+/// The rule and the sentence are the website's (`heroVerdict` in web/lib/outlook.ts): for a
+/// reading that is not Asleep and not Fatigued, with predicted sleepiness of 7 of 9 or more,
+/// the sleepiness verdict leads and the body state comes second. Fatigued already says tired,
+/// so it leads as itself. No rule or number of the model is changed here.
+struct TiredLead: Equatable {
+    static let headline = "Likely tired"
+    /// "Rested by heart readings": the body state, shown second and smaller.
+    var second: String
+    /// The website's sentence, which always says both.
+    var sentence: String
+
+    static func make(state: BodyState, kss: Double?, hoursAwake: Double?) -> TiredLead? {
+        guard state != .asleep, state != .fatigued, let kss, ThreeProcess.isSevere(kss: kss) else { return nil }
+        let after = hoursAwake.map { $0 > 0 ? " after \(Int($0.rounded())) h awake" : "" } ?? ""
+        return TiredLead(second: "\(state.label) by heart readings",
+                         sentence: "\(state.label) by heart readings, but predicted sleepiness is severe: \(Fmt.kss(kss)) of 9\(after). Treat this as tired, not rested.")
+    }
+}
+
+extension MySnapshot {
+    /// Under "Possibly asleep": the state the heart numbers give, so a Fatigued reading is not hidden. The website's words.
+    var ifAwakeLine: String? {
+        guard possiblyAsleep, let s = bandState, s != .unknown, s != .asleep else { return nil }
+        return "If awake: \(s.label)"
+    }
+    static let groupRangeNote = "The sleeping heart rate range used is the sample group's, because this wearer has none of their own yet."
 }
