@@ -275,6 +275,53 @@ final class ModeTests: XCTestCase {
         XCTAssertNil(TiredLead.make(state: .asleep, kss: 8, hoursAwake: nil))
     }
 
+    // MARK: Your day, around the clock (invented numbers)
+
+    func testClockAnglesPutMidnightAtTheTopAndRunClockwise() {
+        let c = CGPoint(x: 100, y: 100)
+        func at(_ h: Double) -> CGPoint { DayClock.point(hour: h, radius: 50, center: c) }
+        XCTAssertEqual(at(0).x, 100, accuracy: 1e-9); XCTAssertEqual(at(0).y, 50, accuracy: 1e-9)      // midnight: up
+        XCTAssertEqual(at(6).x, 150, accuracy: 1e-9); XCTAssertEqual(at(6).y, 100, accuracy: 1e-9)     // 6 AM: right
+        XCTAssertEqual(at(12).x, 100, accuracy: 1e-9); XCTAssertEqual(at(12).y, 150, accuracy: 1e-9)   // noon: down
+        XCTAssertEqual(at(18).x, 50, accuracy: 1e-9); XCTAssertEqual(at(18).y, 100, accuracy: 1e-9)    // 6 PM: left
+        // One hour is 15 degrees, and an arc across midnight keeps going the same way: 31 h is 7 AM, one turn on.
+        XCTAssertEqual(DayClock.angle(hour: 1) - DayClock.angle(hour: 0), .pi / 12, accuracy: 1e-12)
+        XCTAssertEqual(DayClock.angle(hour: 31) - DayClock.angle(hour: 7), 2 * .pi, accuracy: 1e-12)
+        XCTAssertGreaterThan(DayClock.angle(hour: 31), DayClock.angle(hour: 23))
+        XCTAssertEqual(at(31).x, at(7).x, accuracy: 1e-9); XCTAssertEqual(at(31).y, at(7).y, accuracy: 1e-9)
+    }
+
+    func testClockTurnsHoursIntoArcsUsualSleepAcrossMidnightAndEvents() {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = zone
+        // Asleep 11 PM to 6 AM on two of three nights; a nap on one day only is not usual sleep.
+        var r = rows(from: hour(2, 12), to: hour(5, 13),
+                     sleep: [hour(3, 23)...hour(4, 6), hour(4, 23)...hour(5, 6), hour(4, 14)...hour(4, 15)])
+        r[r.count - 1].state = .active                       // 1 PM on Dec 5
+        r.removeAll { $0.start == hour(5, 9) }               // a missing hour splits the arc
+        let arcs = DayClock.stateArcs(rows: r, dayStart: hour(5, 0))
+        XCTAssertEqual(arcs, [DayClock.StateArc(start: 0, end: 7, state: .asleep), DayClock.StateArc(start: 7, end: 9, state: .rested),
+                              DayClock.StateArc(start: 10, end: 13, state: .rested), DayClock.StateArc(start: 13, end: 14, state: .active)])
+        XCTAssertEqual(DayClock.usualSleep(rows: r, calendar: cal), [DayClock.Span(start: 23, end: 31)])
+        XCTAssertEqual(DayClock.words(DayClock.Span(start: 23, end: 31)), "11 PM to 7 AM")
+        XCTAssertEqual(DayClock.usualSleep(rows: rows(from: hour(5, 8), to: hour(5, 12), sleep: []), calendar: cal), [])
+        // Two separate usual sleeps stay two spans.
+        let two = rows(from: hour(4, 0), to: hour(4, 23), sleep: [hour(4, 1)...hour(4, 4), hour(4, 14)...hour(4, 15)])
+        XCTAssertEqual(DayClock.usualSleep(rows: two, calendar: cal), [DayClock.Span(start: 1, end: 5), DayClock.Span(start: 14, end: 16)])
+        // Events are cut to the day; one that ended before it is dropped.
+        let events = [CalEvent(id: "a", title: "Invented", start: hour(4, 23), end: hour(5, 1)),
+                      CalEvent(id: "b", title: "Invented", start: hour(5, 10), end: hour(5, 11).addingTimeInterval(1800)),
+                      CalEvent(id: "c", title: "Invented", start: hour(4, 9), end: hour(4, 10))]
+        let clock = DayClock.make(rows: r, dayStart: hour(5, 0), events: events, now: hour(5, 13).addingTimeInterval(1800),
+                                  lows: [6.5, 27.5, -1], ownLow: 6.5, calendar: cal)
+        XCTAssertEqual(clock.events, [DayClock.Span(start: 0, end: 1), DayClock.Span(start: 10, end: 11.5)])
+        XCTAssertEqual(clock.now, 13.5)
+        XCTAssertEqual(clock.lows, [6.5, 3.5, 23])
+        XCTAssertNil(DayClock.make(rows: r, dayStart: hour(5, 0), events: [], now: hour(6, 2), lows: [], ownLow: nil, calendar: cal).now)
+        // The heart-rate low hour is read from people.json's circadian.phi, and is optional.
+        let people = try! JSONDecoder().decode([FeedPerson].self, from: Data(#"[{"alias":"Q","circadian":{"phi":6.4,"amp":20}},{"alias":"R"}]"#.utf8))
+        XCTAssertEqual(people.map(\.heartLowHour), [6.4, nil])
+    }
+
     func testPossiblyAsleepLiveReadingIsNeverCountedAsRecoveringOrFatigued() throws {
         let rule = try XCTUnwrap(SignalsFile.decode(Data(#"""
         {"rules": [], "people": {}, "possibly_asleep": {"label": "Possibly asleep", "note": "n", "rule": "r",
