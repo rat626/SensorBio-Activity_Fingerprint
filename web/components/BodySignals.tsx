@@ -1,6 +1,8 @@
 "use client";
 
-import type { Signal, SignalRule, SignalsData, SignalStatus } from "@/lib/signals";
+import { useDismissals } from "@/lib/dismissStore";
+import type { HourChecked, Signal, SignalRule, SignalsData, SignalStatus } from "@/lib/signals";
+import { dayLabel, dayOf, hourLabel, hourOf } from "@/lib/time";
 
 const STATUS: Record<SignalStatus, { label: string; cls: string }> = {
   flag: { label: "Worth checking", cls: "is-flag" },
@@ -8,6 +10,8 @@ const STATUS: Record<SignalStatus, { label: string; cls: string }> = {
   collecting: { label: "Still collecting", cls: "is-collecting" },
   unavailable: { label: "Not available", cls: "is-unavailable" },
 };
+
+const DISMISSED = { label: "Dismissed", cls: "is-dismissed" };
 
 // Flags first, then what is still being learned, then the quiet cards.
 const ORDER: SignalStatus[] = ["flag", "collecting", "clear", "unavailable"];
@@ -26,8 +30,43 @@ function Progress({ have, need }: { have: number; need: number }) {
   );
 }
 
-function Card({ signal, rule }: { signal: Signal; rule: SignalRule | undefined }) {
-  const st = STATUS[signal.status] ?? STATUS.unavailable;
+/** The hours the rule looked at, with the engine's own reason for counting each one or leaving it out. */
+function HoursChecked({ hours, open }: { hours: HourChecked[]; open: boolean }) {
+  return (
+    <details className="signal-hours" open={open}>
+      <summary>Hours we checked ({hours.length})</summary>
+      <ul>
+        {hours.map((h) => (
+          <li key={h.t} className={h.exercise_likely ? "is-out" : "is-in"}>
+            <p className="signal-hour-head">
+              <strong>
+                {dayLabel(dayOf(h.t))}, {hourLabel(hourOf(h.t))}
+              </strong>
+              <span>
+                {h.hr} bpm, {h.steps} {h.steps === 1 ? "step" : "steps"}
+              </span>
+              <span className="signal-hour-tag">{h.exercise_likely ? "Not counted" : "Counted"}</span>
+            </p>
+            <p className="signal-hour-reason">{h.reason}</p>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+interface CardProps {
+  signal: Signal;
+  rule: SignalRule | undefined;
+  /** True when the person dismissed this flagged event. */
+  dismissed: boolean;
+  /** Dismiss or undo, or undefined when this card cannot be dismissed. */
+  onDismiss?: (on: boolean) => void;
+}
+
+function Card({ signal, rule, dismissed, onDismiss }: CardProps) {
+  const st = dismissed ? DISMISSED : (STATUS[signal.status] ?? STATUS.unavailable);
+  const open = signal.status === "flag" && !dismissed;
   return (
     <article className={`signal-card ${st.cls}`}>
       <header>
@@ -38,7 +77,24 @@ function Card({ signal, rule }: { signal: Signal; rule: SignalRule | undefined }
       {signal.status === "collecting" && signal.have != null && signal.need != null && <Progress have={signal.have} need={signal.need} />}
       {signal.detail && <p className="signal-detail">{signal.detail}</p>}
       {signal.context && <p className="signal-detail">{signal.context}</p>}
-      {signal.status === "flag" && rule && (
+      {dismissed && rule?.dismiss && (
+        <p className="signal-dismissed" role="status">
+          <span>{rule.dismiss.done}</span>
+          <button type="button" className="signal-undo" onClick={() => onDismiss?.(false)}>
+            Undo
+          </button>
+        </p>
+      )}
+      {signal.hours_checked && signal.hours_checked.length > 0 && <HoursChecked hours={signal.hours_checked} open={open} />}
+      {open && rule?.dismiss && onDismiss && (
+        <div className="signal-actions">
+          <button type="button" className="signal-dismiss" onClick={() => onDismiss(true)}>
+            {rule.dismiss.label}
+          </button>
+          <span>One tap clears this alert. The reading stays in the record, and a new one will flag again.</span>
+        </div>
+      )}
+      {open && rule && (
         <dl className="signal-advice">
           <div>
             <dt>What it may mean</dt>
@@ -105,16 +161,25 @@ interface Props {
   note?: string;
   /** Said in place of the cards when there are none. */
   empty?: string;
+  /** Whose cards these are (the alias). With it, a flagged card can be dismissed in one tap. */
+  who?: string;
 }
 
 /**
  * Signals worth checking, from fixed published rules. Every sentence on a card is the engine's
  * own (signals.json): this component only lays them out.
  */
-export default function BodySignals({ data, signals, note, empty }: Props) {
+export default function BodySignals({ data, signals, note, empty, who }: Props) {
+  const dismissals = useDismissals();
   const rules = new Map(data.rules.map((r) => [r.id, r]));
-  const cards = signals ? [...signals].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status)) : [];
-  const flagged = cards.filter((s) => s.status === "flag").length;
+  // Only a flagged card whose rule offers a dismissal, and that carries the event's key, can be dismissed.
+  const canDismiss = (s: Signal) => !!who && s.status === "flag" && !!s.flag_key && !!rules.get(s.rule)?.dismiss;
+  const isDismissed = (s: Signal) => canDismiss(s) && dismissals.has(who!, s.flag_key!);
+  // A dismissed card moves down with the quiet ones.
+  const rank = (s: Signal) => (isDismissed(s) ? ORDER.indexOf("clear") : ORDER.indexOf(s.status));
+  const cards = signals ? [...signals].sort((a, b) => rank(a) - rank(b)) : [];
+  const dismissedCount = cards.filter(isDismissed).length;
+  const flagged = cards.filter((s) => s.status === "flag").length - dismissedCount;
   const collecting = cards.filter((s) => s.status === "collecting").length;
   return (
     <section className="panel signals" id="signals" aria-label="Body signals">
@@ -132,6 +197,11 @@ export default function BodySignals({ data, signals, note, empty }: Props) {
           </h2>
           <p className="sub">{data.disclaimer}</p>
           {note && <p className="sub">{note}</p>}
+          {dismissedCount > 0 && (
+            <p className="sub">
+              {dismissedCount} dismissed by you and not counted here. {dismissedCount === 1 ? "It is" : "They are"} still shown below, with an Undo.
+            </p>
+          )}
         </div>
       </div>
       <p className="signal-urgent" role="note">
@@ -140,7 +210,13 @@ export default function BodySignals({ data, signals, note, empty }: Props) {
       {signals ? (
         <div className="signal-grid">
           {cards.map((s) => (
-            <Card key={s.rule} signal={s} rule={rules.get(s.rule)} />
+            <Card
+              key={s.rule}
+              signal={s}
+              rule={rules.get(s.rule)}
+              dismissed={isDismissed(s)}
+              onDismiss={canDismiss(s) ? (on) => dismissals.set(who!, s.flag_key!, on) : undefined}
+            />
           ))}
         </div>
       ) : (

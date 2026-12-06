@@ -64,7 +64,7 @@ export default function PersonPage() {
       health={
         signals && own ? (
           <>
-            <BodySignals data={signals} signals={own.signals} note={`These cards are written to the wearer, so "you" here means ${name}.`} />
+            <BodySignals data={signals} signals={own.signals} who={alias} note={`These cards are written to the wearer, so "you" here means ${name}.`} />
             <PatternsPanel map={data.map} patterns={own.patterns} data={signals} me={false} name={name} note={`Written to the wearer, so "your" here means ${name}.`} />
           </>
         ) : undefined
