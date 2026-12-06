@@ -7,7 +7,8 @@ struct DayView: View {
     @EnvironmentObject private var calendar: CalendarStore
     /// Days back from the reference day.
     @State private var daysBack = 0
-    @State private var showAbout = false
+    /// Launch argument `-openDayAbout YES` opens the sheet (for screenshots).
+    @State private var showAbout = UserDefaults.standard.bool(forKey: "openDayAbout")
 
     var body: some View {
         Page(title: "My day") {
@@ -184,6 +185,9 @@ struct DayView: View {
                         "The solid line is from recorded sleep. The dashed line is what the model gives if you stay awake. Shaded blocks are sleep; the small bars along the bottom are calendar events.",
                         "Predicted sleepiness is the three-process model of alertness (Åkerstedt, Folkard and Portin 2004; settings from Ingre et al. 2014), a published group average run on \(basisWords(forecast)). It is not a measurement of you.",
                     ])
+                    if let check = model.signalsFile?.onsetCheck {
+                        OnsetCheckCard(check: check, invented: model.signalsFile?.invented == true)
+                    }
                 }
             }
     }

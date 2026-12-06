@@ -388,9 +388,14 @@ struct SignalsFile: Decodable, Equatable {
     var invented: Bool
     /// The one-tap sleepiness question, when the engine publishes it.
     var selfRating: SelfRatingText?
+    /// The first check of the sleepiness model against recorded sleep, when published.
+    var onsetCheck: OnsetCheck?
+    /// The "Possibly asleep" rule for live readings, when published.
+    var possiblyAsleep: PossiblyAsleep?
 
     enum Keys: String, CodingKey {
         case disclaimer, urgent, rules, people, invented, selfRating = "self_rating"
+        case onsetCheck = "onset_check", possiblyAsleep = "possibly_asleep"
         case asOf = "as_of", notAvailable = "not_available", patternMethod = "pattern_method"
     }
 
@@ -405,11 +410,84 @@ struct SignalsFile: Decodable, Equatable {
         people = (c.lenient(.people, as: [String: Lossy<SignalsPerson>].self) ?? [:]).compactMapValues(\.value)
         invented = c.lenientBool(.invented) ?? false
         selfRating = c.lenient(.selfRating)
+        onsetCheck = c.lenient(.onsetCheck)
+        possiblyAsleep = c.lenient(.possiblyAsleep)
     }
 
     func rule(_ id: String) -> SignalRule? { rules.first { $0.id == id } }
 
     static func decode(_ data: Data) -> SignalsFile? { try? JSONDecoder().decode(SignalsFile.self, from: data) }
+}
+
+/// signals.json "onset_check": a first check of the sleepiness model against recorded sleep.
+/// Every sentence is the engine's own. Without a sentence the block is treated as missing.
+struct OnsetCheck: Decodable, Equatable {
+    var sentence: String
+    var comparison, method, caveat: String?
+
+    enum Keys: String, CodingKey { case sentence, comparison, method, caveat }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        guard let s = c.lenientString(.sentence), !s.isEmpty else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "onset_check has no sentence"))
+        }
+        sentence = s
+        comparison = c.lenientString(.comparison)
+        method = c.lenientString(.method)
+        caveat = c.lenientString(.caveat)
+    }
+}
+
+/// signals.json "possibly_asleep": the band reports a sleep only after it ends, so a live
+/// reading can still count as awake while the person sleeps. The three conditions and their
+/// numbers are the engine's; the phone only applies them to a live reading.
+struct PossiblyAsleep: Decodable, Equatable {
+    struct Check: Decodable, Equatable {
+        var hrHigh: Double
+        var usualHours: [Int]
+        enum Keys: String, CodingKey { case hrHigh = "hr_high", usualHours = "usual_hours" }
+        init(hrHigh: Double, usualHours: [Int]) { self.hrHigh = hrHigh; self.usualHours = usualHours }
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: Keys.self)
+            guard let hr = c.lenientDouble(.hrHigh) else {
+                throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "no hr_high"))
+            }
+            hrHigh = hr
+            usualHours = c.lenientArray(.usualHours, of: Double.self).map { Int($0) }
+        }
+    }
+
+    var label: String
+    var rule, note: String?
+    var group: Check?
+    /// By alias. A person with too little recorded sleep is absent here: the group is used.
+    var people: [String: Check]
+
+    enum Keys: String, CodingKey { case label, rule, note, group, people }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        guard let l = c.lenientString(.label), !l.isEmpty else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "possibly_asleep has no label"))
+        }
+        label = l
+        rule = c.lenientString(.rule)
+        note = c.lenientString(.note)
+        group = c.lenient(.group)
+        people = (c.lenient(.people, as: [String: Lossy<Check>].self) ?? [:]).compactMapValues(\.value)
+    }
+
+    /// The person's own numbers, or the group's when they have none (the live wearer has no alias).
+    func check(for alias: String?) -> Check? { alias.flatMap { people[$0] } ?? group }
+
+    /// True for a live, waking reading with 0 steps in the hour, a heart rate at or below
+    /// `hr_high`, at a local clock hour in `usual_hours`. Never true for a stored snapshot hour.
+    func applies(reading: LiveReading?, state: BodyState, isLive: Bool, alias: String?, calendar: Calendar = .current) -> Bool {
+        guard isLive, state != .asleep, let reading, let check = check(for: alias),
+              let steps = reading.steps, steps == 0, let hr = reading.hr, hr <= check.hrHigh else { return false }
+        return check.usualHours.contains(calendar.component(.hour, from: reading.time))
+    }
 }
 
 /// What one "Body signals" card shows. Every sentence is the engine's own string; the phone

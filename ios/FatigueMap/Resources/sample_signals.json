@@ -394,5 +394,58 @@
   "collecting": "Rate a few more times: the comparison appears after {need} ratings that have a prediction ({have} so far).",
   "summary": "Over {n} ratings you felt {direction} than predicted by {gap} points on average; {close} of {n} were within 1 point.",
   "caveat": "A first check on a handful of your own ratings, not a validation. The model is a group average built from sleep timing only, and a rating is how you feel, not a performance test."
+ },
+ "onset_check": {
+  "invented": true,
+  "window_hours": 2,
+  "nights": {
+   "periods": 8,
+   "close": 5,
+   "close_plain_rule": 4,
+   "median_gap_hours": 1.0
+  },
+  "all": {
+   "periods": 9,
+   "close": 5,
+   "close_plain_rule": 4,
+   "median_gap_hours": 1.0
+  },
+  "by_person": {
+   "Sample": {
+    "periods": 8,
+    "close": 5,
+    "close_plain_rule": 4,
+    "median_gap_hours": 1.0
+   }
+  },
+  "sentence": "On 5 of 8 recorded nights, the band recorded sleep within 2 hours of when the model first predicted severe sleepiness.",
+  "comparison": "A plain rule of 15.84 hours after waking manages 4 of 8. Counting naps too, the model is close on 5 of 9.",
+  "method": "For each stretch awake that ends in recorded sleep, the three-process model is run forward from the wake-up time as if the person stayed awake, and the first hour it predicts sleepiness of 7 or more is compared with the hour the band recorded sleep. That sleep onset is not an input to the prediction.",
+  "caveat": "A first check, not a validation. When someone falls asleep is partly a choice, people sleep at night anyway and the model's body-clock term also points at night, so some agreement is expected. Times are whole hours. Nobody's sleepiness was measured."
+ },
+ "possibly_asleep": {
+  "invented": true,
+  "label": "Possibly asleep",
+  "rule": "A reading with 0 steps in the hour, a heart rate at or below the top of the person's own sleeping range, at a clock hour when they are usually asleep, is shown as possibly asleep instead of a waking state.",
+  "note": "The band reports a sleep only after it ends, so a live reading can still count as awake while the person sleeps. Hours awake and predicted sleepiness are not reliable for this reading.",
+  "our_choices": [
+   "All three conditions are ours. No published sleeping heart rate range is used: the range is the person's own asleep hours (5th to 95th percentile), or the sample group's when they have under 24 asleep hours.",
+   "Usual asleep hours come from the person's own record, or the sample group's."
+  ],
+  "group": {
+   "hr_high": 62.0,
+   "usual_hours": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ]
+  },
+  "people": {
+   "Sample": null
+  }
  }
 }

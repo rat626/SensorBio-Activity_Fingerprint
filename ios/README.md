@@ -253,6 +253,19 @@ On the Now screen (Personal and Both), one tap from 1 to 9 on the Karolinska Sle
 
 The question, the scale, the sentences, the number of ratings needed and the caveat all come from the website's `signals.json`; if that file is not available the row is not shown. It is a first check on a handful of your own ratings, not a validation of the model.
 
+## Possibly asleep, and a first check of the model
+
+| Possibly asleep (live reading) | First check (My day info sheet) |
+| --- | --- |
+| ![Possibly asleep](docs/screenshots/simple/after/now-possibly-asleep-live.png) | ![First check](docs/screenshots/simple/after/day-onset-check-live.png) |
+
+Both come from the website's `signals.json` and use its sentences as written. If a block is missing, nothing is shown.
+
+- **Possibly asleep** (`possibly_asleep`). The band reports a sleep only after it ends, so a live reading can still count as awake while the person sleeps. For a **live** reading only, when steps for the hour are 0, heart rate is at or below the engine's `hr_high` and the reading's clock hour is in the engine's `usual_hours`, the Now screen shows the engine's label "Possibly asleep" instead of the waking state, with the engine's note. No sleepiness sentence or number is given for that reading: the bar is empty and says "not reliable for this reading", the Why sheet says the same for predicted sleepiness and greys hours awake, and a sleepiness rating is saved without a prediction. The person's own numbers are used when the file has them; the live band wearer has none, so the group's are used. Stored snapshot hours are never relabelled. The three conditions and their numbers are the engine's; the phone only applies them. The Calendar and My day rows and tabs still show the model's curve.
+- **A first check against recorded sleep** (`onset_check`). The engine's sentence and comparison are in the Why sheet on Now and in the info sheet on My day, with its method and caveat under "How it was checked". It is a first check on a small set of nights, not a validation.
+
+The sample file carries both blocks with the engine's wording and invented counts, labelled as invented.
+
 ## A Fatigued reading under the 15.84 hour line
 
 The website's data now carries each reading's own hours awake, sleep length and effective hours awake (hours awake plus any sleep short of 8.16 h). When the Now screen shows a Fatigued reading that the state engine decided, its **Why** sheet shows the effective hours awake, and when that is under 15.84 it says the reading is labelled Fatigued because its heart rate and HRV sit closest to the Fatigued group.
@@ -281,8 +294,9 @@ One difference from the engine, also stated in the app: the engine gives a state
 
 | Thing | Status |
 | --- | --- |
-| Build and 83 unit tests | Pass (Xcode 27.2), from a fresh clone too |
+| Build and 85 unit tests | Pass (Xcode 27.2), from a fresh clone too |
 | One answer per screen | Now, My day, Calendar, Body, Team and Settings seen on the iPhone 16 simulator in light mode with the answer visible without scrolling (Body and Settings scroll for their later rows). Now also seen in dark mode. The Why sheet, a Body card's detail, "About these signals" and the Hour board were opened by launch argument; Why, the Body row and a Body card were also tapped. **Not tapped**: the Calendar and My day rows on Now, the ratings sheet, Your patterns, tapping an event open, the info lines, the Age and Sleep pages |
+| Possibly asleep, first check | Seen in the simulator with a **real live reading** (0 steps, heart rate 61, 5:50 AM) and the repo's newest `signals.json`, served through a local stand-in for the website because the deployed site was not yet serving the two new blocks. Also seen with sample data (`-possiblyAsleepDemo YES`). Against the deployed site it has **not** been seen. The rule and decoding are unit-tested |
 | Sign-in: signed out | Seen in the simulator: the app starts, reads the publishable key from the website, shows "Sign in or create account", and every other screen is unchanged |
 | Sign-in: Clerk's screen | Seen opening in the simulator with an email field and "Continue with Google". **Nobody signed in**: no account was created and no password typed |
 | Sign-in: everything after signing in | **Not run with a real account.** Not checked: the website accepting the app's token, mode and age sync, linking a band, "My account's data", team boards, Google sign-in, sign-out, and staying signed in across launches. The screens were seen with an invented account (`-accountSample YES`) and the logic is unit-tested |
@@ -329,6 +343,8 @@ Launch arguments, used for the screenshots:
 | `-openBody YES -bodyScroll rest_hr_high` | Open the Body screen at one card (by rule id). `-bodyHours YES` opens "Hours we checked" |
 | `-openWhy YES` | Open the Why sheet on Now. `-openRatings YES` opens the ratings sheet |
 | `-openBody YES -bodyCard rest_hr_high` | Open one Body card's detail (by rule id). `-bodyAbout YES` opens "About these signals"; `-bodyPatterns YES` opens Your patterns |
+| `-possiblyAsleepDemo YES` | Sample data only: show the "Possibly asleep" state on Now. `-openDayAbout YES` opens the My day info sheet; `-openOnsetMethod YES` opens "How it was checked" |
+| `-feedBase http://127.0.0.1:8765` | Read the feed from another address (for testing against a local copy of the website's files) |
 | `-openBoard YES` | With `-tab team` in Both mode: open the Hour board. `-openCalendarAbout YES` opens "How events are checked" on Calendar |
 | `-openSignIn YES` | With `-tab settings`: show the sign-in screen as soon as sign-in is ready |
 | `-accountSample YES` | An invented signed-in account with one invented team, for screenshots. No network. `-accountTeam sample-0123456789ab` shows its board; `-feedPerson account` follows its data |
