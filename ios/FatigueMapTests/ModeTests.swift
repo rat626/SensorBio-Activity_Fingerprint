@@ -903,4 +903,10 @@ final class SignalsTests: XCTestCase {
         XCTAssertEqual(small.now, full.now)
         XCTAssertTrue(small.events.isEmpty)
     }
+
+    func testSpokenAnswersArePlainAndPauseBetweenSentences() {
+        XCTAssertEqual(AnswerReader.plain("Do it at **5:30 PM**."), "Do it at 5:30 PM.")
+        XCTAssertEqual(AnswerReader.sentences("Do it at 5:30 PM. The 11 PM slot is flagged."), ["Do it at 5:30 PM.", "The 11 PM slot is flagged."])
+        XCTAssertEqual(AnswerReader.sentences("Rest now"), ["Rest now"])
+    }
 }
