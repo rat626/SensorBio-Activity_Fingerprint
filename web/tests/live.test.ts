@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ageLabel, mergeLive, parseLive } from "@/lib/live";
+import { ageLabel, holdPlacement, mergeLive, parseLive, steady, type Held } from "@/lib/live";
 import type { NowPerson } from "@/lib/types";
 
 const snapshot: NowPerson[] = [
@@ -38,5 +38,57 @@ describe("ageLabel", () => {
     expect(ageLabel(2.4)).toBe("2 min old");
     expect(ageLabel(75)).toBe("1 h 15 min old");
     expect(ageLabel(undefined)).toBe("age unknown");
+  });
+});
+
+describe("holdPlacement", () => {
+  const at = (node: string, state: string, extra: Partial<NowPerson> = {}): NowPerson => ({ alias: "L", node, state, hours_fatigued_today: 0, ...extra });
+  const run = (readings: NowPerson[]) => readings.reduce<Held | undefined>((h, r, i) => holdPlacement(h, r, 1000 + i), undefined)!;
+
+  it("shows the first reading as it is", () => {
+    expect(run([at("n10", "active")]).shown).toMatchObject({ node: "n10", state: "active" });
+  });
+
+  it("holds the dot through one odd reading and says what it is waiting on", () => {
+    const h = run([at("n10", "active"), at("n3", "rested", { hr: 70 })]);
+    expect(h.shown).toMatchObject({ node: "n10", state: "active", pending_state: "rested", hr: 70 });
+    const back = holdPlacement(h, at("n10", "active"));
+    expect(back.shown).toMatchObject({ node: "n10", state: "active" });
+    expect(back.shown.pending_state).toBeUndefined();
+    expect(back.pending).toBeUndefined();
+  });
+
+  it("moves after two readings in a row agree on the new state, even on different circles", () => {
+    const h = run([at("n10", "active"), at("n3", "rested"), at("n4", "rested")]);
+    expect(h.shown).toMatchObject({ node: "n4", state: "rested", moved_from: "active", moved_at: 1002 });
+    expect(h.shown.pending_state).toBeUndefined();
+  });
+
+  it("does not move when two odd readings disagree with each other", () => {
+    const h = run([at("n10", "active"), at("n3", "rested"), at("n13", "recovering")]);
+    expect(h.shown).toMatchObject({ node: "n10", state: "active", pending_state: "recovering" });
+  });
+
+  it("within one state, changes circle only when the same circle comes up twice", () => {
+    expect(run([at("n3", "rested"), at("n4", "rested"), at("n6", "rested")]).shown.node).toBe("n3");
+    const h = run([at("n3", "rested"), at("n4", "rested"), at("n4", "rested")]);
+    expect(h.shown.node).toBe("n4");
+    expect(h.shown.moved_from).toBeUndefined();
+  });
+
+  it("keeps the note about the last change while the state stays the same", () => {
+    const h = run([at("n10", "active"), at("n3", "rested"), at("n3", "rested"), at("n3", "rested", { hr: 66 })]);
+    expect(h.shown).toMatchObject({ moved_from: "active", moved_at: 1002, hr: 66 });
+  });
+});
+
+describe("steady", () => {
+  it("does not count the same reading twice", () => {
+    const first = { alias: "S", node: "n10", state: "active", hours_fatigued_today: 0 };
+    const odd = { alias: "S", node: "n3", state: "rested", hours_fatigued_today: 0, reading_age_minutes: 1 };
+    steady([first]);
+    expect(steady([odd])[0].state).toBe("active");
+    expect(steady([odd])[0].state).toBe("active");
+    expect(steady([{ ...odd, reading_age_minutes: 2 }])[0].state).toBe("rested");
   });
 });

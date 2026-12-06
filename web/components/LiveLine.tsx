@@ -1,0 +1,49 @@
+import { ageLabel } from "@/lib/live";
+import { personLabel, stateDef } from "@/lib/states";
+import type { MapData, NowPerson, Person } from "@/lib/types";
+
+const timeOf = (at: number) => new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+
+/** The numbers a live reading was placed by, so a move on the map can be explained. */
+export function liveNumbers(p: NowPerson): string[] {
+  const out: string[] = [];
+  if (p.hr != null) out.push(`heart rate ${Math.round(p.hr)} bpm`);
+  if (p.rmssd != null) out.push(`HRV ${Math.round(p.rmssd)} ms`);
+  if (p.steps != null) out.push(`${Math.round(p.steps).toLocaleString("en-US")} steps in the last hour`);
+  if (p.hours_awake != null) out.push(`awake ${Math.round(p.hours_awake)} h`);
+  return out;
+}
+
+/** One block per live wearer: state, age of the reading, the numbers behind it and the last change. */
+export default function LiveLine({ map, people, live }: { map: MapData; people: Person[]; live: NowPerson[] }) {
+  return (
+    <>
+      {live.map((p) => {
+        const numbers = liveNumbers(p);
+        const label = (key: string) => stateDef(map, key).label;
+        return (
+          <div className="live-line" role="status" key={p.alias}>
+            <p>
+              <span className="live-beacon" aria-hidden="true" />
+              <strong>
+                {personLabel(people, p.alias, p.label)} is {label(p.state)}
+              </strong>
+              , live from the band, reading {ageLabel(p.reading_age_minutes)}.
+              {p.moved_from && p.moved_at ? ` Changed from ${label(p.moved_from)} to ${label(p.state)} at ${timeOf(p.moved_at)}.` : ""}
+            </p>
+            {numbers.length > 0 && (
+              <p className="live-why">
+                Newest numbers: {numbers.join(", ")}.{p.pending_state ? "" : " The dot sits on the circle whose averages are closest to these."}
+              </p>
+            )}
+            {p.pending_state && (
+              <p className="live-why">
+                These point to {label(p.pending_state)}. The dot moves if the next reading agrees, so one odd reading does not make it jump.
+              </p>
+            )}
+          </div>
+        );
+      })}
+    </>
+  );
+}

@@ -73,6 +73,16 @@ export interface NowPerson {
   label?: string;
   /** Time of this person's newest reading. */
   t?: string;
+  /** Sent by the live route: the numbers the reading was placed by. */
+  hr?: number | null;
+  rmssd?: number | null;
+  steps?: number | null;
+  hours_awake?: number | null;
+  /** Set on the site while a single live reading points to another state and the dot is held. */
+  pending_state?: StateKey;
+  /** Set on the site when the live dot last changed state: the state it left and when. */
+  moved_from?: StateKey;
+  moved_at?: number;
 }
 
 export interface NowData {
