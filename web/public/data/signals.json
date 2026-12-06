@@ -62,17 +62,18 @@
   },
   {
    "id": "rest_hr_high",
-   "title": "Heart rate above 100 while at rest",
+   "title": "Heart rate above 100 with very little movement",
    "basis": "population",
-   "rule": "Heart rate above 100 bpm for a whole night's average, or for 2 waking hours in a row with fewer than 100 steps each and no workout.",
+   "rule": "Heart rate above 100 bpm for a whole night's average, or for 2 waking hours in a row with fewer than 100 steps each. Hours the engine labels Active or a workout, and the hour after one, are left out.",
    "needs": "One night, or two waking hours in a row, with heart rate recorded.",
    "source": "American Heart Association, Tachycardia: Fast Heart Rate (reviewed Sep 24, 2024); Mayo Clinic, Heart rate: What's normal?",
    "source_url": "https://www.heart.org/en/health-topics/arrhythmia/about-arrhythmia/tachycardia--fast-heart-rate",
    "evidence": "The American Heart Association describes a heart rate of more than 100 beats per minute at rest as too fast. Mayo Clinic gives 60 to 100 as the normal resting range for adults and advises talking with a professional if it is regularly above 100.",
-   "may_mean": "Your heart was beating faster than the normal resting range while you were not moving much. Caffeine, stress, dehydration, a recent workout, illness or a loose band can all do this.",
-   "what_to_do": "Sit quietly for a few minutes and check your pulse by hand. If it is often above 100 at rest, speak to a clinician. If it comes with dizziness, fainting or shortness of breath, get care promptly.",
+   "may_mean": "The band judges rest by steps, so exercise without steps (weights, cycling, rowing) can look like rest. If you were exercising, you can ignore this. Otherwise your heart was beating faster than the normal resting range while you were still: caffeine, stress, dehydration, a recent workout, illness or a loose band can all do this.",
+   "what_to_do": "If you were not exercising, sit quietly for a few minutes and check your pulse by hand. If it is often above 100 at rest, speak to a clinician. If it comes with dizziness, fainting or shortness of breath, get care promptly.",
    "our_choices": [
-    "'At rest' while awake = fewer than 100 steps in the hour and no detected workout; the sources give no step count.",
+    "'At rest' while awake = fewer than 100 steps in the hour; the sources give no step count. The band has no other movement signal in the hourly data, so exercise without steps can still be counted as rest.",
+    "Hours the engine labels Active (1,000+ steps or heart rate at 40% of reserve) or a workout, and the hour after one, are left out. Leaving out the hour after is ours.",
     "2 hours in a row, so that one odd hour is not called regular.",
     "The card is raised when this happened within the last 24 hours of the person's data; older times are listed as history.",
     "Hourly averages: a short burst is missed, and an hour with few beats recorded can read high."
@@ -198,7 +199,7 @@
      "threshold": 100.0,
      "events": [],
      "status": "clear",
-     "headline": "No recent stretch above 100 bpm at rest."
+     "headline": "No recent stretch above 100 bpm with very little movement."
     },
     {
      "rule": "rhythm_uneven",
@@ -378,7 +379,7 @@
      "threshold": 100.0,
      "events": [],
      "status": "clear",
-     "headline": "No recent stretch above 100 bpm at rest."
+     "headline": "No recent stretch above 100 bpm with very little movement."
     },
     {
      "rule": "rhythm_uneven",
@@ -565,7 +566,7 @@
      "threshold": 100.0,
      "events": [],
      "status": "clear",
-     "headline": "No recent stretch above 100 bpm at rest."
+     "headline": "No recent stretch above 100 bpm with very little movement."
     },
     {
      "rule": "rhythm_uneven",
@@ -759,7 +760,7 @@
       }
      ],
      "status": "clear",
-     "headline": "No recent stretch above 100 bpm at rest.",
+     "headline": "No recent stretch above 100 bpm with very little movement.",
      "detail": "It happened 1 time earlier in your record."
     },
     {
@@ -945,7 +946,7 @@
      ],
      "status": "flag",
      "value": 104.5,
-     "headline": "Heart rate averaged 104.5 bpm for 2 hours in a row with very little movement (2026-12-04)."
+     "headline": "Heart rate averaged 104.5 bpm for 2 hours in a row with almost no steps (2026-12-04)."
     },
     {
      "rule": "rhythm_uneven",
@@ -1122,7 +1123,7 @@
      "threshold": 100.0,
      "events": [],
      "status": "clear",
-     "headline": "No recent stretch above 100 bpm at rest."
+     "headline": "No recent stretch above 100 bpm with very little movement."
     },
     {
      "rule": "rhythm_uneven",
@@ -1308,7 +1309,7 @@
      "threshold": 100.0,
      "events": [],
      "status": "clear",
-     "headline": "No recent stretch above 100 bpm at rest."
+     "headline": "No recent stretch above 100 bpm with very little movement."
     },
     {
      "rule": "rhythm_uneven",
@@ -1513,7 +1514,7 @@
      "threshold": 100.0,
      "events": [],
      "status": "clear",
-     "headline": "No recent stretch above 100 bpm at rest."
+     "headline": "No recent stretch above 100 bpm with very little movement."
     },
     {
      "rule": "rhythm_uneven",

@@ -120,7 +120,7 @@ Checked on 2026-12-06. These are "worth checking" cards, not diagnoses. Each car
 | --- | --- | --- | --- |
 | `night_hr_up` | Sleeping heart rate ≥ 4 bpm above own baseline on 2 nights in a row | 4 bpm, 2 consecutive nights, median baseline [S1] | 7 nights |
 | `sleep_short` | Under 7 h on more than half of the last 7 recorded days | 7 h [S2] | 3 recorded days |
-| `rest_hr_high` | Night average above 100 bpm, or 2 waking hours in a row above 100 with under 100 steps each and no workout | 100 bpm [S3][S4] | 1 night or 2 hours |
+| `rest_hr_high` | Night average above 100 bpm, or 2 waking hours in a row above 100 with under 100 steps each, leaving out Active and workout hours and the hour after | 100 bpm [S3][S4] | 1 night or 2 hours |
 | `rhythm_uneven` | RMSSD ÷ mean interval above 0.115 in more than half of a day's 64-beat runs | 64 beats, 0.115 [S6] | 5 unbroken runs in a day |
 
 ## Our choices (no published value)
@@ -128,7 +128,7 @@ Checked on 2026-12-06. These are "worth checking" cards, not diagnoses. Each car
 - `BASELINE_MIN_NIGHTS = 7`. [S1] reports the baseline settles "after seven nights" for over 80% of people but sets no minimum. We refuse to raise the card earlier.
 - Night value = mean of the hourly heart rates of asleep hours. [S1] uses zero-step minutes from midnight to 7 AM. Asleep hours from 12:00 to 18:00 are treated as naps and left out.
 - "Regular" short sleep = more than half of the last 7 recorded days, with at least 3. [S2] gives no count. Sleep per day is the time from sleep onset to waking, summed over sessions ending that day. This includes brief awakenings, so it errs towards silence.
-- "At rest" while awake = under 100 steps in the hour and no detected workout; 2 hours in a row; the card stays up for 24 hours of data. None of these has a published value.
+- "At rest" while awake = under 100 steps in the hour; 2 hours in a row; the card stays up for 24 hours of data. None of these has a published value. The hourly data has no movement signal other than steps, so exercise without steps (weights, cycling, rowing) can be counted as rest; the card says so and tells the person to ignore it if they were exercising. Hours the engine labels Active (1,000+ steps or heart rate at 40% of reserve) or a workout, and the hour after one, are left out (added Dec 6 after saatvik's feedback; the 100 bpm line was not changed). Effect on the snapshot: none, the same two events remain (E raised now, D earlier).
 - Beat timing: only one of the three tests in [S6] is run, because the other two could not be confirmed in enough detail to reproduce. At least 5 runs in a day and more than half above the line are ours ([S7] only says that needing several irregular readings improves accuracy). Runs are split wherever a beat does not start within 0.05 s of where the last one ended.
 - Own normal ranges: 5th to 95th percentile, 24 hours per state before a range is shown, held-out days need 3 hours in the state.
 
