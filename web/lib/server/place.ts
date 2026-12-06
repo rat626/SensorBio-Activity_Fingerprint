@@ -25,6 +25,8 @@ export type MapFile = {
   nodes: MapNode[];
   placement?: Placement;
   scaling?: Placement;
+  /** Group heart rate (bpm) at or above which a reading is Active. */
+  hr_moderate?: number;
 };
 
 export type Placed = { node: string; state: string; distance: number; features_used: string[]; method: "scaled" | "means" };
@@ -35,7 +37,13 @@ const pick = (v: Record<string, number> | number[] | undefined, name: string, i:
 const transform = (kind: string | undefined, x: number) => (kind === "log1p" ? Math.log1p(Math.max(0, x)) : x);
 
 export function placeReading(map: MapFile, reading: Record<string, number | null | undefined>): Placed | null {
-  const nodes = map.nodes ?? [];
+  // The engine's rule: a heart rate at or above the moderate-intensity line counts
+  // as Active whatever the other features say, so only Active circles are candidates.
+  const all = map.nodes ?? [];
+  const hr = reading.hr;
+  const active = all.filter((n) => n.state === "active");
+  const forceActive = typeof hr === "number" && typeof map.hr_moderate === "number" && hr >= map.hr_moderate && active.length > 0;
+  const nodes = forceActive ? active : all;
   if (!nodes.length) return null;
   const p = map.placement ?? map.scaling;
   const centreOf = (n: MapNode) => n.center ?? n.centre;
