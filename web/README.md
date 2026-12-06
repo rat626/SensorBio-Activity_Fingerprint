@@ -77,9 +77,19 @@ These show the circadian fit from the state engine. Each one appears only when t
 - **Colour by body clock** on the Team map and Replay (`components/ColorBy.tsx`): circles take a cyclic colour from each node's `body_clock`, and the ring is labelled from the heart-rate low. The default stays State.
 - **How states are decided** (`components/StateRules.tsx`): the engine's rules in plain words, with sources.
 
-## Calendar import
+## Calendar: link or file
 
-On My map or a Person page, drop an `.ics` file (or choose one) exported from Apple, Google or Outlook calendar.
+On My map or a Person page there are two ways to bring a calendar in.
+
+**Link a calendar** (stays up to date): paste the calendar's subscription address once. This is the "Secret address in iCal format" in Google Calendar, the Public Calendar link in iCloud, or the published ICS link in Outlook; the page shows the steps. `POST /api/calendar` fetches the address on the server (`lib/server/calendarFeed.ts`), parses it with `lib/ics.ts` and answers with the events. The calendar is fetched again each time the page is opened, and by "Refresh now".
+
+- The address lets anyone read the calendar, so it is handled like a password. Signed in, it is saved in the person's private Clerk metadata (`fm_calendar`). Signed out, it is kept in the browser's local storage and sent in the request body on each visit. It is never logged, never put in a URL of this site and never sent back to the browser; only the host name is shown.
+- Because the server fetches an address a visitor typed, the request is locked down: `https` only (`webcal://` is read as `https://`), default port, no user name or password, public hosts only (private, loopback and link-local addresses are refused, checked again on every redirect, at most 3), an 8 second limit, a 5 MB limit, and the answer must be a calendar. Only parsed events are returned, never the raw answer. Known limit: the host is resolved once for the check and again by the request itself.
+- One-off events that started more than 45 days ago are left out. A visitor is limited to 30 requests per 10 minutes per server instance.
+- Unlink removes the address from the account and from the browser.
+- A one-click "Connect Google Calendar" button is not built. It would need the project's own Google OAuth credentials with the read-only calendar scope.
+
+**A file** (one-off): drop an `.ics` file (or choose one) exported from Apple, Google or Outlook calendar.
 
 - The file is parsed in the browser by `lib/ics.ts` and kept only in the tab's memory. Nothing is uploaded or stored.
 - Events are drawn above the day strip. Events in hours where the person is usually Fatigued get a "!" flag.
@@ -107,7 +117,7 @@ Linking a band, in order of preference:
    of the account's **verified** emails. Typing an email is never enough, so nobody can read another person's data.
 
 Where things are kept: there is no database. Links, teams, memberships and invitations live in each account's private
-Clerk metadata (`fm_sensorbio`, `fm_teams`, `fm_member_of`, `fm_invites`), which the browser cannot read.
+Clerk metadata (`fm_sensorbio`, `fm_teams`, `fm_member_of`, `fm_invites`, `fm_calendar`), which the browser cannot read.
 
 Teams:
 
