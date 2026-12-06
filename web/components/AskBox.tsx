@@ -24,6 +24,19 @@ const isEnabled = () =>
     .then((d: { enabled?: boolean }) => d.enabled === true)
     .catch(() => false));
 
+/** Whether the assistant is set up here. False until the answer is known. */
+export function useAskEnabled(): boolean {
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    isEnabled().then((on) => alive && setEnabled(on));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return enabled;
+}
+
 /**
  * A small box for asking about the day in words. The answer is written by an AI model that is
  * given this page's numbers and told to explain them and nothing else. It never changes a state

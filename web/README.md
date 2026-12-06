@@ -57,6 +57,23 @@ The Room screen asks a live route once a minute and moves the dot marked Live.
 - `lib/place.ts` has `placeReading(map, reading)`, which the route can use to put a raw reading on the nearest circle.
 - `NEXT_PUBLIC_LIVE=off` hides the Live dot. `NEXT_PUBLIC_LIVE_POLL_MS` changes how often it asks.
 
+## One screen per page
+
+The person asked for less text and less scrolling, so each main page answers its question on the first screen.
+
+- **Personal pages** (`/me`, `/person/<alias>`): the state and one verdict, "what is likely next" with what to do, then a
+  row of summary cards (`components/SectionCards.tsx`). Each card says its answer in one line (for example
+  "1 worth checking") and opens its detail in place; only the open card is drawn. Cards: Calendar, Ask, Body signals,
+  How sleepy?, My patterns, Day by day, Usual pattern, Body clock, State map, Age. `/me#calendar`, `#signals`,
+  `#patterns`, `#ask`, `#rating`, `#days`, `#usual`, `#clock`, `#fingerprint` and `#age` open the matching card, so
+  old links still work. The health card lines are counts read from `signals.json` (`components/healthCards.tsx`);
+  nothing there words or decides a signal, and the safety wording inside Body signals is unchanged.
+- The numbers behind a sentence (counts, the model, sources) sit under "Why" in the outlook panel.
+- **Team overview**: tiles, then one board sorted by who needs attention first; the legend, day picker and
+  "hardest day" button share one row.
+- **Home page**: one headline about the outcome, one cited line, six one-line features, the rules.
+- **Phone**: a Menu button opens the full menu as a list (the old sideways-scrolling row cut items off).
+
 ## What is likely next
 
 My map and each Person page open with one sentence on what is likely next and what to do about it (`components/OutlookPanel.tsx`, logic in `lib/outlook.ts`). It rests on two things, both shown with their numbers:
