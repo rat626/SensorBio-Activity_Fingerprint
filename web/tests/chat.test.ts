@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildMessages, CHAT_LIMITS, parseChatRequest, SYSTEM_PROMPT, type ChatContext } from "@/lib/chat";
-import { askGroq, DEFAULT_MODEL, GroqError } from "@/lib/server/groq";
+import { askGroq, DEFAULT_MODEL, GroqError, PREFERRED_MODELS } from "@/lib/server/groq";
 
 const context: ChatContext = {
   subject: "Participant E",
@@ -89,6 +89,7 @@ describe("askGroq", () => {
   it("sends the key in a header, never in the address or the body", async () => {
     const calls: { url: string; init: RequestInit }[] = [];
     const fetcher = (async (url: string, init: RequestInit) => {
+      if (String(url).endsWith("/models")) return new Response("{}", { status: 500 });
       calls.push({ url, init });
       return new Response(JSON.stringify({ choices: [{ message: { content: " An answer. " } }] }), { status: 200 });
     }) as unknown as typeof fetch;
@@ -98,6 +99,30 @@ describe("askGroq", () => {
     expect((calls[0].init.headers as Record<string, string>).Authorization).toBe("Bearer test-key");
     expect(String(calls[0].init.body)).not.toContain("test-key");
     expect(JSON.parse(String(calls[0].init.body))).toMatchObject({ model: DEFAULT_MODEL, max_tokens: 350 });
+  });
+
+  it("moves on to the next model when the key cannot use one", async () => {
+    const asked: string[] = [];
+    const fetcher = (async (url: string, init: RequestInit) => {
+      if (String(url).endsWith("/models")) return new Response("{}", { status: 500 });
+      const model = JSON.parse(String(init.body)).model as string;
+      asked.push(model);
+      if (model === PREFERRED_MODELS[0]) return new Response(JSON.stringify({ error: { code: "model_not_found" } }), { status: 404 });
+      return new Response(JSON.stringify({ choices: [{ message: { content: "ok" } }] }), { status: 200 });
+    }) as unknown as typeof fetch;
+    expect(await askGroq([], fetcher)).toEqual({ answer: "ok", model: PREFERRED_MODELS[1] });
+    expect(asked).toEqual(PREFERRED_MODELS.slice(0, 2));
+  });
+
+  it("uses GROQ_MODEL alone when it is set", async () => {
+    vi.stubEnv("GROQ_MODEL", "some/model");
+    const asked: string[] = [];
+    const fetcher = (async (_url: string, init: RequestInit) => {
+      asked.push(JSON.parse(String(init.body)).model);
+      return new Response(JSON.stringify({ error: { code: "model_not_found" } }), { status: 404 });
+    }) as unknown as typeof fetch;
+    await expect(askGroq([], fetcher)).rejects.toMatchObject({ code: "refused", status: 404, detail: "model_not_found" });
+    expect(asked).toEqual(["some/model"]);
   });
 
   it("reports a rate limit as busy and other failures without detail", async () => {
@@ -127,8 +152,9 @@ describe("POST /api/chat", () => {
 
   it("answers, refuses bad input, and slows a visitor down", async () => {
     vi.stubEnv("GROQ_API_KEY", "test-key");
-    const upstream = vi.fn(async () => new Response(JSON.stringify({ choices: [{ message: { content: "Before midnight." } }] }), { status: 200 }));
-    vi.stubGlobal("fetch", upstream);
+    // Counts questions that reach Groq; the listing of models answers "unavailable".
+    const upstream = vi.fn(async (_url: string, _init: RequestInit) => new Response(JSON.stringify({ choices: [{ message: { content: "Before midnight." } }] }), { status: 200 }));
+    vi.stubGlobal("fetch", (async (url: string, init: RequestInit) => (String(url).endsWith("/models") ? new Response("{}", { status: 500 }) : upstream(url, init))) as unknown as typeof fetch);
     const route = await import("@/app/api/chat/route");
     expect(await (await route.GET()).json()).toEqual({ enabled: true });
 

@@ -14,7 +14,7 @@
 
 import { NextResponse } from "next/server";
 import { buildMessages, CHAT_LIMITS, parseChatRequest } from "@/lib/chat";
-import { askGroq, GroqError, groqConfigured } from "@/lib/server/groq";
+import { askGroq, GroqError, groqConfigured, visibleModels } from "@/lib/server/groq";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -70,8 +70,9 @@ export async function POST(req: Request) {
     if (e instanceof GroqError && e.code === "busy") {
       return json({ error: "chat_busy", message: "The assistant is busy just now. Try again in a minute." }, 429, { "Retry-After": "60" });
     }
-    // The upstream status is all that is logged: never the question, the context or the key.
-    console.error("chat failed", e instanceof GroqError ? `${e.code} ${e.status}` : "error");
+    // Only Groq's status, its error code and the model ids the key can see are logged: never
+    // the question, the context or the key.
+    console.error("chat failed", e instanceof GroqError ? `${e.code} ${e.status} ${e.detail ?? ""} models: ${await visibleModels()}` : "error");
     return json({ error: "chat_unavailable", message: "The assistant could not answer just now. The page's own numbers are unaffected." }, 502);
   }
 }
