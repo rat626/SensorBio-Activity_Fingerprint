@@ -85,19 +85,9 @@ struct TeamBoardView: View {
     private func attention(_ team: TeamBoard) -> some View {
         let list = TeamOutlook.attention(team.people)
         let flagged = list.filter { $0.rank < 2 }.count
-        HStack(spacing: 10) {
-            Image(systemName: flagged == 0 ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                .font(.title2).foregroundStyle(flagged == 0 ? BodyState.rested.color : BodyState.fatigued.color).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(flagged == 0 ? "No one is flagged." : "\(flagged) of \(team.people.count) \(flagged == 1 ? "reaches" : "reach") 7 of 9 within \(Science.horizonHours) hours.")
-                    .font(.headline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
-                Text("Predicted sleepiness after each person's newest reading, if they stay awake.")
-                    .font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 4)
-        .accessibilityElement(children: .combine)
+        Verdict(ok: flagged == 0,
+                title: flagged == 0 ? "No one is flagged." : "\(flagged) of \(team.people.count) \(flagged == 1 ? "reaches" : "reach") 7 of 9 within \(Science.horizonHours) hours.",
+                caption: "Predicted sleepiness after each person's newest reading, if they stay awake.")
         Card {
             ForEach(Array(list.enumerated()), id: \.element.id) { index, p in
                 if index > 0 { Divider().overlay(Theme.line) }
@@ -204,26 +194,38 @@ private struct AttentionRow: View {
     var person: TeamAttention
 
     var body: some View {
-        HStack(alignment: .center, spacing: 10) {
-            RoundedRectangle(cornerRadius: 3).fill(person.state.color).frame(width: 12, height: 12)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(person.label).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink).lineLimit(1).minimumScaleFactor(0.8)
-                Text("\(person.state.label) · \(Fmt.dayTime(person.hour))").font(.caption).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.8)
-            }
-            Spacer(minLength: 8)
-            if let t = person.tired {
-                if t.already {
-                    Chip(text: t.kssNow.map { "\(Fmt.kss($0)) now" } ?? "7 or more now", color: BodyState.fatigued.color, filled: true)
-                } else {
-                    Chip(text: "7 at about \(Fmt.hour(t.crossAt.hourStart))", color: BodyState.recovering.color)
-                }
-            } else if person.state != .asleep, let k = person.kss {
-                Text(Fmt.kss(k)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Theme.muted)
-            }
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: 10) { who(wrap: false).fixedSize(); Spacer(minLength: 8); value }
+            VStack(alignment: .leading, spacing: 4) { who(wrap: true); value }
         }
         .padding(.vertical, 1)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
+    }
+
+    private func who(wrap: Bool) -> some View {
+        HStack(alignment: .center, spacing: 10) {
+            RoundedRectangle(cornerRadius: 3).fill(person.state.color).frame(width: 12, height: 12)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(person.label).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                    .lineLimit(wrap ? nil : 1).fixedSize(horizontal: false, vertical: wrap)
+                Text("\(person.state.label) · \(Fmt.dayTime(person.hour))").font(.caption).foregroundStyle(Theme.muted)
+                    .lineLimit(wrap ? nil : 1).fixedSize(horizontal: false, vertical: wrap)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var value: some View {
+        if let t = person.tired {
+            if t.already {
+                Chip(text: t.kssNow.map { "\(Fmt.kss($0)) now" } ?? "7 or more now", color: BodyState.fatigued.color, filled: true)
+            } else {
+                Chip(text: "7 at about \(Fmt.hour(t.crossAt.hourStart))", color: BodyState.recovering.color)
+            }
+        } else if person.state != .asleep, let k = person.kss {
+            Text(Fmt.kss(k)).font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(Theme.muted)
+        }
     }
 
     private var label: String {

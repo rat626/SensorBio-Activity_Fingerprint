@@ -70,19 +70,9 @@ struct CalendarView: View {
         let snapshotNote = model.snapshot?.isLive == false
             ? "The data on show is a stored snapshot, so today's check uses \(model.snapshot?.personLabel ?? "the person")'s usual bed and wake times, not last night's sleep." : nil
 
-        HStack(spacing: 10) {
-            Image(systemName: flagged == 0 ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
-                .font(.title2).foregroundStyle(flagged == 0 ? BodyState.rested.color : BodyState.fatigued.color).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(flagged == 0 ? "No events fall in a high-risk hour." : "\(flagged) \(flagged == 1 ? "event falls" : "events fall") in a high-risk hour.")
-                    .font(.headline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
-                Text("High risk: predicted sleepiness of 7 of 9 or more." + (snapshotNote == nil ? "" : " Based on usual sleep times."))
-                    .font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 4)
-        .accessibilityElement(children: .combine)
+        Verdict(ok: flagged == 0,
+                title: flagged == 0 ? "No events fall in a high-risk hour." : "\(flagged) \(flagged == 1 ? "event falls" : "events fall") in a high-risk hour.",
+                caption: "High risk: predicted sleepiness of 7 of 9 or more." + (snapshotNote == nil ? "" : " Based on usual sleep times."))
         day("Today", a)
         day("Tomorrow", b)
         MoreLine(text: "Read only: Vigil never changes your calendar. How events are checked") { showAbout = true }
@@ -131,11 +121,21 @@ private struct EventRow: View {
                     VStack(alignment: .leading, spacing: 6) { heading; badge }
                 }
             } else {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(Fmt.time(item.event.start)).font(.caption).monospacedDigit().foregroundStyle(Theme.muted)
-                    Text(item.event.title).font(.subheadline).foregroundStyle(Theme.ink).lineLimit(open ? nil : 1)
-                    Spacer(minLength: 6)
-                    badge
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(Fmt.time(item.event.start)).font(.caption).monospacedDigit().foregroundStyle(Theme.muted).fixedSize()
+                        Text(item.event.title).font(.subheadline).foregroundStyle(Theme.ink).lineLimit(1).fixedSize()
+                        Spacer(minLength: 6)
+                        badge
+                    }
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.event.title).font(.subheadline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                            Text(Fmt.time(item.event.start)).font(.caption).monospacedDigit().foregroundStyle(Theme.muted)
+                        }
+                        Spacer(minLength: 6)
+                        badge
+                    }
                 }
             }
             if flagged || open, let text = item.text {

@@ -320,3 +320,28 @@ struct Paragraphs: View {
         }
     }
 }
+
+/// The answer at the top of a list screen: a tick or a warning, one headline and one small line.
+struct Verdict: View {
+    var ok: Bool
+    var title: String
+    var caption: String
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        HStack(spacing: 10) {
+            // At the largest text sizes the picture is dropped so the words get the width.
+            if !typeSize.isAccessibilitySize {
+                Image(systemName: ok ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                    .font(.title2).foregroundStyle(ok ? BodyState.rested.color : BodyState.fatigued.color).accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.headline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                Text(caption).font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .combine)
+    }
+}

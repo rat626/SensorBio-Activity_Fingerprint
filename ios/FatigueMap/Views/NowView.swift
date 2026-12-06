@@ -123,32 +123,44 @@ struct NowView: View {
         let plain = snap.state == .unknown
         let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: snap.state.symbol).font(.title2.weight(.semibold))
-                    .foregroundStyle(plain ? Theme.ink : Color.white)
-                    .frame(width: 52, height: 52)
-                    .background(snap.state.color, in: Circle())
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        if stale { Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true) }
-                        Text(snap.isLive ? "Reading \(Fmt.age(minutes: age))" + (stale ? ". The band may not have synced." : "")
-                                         : "Reading from \(Fmt.dayTime(snap.reading?.time ?? snap.asOf))")
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(stale ? BodyState.fatigued.color : Theme.muted)
+            let reading = HStack(alignment: .firstTextBaseline, spacing: 4) {
+                if stale { Image(systemName: "exclamationmark.triangle.fill").accessibilityHidden(true) }
+                Text(snap.isLive ? "Reading \(Fmt.age(minutes: age))" + (stale ? ". The band may not have synced." : "")
+                                 : "Reading from \(Fmt.dayTime(snap.reading?.time ?? snap.asOf))")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .font(.caption.weight(.medium))
+            .foregroundStyle(stale ? BodyState.fatigued.color : Theme.muted)
+            let whyButton = Button { showWhy = true } label: {
+                Label("Why", systemImage: "info.circle").font(.subheadline.weight(.semibold)).fixedSize()
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .background(Theme.surface, in: Capsule())
+            }
+            .buttonStyle(.plain).foregroundStyle(Theme.accent)
+            .accessibilityHint("Shows the reasons and the numbers behind this")
+            if typeSize.isAccessibilitySize {
+                // Largest text sizes: the picture is dropped and the pieces stack so nothing is squeezed.
+                VStack(alignment: .leading, spacing: 4) {
+                    reading
                     Text(snap.state.label).font(.system(.largeTitle, design: .rounded, weight: .bold)).foregroundStyle(Theme.ink)
                         .lineLimit(2).minimumScaleFactor(0.6)
+                    whyButton
                 }
-                Spacer(minLength: 0)
-                Button { showWhy = true } label: {
-                    Label("Why", systemImage: "info.circle").font(.subheadline.weight(.semibold))
-                        .padding(.horizontal, 10).padding(.vertical, 6)
-                        .background(Theme.surface, in: Capsule())
+            } else {
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: snap.state.symbol).font(.title2.weight(.semibold))
+                        .foregroundStyle(plain ? Theme.ink : Color.white)
+                        .frame(width: 52, height: 52)
+                        .background(snap.state.color, in: Circle())
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 0) {
+                        reading
+                        Text(snap.state.label).font(.system(.largeTitle, design: .rounded, weight: .bold)).foregroundStyle(Theme.ink)
+                            .lineLimit(1).minimumScaleFactor(0.5)
+                    }
+                    Spacer(minLength: 0)
+                    whyButton
                 }
-                .buttonStyle(.plain).foregroundStyle(Theme.accent)
-                .accessibilityHint("Shows the reasons and the numbers behind this")
             }
             Text(outlook.headline).font(.body.weight(.medium)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
             if snap.state != .asleep {
@@ -162,9 +174,11 @@ struct NowView: View {
                 .accessibilityLabel("What to do: " + (outlook.advice ?? "Nothing to change for the next \(Science.horizonHours) hours."))
                 if let kss {
                     HStack(alignment: .center, spacing: 10) {
-                        Text("Predicted sleepiness").font(.caption).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.7)
+                        if !typeSize.isAccessibilitySize {
+                            Text("Predicted sleepiness").font(.caption).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.7)
+                        }
                         MiniKSSBar(kss: kss)
-                        Text("\(Fmt.kss(kss)) of 9").font(.subheadline.weight(.bold)).monospacedDigit()
+                        Text("\(Fmt.kss(kss)) of 9").font(.subheadline.weight(.bold)).monospacedDigit().fixedSize()
                             .foregroundStyle(kss >= Science.kssSevere ? BodyState.fatigued.color : Theme.ink)
                     }
                     .accessibilityElement(children: .ignore)
