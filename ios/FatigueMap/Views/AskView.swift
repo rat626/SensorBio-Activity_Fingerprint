@@ -242,14 +242,48 @@ final class AnswerReader: ObservableObject {
         text.replacingOccurrences(of: "**", with: "").replacingOccurrences(of: "__", with: "")
     }
 
+    /// Splits an answer into sentences, so a short pause can sit between them.
+    nonisolated static func sentences(_ text: String) -> [String] {
+        var out: [String] = []
+        text.enumerateSubstrings(in: text.startIndex..., options: .bySentences) { sub, _, _, _ in
+            if let s = sub?.trimmingCharacters(in: .whitespacesAndNewlines), !s.isEmpty { out.append(s) }
+        }
+        return out.isEmpty ? [text] : out
+    }
+
+    /// The most natural English voice on this phone: a premium voice, then an enhanced one, then the default.
+    /// Novelty voices are never picked. Premium voices are downloaded in Settings > Accessibility > Spoken Content > Voices.
+    static func bestVoice() -> AVSpeechSynthesisVoice? {
+        let current = AVSpeechSynthesisVoice.currentLanguageCode()
+        let english = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("en") && !$0.voiceTraits.contains(.isNoveltyVoice) }
+        func rank(_ v: AVSpeechSynthesisVoice) -> Int {
+            var r = 0
+            switch v.quality {
+            case .premium: r += 200
+            case .enhanced: r += 100
+            default: break
+            }
+            if v.language == current { r += 20 } else if v.language == "en-US" { r += 10 }
+            return r
+        }
+        return english.max { rank($0) < rank($1) } ?? AVSpeechSynthesisVoice(language: "en-US")
+    }
+
     func speak(_ text: String) {
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(.playback, mode: .spokenAudio, options: .duckOthers)
         try? session.setActive(true)
         if synth.isSpeaking { synth.stopSpeaking(at: .immediate) }
-        let utterance = AVSpeechUtterance(string: text)
-        utterance.rate = AVSpeechUtteranceDefaultSpeechRate
-        synth.speak(utterance)
+        let voice = Self.bestVoice()
+        for sentence in Self.sentences(text) {
+            let utterance = AVSpeechUtterance(string: sentence)
+            utterance.voice = voice
+            // A touch slower than the default reads more like a person; a short pause follows each sentence.
+            utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.96
+            utterance.pitchMultiplier = 1.0
+            utterance.postUtteranceDelay = 0.18
+            synth.speak(utterance)
+        }
     }
 
     func stop() {
