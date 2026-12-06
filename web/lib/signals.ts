@@ -86,8 +86,22 @@ export interface Patterns {
   latest: PatternLatest | null;
 }
 
+/** The self-rating of sleepiness: the question, the scale and the sentences, in the engine's words. */
+export interface SelfRatingSpec {
+  question: string;
+  scale: { value: number; label: string }[];
+  title: string;
+  collecting: string;
+  summary: string;
+  caveat: string;
+  source?: string;
+  min_pairs: number;
+  close_points: number;
+}
+
 export interface SignalsData {
   as_of: string;
+  self_rating?: SelfRatingSpec;
   product?: string;
   disclaimer: string;
   urgent: string;

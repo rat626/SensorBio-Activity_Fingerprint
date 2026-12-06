@@ -8,7 +8,8 @@
 // Where it is kept: the signed-in person's private account record, or this browser when
 // signed out. Never in an address, a log or the repository.
 
-export const DISMISS_MAX = 200;
+// Kept small: the account copy lives in private account metadata, which has a size limit.
+export const DISMISS_MAX = 40;
 
 const WHO = /^[A-Za-z0-9_-]{1,40}$/;
 const KEY = /^[A-Za-z0-9_.:-]{1,80}$/;

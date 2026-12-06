@@ -50,9 +50,16 @@ interface Props {
   day: string;
   /** Hour to mark as "now", or null when the day shown is not the snapshot day. */
   nowHour: number | null;
+  /** Names to show in place of the public alias labels. Only ever the viewer's own private names. */
+  names?: Record<string, string>;
+  /** Where a row links to. Defaults to the public person page. */
+  hrefFor?: (alias: string) => string;
+  /** Marks every row as a sample member of a real team. */
+  sample?: boolean;
 }
 
-export default function TeamBoard({ map, people, timeline, now, day, nowHour }: Props) {
+export default function TeamBoard({ map, people, timeline, now, day, nowHour, names, hrefFor, sample }: Props) {
+  const nameOf = (p: NowPerson) => names?.[p.alias] ?? personLabel(people, p.alias, p.label);
   const hours = Array.from({ length: 24 }, (_, h) => h);
   // Who looks to be heading for a tired stretch, from each person's own hours. Newest day only.
   const read = nowHour != null ? readBoard(timeline, now) : new Map<string, BoardRead>();
@@ -72,7 +79,7 @@ export default function TeamBoard({ map, people, timeline, now, day, nowHour }: 
           : flagged.map((p, i) => (
               <span key={p.alias}>
                 {i > 0 ? "; " : ""}
-                {personLabel(people, p.alias, p.label)} ({flags.get(p.alias)!.flag.toLowerCase()})
+                {nameOf(p)} ({flags.get(p.alias)!.flag.toLowerCase()})
               </span>
             ))}
       </p>
@@ -96,17 +103,18 @@ export default function TeamBoard({ map, people, timeline, now, day, nowHour }: 
         const byHour: (TimelineRow | undefined)[] = Array(24).fill(undefined);
         for (const r of timeline[p.alias] ?? []) if (dayOf(r.t) === day) byHour[hourOf(r.t)] = r;
         const current = stateDef(map, p.state);
-        const name = personLabel(people, p.alias, p.label);
+        const name = nameOf(p);
         const stale = isStale(p);
         const flag = flags.get(p.alias);
         const outlook = read.get(p.alias)?.outlook ?? null;
         return (
-          <Link key={p.alias} href={`/person/${encodeURIComponent(p.alias)}`} className={`board-row board-person${flag ? " is-headsup" : ""}`} role="row">
+          <Link key={p.alias} href={hrefFor ? hrefFor(p.alias) : `/person/${encodeURIComponent(p.alias)}`} className={`board-row board-person${flag ? " is-headsup" : ""}`} role="row">
             <span className="board-name" role="cell">
               <span className="avatar">{dotText(p.alias)}</span>
               <span className="board-name-text">
                 {name}
                 {p.live && <span className="badge badge-live">Live</span>}
+                {sample && <span className="badge badge-sample">Sample</span>}
               </span>
             </span>
             <span className="board-cells" role="cell">

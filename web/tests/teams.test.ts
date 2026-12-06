@@ -72,6 +72,9 @@ const join = await import("@/app/api/teams/[key]/join/route");
 const leave = await import("@/app/api/teams/[key]/leave/route");
 const account = await import("@/app/api/account/route");
 const linkRoute = await import("@/app/api/sensorbio/link/route");
+const nicknames = await import("@/app/api/me/nicknames/route");
+const { nicknameId, teamIdOf } = await import("@/lib/nicknames");
+const name = (body: unknown) => nicknames.PUT(new Request(`${ORIGIN}/api/me/nicknames`, { method: "PUT", body: JSON.stringify(body) }));
 
 async function makeTeam(owner: string, name = "Night shift") {
   current = owner;
@@ -200,6 +203,66 @@ describe("teams", () => {
     expect((await call(team.GET, `/api/teams/${key}`, key)).body.members).toHaveLength(1);
     expect((await call(team.DELETE, `/api/teams/${key}`, key, { method: "DELETE" })).status).toBe(200);
     expect((await call(team.GET, `/api/teams/${key}`, key)).status).toBe(404);
+  });
+});
+
+describe("sample participants and the owner's names for members", () => {
+  it("lets only the owner put sample participants on a team, and shows them to members", async () => {
+    const { key, secret } = await makeTeam("user_owner1");
+    current = "user_mem1";
+    await call(join.POST, `/api/teams/${key}/join`, key, { method: "POST", body: { k: secret } });
+    expect((await call(team.PATCH, `/api/teams/${key}`, key, { method: "PATCH", body: { samples: ["A"] } })).status).toBe(403);
+    current = "user_out1";
+    expect((await call(team.PATCH, `/api/teams/${key}`, key, { method: "PATCH", body: { samples: ["A"] } })).status).toBe(404);
+
+    current = "user_owner1";
+    const set = await call(team.PATCH, `/api/teams/${key}`, key, { method: "PATCH", body: { samples: ["A", "B", "A", "not an alias!", 7] } });
+    expect(set.body.samples).toEqual(["A", "B"]);
+    // The invite link is untouched by this.
+    expect((await call(team.GET, `/api/teams/${key}`, key)).body.invite_url).toContain(secret);
+    const list = (await (await teams.GET()).json()) as { teams: { samples: number; people: number }[] };
+    expect(list.teams[0]).toEqual(expect.objectContaining({ samples: 2, people: 2 }));
+
+    current = "user_mem1";
+    expect((await call(team.GET, `/api/teams/${key}`, key)).body.samples).toEqual(["A", "B"]);
+    current = "user_owner1";
+    expect((await call(team.PATCH, `/api/teams/${key}`, key, { method: "PATCH", body: { samples: [] } })).body.samples).toEqual([]);
+  });
+
+  it("keeps a nickname in the owner's own record and away from everyone else", async () => {
+    const { key, secret } = await makeTeam("user_owner1");
+    current = "user_mem1";
+    await call(join.POST, `/api/teams/${key}/join`, key, { method: "POST", body: { k: secret } });
+    const teamId = teamIdOf(key)!;
+    const a = nicknameId("sample", "A", teamId)!;
+    const max = nicknameId("member", "user_mem1", teamId)!;
+
+    // A member cannot name people on a team they do not own.
+    expect((await name({ id: a, name: "Robin" })).status).toBe(403);
+    current = null;
+    expect((await name({ id: a, name: "Robin" })).status).toBe(401);
+
+    current = "user_owner1";
+    expect((await name({ id: "s:A@nope", name: "Robin" })).status).toBe(400);
+    expect((await name({ id: a, name: "   " })).status).toBe(400);
+    expect((await name({ id: a, name: "  Robin <b>the</b>\n  first  " })).status).toBe(200);
+    const saved = (await (await name({ id: max, name: "Night lead" })).json()) as { nicknames: Record<string, string> };
+    expect(saved.nicknames[a]).not.toMatch(/[<>\n]/);
+    expect(saved.nicknames[max]).toBe("Night lead");
+    expect(((await (await account.GET()).json()) as { nicknames: Record<string, string> }).nicknames).toEqual(saved.nicknames);
+
+    // Nothing about the names reaches the team or another member's account.
+    current = "user_mem1";
+    const seen = JSON.stringify([(await call(team.GET, `/api/teams/${key}`, key)).body, await (await account.GET()).json()]);
+    expect(seen).not.toContain("Robin");
+    expect(seen).not.toContain("Night lead");
+    expect(users.get("user_mem1")!.privateMetadata.fm_nicknames).toBeUndefined();
+
+    // Removing a name really removes it.
+    current = "user_owner1";
+    const after = (await (await name({ id: a, name: null })).json()) as { nicknames: Record<string, string> };
+    expect(after.nicknames).toEqual({ [max]: "Night lead" });
+    expect(users.get("user_owner1")!.privateMetadata.fm_nicknames).toEqual({ [max]: "Night lead" });
   });
 });
 

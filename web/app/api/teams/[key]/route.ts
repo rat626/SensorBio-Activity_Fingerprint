@@ -1,7 +1,9 @@
 // GET    /api/teams/<key>: one team, for its members only.
 // PATCH  /api/teams/<key>: owner only. { rotate: true } replaces the invite link.
+//                          { samples: ["A", "B"] } sets which sample participants are on the team.
 // DELETE /api/teams/<key>: owner only. Removes the team for everyone.
 
+import { parseSamples } from "@/lib/nicknames";
 import { displayName, handle, HttpError, json, loadTeam, metaOf, newSecret, requireMember, requireUser, saveMeta, saveTeam } from "@/lib/server/account";
 
 export const runtime = "nodejs";
@@ -30,6 +32,8 @@ export function GET(req: Request, ctx: Ctx) {
       // Only the owner sees the invite link and who has been invited.
       invite_url: role === "owner" ? `${origin}/join/${key}?k=${loaded.team.secret}` : null,
       invited: role === "owner" ? loaded.team.invited : [],
+      // Sample participants are public sample data shown under aliases, so every member may see which ones are here.
+      samples: parseSamples(loaded.team.samples),
     });
   });
 }
@@ -40,7 +44,13 @@ export function PATCH(req: Request, ctx: Ctx) {
     const { userId, client } = await requireUser();
     const loaded = await loadTeam(client, key);
     if (requireMember(loaded, userId) !== "owner") throw new HttpError(403, "owner_only", "Only the team's owner can do that.");
-    const body = (await req.json().catch(() => null)) as { rotate?: unknown } | null;
+    const body = (await req.json().catch(() => null)) as { rotate?: unknown; samples?: unknown } | null;
+    if (body && Array.isArray(body.samples)) {
+      // Sample participants are not accounts and share nothing new: their data is the public sample.
+      const samples = parseSamples(body.samples);
+      await saveTeam(client, loaded, { ...loaded.team, samples });
+      return json({ samples });
+    }
     if (!body?.rotate) throw new HttpError(400, "nothing_to_do", "Nothing to change.");
     const secret = newSecret();
     await saveTeam(client, loaded, { ...loaded.team, secret });

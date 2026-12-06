@@ -10,6 +10,8 @@
 //   fm_age        this person's age in years, if they gave it (only the Active heart-rate line uses it)
 //   fm_mode       how this person uses the site: "personal", "team" or "both" (lib/mode.ts)
 //   fm_dismissed  ids of flagged Body signals events this person dismissed (lib/dismiss.ts)
+//   fm_nicknames  names this person gave to members of teams they own, for their eyes only (lib/nicknames.ts)
+//   fm_ratings    this person's self-ratings of sleepiness, with the prediction for the same hour (lib/rating.ts)
 
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { auth, clerkClient } from "@clerk/nextjs/server";
@@ -59,6 +61,8 @@ export interface TeamRecord {
   members: string[];
   /** Email addresses invited and not yet joined, lower case. */
   invited: string[];
+  /** Aliases of sample participants the owner added, for a demo. They are public sample data, not accounts. */
+  samples?: string[];
 }
 
 /** A linked calendar. `url` is a secret that lets anyone read the calendar. */
@@ -74,6 +78,8 @@ export interface Meta {
   fm_age?: number | null;
   fm_mode?: "personal" | "team" | "both" | null;
   fm_dismissed?: string[];
+  fm_ratings?: unknown[];
+  fm_nicknames?: Record<string, string> | null;
   fm_teams?: TeamRecord[];
   fm_member_of?: string[];
   fm_invites?: string[];
