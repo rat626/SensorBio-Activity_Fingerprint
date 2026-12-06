@@ -63,6 +63,8 @@ struct AskView: View {
     @State private var log: [Exchange] = []
     @State private var modelName: String?
     @AppStorage("chatIncludeEvents") private var includeEvents = true
+    @AppStorage("chatReadAloud") private var readAloud = true
+    @StateObject private var reader = AnswerReader()
     @FocusState private var focused: Bool
     @StateObject private var voice = VoiceInput()
     /// What was typed before the microphone was switched on; spoken words are added after it.
@@ -142,6 +144,8 @@ struct AskView: View {
                         if !advice.isEmpty {
                             Toggle("Include calendar event titles and times", isOn: $includeEvents).font(.footnote)
                         }
+                        Toggle("Read answers aloud", isOn: $readAloud).font(.footnote)
+                            .onChange(of: readAloud) { _, on in if !on { reader.stop() } }
                         Text(disclosure).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                     .padding(16)
@@ -162,7 +166,7 @@ struct AskView: View {
                         .onSubmit { Task { await ask(text) } }
                         .onChange(of: text) { _, new in if new.count > ChatLimits.question { text = String(new.prefix(ChatLimits.question)) } }
                     Button {
-                        if !voice.listening { typedBeforeVoice = text }
+                        if !voice.listening { typedBeforeVoice = text; reader.stop() }
                         voice.toggle()
                     } label: {
                         Label(VoiceInput.label(listening: voice.listening), systemImage: VoiceInput.symbol(listening: voice.listening))
@@ -181,7 +185,7 @@ struct AskView: View {
                     guard voice.listening || !spoken.isEmpty else { return }
                     text = VoiceInput.joined(typed: typedBeforeVoice, spoken: spoken)
                 }
-                .onDisappear { voice.stop() }
+                .onDisappear { voice.stop(); reader.stop() }
                 .padding(.horizontal, 16).padding(.vertical, 10)
                 .background(.bar)
             }
@@ -214,7 +218,9 @@ struct AskView: View {
         let index = log.count - 1
         do {
             let answer = try await FatigueMapChat(base: model.feedBase).ask(ChatRequest(question: q, context: context, history: history))
-            log[index].answer = answer.answer
+            let said = AnswerReader.plain(answer.answer)
+            log[index].answer = said
+            if readAloud { reader.speak(said) }
             modelName = answer.model
         } catch {
             log[index].problem = (error as? ChatError)?.errorDescription ?? ChatError.unreachable.errorDescription
@@ -223,6 +229,33 @@ struct AskView: View {
     }
 }
 
+
+// MARK: - Reading the answer aloud
+
+/// Reads the assistant's answer aloud with the phone's own voice (AVSpeechSynthesizer, on the device).
+@MainActor
+final class AnswerReader: ObservableObject {
+    private let synth = AVSpeechSynthesizer()
+
+    /// The model sometimes marks words with Markdown; the app shows and reads plain text.
+    nonisolated static func plain(_ text: String) -> String {
+        text.replacingOccurrences(of: "**", with: "").replacingOccurrences(of: "__", with: "")
+    }
+
+    func speak(_ text: String) {
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .spokenAudio, options: .duckOthers)
+        try? session.setActive(true)
+        if synth.isSpeaking { synth.stopSpeaking(at: .immediate) }
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate
+        synth.speak(utterance)
+    }
+
+    func stop() {
+        if synth.isSpeaking { synth.stopSpeaking(at: .immediate) }
+    }
+}
 
 // MARK: - Voice to text
 
