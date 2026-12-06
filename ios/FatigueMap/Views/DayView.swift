@@ -14,9 +14,14 @@ struct DayView: View {
             if let snap = model.snapshot {
                 content(snap)
             } else if case .failed(let message) = model.loadState {
-                MessageCard(symbol: "exclamationmark.triangle", title: "Nothing to chart", message: message)
+                MessageCard(symbol: "exclamationmark.triangle.fill", title: "Nothing to chart", message: message, tint: BodyState.fatigued.color) {
+                    HStack(spacing: 10) {
+                        Button("Try again") { Task { await model.refresh() } }.buttonStyle(.borderedProminent)
+                        Button("Try sample data") { model.source = .sample }.buttonStyle(.bordered)
+                    }
+                }
             } else {
-                ProgressView("Loading…").padding(.top, 60)
+                LoadingCard(text: "Getting the day's readings…")
             }
         }
         .task(id: model.now.hourStart) { reloadEvents() }
@@ -48,23 +53,27 @@ struct DayView: View {
         let firstSevere = points.first { !$0.asleep && $0.date > ref && ThreeProcess.isSevere(kss: $0.kss) }
 
         HStack {
-            Button { daysBack += 1 } label: { Image(systemName: "chevron.left") }
+            Button { daysBack += 1 } label: { Image(systemName: "chevron.left").frame(width: 36, height: 36) }
+                .accessibilityLabel("Earlier day")
                 .disabled(daysBack >= 4 || (snap.rows.first.map { $0.start >= dayStart } ?? true))
             Spacer()
             VStack(spacing: 2) {
                 Text(Fmt.day(dayStart)).font(.headline)
-                Text(isRefDay ? (snap.isLive ? "Today" : "The snapshot's newest day") : "Earlier").font(.caption).foregroundStyle(.secondary)
+                Text(isRefDay ? (snap.isLive ? "Today" : "The snapshot's newest day") : "Earlier").font(.caption).foregroundStyle(Theme.muted)
             }
             Spacer()
-            Button { daysBack -= 1 } label: { Image(systemName: "chevron.right") }.disabled(daysBack == 0)
+            Button { daysBack -= 1 } label: { Image(systemName: "chevron.right").frame(width: 36, height: 36) }.disabled(daysBack == 0)
+                .accessibilityLabel("Later day")
         }
         .padding(.horizontal, 8)
 
         Card("Predicted sleepiness") {
             if points.filter({ !$0.asleep }).isEmpty {
                 Text("The model has no value for this day: it needs a sleep before it to start from.")
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(Theme.muted)
             } else {
+                Text("Scale of 1 (very alert) to 9 (very sleepy), by time of day.")
+                    .font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
                 Chart {
                     ForEach(Array(sleeps.enumerated()), id: \.offset) { _, s in
                         RectangleMark(xStart: .value("Sleep start", max(s.start, dayStart)), xEnd: .value("Sleep end", min(s.end, dayEnd)),
@@ -74,21 +83,21 @@ struct DayView: View {
                     ForEach(events) { e in
                         RectangleMark(xStart: .value("Event start", max(e.start, dayStart)), xEnd: .value("Event end", min(e.end, dayEnd)),
                                       yStart: .value("low", 1), yEnd: .value("high", 1.6))
-                            .foregroundStyle(Color.purple.opacity(0.75))
+                            .foregroundStyle(Theme.accent.opacity(0.8))
                             .cornerRadius(2)
                     }
                     RuleMark(y: .value("Severe", Science.kssSevere))
                         .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                         .foregroundStyle(BodyState.fatigued.color)
-                        .annotation(position: .top, alignment: .leading) {
-                            Text("7: severe sleepiness").font(.caption2.weight(.semibold)).foregroundStyle(BodyState.fatigued.color)
+                        .annotation(position: .top, alignment: .center) {
+                            Text("7: severe").font(.caption2.weight(.semibold)).foregroundStyle(BodyState.fatigued.color)
                         }
                     ForEach(segments) { seg in
                         ForEach(seg.points, id: \.date) { p in
                             LineMark(x: .value("Time", p.date), y: .value("Predicted sleepiness", p.kss ?? 1), series: .value("Part", seg.id))
                                 .interpolationMethod(.monotone)
                                 .lineStyle(StrokeStyle(lineWidth: 2.5, dash: seg.projected ? [4, 4] : []))
-                                .foregroundStyle(seg.projected ? Color.accentColor.opacity(0.75) : Color.accentColor)
+                                .foregroundStyle(seg.projected ? Theme.accent.opacity(0.75) : Theme.accent)
                         }
                     }
                     if isRefDay, ref >= dayStart, ref < dayEnd {
@@ -100,25 +109,35 @@ struct DayView: View {
                 }
                 .chartYScale(domain: 1...9)
                 .chartXScale(domain: dayStart...dayEnd)
-                .chartYAxis { AxisMarks(position: .leading, values: [1, 3, 5, 7, 9]) }
-                .chartXAxis {
-                    AxisMarks(values: .stride(by: .hour, count: 6)) { _ in
-                        AxisGridLine()
-                        AxisValueLabel(format: .dateTime.hour())
+                .chartYAxis {
+                    AxisMarks(position: .leading, values: [1, 3, 5, 7, 9]) { _ in
+                        AxisGridLine().foregroundStyle(Theme.line)
+                        AxisValueLabel().foregroundStyle(Theme.muted)
                     }
                 }
-                .frame(height: 230)
+                .chartXAxis {
+                    AxisMarks(values: .stride(by: .hour, count: 6)) { value in
+                        AxisGridLine().foregroundStyle(Theme.line)
+                        AxisTick().foregroundStyle(Theme.line)
+                        // The last mark (midnight) is left unlabelled so its text is not cut off at the edge.
+                        if let d = value.as(Date.self), d < dayEnd { AxisValueLabel(format: .dateTime.hour()).foregroundStyle(Theme.muted) }
+                    }
+                }
+                .chartXAxisLabel(position: .bottom, alignment: .center) {
+                    Text("Time of day").font(.caption).foregroundStyle(Theme.muted)
+                }
+                .frame(height: 250)
                 .accessibilityLabel("Predicted sleepiness through the day on the Karolinska scale, 1 to 9")
 
-                HStack(spacing: 12) {
+                FlowLayout(spacing: 12, lineSpacing: 6) {
                     legendLine("recorded", dashed: false)
                     legendLine("if you stay awake", dashed: true)
                     legendBox("sleep", BodyState.asleep.color.opacity(0.4))
-                    if !events.isEmpty { legendBox("events", .purple.opacity(0.75)) }
+                    if !events.isEmpty { legendBox("events", Theme.accent.opacity(0.8)) }
                 }
                 if let peak, let k = peak.kss {
                     Text(summary(peak: peak, k: k, firstSevere: isRefDay ? firstSevere : nil))
-                        .font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        .font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -130,7 +149,7 @@ struct DayView: View {
                 Text(snap.personLabel == "Live band"
                      ? "The live feed sends only the newest reading, so past hours fill in while the app is open."
                      : "No hours recorded on this day.")
-                    .font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             }
         }
 
@@ -141,23 +160,23 @@ struct DayView: View {
                     HStack {
                         VStack(alignment: .leading) {
                             Text(e.title).font(.subheadline.weight(.medium))
-                            Text(CalendarAdvisor.range(e.start, e.end)).font(.caption).foregroundStyle(.secondary)
+                            Text(CalendarAdvisor.range(e.start, e.end)).font(.caption).foregroundStyle(Theme.muted)
                         }
                         Spacer()
                         if let k {
                             Text(Fmt.kss(k)).font(.subheadline.weight(.semibold)).monospacedDigit()
                                 .foregroundStyle(k >= Science.kssSevere ? BodyState.fatigued.color : .primary)
                         } else {
-                            Text("sleep hours").font(.caption).foregroundStyle(.secondary)
+                            Text("sleep hours").font(.caption).foregroundStyle(Theme.muted)
                         }
                     }
                 }
-                Text("The number is the highest predicted sleepiness during the event, of 9.").font(.caption2).foregroundStyle(.tertiary)
+                Text("The number is the highest predicted sleepiness during the event, of 9.").font(.caption2).foregroundStyle(Theme.muted)
             }
         }
 
         Text("Predicted sleepiness is the three-process model of alertness (Åkerstedt, Folkard and Portin 2004; settings from Ingre et al. 2014), a published group average run on \(basisWords(forecast)). It is not a measurement of you.")
-            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
+            .font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
     }
 
     private func basisWords(_ f: Forecast) -> String {
@@ -205,15 +224,15 @@ struct DayView: View {
     private func legendLine(_ text: String, dashed: Bool) -> some View {
         HStack(spacing: 4) {
             Rectangle().fill(Color.clear).frame(width: 18, height: 2)
-                .overlay(Line().stroke(Color.accentColor, style: StrokeStyle(lineWidth: 2.5, dash: dashed ? [4, 3] : [])))
-            Text(text).font(.caption2).foregroundStyle(.secondary)
+                .overlay(Line().stroke(Theme.accent, style: StrokeStyle(lineWidth: 2.5, dash: dashed ? [4, 3] : [])))
+            Text(text).font(.caption2).foregroundStyle(Theme.muted)
         }
     }
 
     private func legendBox(_ text: String, _ color: Color) -> some View {
         HStack(spacing: 4) {
             RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 10, height: 10)
-            Text(text).font(.caption2).foregroundStyle(.secondary)
+            Text(text).font(.caption2).foregroundStyle(Theme.muted)
         }
     }
 
@@ -240,7 +259,7 @@ struct StateStrip: View {
                 ForEach(0..<24, id: \.self) { h in
                     let state = byHour[dayStart.addingTimeInterval(Double(h) * 3600)]
                     RoundedRectangle(cornerRadius: 3)
-                        .fill(state?.color ?? Color(.systemGray5))
+                        .fill(state?.color ?? Theme.track)
                         .frame(height: 26)
                         .accessibilityLabel("\(h):00, \(state?.label ?? "no data")")
                 }
@@ -254,7 +273,7 @@ struct HourAxis: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(["12 AM", "6 AM", "12 PM", "6 PM"], id: \.self) { t in
-                Text(t).font(.caption2).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                Text(t).font(.caption2).foregroundStyle(Theme.muted).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
     }

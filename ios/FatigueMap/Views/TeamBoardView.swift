@@ -1,7 +1,13 @@
 import SwiftUI
 
-/// Rows are people (aliases only), columns are the hours of one day, colour is the state.
+/// The team screens. People are shown under aliases only.
+///   overview  who is heading for a tired stretch, and each person's newest state
+///   board     rows are people, columns are the hours of one day, colour is the state
+///   all       both together (the Team tab when the app is used as "Both")
 struct TeamBoardView: View {
+    enum Part { case all, overview, board }
+    var part: Part = .all
+
     @EnvironmentObject private var model: AppModel
     @State private var dayIndex: Int?
     @State private var picked: Picked?
@@ -13,61 +19,92 @@ struct TeamBoardView: View {
     }
 
     var body: some View {
-        Page(title: "Team board") {
+        Page(title: part == .board ? "Board" : "Team") {
             if let team = model.team, !team.people.isEmpty {
-                board(team)
+                BannerLine(color: team.isSample ? Theme.accent : BodyState.recovering.color,
+                           text: team.isSample ? "Sample team. Invented numbers, not real people."
+                                               : "From the Fatigue Map website's public snapshot. Stored, not live. People are shown under aliases.")
+                if part != .board { tiredAhead(team) }
+                if part != .overview { board(team) }
+                if part != .board { newest(team) }
+            } else if let team = model.team, team.people.isEmpty {
+                MessageCard(symbol: "person.3", title: "No one on the team yet", message: "The team data loaded, but it has no people in it.") {
+                    Button("Try sample data") { model.source = .sample }.buttonStyle(.bordered)
+                }
             } else if let error = model.teamError {
-                MessageCard(symbol: "wifi.exclamationmark", title: "The team data could not be loaded", message: error)
-                Button("Try sample data") { model.source = .sample }.buttonStyle(.bordered)
+                MessageCard(symbol: "wifi.exclamationmark", title: "The team data could not be loaded", message: error, tint: BodyState.fatigued.color) {
+                    HStack(spacing: 10) {
+                        Button("Try again") { Task { await model.refresh() } }.buttonStyle(.borderedProminent)
+                        Button("Try sample data") { model.source = .sample }.buttonStyle(.bordered)
+                    }
+                }
             } else {
-                ProgressView("Loading…").padding(.top, 60)
+                LoadingCard(text: "Loading the team…")
             }
         }
     }
+
+    // MARK: Heading for a tired stretch
+
+    @ViewBuilder
+    private func tiredAhead(_ team: TeamBoard) -> some View {
+        let list = TeamOutlook.headingForTired(team.people)
+        Card("Heading for a tired stretch") {
+            if list.isEmpty {
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(BodyState.rested.color).accessibilityHidden(true)
+                    Text("No one is flagged. For everyone awake, predicted sleepiness stays under 7 of 9 for the \(Science.horizonHours) hours after their newest reading.")
+                        .font(.subheadline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                Text("\(list.count) of \(team.people.count) people \(list.count == 1 ? "reaches" : "reach") predicted sleepiness of 7 of 9 within \(Science.horizonHours) hours of their newest reading.")
+                    .font(.subheadline.weight(.medium)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                ForEach(list) { p in
+                    Divider().overlay(Theme.line)
+                    TiredRow(person: p)
+                }
+            }
+            Text("From a published sleepiness model carried forward as if each person stays awake, starting at their newest stored hour. It is a group-average pattern, not a measurement of anyone and not a medical prediction. People asleep at their newest hour are left out.")
+                .font(.caption2).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    // MARK: The hour board
 
     @ViewBuilder
     private func board(_ team: TeamBoard) -> some View {
         let cal = Calendar.current
         let days = Array(Set(team.people.flatMap { $0.rows.map { cal.startOfDay(for: $0.start) } })).sorted()
         let index = min(dayIndex ?? (days.count - 1), days.count - 1)
-        let day = days.isEmpty ? cal.startOfDay(for: model.now) : days[index]
+        let day = days.isEmpty ? cal.startOfDay(for: model.now) : days[max(0, index)]
 
-        HStack(spacing: 8) {
-            Circle().fill(team.isSample ? Color.purple : Color.orange).frame(width: 8, height: 8)
-            Text(team.isSample ? "Sample team. Invented numbers, not real people."
-                               : "From the Fatigue Map website's public snapshot. People are shown under aliases.")
-                .font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 4)
-
-        HStack {
-            Button { dayIndex = index - 1; picked = nil } label: { Image(systemName: "chevron.left") }.disabled(index <= 0)
-            Spacer()
-            Text(Fmt.day(day)).font(.headline)
-            Spacer()
-            Button { dayIndex = index + 1; picked = nil } label: { Image(systemName: "chevron.right") }.disabled(index >= days.count - 1)
-        }
-        .padding(.horizontal, 8)
-
-        Card {
-            VStack(spacing: 6) {
+        Card(part == .all ? "Hour by hour" : nil) {
+            HStack {
+                Button { dayIndex = index - 1; picked = nil } label: { Image(systemName: "chevron.left").frame(width: 36, height: 36) }
+                    .disabled(index <= 0).accessibilityLabel("Earlier day")
+                Spacer()
+                Text(Fmt.day(day)).font(.headline).foregroundStyle(Theme.ink)
+                Spacer()
+                Button { dayIndex = index + 1; picked = nil } label: { Image(systemName: "chevron.right").frame(width: 36, height: 36) }
+                    .disabled(index >= days.count - 1).accessibilityLabel("Later day")
+            }
+            VStack(spacing: 10) {
                 ForEach(team.people) { person in
                     let byHour = Dictionary(person.rows.map { ($0.start, $0) }, uniquingKeysWith: { _, b in b })
-                    HStack(spacing: 6) {
-                        Text(person.label).font(.caption.weight(.medium)).frame(width: 84, alignment: .leading).lineLimit(1).minimumScaleFactor(0.7)
-                        HStack(spacing: 1.5) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(person.label).font(.caption.weight(.semibold)).foregroundStyle(Theme.ink)
+                        HStack(spacing: 2) {
                             ForEach(0..<24, id: \.self) { h in
                                 let t = day.addingTimeInterval(Double(h) * 3600)
                                 let row = byHour[t]
                                 let isPicked = picked?.label == person.label && picked?.hour == t
-                                RoundedRectangle(cornerRadius: 2.5)
-                                    .fill(row?.state.color ?? Color(.systemGray5))
-                                    .frame(height: 24)
-                                    .overlay(RoundedRectangle(cornerRadius: 2.5).stroke(Color.primary, lineWidth: isPicked ? 2 : 0))
+                                RoundedRectangle(cornerRadius: 3)
+                                    .fill(row?.state.color ?? Theme.track)
+                                    .frame(height: 28)
+                                    .overlay(RoundedRectangle(cornerRadius: 3).stroke(Theme.ink, lineWidth: isPicked ? 2 : 0))
                                     .overlay(alignment: .top) {
                                         if ThreeProcess.isSevere(kss: row?.kss), row?.state != .asleep {
-                                            Circle().fill(Color.primary).frame(width: 3.5, height: 3.5).offset(y: 2)
+                                            Circle().fill(Theme.ink).frame(width: 4, height: 4).offset(y: 3)
                                         }
                                     }
                                     .contentShape(Rectangle())
@@ -77,59 +114,98 @@ struct TeamBoardView: View {
                         }
                     }
                 }
-                HStack(spacing: 6) {
-                    Spacer().frame(width: 84)
-                    HourAxis()
-                }
+                HourAxis()
             }
             StateLegend()
-            HStack(spacing: 4) {
-                Circle().fill(Color.primary).frame(width: 4, height: 4)
-                Text("predicted sleepiness 7 of 9 or more in that hour").font(.caption2).foregroundStyle(.secondary)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Circle().fill(Theme.ink).frame(width: 5, height: 5).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 2 }
+                Text("Predicted sleepiness of 7 of 9 or more in that hour").font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             }
+            Divider().overlay(Theme.line)
+            pickedDetail
         }
+    }
 
-        Card("Tap an hour") {
-            if let p = picked {
-                Text("\(p.label), \(Fmt.hour(p.hour))").font(.subheadline.weight(.semibold))
-                if let r = p.row {
-                    HStack(spacing: 8) {
-                        RoundedRectangle(cornerRadius: 3).fill(r.state.color).frame(width: 12, height: 12)
-                        Text(r.state.label).font(.subheadline)
-                    }
-                    if let k = r.kss {
-                        Text("Predicted sleepiness \(Fmt.kss(k)) of 9\(k >= Science.kssSevere ? " (7 or more is severe)" : "").")
-                            .font(.footnote).foregroundStyle(.secondary)
-                    } else if r.state != .asleep {
-                        Text("No predicted sleepiness for this hour: the model starts at a person's first recorded sleep.").font(.footnote).foregroundStyle(.secondary)
-                    }
-                } else {
-                    Text("No reading in this hour.").font(.footnote).foregroundStyle(.secondary)
+    @ViewBuilder
+    private var pickedDetail: some View {
+        if let p = picked {
+            Text("\(p.label), \(Fmt.hour(p.hour))").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+            if let r = p.row {
+                StateChip(state: r.state)
+                if let k = r.kss {
+                    Text("Predicted sleepiness \(Fmt.kss(k)) of 9\(k >= Science.kssSevere ? " (7 or more is severe)" : "").")
+                        .font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+                } else if r.state != .asleep {
+                    Text("No predicted sleepiness for this hour: the model starts at a person's first recorded sleep.")
+                        .font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
                 }
             } else {
-                Text("Tap a square to see the state and predicted sleepiness for that person and hour. Heart numbers are not shown on the team board.")
-                    .font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text("No reading in this hour.").font(.footnote).foregroundStyle(Theme.muted)
             }
+        } else {
+            Text("Tap a square to see the state and predicted sleepiness for that person and hour. Heart numbers are not shown here.")
+                .font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
         }
+    }
 
+    // MARK: Newest state per person
+
+    private func newest(_ team: TeamBoard) -> some View {
         Card("At each person's newest reading") {
-            ForEach(team.people) { person in
+            ForEach(Array(team.people.enumerated()), id: \.element.id) { index, person in
                 if let last = person.rows.last {
-                    HStack(spacing: 8) {
+                    if index > 0 { Divider().overlay(Theme.line) }
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
                         RoundedRectangle(cornerRadius: 3).fill(last.state.color).frame(width: 12, height: 12)
-                        Text(person.label).font(.subheadline)
-                        Spacer()
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(person.label).font(.subheadline).foregroundStyle(Theme.ink)
+                            Text(Fmt.dayTime(last.start)).font(.caption2).foregroundStyle(Theme.muted)
+                        }
+                        Spacer(minLength: 8)
                         VStack(alignment: .trailing, spacing: 1) {
-                            Text(last.state.label).font(.subheadline.weight(.medium))
+                            Text(last.state.label).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
                             if ThreeProcess.isSevere(kss: last.kss), last.state != .asleep, last.state != .fatigued {
                                 Text("High predicted sleepiness").font(.caption2).foregroundStyle(BodyState.fatigued.color)
                             }
                         }
                     }
+                    .accessibilityElement(children: .combine)
                 }
             }
-            if let newest = team.people.compactMap({ $0.rows.last?.start }).max() {
-                Text("Newest hour in this data: \(Fmt.dayTime(newest)).").font(.caption2).foregroundStyle(.tertiary)
+        }
+    }
+}
+
+/// One person on the "heading for a tired stretch" list.
+private struct TiredRow: View {
+    var person: TiredAhead
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) { name; Spacer(minLength: 8); when(.trailing) }
+            VStack(alignment: .leading, spacing: 4) { name; when(.leading) }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var name: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            RoundedRectangle(cornerRadius: 3).fill(person.state.color).frame(width: 12, height: 12)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(person.label).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.ink)
+                Text("\(person.state.label) at \(Fmt.dayTime(person.asOf))" + (person.kssNow.map { ", \(Fmt.kss($0)) of 9 then" } ?? ""))
+                    .font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func when(_ alignment: HorizontalAlignment) -> some View {
+        let hours = Int((person.crossAt.timeIntervalSince(person.asOf) / 3600).rounded())
+        return VStack(alignment: alignment, spacing: 1) {
+            Text(person.already ? "At 7 or more already" : "From about \(Fmt.hour(person.crossAt.hourStart))")
+                .font(.subheadline.weight(.semibold)).foregroundStyle(BodyState.fatigued.color)
+            if !person.already {
+                Text(hours <= 1 ? "an hour later, if awake" : "\(hours) hours later, if awake").font(.caption2).foregroundStyle(Theme.muted)
             }
         }
     }

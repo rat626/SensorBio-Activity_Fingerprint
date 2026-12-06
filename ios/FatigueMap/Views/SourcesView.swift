@@ -69,6 +69,7 @@ struct SourcesView: View {
                 Link("Full references (engine/SOURCES.md)", destination: URL(string: "https://github.com/rat626/SensorBio-Activity_Fingerprint/blob/main/engine/SOURCES.md")!)
             }
         }
+        .themedForm()
         .navigationTitle("Sources")
         .navigationBarTitleDisplayMode(.inline)
     }

@@ -109,6 +109,7 @@ struct BandView: View {
                 Text("To put things back as they were: sign out and unlink here, then open the official Sensor Bio app and pair the band there again. The live feed picks up once the official app has synced.")
             }
         }
+        .themedForm()
         .navigationTitle("Direct band")
         .navigationBarTitleDisplayMode(.inline)
         .task { await band.start(base: model.feedBase, recheckRoute: true) }

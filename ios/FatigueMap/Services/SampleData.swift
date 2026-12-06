@@ -41,7 +41,8 @@ enum SampleData {
         ("B", Profile(seed: 12, bedHour: 0.5, wakeHour: 8.0, restingHR: 58, rmssd: 49, lastNightShortBy: 3, workoutHour: 18)),
         ("C", Profile(seed: 13, bedHour: 22.5, wakeHour: 6.0, restingHR: 50, rmssd: 71, lastNightShortBy: 0, workoutHour: 6)),
         ("D", Profile(seed: 14, bedHour: 1.5, wakeHour: 9.0, restingHR: 61, rmssd: 44, lastNightShortBy: 1.5, workoutHour: 20)),
-        ("E", Profile(seed: 15, bedHour: 23.5, wakeHour: 6.5, restingHR: 55, rmssd: 55, lastNightShortBy: 2, workoutHour: 12)),
+        // E has a short night and an early start, so the sample team has someone on the "heading for a tired stretch" list.
+        ("E", Profile(seed: 15, bedHour: 22.5, wakeHour: 5.0, restingHR: 55, rmssd: 55, lastNightShortBy: 4, workoutHour: 12)),
         ("F", Profile(seed: 16, bedHour: 0.0, wakeHour: 7.5, restingHR: 57, rmssd: 60, lastNightShortBy: 0, workoutHour: 17)),
     ]
 

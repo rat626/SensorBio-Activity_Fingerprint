@@ -2,6 +2,7 @@ import SwiftUI
 
 struct NowView: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Page(title: "Now") {
@@ -11,13 +12,17 @@ struct NowView: View {
             } else {
                 switch model.loadState {
                 case .failed(let message):
-                    MessageCard(symbol: "exclamationmark.triangle", title: "No reading to show", message: message)
-                    if model.source != .feed {
-                        Button("Use the live feed") { model.source = .feed }.buttonStyle(.borderedProminent)
+                    MessageCard(symbol: "exclamationmark.triangle.fill", title: "No reading to show", message: message, tint: BodyState.fatigued.color) {
+                        HStack(spacing: 10) {
+                            Button("Try again") { Task { await model.refresh() } }.buttonStyle(.borderedProminent)
+                            if model.source != .feed {
+                                Button("Use the live feed") { model.source = .feed }.buttonStyle(.bordered)
+                            }
+                        }
+                        Button("Try sample data") { model.source = .sample }.font(.subheadline)
                     }
-                    Button("Try sample data") { model.source = .sample }.buttonStyle(.bordered)
                 default:
-                    ProgressView("Loading…").padding(.top, 60)
+                    LoadingCard(text: "Getting the newest reading…")
                 }
             }
         }
@@ -35,38 +40,38 @@ struct NowView: View {
         let kss = snap.isLive ? forecast.curve.kss(at: now) : (snap.rows.last?.kss ?? forecast.curve.kss(at: now.addingTimeInterval(-1800)))
 
         if case .failed(let message) = model.loadState {
-            MessageCard(symbol: "wifi.exclamationmark", title: "Could not refresh", message: "\(message) Showing the last reading.")
+            MessageCard(symbol: "wifi.exclamationmark", title: "Could not refresh", message: "\(message) Showing the last reading.", tint: BodyState.recovering.color)
         }
-        stateCard(snap, now: now)
-        Card("What is likely next") {
-            Text(outlook.headline).font(.body.weight(.medium)).fixedSize(horizontal: false, vertical: true)
-            if let advice = outlook.advice {
-                Label(advice, systemImage: "lightbulb").font(.subheadline).fixedSize(horizontal: false, vertical: true)
-            }
+        hero(snap, now: now, outlook: outlook)
+        Card("Why") {
+            Text(snap.state.meaning).font(.subheadline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
             ForEach(outlook.evidence, id: \.self) { line in
-                Text(line).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(line).font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             }
+            Text(basisText(snap.stateBasis, own: second)).font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             Text("A pattern is a count of past hours, not a prediction. The model is a published group average, not a measurement of one person.")
-                .font(.caption2).foregroundStyle(.tertiary).fixedSize(horizontal: false, vertical: true)
+                .font(.caption2).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
         }
         AskEntry()
         Card("Predicted sleepiness") {
             if snap.state == .asleep {
-                Text("Not scored while asleep.").font(.subheadline).foregroundStyle(.secondary)
+                Text("Not scored while asleep.").font(.subheadline).foregroundStyle(Theme.muted)
             } else if let kss {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(Fmt.kss(kss)).font(.system(size: 40, weight: .bold, design: .rounded)).monospacedDigit()
-                    Text("of 9").font(.headline).foregroundStyle(.secondary)
-                    Spacer()
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text("Risk \(String(format: "%.2f", ThreeProcess.fatigueRisk(kss: kss)))").font(.subheadline.weight(.semibold)).monospacedDigit()
-                        Text("1.00 = the severe line").font(.caption2).foregroundStyle(.secondary)
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        kssNumber(kss)
+                        Spacer()
+                        riskText(kss, alignment: .trailing)
+                    }
+                    VStack(alignment: .leading, spacing: 4) {
+                        kssNumber(kss)
+                        riskText(kss, alignment: .leading)
                     }
                 }
                 KSSBar(kss: kss)
-                Text(sleepBasisText(forecast)).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(sleepBasisText(forecast)).font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             } else {
-                Text("Not known yet: the model needs one sleep to start from.").font(.subheadline).foregroundStyle(.secondary)
+                Text("Not known yet: the model needs one sleep to start from.").font(.subheadline).foregroundStyle(Theme.muted)
             }
         }
         numbers(snap, now: now, forecast: forecast)
@@ -74,39 +79,75 @@ struct NowView: View {
         if !snap.notes.isEmpty {
             Card("Good to know") {
                 ForEach(snap.notes, id: \.self) { n in
-                    Text(n).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Text(n).font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
     }
 
-    private func stateCard(_ snap: MySnapshot, now: Date) -> some View {
+    private func kssNumber(_ kss: Double) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(Fmt.kss(kss)).font(.system(.largeTitle, design: .rounded, weight: .bold)).monospacedDigit()
+                .foregroundStyle(kss >= Science.kssSevere ? BodyState.fatigued.color : Theme.ink)
+            Text("of 9").font(.headline).foregroundStyle(Theme.muted)
+        }
+    }
+
+    private func riskText(_ kss: Double, alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 2) {
+            Text("Risk \(String(format: "%.2f", ThreeProcess.fatigueRisk(kss: kss)))").font(.subheadline.weight(.semibold)).monospacedDigit()
+            Text("1.00 = the severe line").font(.caption2).foregroundStyle(Theme.muted)
+        }
+    }
+
+    /// The top of the screen, in reading order: the state, one sentence, what to do.
+    private func hero(_ snap: MySnapshot, now: Date, outlook: Outlook) -> some View {
         let age = snap.reading?.ageMinutes(at: snap.isLive ? model.now : now)
         let stale = snap.isLive && (age ?? 0) > Science.staleReadingMinutes
-        return VStack(alignment: .leading, spacing: 10) {
+        let plain = snap.state == .unknown
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
+        return VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 14) {
-                Image(systemName: snap.state.symbol).font(.system(size: 34, weight: .semibold))
-                    .frame(width: 64, height: 64)
-                    .background(.white.opacity(0.22), in: Circle())
+                Image(systemName: snap.state.symbol).font(.title.weight(.semibold))
+                    .foregroundStyle(plain ? Theme.ink : Color.white)
+                    .frame(width: 60, height: 60)
+                    .background(snap.state.color, in: Circle())
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(snap.isLive ? "Right now" : "At the newest reading").font(.subheadline).opacity(0.9)
-                    Text(snap.state.label).font(.system(size: 38, weight: .bold, design: .rounded)).minimumScaleFactor(0.6).lineLimit(1)
+                    Text(snap.isLive ? "Right now" : "At the newest reading").font(.subheadline).foregroundStyle(Theme.muted)
+                    Text(snap.state.label).font(.system(.largeTitle, design: .rounded, weight: .bold)).foregroundStyle(Theme.ink)
+                        .lineLimit(2).minimumScaleFactor(0.6)
                 }
                 Spacer(minLength: 0)
             }
-            Text(snap.state.meaning).font(.subheadline).fixedSize(horizontal: false, vertical: true)
-            Text(basisText(snap.stateBasis, own: snap.personLabel == "You")).font(.caption).opacity(0.9).fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 6) {
-                Image(systemName: stale ? "exclamationmark.triangle.fill" : "clock")
+            Text(outlook.headline).font(.body.weight(.medium)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+            if snap.state != .asleep {
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: "lightbulb.fill").foregroundStyle(Theme.accent).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("What to do").font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
+                        Text(outlook.advice ?? "Nothing to change for the next \(Science.horizonHours) hours.")
+                            .font(.subheadline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(12)
+                .background(Theme.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Image(systemName: stale ? "exclamationmark.triangle.fill" : "clock").accessibilityHidden(true)
                 Text(snap.isLive ? "Reading \(Fmt.age(minutes: age))" + (stale ? ". The band may not have synced." : "")
                                  : "Reading from \(Fmt.dayTime(snap.reading?.time ?? snap.asOf))")
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .font(.footnote.weight(.medium))
+            .foregroundStyle(stale ? BodyState.fatigued.color : Theme.muted)
         }
-        .foregroundStyle(snap.state == .unknown || snap.state == .asleep ? Color.primary : Color.white)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(18)
-        .background(snap.state.color.gradient, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(snap.state.color.opacity(plain ? 0.35 : 0.16), in: shape)
+        .background(Theme.surface, in: shape)
+        .overlay(shape.stroke(snap.state.color.opacity(0.55), lineWidth: 1.5))
         .accessibilityElement(children: .combine)
     }
 
@@ -137,7 +178,7 @@ struct NowView: View {
         let effective = StateRules.effectiveAwake(hoursAwake: awake, sleepHours: lastSleep?.hours, sleepNeed: model.sleepNeed)
         let hrvAge = r?.rmssdTime.map { max(0, (snap.isLive ? model.now : now).timeIntervalSince($0) / 60) }
         return Card("The numbers behind it") {
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: typeSize.isAccessibilitySize ? 1 : 2), spacing: 10) {
                 StatTile(label: "Heart rate", value: r?.hr.map { String(format: "%.0f", $0) } ?? "Not known", unit: r?.hr == nil ? "" : "bpm")
                 StatTile(label: "HRV (rMSSD)", value: r?.rmssd.map { String(format: "%.0f", $0) } ?? "Not known", unit: r?.rmssd == nil ? "" : "ms",
                          note: (hrvAge ?? 0) > 15 ? "measured \(Fmt.age(minutes: hrvAge).replacingOccurrences(of: " old", with: " ago"))" : nil)
@@ -161,7 +202,7 @@ struct NowView: View {
             Card("Active by heart rate") {
                 Text("\(String(format: "%.0f", line.bpm)) bpm or more").font(.title3.weight(.semibold)).monospacedDigit()
                 Text("For age \(model.age): 40% of the way from \(line.own ? "your" : "the group's") resting heart rate (\(String(format: "%.0f", line.resting)) bpm) to a maximum of \(String(format: "%.1f", Science.hrMax(age: model.age))) bpm. Change your age in Settings.")
-                    .font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
