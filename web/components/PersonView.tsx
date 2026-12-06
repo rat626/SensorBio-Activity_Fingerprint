@@ -21,7 +21,7 @@ import { SOURCES_URL } from "@/lib/config";
 import { assignLanes, expandEvents, fatiguedHours, type Occurrence } from "@/lib/ics";
 import { bestWindow, hourProfile, sleepSummary, wakeClock, windowLabel } from "@/lib/insights";
 import { ageLabel } from "@/lib/live";
-import { ageWords, describeOutlook, heroVerdict, isStaleAge, riskForDay, windowDays } from "@/lib/outlook";
+import { ageWords, describeOutlook, effectiveNote, heroVerdict, isStaleAge, riskForDay, windowDays } from "@/lib/outlook";
 import { fingerprintSentence, stateDef } from "@/lib/states";
 import { addDays, dayLabel, dayOf, hourLabel, hourOf, minutesLabel } from "@/lib/time";
 import type { Circadian, MapData, StateKey, TimelineRow } from "@/lib/types";
@@ -595,6 +595,14 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
                   <dt>Steps</dt>
                   <dd>{sel.steps != null ? Math.round(sel.steps).toLocaleString("en-US") : "No reading"}</dd>
                 </div>
+                {sel.effective_awake != null && sel.hours_awake != null && (
+                  <div>
+                    <dt>Awake, with missed sleep</dt>
+                    <dd title="Hours awake plus last night's missed sleep against 8.16 h. The Fatigued rule compares this with 15.84 h.">
+                      {sel.effective_awake.toFixed(1)} h ({sel.hours_awake.toFixed(1)} h awake)
+                    </dd>
+                  </div>
+                )}
                 <div>
                   <dt>Sleep-only estimate</dt>
                   <dd>
@@ -604,6 +612,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
                 </div>
               </dl>
               {selNote && <p className="footnote hour-note">{selNote}</p>}
+              {effectiveNote(sel.state, sel.effective_awake) && <p className="footnote hour-note">{effectiveNote(sel.state, sel.effective_awake)}</p>}
             </>
           ) : (
             <p className="sub">

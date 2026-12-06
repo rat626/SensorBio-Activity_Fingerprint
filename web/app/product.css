@@ -2717,3 +2717,39 @@ h3 {
   flex-wrap: wrap;
   row-gap: 6px;
 }
+
+/* ---------- Team overview: forward-looking tiles, board outlook, map key ---------- */
+
+.kpi.is-warn {
+  border-color: #f2b84b;
+  background: #fffaf0;
+}
+
+.board-outlook {
+  display: block;
+  white-space: normal !important;
+  line-height: 1.2;
+}
+
+.board-outlook.is-alert {
+  color: #a3271f !important;
+  font-weight: 650;
+}
+
+.board-outlook.is-warn {
+  color: #9a5b00 !important;
+  font-weight: 650;
+}
+
+.board-tools .btn-small,
+.btn.btn-small {
+  padding: 6px 12px;
+  font-size: 0.84rem;
+}
+
+.map-key {
+  margin: 8px 0 4px;
+  font-size: 0.9rem;
+  color: var(--muted);
+  max-width: 96ch;
+}

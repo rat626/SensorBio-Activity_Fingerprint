@@ -202,6 +202,47 @@ export function headsUp(rows: TimelineRow[], current: string, horizon = HORIZON_
   return null;
 }
 
+export interface SleepyOutlook {
+  /** Lower sorts first: now, then the soonest expected, then unknown, old readings and asleep. */
+  rank: number;
+  /** Words only, no numbers: when severe sleepiness is expected if the person stays awake. */
+  words: string;
+  tone: "alert" | "warn" | "calm" | "muted";
+}
+
+/**
+ * For the team board: when the alertness model reaches severe sleepiness (7 of 9) if this
+ * person stays awake, as a coarse bucket in words. An old reading is never carried forward.
+ */
+export function sleepyOutlook(rows: TimelineRow[], current: string, ageMinutes?: number | null, live = false): SleepyOutlook | null {
+  const latest = rows[rows.length - 1];
+  if (!latest) return null;
+  if (isStaleAge(ageMinutes, live)) {
+    const severe = current !== "asleep" && latest.state === current && isTired(latest);
+    return { rank: severe ? 0.5 : 90, words: `Last seen ${hourLabel(hourOf(latest.t), true)}${severe ? ", severe sleepiness then" : ""}`, tone: severe ? "warn" : "muted" };
+  }
+  if (current === "asleep") return { rank: 95, words: "Asleep", tone: "muted" };
+  if (current === "fatigued" || (latest.state === current && isTired(latest))) return { rank: 0, words: "Severe sleepiness now", tone: "alert" };
+  const steps = latest.state === current ? riskAhead(latest, AHEAD_HOURS) : null;
+  if (!steps) return { rank: 80, words: "No forecast yet", tone: "muted" };
+  const cross = firstRisky(steps);
+  if (!cross) return { rank: 70, words: `No tired stretch in the next ${steps.length} h`, tone: "calm" };
+  if (cross.lag <= HORIZON_HOURS) return { rank: cross.lag, words: `Tired stretch within ${HORIZON_HOURS} h`, tone: "warn" };
+  const part = dayPart(cross.hour);
+  const when = part === "evening" ? "this evening" : part === "night" ? "tonight" : part === "afternoon" ? "this afternoon" : "by morning";
+  return { rank: cross.lag, words: `Tired stretch ${when}`, tone: "calm" };
+}
+
+/**
+ * Said under a Fatigued reading whose own sum of hours awake and missed sleep is under the
+ * published 15.84 hour line: the label belongs to the group of similar hours the reading
+ * sits closest to, not to the reading's own sum.
+ */
+export function effectiveNote(state: string, effective: number | null | undefined, line = 15.84): string | null {
+  if (state !== "fatigued" || effective == null || !Number.isFinite(effective) || effective >= line) return null;
+  return `This reading's own effective hours awake are ${(Math.round(effective * 10) / 10).toFixed(1)}, under the ${line} line; it is labelled Fatigued because its heart rate and HRV sit closest to the Fatigued group.`;
+}
+
 /** Words for the team board: a short flag, and one sentence saying why. States and counts only, no heart numbers. */
 export function headsUpText(h: HeadsUp, horizon = HORIZON_HOURS, stale = false): { flag: string; why: string } {
   if (h.kind === "now") {

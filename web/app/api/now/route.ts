@@ -94,6 +94,8 @@ export async function GET(req: Request) {
           rmssd_age_minutes: reading.rmssd_age_minutes,
           steps: reading.steps,
           hours_awake: reading.hours_awake,
+          sleep_hours: reading.sleep_hours,
+          effective_awake: reading.effective_awake,
           last_upload_age_minutes: reading.last_upload_age_minutes,
           placement: { method: placed.method, features_used: placed.features_used, distance: Math.round(placed.distance * 100) / 100 },
         },

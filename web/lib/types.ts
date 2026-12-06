@@ -93,6 +93,10 @@ export interface TimelineRow {
   kss?: number | null;
   /** The same with the model's peak moved to this person's fitted phase. The engine's own adaptation; comparison only. */
   kss_personal?: number | null;
+  /** This reading's own hours awake, length of the last sleep, and their sum with missed sleep counted: awake + max(0, 8.16 - sleep). */
+  hours_awake?: number | null;
+  sleep_hours?: number | null;
+  effective_awake?: number | null;
 }
 
 export type Timeline = Record<string, TimelineRow[]>;
@@ -114,6 +118,11 @@ export interface NowPerson {
   rmssd?: number | null;
   steps?: number | null;
   hours_awake?: number | null;
+  /** Length of the last sleep, and hours awake with missed sleep counted: awake + max(0, 8.16 - sleep). */
+  sleep_hours?: number | null;
+  effective_awake?: number | null;
+  /** Predicted sleepiness (Karolinska scale) at this person's newest reading, in the snapshot. */
+  kss?: number | null;
   /** Set on the site while a single live reading points to another state and the dot is held. */
   pending_state?: StateKey;
   /** Set on the site when the live dot last changed state: the state it left and when. */

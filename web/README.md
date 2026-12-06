@@ -81,6 +81,20 @@ Page shape and old readings (after the overnight review):
   page then says how things stood at that reading and claims nothing about now or the hours ahead.
 - The time-awake bar shows the mark as 16 h; the exact published figure, 15.84 h, stays in the rules and sources.
 
+Team overview (after the overnight review):
+
+- The four tiles are: heading for a tired stretch, strained now, Fatigued hours over the recorded days, and people
+  not seen for 90 minutes. The board is sorted by who is expected to reach severe sleepiness soonest and says so in
+  words only ("Tired stretch tonight"), from `sleepyOutlook` in `lib/outlook.ts`. It is the same published model
+  carried forward as if the person stays awake; an old reading is never carried forward.
+- This is the sample board, worked out in the browser from the snapshot. A real team's board
+  (`/api/teams/<key>/board`) still sends states only, so it has no outlook words.
+- The newest day is labelled as a saved snapshot, not "today". "Show the hardest day" jumps to the recorded day
+  with the most Fatigued hours.
+- A live reading and a Fatigued hour show hours awake with missed sleep counted (`effective_awake`). When that sum
+  is under 15.84 h, a note says the label comes from the group of similar hours (`effectiveNote`). The rule itself
+  is not changed here.
+
 ## Personal state flow
 
 Below that is the person's pattern in detail (`components/FlowSection.tsx`, counts in `lib/flow.ts`). The five-state diagram sits under "See the detail".
