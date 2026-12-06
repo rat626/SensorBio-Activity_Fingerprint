@@ -322,6 +322,24 @@ final class ModeTests: XCTestCase {
         XCTAssertEqual(people.map(\.heartLowHour), [6.4, nil])
     }
 
+    func testCompareLineSaysUsualSleepAndHowFarApartTheHeartRateLowsAre() {
+        // Invented numbers and aliases.
+        let a = DayClock(usualSleep: [DayClock.Span(start: 23, end: 31), DayClock.Span(start: 14, end: 15)], ownLow: 3.2)
+        let b = DayClock(usualSleep: [DayClock.Span(start: 1, end: 9)], ownLow: 6.1)
+        XCTAssertEqual(a.mainSleep, DayClock.Span(start: 23, end: 31))
+        XCTAssertEqual(DayClock.compareLine(a: a, nameA: "Participant Q", b: b, nameB: "Participant R"),
+                       "Participant Q usually sleeps 11 PM to 7 AM. Participant R usually sleeps 1 AM to 9 AM. Heart rate is lowest around 3 AM for Participant Q and around 6 AM for Participant R: the same clock hour falls about 3 hours earlier in Participant R's daily rhythm.")
+        // The shorter way round the clock, across midnight.
+        XCTAssertEqual(DayClock.hoursLater(1, than: 23), 2)
+        XCTAssertEqual(DayClock.hoursLater(23, than: 1), -2)
+        XCTAssertEqual(DayClock.hoursLater(6, than: 6), 0)
+        // No heart-rate low for one of them, and no recorded sleep: said plainly, nothing invented.
+        XCTAssertEqual(DayClock.compareLine(a: a, nameA: "Participant Q", b: DayClock(), nameB: "Participant S"),
+                       "Participant Q usually sleeps 11 PM to 7 AM. Participant S has no usual sleep recorded yet.")
+        let same = DayClock(usualSleep: [], ownLow: 3.4)
+        XCTAssertTrue(DayClock.compareLine(a: a, nameA: "Q", b: same, nameB: "S").hasSuffix("Their heart rates are lowest at about the same hour, around 3 AM."))
+    }
+
     func testPossiblyAsleepLiveReadingIsNeverCountedAsRecoveringOrFatigued() throws {
         let rule = try XCTUnwrap(SignalsFile.decode(Data(#"""
         {"rules": [], "people": {}, "possibly_asleep": {"label": "Possibly asleep", "note": "n", "rule": "r",
