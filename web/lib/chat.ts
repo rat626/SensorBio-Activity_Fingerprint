@@ -186,6 +186,7 @@ FACTS about how the site works:
 - A calendar event is flagged when it runs into an hour with predicted sleepiness of 7 or more.
 - "headline", "advice", "evidence", "calendar_line" and "hardest_hours" are sentences the page itself shows. They are patterns in past hours and a model carried forward, not promises.
 - A person's age, if given, changes only the heart rate at which an hour counts as Active.
+- The page also has "Body signals" cards and a "Your patterns" section. You are not given them. Never say what a card shows, never interpret, reword or second-guess one, and never suggest what a signal might mean. If asked, say the card and its "Why" on the page are the record, and that a health worry is for a clinician.
 - Heart rate, HRV and step numbers are not given to you. The page shows them for one hour at a time when that hour is picked on the day strip. Do not describe any other part of the page, and do not name sections that are not mentioned here.`;
 
 /** The messages sent to the model: the rules, earlier turns, then the page's data with the question. */

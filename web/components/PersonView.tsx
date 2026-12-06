@@ -62,6 +62,8 @@ export interface PersonViewProps {
   action?: ReactNode;
   /** Shown after the "what is likely next" and Ask panels, for settings such as age. */
   settings?: ReactNode;
+  /** Health sections (body signals, own normal ranges), shown after the settings. */
+  health?: ReactNode;
   /** False leaves out the calendar section and every calendar sentence (Team mode). */
   calendar?: boolean;
 }
@@ -69,7 +71,7 @@ export interface PersonViewProps {
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const hours1 = (x: number) => (Math.round(x * 10) / 10).toLocaleString("en-US");
 
-export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRows, usual, group, groupName, circadian, hrModerate, ageNote, current, asOfDay, scaledBy, sample = true, banner, action, settings, calendar: withCalendar = true }: PersonViewProps) {
+export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRows, usual, group, groupName, circadian, hrModerate, ageNote, current, asOfDay, scaledBy, sample = true, banner, action, settings, health, calendar: withCalendar = true }: PersonViewProps) {
   const me = mode === "me";
   const subject = me ? "You" : name;
   const your = me ? "your" : "their";
@@ -345,6 +347,7 @@ export default function PersonView({ map, mode, name, dot, eyebrow, rows: allRow
       {outlook && <OutlookPanel me={me} name={name} outlook={outlook} calendar={calendarLine} worst={worstLine} hasRisk={hasRisk} />}
       <AskBox context={chatContext} me={me} name={name} />
       {settings}
+      {health}
 
       {hasFit(circadian) && (
         <CircadianCard

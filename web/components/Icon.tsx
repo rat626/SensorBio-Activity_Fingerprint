@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type IconName = "grid" | "play" | "users" | "user" | "team" | "link" | "calendar" | "chat" | "layers";
+export type IconName = "grid" | "play" | "users" | "user" | "team" | "link" | "calendar" | "chat" | "layers" | "pulse";
 
 const ICONS: Record<IconName, ReactNode> = {
   grid: (
@@ -37,6 +37,11 @@ const ICONS: Record<IconName, ReactNode> = {
       <circle cx="5" cy="17" r="2.5" />
       <circle cx="19" cy="17" r="2.5" />
       <path d="M10.7 7.7 6.3 14.8M13.3 7.7l4.4 7.1M7.5 17h9" />
+    </>
+  ),
+  pulse: (
+    <>
+      <path d="M3 12.5h4l2.2-6 4 12 2.3-6H21" />
     </>
   ),
   calendar: (
