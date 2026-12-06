@@ -220,6 +220,71 @@ final class SignalsTests: XCTestCase {
         XCTAssertEqual(BodyView.firstSentence("One sentence only."), "One sentence only.")
     }
 
+    // MARK: Onset check and "Possibly asleep"
+
+    private func reading(hour: Int, hr: Double?, steps: Double?) -> LiveReading {
+        var c = DateComponents(); c.year = 2026; c.month = 12; c.day = 6; c.hour = hour; c.minute = 20
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "America/Chicago")!
+        return LiveReading(time: cal.date(from: c)!, hr: hr, rmssd: nil, rmssdTime: nil, steps: steps, hoursAwake: 20)
+    }
+
+    private var chicago: Calendar {
+        var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "America/Chicago")!
+        return cal
+    }
+
+    func testOnsetCheckAndPossiblyAsleepDecodeAndAreOptional() throws {
+        let file = try sample()
+        let check = try XCTUnwrap(file.onsetCheck)
+        XCTAssertTrue(check.sentence.contains("recorded nights"))
+        XCTAssertNotNil(check.comparison)
+        XCTAssertNotNil(check.method)
+        XCTAssertTrue(check.caveat?.hasPrefix("A first check, not a validation.") == true)
+        let rule = try XCTUnwrap(file.possiblyAsleep)
+        XCTAssertEqual(rule.label, "Possibly asleep")
+        XCTAssertEqual(rule.group, PossiblyAsleep.Check(hrHigh: 62, usualHours: [0, 1, 2, 3, 4, 5, 6]))
+        XCTAssertTrue(rule.people.isEmpty)   // a null person means "use the group"
+
+        // Older files have neither block, and a broken block is dropped without losing the file.
+        let old = try XCTUnwrap(SignalsFile.decode(Data(#"{"rules": [], "people": {}}"#.utf8)))
+        XCTAssertNil(old.onsetCheck)
+        XCTAssertNil(old.possiblyAsleep)
+        let broken = try XCTUnwrap(SignalsFile.decode(Data(#"{"rules": [], "people": {}, "onset_check": {"method": "x"}, "possibly_asleep": {"group": 3}}"#.utf8)))
+        XCTAssertNil(broken.onsetCheck)
+        XCTAssertNil(broken.possiblyAsleep)
+    }
+
+    func testPossiblyAsleepNeedsEveryConditionAndALiveReading() throws {
+        let rule = try XCTUnwrap(SignalsFile.decode(Data(#"""
+        {"rules": [], "people": {}, "possibly_asleep": {"label": "Possibly asleep", "note": "n", "rule": "r",
+          "group": {"hr_high": 80.0, "usual_hours": [3, 4, 5]},
+          "people": {"A": {"hr_high": 55.0, "usual_hours": [1, 2]}, "B": null}}}
+        """#.utf8))?.possiblyAsleep)
+        func hit(_ r: LiveReading?, state: BodyState = .rested, live: Bool = true, alias: String? = nil) -> Bool {
+            rule.applies(reading: r, state: state, isLive: live, alias: alias, calendar: chicago)
+        }
+        // All three conditions, live, group numbers (the live wearer has no alias).
+        XCTAssertTrue(hit(reading(hour: 4, hr: 70, steps: 0)))
+        XCTAssertTrue(hit(reading(hour: 4, hr: 80, steps: 0)))            // at the top of the range counts
+        // Each condition on its own.
+        XCTAssertFalse(hit(reading(hour: 4, hr: 70, steps: 1)))           // steps
+        XCTAssertFalse(hit(reading(hour: 4, hr: 80.1, steps: 0)))         // heart rate
+        XCTAssertFalse(hit(reading(hour: 14, hr: 70, steps: 0)))          // clock hour
+        // Missing numbers never count.
+        XCTAssertFalse(hit(reading(hour: 4, hr: nil, steps: 0)))
+        XCTAssertFalse(hit(reading(hour: 4, hr: 70, steps: nil)))
+        XCTAssertFalse(hit(nil))
+        // A stored snapshot hour is never relabelled, and neither is a reading already asleep.
+        XCTAssertFalse(hit(reading(hour: 4, hr: 70, steps: 0), live: false))
+        XCTAssertFalse(hit(reading(hour: 4, hr: 70, steps: 0), state: .asleep))
+        // A person's own numbers win; a null person and an unknown alias use the group.
+        XCTAssertFalse(hit(reading(hour: 4, hr: 50, steps: 0), alias: "A"))
+        XCTAssertTrue(hit(reading(hour: 2, hr: 50, steps: 0), alias: "A"))
+        XCTAssertFalse(hit(reading(hour: 2, hr: 60, steps: 0), alias: "A"))
+        XCTAssertTrue(hit(reading(hour: 4, hr: 70, steps: 0), alias: "B"))
+        XCTAssertTrue(hit(reading(hour: 4, hr: 70, steps: 0), alias: "Z"))
+    }
+
     func testInventedSampleDecodes() throws {
         let file = try sample()
         XCTAssertTrue(file.invented)

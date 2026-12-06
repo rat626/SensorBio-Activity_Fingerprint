@@ -30,13 +30,15 @@ struct StatTile: View {
     var value: String
     var unit: String = ""
     var note: String?
+    /// Greyed: the value is shown but should not be relied on.
+    var dim = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label).font(.caption).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(value).font(.title3.weight(.semibold)).monospacedDigit()
-                    .foregroundStyle(value == "Not known" ? Theme.muted : Theme.ink)
+                    .foregroundStyle(value == "Not known" || dim ? Theme.muted : Theme.ink)
                 if !unit.isEmpty { Text(unit).font(.caption).foregroundStyle(Theme.muted) }
             }
             .lineLimit(1)
@@ -343,5 +345,38 @@ struct Verdict: View {
         }
         .padding(.horizontal, 4)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// The engine's first check of the sleepiness model against recorded sleep: its sentence and
+/// comparison, with the method and caveat behind a disclosure. A first check, nothing more.
+struct OnsetCheckCard: View {
+    var check: OnsetCheck
+    var invented = false
+    @State private var open = UserDefaults.standard.bool(forKey: "openOnsetMethod")
+
+    var body: some View {
+        Card("A first check against recorded sleep") {
+            Text(check.sentence).font(.subheadline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+            if let comparison = check.comparison {
+                Text(comparison).font(.footnote).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
+            }
+            if invented {
+                Text("Sample: these counts are invented.").font(.caption2).foregroundStyle(Theme.muted)
+            }
+            if check.method != nil || check.caveat != nil {
+                DisclosureGroup("How it was checked", isExpanded: $open) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach([check.method, check.caveat].compactMap { $0 }, id: \.self) { text in
+                            Text(text).font(.footnote).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 8)
+                }
+                .font(.subheadline.weight(.medium))
+                .tint(Theme.accent)
+            }
+        }
     }
 }

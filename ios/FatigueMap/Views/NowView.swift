@@ -37,12 +37,12 @@ struct NowView: View {
         if case .failed(let message) = model.loadState {
             BannerLine(color: BodyState.recovering.color, text: "Could not refresh. \(message) Showing the last reading.")
         }
-        hero(snap, now: f.now, outlook: f.outlook, kss: f.kss)
+        hero(snap, now: f.now, outlook: f.outlook, kss: f.kss, maybeAsleep: f.possiblyAsleep)
             .sheet(isPresented: $showWhy) {
                 InfoSheet("Why") { why(snap, f) }.environmentObject(model)
             }
         if let rating = model.signalsFile?.selfRating {
-            SelfRatingCard(rating: rating, predicted: snap.state == .asleep ? nil : f.kss)
+            SelfRatingCard(rating: rating, predicted: snap.state == .asleep || f.possiblyAsleep != nil ? nil : f.kss)
         }
         if model.mode.tabs.contains(.calendar) { CalendarSummary() }
         BodyEntry()
@@ -53,6 +53,15 @@ struct NowView: View {
     @ViewBuilder
     private func why(_ snap: MySnapshot, _ f: NowFacts) -> some View {
         let outlook = f.outlook, forecast = f.forecast, kss = f.kss
+        if let maybe = f.possiblyAsleep {
+            Card(maybe.label) {
+                ForEach([maybe.note, maybe.rule].compactMap { $0 }, id: \.self) { text in
+                    Text(text).font(.subheadline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                }
+                Text("The band's own state for this reading is \(snap.state.label).").font(.footnote).foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
         Card("Why \(snap.state.label)") {
             Text(snap.state.meaning).font(.subheadline).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
             ForEach(outlook.evidence, id: \.self) { line in
@@ -72,6 +81,8 @@ struct NowView: View {
         Card("Predicted sleepiness") {
             if snap.state == .asleep {
                 Text("Not scored while asleep.").font(.subheadline).foregroundStyle(Theme.muted)
+            } else if f.possiblyAsleep != nil {
+                Text("Not reliable for this reading.").font(.subheadline).foregroundStyle(Theme.muted)
             } else if let kss {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -90,7 +101,10 @@ struct NowView: View {
                 Text("Not known yet: the model needs one sleep to start from.").font(.subheadline).foregroundStyle(Theme.muted)
             }
         }
-        numbers(snap, now: f.now, forecast: forecast)
+        if let check = model.signalsFile?.onsetCheck {
+            OnsetCheckCard(check: check, invented: model.signalsFile?.invented == true)
+        }
+        numbers(snap, now: f.now, forecast: forecast, unreliable: f.possiblyAsleep != nil)
         activeLineCard()
         if !snap.notes.isEmpty {
             Card("Good to know") {
@@ -117,7 +131,10 @@ struct NowView: View {
     }
 
     /// The top of the screen, in reading order: the state, what is next, what to do.
-    private func hero(_ snap: MySnapshot, now: Date, outlook: Outlook, kss: Double?) -> some View {
+    private func hero(_ snap: MySnapshot, now: Date, outlook: Outlook, kss: Double?, maybeAsleep: PossiblyAsleep? = nil) -> some View {
+        let shownLabel = maybeAsleep?.label ?? snap.state.label
+        let shownColor = maybeAsleep == nil ? snap.state.color : BodyState.asleep.color
+        let shownSymbol = maybeAsleep == nil ? snap.state.symbol : "moon.zzz.fill"
         let age = snap.reading?.ageMinutes(at: snap.isLive ? model.now : now)
         let stale = snap.isLive && (age ?? 0) > Science.staleReadingMinutes
         let plain = snap.state == .unknown
@@ -142,26 +159,40 @@ struct NowView: View {
                 // Largest text sizes: the picture is dropped and the pieces stack so nothing is squeezed.
                 VStack(alignment: .leading, spacing: 4) {
                     reading
-                    Text(snap.state.label).font(.system(.largeTitle, design: .rounded, weight: .bold)).foregroundStyle(Theme.ink)
+                    Text(shownLabel).font(.system(.largeTitle, design: .rounded, weight: .bold)).foregroundStyle(Theme.ink)
                         .lineLimit(2).minimumScaleFactor(0.6)
                     whyButton
                 }
             } else {
                 HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: snap.state.symbol).font(.title2.weight(.semibold))
-                        .foregroundStyle(plain ? Theme.ink : Color.white)
+                    Image(systemName: shownSymbol).font(.title2.weight(.semibold))
+                        .foregroundStyle(plain && maybeAsleep == nil ? Theme.ink : Color.white)
                         .frame(width: 52, height: 52)
-                        .background(snap.state.color, in: Circle())
+                        .background(shownColor, in: Circle())
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 0) {
                         reading
-                        Text(snap.state.label).font(.system(.largeTitle, design: .rounded, weight: .bold)).foregroundStyle(Theme.ink)
+                        Text(shownLabel).font(.system(.largeTitle, design: .rounded, weight: .bold)).foregroundStyle(Theme.ink)
                             .lineLimit(1).minimumScaleFactor(0.5)
                     }
                     Spacer(minLength: 0)
                     whyButton
                 }
             }
+            if let maybeAsleep {
+                // The engine's own note. No sentence or number about sleepiness is claimed for this reading.
+                if let note = maybeAsleep.note {
+                    Text(note).font(.body.weight(.medium)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
+                }
+                HStack(alignment: .center, spacing: 10) {
+                    Text("Predicted sleepiness").font(.caption).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.7)
+                    Capsule().fill(Theme.track).frame(height: 8)
+                    Text("not reliable for this reading").font(.caption.weight(.medium)).foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Predicted sleepiness is not reliable for this reading.")
+            } else {
             Text(outlook.headline).font(.body.weight(.medium)).foregroundStyle(Theme.ink).fixedSize(horizontal: false, vertical: true)
             if snap.state != .asleep {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -185,12 +216,13 @@ struct NowView: View {
                     .accessibilityLabel("Predicted sleepiness \(Fmt.kss(kss)) of 9. 7 or more is severe.")
                 }
             }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(snap.state.color.opacity(plain ? 0.35 : 0.16), in: shape)
+        .background(shownColor.opacity(plain ? 0.35 : 0.16), in: shape)
         .background(Theme.surface, in: shape)
-        .overlay(shape.stroke(snap.state.color.opacity(0.55), lineWidth: 1.5))
+        .overlay(shape.stroke(shownColor.opacity(0.55), lineWidth: 1.5))
     }
 
     private func basisText(_ b: StateBasis, own: Bool) -> String {
@@ -213,7 +245,7 @@ struct NowView: View {
         }
     }
 
-    private func numbers(_ snap: MySnapshot, now: Date, forecast: Forecast) -> some View {
+    private func numbers(_ snap: MySnapshot, now: Date, forecast: Forecast, unreliable: Bool = false) -> some View {
         let r = snap.reading
         let lastSleep: SleepEpisode? = { if case .recorded(let s) = forecast.basis { return s } else { return nil } }()
         let awake: Double? = lastSleep.map { max(0, now.timeIntervalSince($0.end) / 3600) } ?? r?.hoursAwake
@@ -226,7 +258,9 @@ struct NowView: View {
                          note: (hrvAge ?? 0) > 15 ? "measured \(Fmt.age(minutes: hrvAge).replacingOccurrences(of: " old", with: " ago"))" : nil)
                 StatTile(label: "Steps, last hour", value: r?.steps.map { String(format: "%.0f", $0) } ?? "Not known")
                 StatTile(label: "Hours awake", value: awake.map { String(format: "%.1f", $0) } ?? "Not known", unit: awake == nil ? "" : "h",
-                         note: effective.flatMap { e in lastSleep == nil ? nil : "\(String(format: "%.1f", e)) h counting sleep shortfall; 15.84 h is the line" })
+                         note: unreliable ? "not reliable for this reading"
+                             : effective.flatMap { e in lastSleep == nil ? nil : "\(String(format: "%.1f", e)) h counting sleep shortfall; 15.84 h is the line" },
+                         dim: unreliable)
                 StatTile(label: "Last sleep", value: lastSleep.map { Fmt.hours(($0.hours * 4).rounded() / 4) } ?? "Not known",
                          note: lastSleep.map { "\(Fmt.time($0.start)) to \(Fmt.time($0.end))" })
                 StatTile(label: "Sleep need", value: String(format: "%.2f", model.sleepNeed), unit: "h",
@@ -257,6 +291,8 @@ struct NowFacts {
     var second: Bool
     var outlook: Outlook
     var kss: Double?
+    /// Set when this live reading meets the engine's "Possibly asleep" rule.
+    var possiblyAsleep: PossiblyAsleep?
 
     @MainActor
     init(model: AppModel, snap: MySnapshot) {
@@ -268,6 +304,13 @@ struct NowFacts {
         outlook = OutlookBuilder.describe(who: who, second: second, state: snap.state, now: now, curve: forecast.curve, rows: snap.rows)
         // For a stored snapshot the engine's own value for the newest hour is shown; live, the model at this minute.
         kss = snap.isLive ? forecast.curve.kss(at: now) : (snap.rows.last?.kss ?? forecast.curve.kss(at: now.addingTimeInterval(-1800)))
+        if let rule = model.signalsFile?.possiblyAsleep {
+            // Launch argument `-possiblyAsleepDemo YES`, sample data only: show the state for a screenshot.
+            let demo = model.source == .sample && UserDefaults.standard.bool(forKey: "possiblyAsleepDemo")
+            if demo || rule.applies(reading: snap.reading, state: snap.state, isLive: snap.isLive, alias: model.followedAlias) {
+                possiblyAsleep = rule
+            }
+        }
     }
 }
 
