@@ -67,7 +67,7 @@
 .btn-primary {
   background: var(--ink);
   border-color: var(--ink);
-  color: #fff;
+  color: var(--bg);
   min-width: 0;
 }
 
@@ -122,8 +122,9 @@
   flex-direction: column;
   gap: 26px;
   padding: 22px 14px 16px;
-  background: #121829;
-  color: #c5cbdc;
+  background: #0b0b0c;
+  color: #c7c7cc;
+  border-right: 1px solid #1c1c1e;
 }
 
 .sidebar .brand {
@@ -307,7 +308,7 @@
 }
 
 .view-toggle {
-  background: #e6e5de;
+  background: color-mix(in srgb, #e6e5de 14%, var(--surface));
   border-radius: 12px;
 }
 
@@ -430,7 +431,7 @@
   position: relative;
   height: 14px;
   margin: 26px 0 10px;
-  background: #e3e2db;
+  background: color-mix(in srgb, #e3e2db 14%, var(--surface));
   border-radius: 7px;
 }
 
@@ -790,12 +791,12 @@ a.team-card:hover {
 }
 
 .status-pill.is-ok {
-  background: #e4f2ea;
+  background: color-mix(in srgb, #e4f2ea 14%, var(--surface));
   color: #2f6f4c;
 }
 
 .status-pill.is-warn {
-  background: #fbf0d9;
+  background: color-mix(in srgb, #fbf0d9 14%, var(--surface));
   color: #8a5a00;
 }
 
@@ -1047,8 +1048,8 @@ a.team-card:hover {
 }
 
 .feature-alt .btn {
-  background: #fff;
-  border-color: #fff;
+  background: var(--surface);
+  border-color: var(--surface);
   color: var(--ink);
 }
 
@@ -1332,7 +1333,7 @@ a.team-card:hover {
   padding: 9px 14px;
   border-radius: 10px;
   border: 1px solid #d9d4f5;
-  background: #f3f1fd;
+  background: color-mix(in srgb, #f3f1fd 14%, var(--surface));
   color: #2b2553;
   font-size: 0.92rem;
   max-width: 900px;
@@ -1458,7 +1459,7 @@ div.live-line p {
 }
 
 .flow-pill {
-  fill: #fff;
+  fill: var(--surface);
   stroke: var(--line);
 }
 
@@ -1582,7 +1583,7 @@ div.live-line p {
 
 .circ-dot {
   fill: var(--ink);
-  stroke: #fff;
+  stroke: var(--surface);
   stroke-width: 1.5;
 }
 
@@ -1591,7 +1592,7 @@ div.live-line p {
 }
 
 .circ-low {
-  fill: #fff;
+  fill: var(--surface);
   stroke: var(--accent);
   stroke-width: 3;
 }
@@ -1712,8 +1713,8 @@ div.live-line p {
 }
 
 .chip-risk {
-  border-color: #e3b5b3;
-  background: #fbefee;
+  border-color: color-mix(in srgb, #e3b5b3 30%, var(--line));
+  background: color-mix(in srgb, #fbefee 14%, var(--surface));
   color: #8a2f2c;
 }
 
@@ -1901,7 +1902,7 @@ div.live-line p {
 }
 
 .mode-seg button.is-active {
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
 }
 
@@ -2008,8 +2009,8 @@ div.live-line p {
   max-width: 1120px;
   margin-bottom: 18px;
   padding: 12px 18px;
-  background: #fff7e6;
-  border: 1px solid #f0dcae;
+  background: color-mix(in srgb, #fff7e6 14%, var(--surface));
+  border: 1px solid color-mix(in srgb, #f0dcae 30%, var(--line));
   border-radius: var(--radius);
   font-size: 0.92rem;
 }
@@ -2140,8 +2141,8 @@ h3 {
   margin-top: 12px;
   padding: 10px 14px;
   border-radius: 12px;
-  background: #fdf0ee;
-  border: 1px solid #f1cdc8;
+  background: color-mix(in srgb, #fdf0ee 14%, var(--surface));
+  border: 1px solid color-mix(in srgb, #f1cdc8 30%, var(--line));
   color: #6f201b;
   font-size: 0.9rem;
 }
@@ -2167,7 +2168,7 @@ h3 {
 
 .signal-card.is-flag {
   border-left-color: #c8811b;
-  background: #fffaf0;
+  background: color-mix(in srgb, #fffaf0 14%, var(--surface));
 }
 
 .signal-card.is-clear {
@@ -2203,17 +2204,17 @@ h3 {
   font-size: 0.74rem;
   font-weight: 700;
   white-space: nowrap;
-  background: #eceef2;
+  background: color-mix(in srgb, #eceef2 14%, var(--surface));
   color: #4a5262;
 }
 
 .signal-pill.is-flag {
-  background: #fbe6bd;
+  background: color-mix(in srgb, #fbe6bd 14%, var(--surface));
   color: #6b4300;
 }
 
 .signal-pill.is-clear {
-  background: #e2f2e9;
+  background: color-mix(in srgb, #e2f2e9 14%, var(--surface));
   color: #1f5f3c;
 }
 
@@ -2239,7 +2240,7 @@ h3 {
   padding: 10px 12px;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.7);
-  border: 1px solid #f0dcae;
+  border: 1px solid color-mix(in srgb, #f0dcae 30%, var(--line));
   font-size: 0.9rem;
 }
 
@@ -2315,12 +2316,12 @@ h3 {
   padding: 8px 16px;
   font-size: 0.9rem;
   border: 1px solid #c8811b;
-  background: #fff;
+  background: var(--surface);
   color: #6b4300;
 }
 
 .signal-dismiss:hover {
-  background: #fbe6bd;
+  background: color-mix(in srgb, #fbe6bd 14%, var(--surface));
 }
 
 .signal-dismissed {
@@ -2437,7 +2438,7 @@ h3 {
   display: block;
   height: 6px;
   border-radius: 3px;
-  background: #e7e6f3;
+  background: color-mix(in srgb, #e7e6f3 14%, var(--surface));
   overflow: hidden;
 }
 
@@ -2513,7 +2514,7 @@ h3 {
   height: 6px;
   margin-top: 6px;
   border-radius: 3px;
-  background: #ecebe5;
+  background: color-mix(in srgb, #ecebe5 14%, var(--surface));
 }
 
 .range-fill {
@@ -2571,7 +2572,7 @@ h3 {
 }
 
 .hero-verdict.is-warn {
-  border-left-color: #e0a12b;
+  border-left-color: color-mix(in srgb, #e0a12b 30%, var(--line));
 }
 
 .hero-verdict.is-alert {
@@ -2587,7 +2588,7 @@ h3 {
   margin-left: 12px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #eceef2;
+  background: color-mix(in srgb, #eceef2 14%, var(--surface));
   color: #4a5262;
   font-size: 0.78rem;
   font-weight: 700;
@@ -2721,8 +2722,8 @@ h3 {
 /* ---------- Team overview: forward-looking tiles, board outlook, map key ---------- */
 
 .kpi.is-warn {
-  border-color: #f2b84b;
-  background: #fffaf0;
+  border-color: color-mix(in srgb, #f2b84b 30%, var(--line));
+  background: color-mix(in srgb, #fffaf0 14%, var(--surface));
 }
 
 .board-outlook {
@@ -2929,7 +2930,7 @@ h3 {
 }
 
 .badge-sample {
-  background: #eef0f4;
+  background: color-mix(in srgb, #eef0f4 14%, var(--surface));
   color: var(--muted);
 }
 
@@ -2999,7 +3000,7 @@ h3 {
 
 .sum-card.is-open {
   background: var(--ink);
-  color: #fff;
+  color: var(--bg);
 }
 
 .sum-title {
@@ -3019,8 +3020,8 @@ h3 {
 }
 
 .sum-card.is-warn {
-  border-color: #e2b25a;
-  background: #fff8ea;
+  border-color: color-mix(in srgb, #e2b25a 30%, var(--line));
+  background: color-mix(in srgb, #fff8ea 14%, var(--surface));
 }
 
 .sum-card.is-warn .sum-text {
@@ -3361,7 +3362,7 @@ h3 {
 
 /* "Likely tired": a fresh reading whose predicted sleepiness is already severe. */
 .swatch-warn {
-  background: #e2b25a;
+  background: color-mix(in srgb, #e2b25a 14%, var(--surface));
 }
 
 /* Around the clock: the 24-hour ring (after Tarun's Circadian Fingerprint) and the compare view. */
@@ -3412,12 +3413,12 @@ h3 {
 }
 .clock-ring .ring-dot {
   fill: #b4b9c3;
-  stroke: #fff;
+  stroke: var(--surface);
   stroke-width: 1.5;
 }
 .clock-ring .ring-dot.is-self {
   fill: var(--ink);
-  stroke: #fff;
+  stroke: var(--surface);
   stroke-width: 2;
 }
 .clock-ring .ring-now line {
@@ -3427,7 +3428,7 @@ h3 {
 }
 .clock-ring .ring-now circle {
   fill: var(--accent);
-  stroke: #fff;
+  stroke: var(--surface);
   stroke-width: 2;
 }
 .clock-ring .ring-big {
@@ -3531,3 +3532,109 @@ h3 {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* ---------- Dark, Apple Fitness style overrides ---------- */
+.sum-card.is-open {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.sum-card.is-open .sum-text {
+  color: var(--muted);
+}
+.sum-card {
+  border-radius: 18px;
+}
+
+/* State map: Mapper-style canvas you can pan and zoom */
+.map-wrap.is-mapper {
+  background: radial-gradient(ellipse at center, #141418 0%, #0a0a0c 75%);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  position: relative;
+  touch-action: none;
+}
+.map-wrap.is-mapper .map-svg {
+  cursor: grab;
+  display: block;
+}
+.map-wrap.is-mapper.is-panning .map-svg {
+  cursor: grabbing;
+}
+.map-wrap.is-mapper .map-edge {
+  stroke: #5a5a66;
+  stroke-opacity: 0.55;
+  stroke-width: 1.4;
+}
+.map-wrap.is-mapper .map-node {
+  stroke: #0a0a0c;
+  stroke-width: 1.5;
+  transition: opacity 0.25s ease, filter 0.25s ease;
+  cursor: pointer;
+}
+.map-wrap.is-mapper.has-pick .map-node:not(.is-picked) {
+  opacity: 0.28;
+}
+.map-wrap.is-mapper.has-pick .map-edge {
+  stroke-opacity: 0.18;
+}
+.map-wrap.is-mapper .map-node.is-picked {
+  filter: brightness(1.25);
+}
+.map-pick-halo {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  pointer-events: none;
+  animation: map-pick-pulse 1.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes map-pick-pulse {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50% { opacity: 0.25; transform: scale(1.18); }
+}
+.map-tools {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: flex;
+  gap: 6px;
+  z-index: 2;
+}
+.map-tools button {
+  background: rgba(44, 44, 46, 0.9);
+  border: 1px solid #3a3a3c;
+  color: var(--ink);
+  border-radius: 10px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.map-tools button:hover {
+  background: #3a3a3c;
+}
+.map-hint {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+.map-tip {
+  background: rgba(28, 28, 30, 0.96);
+  color: var(--ink);
+  border: 1px solid #3a3a3c;
+  backdrop-filter: blur(8px);
+}
+.map-tip dt { color: var(--muted); }
+.circ-area { fill: url(#none); fill: rgba(157, 140, 255, 0.10); stroke: none; }
+.circ-svg .circ-curve { stroke-width: 3.2; }
+.circ-svg .circ-grid { stroke: #2c2c2e; }
+.circ-dot { opacity: 0.85; }
+.circ-dot.is-clipped { stroke: #ff9f0a; stroke-width: 2; }

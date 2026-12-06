@@ -24,12 +24,13 @@ export default function CircadianCard({ me, name, fit, rows, dayName, nowHour }:
   const Your = me ? "Your" : `${name}'s`;
   const dots = rows.flatMap((r, h) => (r?.hr != null ? [{ h, hr: r.hr, asleep: r.state === "asleep" }] : []));
   const curve = Array.from({ length: 97 }, (_, i) => ({ t: i / 4, v: curveAt(fit, i / 4) }));
-  const values = [...curve.map((p) => p.v), ...dots.map((d) => d.hr)];
-  const lo = Math.floor((Math.min(...values) - 4) / 5) * 5;
-  const hi = Math.ceil((Math.max(...values) + 4) / 5) * 5;
+  // Scale to the curve, not to workout spikes, so the daily wave is easy to see.
+  const cv = curve.map((p) => p.v);
+  const lo = Math.floor((Math.min(...cv, ...dots.map((d) => d.hr)) - 6) / 5) * 5;
+  const hi = Math.ceil((Math.max(...cv) + 22) / 5) * 5;
   const x = (t: number) => M.l + (t / 24) * (W - M.l - M.r);
   const y = (v: number) => M.t + (1 - (v - lo) / (hi - lo)) * (H - M.t - M.b);
-  const step = hi - lo > 50 ? 20 : 10;
+  const step = hi - lo > 60 ? 20 : 10;
   const ticks = Array.from({ length: Math.floor((hi - lo) / step) + 1 }, (_, i) => lo + i * step);
   const phi = ((fit.phi % 24) + 24) % 24;
   const into = nowHour != null ? hoursIntoBodyDay(fit, nowHour + 0.5) : null;
@@ -44,10 +45,7 @@ export default function CircadianCard({ me, name, fit, rows, dayName, nowHour }:
             {Your} heart rate bottoms out around {clockTime(phi)}.
             {into != null ? ` ${me ? "You are" : `${name} is`} about ${Math.round(into)} h into ${me ? "your" : "their"} body's day.` : ""}
           </p>
-          <p className="sub">
-            The line is the daily rhythm fitted to {me ? "your" : "this person's"} heart rate, with the effect of steps taken out. The dots are the measured heart rate for each hour of {dayName}.
-            Dots above the line are hours when the heart was working harder than the clock alone explains.
-          </p>
+          <p className="sub">The line is {me ? "your" : "their"} daily heart-rate wave. Dots are each hour of {dayName}.</p>
         </div>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="circ-svg" role="img" aria-label={`Fitted daily heart rate curve with its low at ${clockTime(phi)}, and measured heart rate for ${dayName}`}>
@@ -75,9 +73,10 @@ export default function CircadianCard({ me, name, fit, rows, dayName, nowHour }:
             </text>
           </g>
         )}
+        <path d={`${curve.map((p, i) => `${i ? "L" : "M"}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ")} L${x(24)},${H - M.b} L${x(0)},${H - M.b} Z`} className="circ-area" />
         <path d={curve.map((p, i) => `${i ? "L" : "M"}${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ")} className="circ-curve" />
         {dots.map((d) => (
-          <circle key={d.h} cx={x(d.h + 0.5)} cy={y(d.hr)} r={4.2} className={`circ-dot${d.asleep ? " is-asleep" : ""}`}>
+          <circle key={d.h} cx={x(d.h + 0.5)} cy={y(Math.min(d.hr, hi))} r={3.6} className={`circ-dot${d.asleep ? " is-asleep" : ""}${d.hr > hi ? " is-clipped" : ""}`}>
             <title>{`${d.h % 12 === 0 ? 12 : d.h % 12} ${d.h < 12 ? "AM" : "PM"}: ${Math.round(d.hr)} bpm${d.asleep ? ", asleep" : ""}`}</title>
           </circle>
         ))}
@@ -90,13 +89,13 @@ export default function CircadianCard({ me, name, fit, rows, dayName, nowHour }:
       </svg>
       <ul className="legend circ-legend">
         <li>
-          <span className="circ-key circ-key-line" /> Fitted daily rhythm
+          <span className="circ-key circ-key-line" /> Daily wave
         </li>
         <li>
-          <span className="circ-key circ-key-dot" /> Measured, awake
+          <span className="circ-key circ-key-dot" /> Awake
         </li>
         <li>
-          <span className="circ-key circ-key-dot is-asleep" /> Measured, asleep
+          <span className="circ-key circ-key-dot is-asleep" /> Asleep
         </li>
       </ul>
       <p className="footnote">

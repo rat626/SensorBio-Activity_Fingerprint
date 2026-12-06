@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { layoutMap, MAP_H as H, MAP_W as W } from "@/lib/layout";
 import { twilight } from "@/lib/circadian";
 import type { MapData, MapNode, Placement } from "@/lib/types";
@@ -31,6 +31,64 @@ interface Props {
 
 export default function StateMap({ map, placements, order, onSelect, focus, trail, animate = true, visits, noShelf = false, colorBy = "state" }: Props) {
   const [hover, setHover] = useState<string | null>(null);
+  // Mapper-style view: drag the background to pan, scroll or +/- to zoom, click a circle to pick it.
+  const [view, setView] = useState({ k: 1, x: 0, y: 0 });
+  const [pick, setPick] = useState<string | null>(null);
+  const [panning, setPanning] = useState(false);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const drag = useRef<{ px: number; py: number; vx: number; vy: number; moved: boolean } | null>(null);
+  const toSvg = (clientX: number, clientY: number) => {
+    const el = svgRef.current;
+    if (!el) return { x: 0, y: 0, s: 1 };
+    const r = el.getBoundingClientRect();
+    const s = W / r.width;
+    return { x: (clientX - r.left) * s, y: (clientY - r.top) * s, s };
+  };
+  const zoomAt = (factor: number, cx = W / 2, cy = H / 2) =>
+    setView((v) => {
+      const k = Math.min(4, Math.max(0.6, v.k * factor));
+      const f = k / v.k;
+      return { k, x: cx - (cx - v.x) * f, y: cy - (cy - v.y) * f };
+    });
+  useEffect(() => {
+    const el = svgRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const pt = toSvg(e.clientX, e.clientY);
+      zoomAt(e.deltaY < 0 ? 1.12 : 1 / 1.12, pt.x, pt.y);
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const onDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (e.button !== 0) return;
+    drag.current = { px: e.clientX, py: e.clientY, vx: view.x, vy: view.y, moved: false };
+  };
+  const onMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    const d = drag.current;
+    if (!d) return;
+    const { s } = toSvg(0, 0);
+    const dx = (e.clientX - d.px) * s;
+    const dy = (e.clientY - d.py) * s;
+    if (!d.moved && Math.hypot(dx, dy) < 4) return;
+    if (!d.moved) {
+      d.moved = true;
+      setPanning(true);
+      (e.currentTarget as SVGSVGElement).setPointerCapture(e.pointerId);
+    }
+    setView((v) => ({ ...v, x: d.vx + dx, y: d.vy + dy }));
+  };
+  const onUp = (e: React.PointerEvent<SVGSVGElement>) => {
+    const d = drag.current;
+    drag.current = null;
+    setPanning(false);
+    if (d && !d.moved && (e.target as Element).tagName === "svg") {
+      setPick(null);
+      setHover(null);
+    }
+  };
   // The drawing is scaled down on a phone, so the dots are drawn larger there to stay readable.
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
@@ -162,12 +220,29 @@ export default function StateMap({ map, placements, order, onSelect, focus, trai
     .map((n) => nodeXY(n).join(","))
     .join(" ");
 
-  const hovered = hover ? nodesById.get(hover) : null;
+  const shown = hover ?? pick;
+  const hovered = shown ? nodesById.get(shown) : null;
   const hoveredPeople = hovered ? placements.filter((p) => p.node === hovered.id).map((p) => p.alias) : [];
 
   return (
-    <div className="map-wrap">
-      <svg viewBox={`0 0 ${W} ${totalH}`} className="map-svg" role="img" aria-label="State map with one dot per participant">
+    <div className={`map-wrap is-mapper${pick ? " has-pick" : ""}${panning ? " is-panning" : ""}`}>
+      <div className="map-tools">
+        <button type="button" aria-label="Zoom in" onClick={() => zoomAt(1.25)}>+</button>
+        <button type="button" aria-label="Zoom out" onClick={() => zoomAt(1 / 1.25)}>−</button>
+        <button type="button" onClick={() => { setView({ k: 1, x: 0, y: 0 }); setPick(null); }}>Recenter</button>
+      </div>
+      <svg
+        ref={svgRef}
+        viewBox={`0 0 ${W} ${totalH}`}
+        className="map-svg"
+        role="img"
+        aria-label="State map with one dot per participant"
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerLeave={() => { drag.current = null; setPanning(false); }}
+      >
+        <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
         <g>
           {map.edges.map(([a, b]) => {
             const na = nodesById.get(a);
@@ -192,14 +267,17 @@ export default function StateMap({ map, placements, order, onSelect, focus, trai
                 fill={colorBy === "clock" && n.body_clock != null ? twilight(n.body_clock) : s.color}
                 stroke={colorBy === "clock" ? "#8f95a3" : undefined}
                 strokeWidth={colorBy === "clock" ? 1 : undefined}
-                className={`map-node${hover === n.id ? " is-hover" : ""}${visits && !visits[n.id] ? " is-faded" : ""}`}
+                className={`map-node${hover === n.id ? " is-hover" : ""}${pick === n.id ? " is-picked" : ""}${visits && !visits[n.id] ? " is-faded" : ""}`}
                 onMouseEnter={() => setHover(n.id)}
                 onMouseLeave={() => setHover((h) => (h === n.id ? null : h))}
-                onClick={() => setHover((h) => (h === n.id ? null : n.id))}
+                onClick={() => { setPick((p) => (p === n.id ? null : n.id)); setHover(null); }}
               />
             );
           })}
         </g>
+        {pick && nodesById.get(pick) && (
+          <circle cx={nodeXY(nodesById.get(pick)!)[0]} cy={nodeXY(nodesById.get(pick)!)[1]} r={nodeR(nodesById.get(pick)!) + 6} className="map-pick-halo" />
+        )}
         <g>
           {/* On a dense map the states interleave, so names beside the ring mislead. The legend and hover carry them. */}
           {clockLabels.map((l) => (
@@ -251,13 +329,15 @@ export default function StateMap({ map, placements, order, onSelect, focus, trai
             </g>
           ))}
         </g>
+        </g>
       </svg>
+      <div className="map-hint">Drag to pan · scroll to zoom · click a circle</div>
       {hovered && (
         <div
           className="map-tip"
           style={{
-            left: `${(nodeXY(hovered)[0] / W) * 100}%`,
-            top: `${((nodeXY(hovered)[1] + nodeR(hovered)) / totalH) * 100}%`,
+            left: `${((nodeXY(hovered)[0] * view.k + view.x) / W) * 100}%`,
+            top: `${(((nodeXY(hovered)[1] + nodeR(hovered)) * view.k + view.y) / totalH) * 100}%`,
           }}
         >
           <div className="tip-title">
