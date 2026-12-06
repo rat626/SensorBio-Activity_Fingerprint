@@ -141,6 +141,32 @@ export async function resolveParticipant(key: string, participant: string): Prom
   return id;
 }
 
+let uploadersCache: { at: number; key: string; ids: string[] } | null = null;
+
+/**
+ * Members whose band uploaded within the last `withinMin` minutes, newest first, at most `max`.
+ * Used by LIVE_TEAM=auto to show more than one live row. Kept for 5 minutes per server instance.
+ */
+export async function recentUploaders(key: string, withinMin = 60, max = 8, now = Date.now()): Promise<string[]> {
+  const cacheKey = `${withinMin}:${max}`;
+  if (uploadersCache && uploadersCache.key === cacheKey && now - uploadersCache.at < 5 * 60_000) return uploadersCache.ids;
+  const users = await listUsers(key);
+  const found: { id: string; last: number }[] = [];
+  const queue = [...users];
+  await Promise.all(
+    Array.from({ length: 8 }, async () => {
+      for (let u; (u = queue.shift()); ) {
+        const r = await get<{ devices?: Device[] }>(key, "/v1/device-info", { user_id: u.id }).catch(() => null);
+        const last = ms(Math.max(0, ...(r?.json?.devices ?? []).map((d) => d.last_data_uploaded_at_ts ?? 0)));
+        if (last > 0 && now - last <= withinMin * 60_000) found.push({ id: u.id, last });
+      }
+    }),
+  );
+  const ids = found.sort((a, b) => b.last - a.last).slice(0, max).map((f) => f.id);
+  uploadersCache = { at: now, key: cacheKey, ids };
+  return ids;
+}
+
 async function recentBiometrics(key: string, user_id: string, sinceMs: number): Promise<Biometric[]> {
   const all: Biometric[] = [];
   let cursor = sinceMs;
