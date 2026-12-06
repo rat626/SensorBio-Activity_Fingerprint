@@ -95,11 +95,12 @@ RULES = [
     },
     {
         "id": "rest_hr_high",
-        "title": "Heart rate above 100 while at rest",
+        "title": "Heart rate above 100 with very little movement",
         "basis": "population",
         "rule": (
             f"Heart rate above {C.REST_HR_HIGH_BPM:g} bpm for a whole night's average, or for "
-            f"{C.REST_HR_CONSECUTIVE_HOURS} waking hours in a row with fewer than {C.STILL_STEPS_PER_HOUR} steps each and no workout."
+            f"{C.REST_HR_CONSECUTIVE_HOURS} waking hours in a row with fewer than {C.STILL_STEPS_PER_HOUR} steps each. Hours the engine "
+            "labels Active or a workout, and the hour after one, are left out."
         ),
         "needs": "One night, or two waking hours in a row, with heart rate recorded.",
         "source": "American Heart Association, Tachycardia: Fast Heart Rate (reviewed Sep 24, 2024); Mayo Clinic, Heart rate: What's normal?",
@@ -110,16 +111,19 @@ RULES = [
             "advises talking with a professional if it is regularly above 100."
         ),
         "may_mean": (
-            "Your heart was beating faster than the normal resting range while you were not moving much. "
-            "Caffeine, stress, dehydration, a recent workout, illness or a loose band can all do this."
+            "The band judges rest by steps, so exercise without steps (weights, cycling, rowing) can look "
+            "like rest. If you were exercising, you can ignore this. Otherwise your heart was beating faster "
+            "than the normal resting range while you were still: caffeine, stress, dehydration, a recent "
+            "workout, illness or a loose band can all do this."
         ),
         "what_to_do": (
-            "Sit quietly for a few minutes and check your pulse by hand. If it is often above 100 at "
-            "rest, speak to a clinician. If it comes with dizziness, fainting or shortness of breath, "
+            "If you were not exercising, sit quietly for a few minutes and check your pulse by hand. If it "
+            "is often above 100 at rest, speak to a clinician. If it comes with dizziness, fainting or shortness of breath, "
             "get care promptly."
         ),
         "our_choices": [
-            f"'At rest' while awake = fewer than {C.STILL_STEPS_PER_HOUR} steps in the hour and no detected workout; the sources give no step count.",
+            f"'At rest' while awake = fewer than {C.STILL_STEPS_PER_HOUR} steps in the hour; the sources give no step count. The band has no other movement signal in the hourly data, so exercise without steps can still be counted as rest.",
+            "Hours the engine labels Active (1,000+ steps or heart rate at 40% of reserve) or a workout, and the hour after one, are left out. Leaving out the hour after is ours.",
             f"{C.REST_HR_CONSECUTIVE_HOURS} hours in a row, so that one odd hour is not called regular.",
             f"The card is raised when this happened within the last {C.REST_HR_RECENT_HOURS} hours of the person's data; older times are listed as history.",
             "Hourly averages: a short burst is missed, and an hour with few beats recorded can read high.",
@@ -312,14 +316,18 @@ def sleep_signal(night_rows):
     return signal
 
 
-def rest_hr_signal(rows, night_rows):
+def rest_hr_signal(rows, night_rows, timeline_rows=()):
     events = []
     for night in night_rows:
         if night["sleep_hr"] is not None and night["sleep_hr"] > C.REST_HR_HIGH_BPM:
             events.append({"kind": "night", "date": night["date"], "t": f"{night['date']}T00:00:00",
                            "hours": None, "value": night["sleep_hr"]})
     awake = rows[~rows["asleep"]]
-    still = awake[(awake["hr"] > C.REST_HR_HIGH_BPM) & (awake["steps"] < C.STILL_STEPS_PER_HOUR) & ~awake["workout"]]
+    # Exercise hours, and the hour after one, never count as rest.
+    moving = {pd.Timestamp(r["t"]).tz_convert(C.TIMEZONE) for r in timeline_rows if r.get("state") == "active"}
+    moving |= set(awake.loc[awake["workout"], "ts"])
+    moving |= {t + pd.Timedelta(hours=1) for t in moving}
+    still = awake[(awake["hr"] > C.REST_HR_HIGH_BPM) & (awake["steps"] < C.STILL_STEPS_PER_HOUR) & ~awake["ts"].isin(moving)]
     run = []
     def close(run):
         if len(run) >= C.REST_HR_CONSECUTIVE_HOURS:
@@ -353,11 +361,11 @@ def rest_hr_signal(rows, night_rows):
         signal["headline"] = (
             f"Your sleeping heart rate averaged {event['value']:g} bpm on the night of {event['date']}."
             if event["kind"] == "night" else
-            f"Heart rate averaged {event['value']:g} bpm for {event['hours']} hours in a row with very little movement ({event['date']})."
+            f"Heart rate averaged {event['value']:g} bpm for {event['hours']} hours in a row with almost no steps ({event['date']})."
         )
     else:
         signal["status"] = "clear"
-        signal["headline"] = "No recent stretch above 100 bpm at rest."
+        signal["headline"] = "No recent stretch above 100 bpm with very little movement."
         if events:
             signal["detail"] = f"It happened {len(events)} time{'s' if len(events) != 1 else ''} earlier in your record."
     return signal
@@ -501,7 +509,7 @@ def build_signals(table, timeline, beats_by_alias=None):
             "signals": [
                 night_hr_signal(night_rows),
                 sleep_signal(night_rows),
-                rest_hr_signal(rows, night_rows),
+                rest_hr_signal(rows, night_rows, timeline.get(alias, [])),
                 rhythm_signal(beats),
             ],
             "patterns": patterns(timeline.get(alias, [])),

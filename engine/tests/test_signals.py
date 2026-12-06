@@ -73,6 +73,16 @@ def test_rest_heart_rate_needs_still_hours_in_a_row():
     assert S.rest_hr_signal(hourly([100, 100], [0, 0]), [])["status"] == "clear"
 
 
+def test_rest_heart_rate_skips_active_hours_and_the_hour_after():
+    rows = hourly([104, 106, 106, 80], [10, 0, 0, 50])
+    active = [{"t": "2026-12-01T12:00:00-06:00", "state": "active"}]
+    # 12:00 is Active and 13:00 follows it, so only 14:00 is left: one hour is not a card.
+    assert S.rest_hr_signal(rows, [], active)["status"] == "clear"
+    assert S.rest_hr_signal(rows, [], [])["status"] == "flag"
+    after_workout = hourly([120, 104, 106], [10, 0, 0], workout=[True, False, False])
+    assert S.rest_hr_signal(after_workout, [], [])["status"] == "clear"
+
+
 def test_rest_heart_rate_card_drops_to_history_after_a_day():
     rows = hourly([104, 106] + [70] * 30, [0, 0] + [50] * 30)
     signal = S.rest_hr_signal(rows, [])
