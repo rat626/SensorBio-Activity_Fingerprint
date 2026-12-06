@@ -118,7 +118,7 @@ export interface NowPerson {
    * (lib/asleepCheck.ts): the label and note to show in place of the waking state.
    * measured_state keeps the state the numbers were placed in.
    */
-  possibly_asleep?: { label: string; note: string };
+  possibly_asleep?: { label: string; note: string; basis?: "own" | "group" };
   measured_state?: StateKey;
   /** Time of this person's newest reading. */
   t?: string;
@@ -158,5 +158,5 @@ export interface Placement {
   node: string | null;
   state: StateKey;
   live?: boolean;
-  possibly_asleep?: { label: string; note: string };
+  possibly_asleep?: { label: string; note: string; basis?: "own" | "group" };
 }

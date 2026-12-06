@@ -65,8 +65,11 @@ The Room screen asks a live route once a minute and moves the dot marked Live.
   and the tired-stretch list, sits on the Asleep shelf of the map, and its hours awake are greyed. The live
   wearer uses the sample group's numbers. All three conditions are the engine's own choices, and the rule is
   never applied to stored hours. A linked band's fresh reading on `/me` gets the same check.
-  `/api/now` applies the same rule on the server and adds `possibly_asleep: {label, note}` to the live entry, so the
+  `/api/now` applies the same rule on the server and adds `possibly_asleep: {label, note, basis}` to the live entry, so the
   answer itself says it; `state` stays the placement by the heart numbers, and the page takes the route's word.
+  The measured state stays visible beside the label ("If awake: Fatigued"), and the flag carries `basis`
+  (`own` or `group`): the group's sleeping range is loose enough to cover a seated, awake person, so the page says
+  when it was used.
 - `NEXT_PUBLIC_LIVE=off` hides the Live dot. `NEXT_PUBLIC_LIVE_POLL_MS` changes how often it asks.
 
 ## One screen per page

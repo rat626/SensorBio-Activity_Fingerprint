@@ -51,7 +51,9 @@ describe("possibly asleep, for a live reading", () => {
     expect(p.measured_state).toBe("fatigued");
     expect(p.node).toBeNull();
     expect(p.pending_state).toBeUndefined();
-    expect(p.possibly_asleep).toEqual({ label: "Possibly asleep", note: "note" });
+    // The live wearer has no range of their own, so the group's is used and the flag says so.
+    expect(p.possibly_asleep).toEqual({ label: "Possibly asleep", note: "note", basis: "group" });
+    expect(markPossiblyAsleep([live({ alias: "A", hr: 50 })], spec)[0].possibly_asleep?.basis).toBe("own");
     // The live route's own flag is taken as it is, even before signals.json has loaded on the page.
     const [fromServer] = markPossiblyAsleep([live({ possibly_asleep: { label: "Possibly asleep", note: "from the route" } })], null);
     expect(fromServer.state).toBe("asleep");

@@ -8,7 +8,7 @@
 //   LIVE_AGE           the wearer's age in years (optional). Moves the heart-rate line for
 //                      Active; without it the engine's assumed age of 25 is used.
 //
-// A reading that meets the engine's "possibly asleep" rule carries possibly_asleep: {label, note};
+// A reading that meets the engine's "possibly asleep" rule carries possibly_asleep: {label, note, basis};
 // the site and the app then show that label in place of "state".
 //
 // The response never contains the wearer's name, email or Sensor Bio id.
@@ -20,7 +20,7 @@ import path from "node:path";
 import { NextResponse } from "next/server";
 import { fetchLiveReading, isoWithOffset, LiveError, resolveParticipant } from "../../../lib/server/sensorbio";
 import { lineForAge, parseAge } from "../../../lib/age";
-import { possiblyAsleep, type PossiblyAsleepSpec } from "../../../lib/asleepCheck";
+import { asleepFlag, possiblyAsleep, type PossiblyAsleepSpec } from "../../../lib/asleepCheck";
 import { placeReading, type MapFile } from "../../../lib/server/place";
 
 export const runtime = "nodejs";
@@ -94,7 +94,7 @@ export async function GET(req: Request) {
     const alias = (process.env.LIVE_ALIAS ?? "Live").trim() || "Live";
     // The band reports a sleep only after it ends, so this reading can count as awake while the wearer sleeps.
     // The rule and its words are the engine's (signals.json). "state" stays the placement by the heart numbers.
-    const maybeAsleep = possiblyAsleep({ alias, t: reading.t, hr: reading.hr, steps: reading.steps }, spec) && spec ? { label: spec.label, note: spec.note } : undefined;
+    const maybeAsleep = possiblyAsleep({ alias, t: reading.t, hr: reading.hr, steps: reading.steps }, spec) && spec ? asleepFlag(alias, spec) : undefined;
     const body = {
       as_of: isoWithOffset(now, reading.tz_offset_mins),
       people: [
