@@ -52,6 +52,7 @@ struct SettingsView: View {
 
                     Section {
                         NavigationLink { AgePage() } label: { LabeledContent("Age", value: "\(model.age)") }
+                        NavigationLink { CalendarChoiceView() } label: { Text("Calendars") }
                         NavigationLink { SleepPage() } label: {
                             LabeledContent("Sleep", value: "\(String(format: "%.2f", model.sleepNeed)) h need")
                         }

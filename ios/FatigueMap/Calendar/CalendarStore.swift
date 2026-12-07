@@ -11,8 +11,48 @@ final class CalendarStore: ObservableObject {
     private let store = EKEventStore()
     @Published private(set) var access: Access = .notAsked
     @Published private(set) var events: [CalEvent] = []
+    /// The phone's event calendars, for the "Calendars" choice in Settings.
+    @Published private(set) var calendars: [CalendarChoice] = []
+    /// Identifiers of the calendars to read; nil = every calendar (the default).
+    @Published private(set) var selectedIDs: Set<String>?
 
-    init() { access = Self.currentAccess() }
+    struct CalendarChoice: Identifiable, Equatable {
+        let id: String
+        let title: String
+        let source: String
+    }
+
+    static let selectionKey = "fm_calendar_ids"
+
+    init() {
+        access = Self.currentAccess()
+        if let saved = UserDefaults.standard.array(forKey: Self.selectionKey) as? [String] { selectedIDs = Set(saved) }
+    }
+
+    /// Lists the phone's event calendars.
+    func refreshCalendars() {
+        guard access == .granted else { calendars = []; return }
+        calendars = store.calendars(for: .event)
+            .map { CalendarChoice(id: $0.calendarIdentifier, title: $0.title, source: $0.source?.title ?? "") }
+            .sorted { ($0.source, $0.title) < ($1.source, $1.title) }
+    }
+
+    func isOn(_ id: String) -> Bool { selectedIDs?.contains(id) ?? true }
+
+    /// Turns one calendar on or off and reloads the events.
+    func set(_ id: String, on: Bool, reloadFrom day: Date) {
+        selectedIDs = Self.toggled(selectedIDs, id: id, on: on, all: calendars.map(\.id))
+        if let ids = selectedIDs { UserDefaults.standard.set(Array(ids), forKey: Self.selectionKey) }
+        else { UserDefaults.standard.removeObject(forKey: Self.selectionKey) }
+        load(from: day)
+    }
+
+    /// The new selection after one switch. Back to nil (all, including calendars added later) once every calendar is on.
+    nonisolated static func toggled(_ current: Set<String>?, id: String, on: Bool, all: [String]) -> Set<String>? {
+        var ids = current ?? Set(all)
+        if on { ids.insert(id) } else { ids.remove(id) }
+        return Set(all).isSubset(of: ids) ? nil : ids
+    }
 
     static func currentAccess() -> Access {
         switch EKEventStore.authorizationStatus(for: .event) {
@@ -32,7 +72,13 @@ final class CalendarStore: ObservableObject {
         guard access == .granted else { events = []; return }
         let start = Calendar.current.startOfDay(for: day)
         let end = start.addingTimeInterval(48 * 3600)
-        let found = store.events(matching: store.predicateForEvents(withStart: start, end: end, calendars: nil))
+        var chosen: [EKCalendar]? = nil
+        if let ids = selectedIDs {
+            chosen = store.calendars(for: .event).filter { ids.contains($0.calendarIdentifier) }
+            // EventKit reads every calendar when given an empty list, so no calendar chosen means no events.
+            if chosen?.isEmpty ?? true { events = []; return }
+        }
+        let found = store.events(matching: store.predicateForEvents(withStart: start, end: end, calendars: chosen))
         events = found.filter { !$0.isAllDay && $0.status != .canceled }.map {
             CalEvent(id: ($0.eventIdentifier ?? UUID().uuidString) + "@\($0.startDate.timeIntervalSince1970)",
                      title: ($0.title ?? "").isEmpty ? "Event" : $0.title, start: $0.startDate, end: $0.endDate, calendarName: $0.calendar?.title)

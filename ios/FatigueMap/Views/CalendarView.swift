@@ -7,6 +7,7 @@ struct CalendarView: View {
     @EnvironmentObject private var calendar: CalendarStore
     /// Launch argument `-openCalendarAbout YES` opens the sheet (for screenshots).
     @State private var showAbout = UserDefaults.standard.bool(forKey: "openCalendarAbout")
+    @State private var showChoice = false
 
     var body: some View {
         Page(title: "Calendar") {
@@ -24,12 +25,21 @@ struct CalendarView: View {
                                 message: "Turn it on in the Settings app under Privacy & Security > Calendars > Vigil (Full Access). The app only reads events.")
                 case .granted:
                     banner(color: BodyState.rested.color, text: "Reading your Apple Calendar. Nothing is changed.")
+                    Button { showChoice = true } label: { Label("Choose calendars", systemImage: "checklist") }
+                        .buttonStyle(.bordered)
                     lists(events: calendar.events)
                 }
             }
         }
         .task(id: model.now.hourStart) { await prepare() }
         .onChange(of: calendar.access) { _, _ in calendar.load(from: model.now) }
+        .sheet(isPresented: $showChoice) {
+            NavigationStack {
+                CalendarChoiceView()
+                    .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { showChoice = false } } }
+            }
+            .environmentObject(model).environmentObject(calendar)
+        }
     }
 
     private func prepare() async {
@@ -185,5 +195,37 @@ private struct EventRow: View {
             .padding(.horizontal, 8).padding(.vertical, 4)
             .foregroundStyle(filled ? Color.white : color)
             .background(filled ? color : color.opacity(0.15), in: Capsule())
+    }
+}
+
+
+/// Which of the phone's calendars Vigil reads. All are on until one is switched off.
+struct CalendarChoiceView: View {
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var calendar: CalendarStore
+
+    var body: some View {
+        List {
+            if calendar.access != .granted {
+                Text("Allow calendar access on the Calendar tab first.").foregroundStyle(.secondary)
+            } else if calendar.calendars.isEmpty {
+                Text("No calendars found on this iPhone.").foregroundStyle(.secondary)
+            } else {
+                Section {
+                    ForEach(calendar.calendars) { c in
+                        Toggle(isOn: Binding(get: { calendar.isOn(c.id) }, set: { calendar.set(c.id, on: $0, reloadFrom: model.now) })) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(c.title)
+                                if !c.source.isEmpty { Text(c.source).font(.caption).foregroundStyle(.secondary) }
+                            }
+                        }
+                    }
+                } footer: {
+                    Text("Only events from the calendars switched on are checked. Vigil only reads them.")
+                }
+            }
+        }
+        .navigationTitle("Calendars")
+        .onAppear { calendar.refreshCalendars() }
     }
 }

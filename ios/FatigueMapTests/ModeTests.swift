@@ -909,4 +909,12 @@ final class SignalsTests: XCTestCase {
         XCTAssertEqual(AnswerReader.sentences("Do it at 5:30 PM. The 11 PM slot is flagged."), ["Do it at 5:30 PM.", "The 11 PM slot is flagged."])
         XCTAssertEqual(AnswerReader.sentences("Rest now"), ["Rest now"])
     }
+
+    func testCalendarChoiceStartsWithAllAndGoesBackToAllWhenEveryOneIsOn() {
+        let all = ["a", "b", "c"]
+        let offB = CalendarStore.toggled(nil, id: "b", on: false, all: all)
+        XCTAssertEqual(offB, ["a", "c"])
+        XCTAssertEqual(CalendarStore.toggled(offB, id: "a", on: false, all: all), ["c"])
+        XCTAssertNil(CalendarStore.toggled(offB, id: "b", on: true, all: all))
+    }
 }
